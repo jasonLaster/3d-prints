@@ -1,3 +1,9 @@
+import {
+  createSandpaperCanisterBody,
+  createSandpaperCanisterLid,
+  getSandpaperCanisterLidPose,
+  getSandpaperCanisterSpec,
+} from "./models/sandpaperCanister";
 import { KeyholeTabsControls } from "./components/KeyholeTabsControls";
 import {
   Box,
@@ -1203,6 +1209,10 @@ function orientDiningTableForSupportFreePrint(
 }
 
 function getExportFileName(model: ModelDefinition, params: ModelParams) {
+  if (model.viewer === "sandpaper-canister-v1") {
+    const spec = getSandpaperCanisterSpec(params);
+    return `${model.export.filePrefix}-${spec.diameter}x${spec.stackDepth}-fit-${spec.radialClearance}x${spec.axialClearance}.stl`;
+  }
   if (model.viewer === "dining-table-v1") {
     return `${model.export.filePrefix}-scale-1-${getParam(params, "mockScale").toFixed(0)}-length-${getParam(params, "tableLength").toFixed(1)}-width-${getParam(params, "tableWidth").toFixed(1)}.stl`;
   }
@@ -1440,6 +1450,10 @@ const HolderViewer = forwardRef<
       target.copy(
         getKeyholeTabsViewBounds(currentParams, model).getCenter(new THREE.Vector3()),
       );
+    if (model.viewer === "sandpaper-canister-v1") {
+      const exploded = latestAssemblyModeRef.current === "exploded";
+      target.z = getSandpaperCanisterLidPose(currentParams, exploded).z / 2;
+    }
     const edgeViewZ = target.z + dimensions.height * 0.2;
 
     camera.up.set(0, 0, 1);
@@ -1566,6 +1580,21 @@ const HolderViewer = forwardRef<
         latestParamsRef.current,
         model,
       );
+    } else if (model.viewer === "sandpaper-canister-v1") {
+      if (!domeMesh) return;
+      const current = latestParamsRef.current;
+      const exploded = latestAssemblyModeRef.current === "exploded";
+      const pose = getSandpaperCanisterLidPose(current, exploded);
+      mainMesh.geometry.dispose();
+      mainMesh.geometry = createSandpaperCanisterBody(current);
+      domeMesh.geometry.dispose();
+      domeMesh.geometry = createSandpaperCanisterLid(current);
+      domeMesh.position.z = pose.z;
+      domeMesh.rotation.set(pose.flip, 0, pose.turn, "ZYX");
+      const dimensions = getModelDimensions(model, current);
+      guideMesh.geometry.dispose();
+      guideMesh.geometry = new THREE.BoxGeometry(dimensions.length, dimensions.width, dimensions.height);
+      guideMesh.position.z = dimensions.height / 2;
     } else if (model.viewer === "door-lock-adapter-v1") {
       mainMesh.geometry.dispose();
       mainMesh.geometry = createDoorLockAdapterGeometry(
@@ -2109,6 +2138,13 @@ const HolderViewer = forwardRef<
         }
       });
     }
+    const canisterLid = model.viewer === "sandpaper-canister-v1"
+      ? new THREE.Mesh(createSandpaperCanisterLid(latestParamsRef.current))
+      : null;
+    if (canisterLid) {
+      canisterLid.position.x = getParam(latestParamsRef.current, "outsideDiameter") + 8;
+      group.add(canisterLid);
+    }
     const exportHoverHardware: THREE.Mesh[] = [];
     if (model.viewer === "hover-dining-table-v1" && hoverHardwareGroup) {
       hoverHardwareGroup.children.forEach((child, index) => {
@@ -2166,6 +2202,7 @@ const HolderViewer = forwardRef<
     const blob = new Blob([result], { type: "model/stl" });
 
     holder.geometry.dispose();
+    canisterLid?.geometry.dispose();
     roundedTop?.geometry.dispose();
     sandFloor?.geometry.dispose();
     trayLip?.geometry.dispose();
@@ -2330,7 +2367,22 @@ const HolderViewer = forwardRef<
     downloadNext(0);
   }, [model]);
 
+  const exportCanisterPart = useCallback((part: "body" | "lid") => {
+    const current = latestParamsRef.current;
+    const geometry = part === "body"
+      ? createSandpaperCanisterBody(current)
+      : createSandpaperCanisterLid(current);
+    const result = new STLExporter().parse(new THREE.Mesh(geometry), { binary: true });
+    geometry.dispose();
+    const fileName = getExportFileName(model, current).replace(/\.stl$/, `-${part}.stl`);
+    downloadBlob(new Blob([result], { type: "model/stl" }), fileName);
+  }, [model]);
+
   const exportStl = useCallback(() => {
+    if (model.viewer === "sandpaper-canister-v1") {
+      exportCanisterPart("body");
+      return;
+    }
     if (model.viewer === "router-mortise-jig-v1") {
       exportRouterMortiseJigStls();
       return;
@@ -2371,12 +2423,17 @@ const HolderViewer = forwardRef<
     createDiningTableHardwareStlBlob,
     createStlBlob,
     exportBandsawSledStls,
+    exportCanisterPart,
     exportRouterMortiseJigStls,
     exportRouterTenonJigStls,
     model,
   ]);
 
   const exportLidStl = useCallback(() => {
+    if (model.viewer === "sandpaper-canister-v1") {
+      exportCanisterPart("lid");
+      return;
+    }
     if (model.viewer !== "simple-box-v1") return;
     const group = new THREE.Group();
     const meshes = createSimpleBoxLidPrintGeometries(latestParamsRef.current, model).map(
@@ -2395,7 +2452,7 @@ const HolderViewer = forwardRef<
       `${model.id}-lid-length-${getParam(latestParamsRef.current, "length").toFixed(1)}-width-${getParam(latestParamsRef.current, "width").toFixed(1)}.stl`,
     );
     meshes.forEach((mesh) => mesh.geometry.dispose());
-  }, [model]);
+  }, [exportCanisterPart, model]);
 
   const exportBoxAndLidStl = useCallback(() => {
     if (model.viewer !== "simple-box-v1") return;
@@ -2559,13 +2616,16 @@ const HolderViewer = forwardRef<
     const keyholeViewChanged =
       model.viewer === "keyhole-leveling-tabs-v1" &&
       latestParamsRef.current.previewMode !== params.previewMode;
+    const canisterViewChanged =
+      model.viewer === "sandpaper-canister-v1" &&
+      latestAssemblyModeRef.current !== assemblyMode;
     latestParamsRef.current = params;
     latestCoreViewModeRef.current = coreViewMode;
     latestRenderModeRef.current = renderMode;
     latestShowOriginalRef.current = showOriginal;
     latestAssemblyModeRef.current = assemblyMode;
     updateMeshes();
-    if (keyholeViewChanged) resetCamera();
+    if (keyholeViewChanged || canisterViewChanged) resetCamera();
   }, [params, coreViewMode, renderMode, showOriginal, assemblyMode, updateMeshes, model.viewer, resetCamera]);
 
   useEffect(() => {
@@ -2892,7 +2952,17 @@ const HolderViewer = forwardRef<
         scene.add(mainMesh);
         mainMeshRef.current = mainMesh;
 
-        if (model.viewer === "weighted-paper-towel-holder-v1") {
+        if (model.viewer === "sandpaper-canister-v1") {
+          mainMaterial.color.set("#393f48");
+          domeMaterial.color.set("#4ba9ba");
+          const lid = new THREE.Mesh(
+            createSandpaperCanisterLid(latestParamsRef.current),
+            domeMaterial,
+          );
+          lid.name = "sandpaper-canister-lid";
+          scene.add(lid);
+          domeMeshRef.current = lid;
+        } else if (model.viewer === "weighted-paper-towel-holder-v1") {
           const domeMesh = new THREE.Mesh(
             createRoundedTopGeometry(latestParamsRef.current, model),
             domeMaterial,
@@ -5983,12 +6053,20 @@ function WorkspaceActionsMenu({
                     ? "Export 4 printed-part STLs"
                   : model.viewer === "compact-wall-bracket-v1"
                     ? "Export single STL"
+                  : model.viewer === "sandpaper-canister-v1"
+                    ? "Export body"
                   : "Export"}
               </button>
               {model.viewer === "compact-wall-bracket-v1" ? (
                 <button onClick={onExportTwoUp} type="button">
                   <Download aria-hidden="true" />
                   Export two-up STL
+                </button>
+              ) : null}
+              {model.viewer === "sandpaper-canister-v1" ? (
+                <button onClick={onExportLid} type="button">
+                  <Download aria-hidden="true" />
+                  Export lid
                 </button>
               ) : null}
               {model.viewer === "simple-box-v1" ? (
@@ -6604,6 +6682,7 @@ export default function App({
         [key]: Number(
           nextValue.toFixed(
             model.viewer === "concentric-tube-jig-v1" ||
+            model.viewer === "sandpaper-canister-v1" ||
             model.viewer === "drill-bit-holder-v1" ||
             model.viewer === "metric-nut-knob-v1" ||
             model.viewer === "pipe-clamp-bed-v1" ||
@@ -7574,6 +7653,8 @@ export default function App({
                         limits={getParameterLimits(model, params, parameter.key)}
                         onChange={(value) => updateParam(parameter.key, value)}
                         onUnitChange={setUnit}
+                        preferDecimalInches={model.viewer === "sandpaper-canister-v1"}
+                        preferFineMetric={model.viewer === "sandpaper-canister-v1" && parameter.key.endsWith("Clearance")}
                         preferFineStep={parameter.key.endsWith("Clearance")}
                         unit={unit}
                         valueMm={params[parameter.key]}
@@ -7770,6 +7851,30 @@ export default function App({
                       two-copy layout in your slicer, then proof-load the installed
                       pair gradually.
                     </p>
+                  </section>
+                ) : null}
+
+                {model.viewer === "sandpaper-canister-v1" ? (
+                  <section className="panel-section">
+                    <h2>Lid position</h2>
+                    <div className="segmented-control assembly-preview-control" aria-label="Lid position">
+                      <button
+                        aria-pressed={assemblyMode !== "exploded"}
+                        className={assemblyMode !== "exploded" ? "active" : ""}
+                        onClick={() => setAssemblyMode("box")}
+                        type="button"
+                      >
+                        Locked
+                      </button>
+                      <button
+                        aria-pressed={assemblyMode === "exploded"}
+                        className={assemblyMode === "exploded" ? "active" : ""}
+                        onClick={() => setAssemblyMode("exploded")}
+                        type="button"
+                      >
+                        Exploded
+                      </button>
+                    </div>
                   </section>
                 ) : null}
 

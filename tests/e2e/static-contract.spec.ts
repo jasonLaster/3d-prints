@@ -53,7 +53,7 @@ type ModelJson = {
 
 test("cataloged models declare STL files, parameters, audits, and scripts", () => {
   const catalog = readJson(path.join(root, "public/models/index.json"));
-  expect(catalog.models).toHaveLength(15);
+  expect(catalog.models).toHaveLength(16);
 
   for (const entry of catalog.models) {
     const model = readJson(path.join(root, "public", entry.configUrl.replace(/^\//, "")));
@@ -114,6 +114,7 @@ test("model JSON files satisfy the stricter catalog schema contract", () => {
       "trayInteriorDepth",
       "trayOriginalReference",
     ],
+    "sandpaper-canister-v1": ["discFit", "capacity", "lock"],
     "simple-box-v1": [
       "trayLengthTarget",
       "trayWidthTarget",

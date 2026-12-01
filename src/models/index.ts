@@ -1,4 +1,9 @@
 import {
+  getSandpaperCanisterAuditValue,
+  getSandpaperCanisterDimensions,
+  getSandpaperCanisterSpec,
+} from "./sandpaperCanister";
+import {
   getKeyholeTabsAuditValue,
   getKeyholeTabsDimensions,
   getKeyholeTabsParameterLimits,
@@ -253,6 +258,9 @@ function getAuditValue(
   unit: LengthUnit,
   model: ModelDefinition,
 ): AuditItem {
+  if (model.viewer === "sandpaper-canister-v1") {
+    return getSandpaperCanisterAuditValue(check, params, unit);
+  }
   if (model.viewer === "keyhole-leveling-tabs-v1") {
     return getKeyholeTabsAuditValue(check, params, unit, model);
   }
@@ -315,6 +323,9 @@ export function getParameterLimits(
   params: ModelParams,
   key: string,
 ): NumberLimits {
+  if (model.viewer === "sandpaper-canister-v1") {
+    return getParameter(model, key).limits;
+  }
   if (model.viewer === "keyhole-leveling-tabs-v1") {
     return getKeyholeTabsParameterLimits(model, params, key);
   }
@@ -366,6 +377,9 @@ export function getModelDimensions(
   model: ModelDefinition,
   params: ModelParams,
 ): ModelDimensions {
+  if (model.viewer === "sandpaper-canister-v1") {
+    return getSandpaperCanisterDimensions(params);
+  }
   if (model.viewer === "keyhole-leveling-tabs-v1") {
     return getKeyholeTabsDimensions(params, model);
   }
@@ -418,6 +432,14 @@ export function getStatusItems(
   params: ModelParams,
   unit: LengthUnit,
 ) {
+  if (model.viewer === "sandpaper-canister-v1") {
+    const spec = getSandpaperCanisterSpec(params);
+    return [
+      `Outside Ø ${formatLength(spec.diameter, unit)}`,
+      `Opening Ø ${formatLength(spec.mouth * 2, unit)}`,
+      `Stack ${formatLength(spec.stackDepth, unit)}`,
+    ];
+  }
   if (model.viewer === "keyhole-leveling-tabs-v1") {
     const spec = getKeyholeTabsSpec(params, model);
     return [

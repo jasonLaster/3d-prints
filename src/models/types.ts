@@ -371,6 +371,7 @@ export type SupportedViewer =
   | "weighted-paper-towel-holder-v1"
   | "japandi-tray-v1"
   | "simple-box-v1"
+  | "sandpaper-canister-v1"
   | "door-lock-adapter-v1"
   | "compact-wall-bracket-v1"
   | "concentric-tube-jig-v1"
@@ -417,6 +418,11 @@ export type HolderModelDefinition = BaseModelDefinition & {
 export type TrayModelDefinition = BaseModelDefinition & {
   viewer: "japandi-tray-v1";
   geometry: TrayGeometry;
+};
+
+export type SandpaperCanisterModelDefinition = BaseModelDefinition & {
+  viewer: "sandpaper-canister-v1";
+  geometry: { mainAxis: { x: number; y: number; z: number } };
 };
 
 export type SimpleBoxModelDefinition = BaseModelDefinition & {
@@ -540,6 +546,7 @@ export type ModelDefinition =
   | HolderModelDefinition
   | TrayModelDefinition
   | SimpleBoxModelDefinition
+  | SandpaperCanisterModelDefinition
   | DoorLockAdapterModelDefinition
   | CompactWallBracketModelDefinition
   | ConcentricTubeJigModelDefinition

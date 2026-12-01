@@ -17,6 +17,11 @@
       "configUrl": "/models/simple-box/model.json"
     },
     {
+      "id": "sandpaper-canister",
+      "name": "Sandpaper Canister",
+      "configUrl": "/models/sandpaper-canister/model.json"
+    },
+    {
       "id": "door-lock-adapter",
       "name": "Door Lock Adapter",
       "configUrl": "/models/door-lock-adapter/model.json"

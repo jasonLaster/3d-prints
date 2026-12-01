@@ -1,4 +1,9 @@
 import {
+  createSandpaperCanisterBody,
+  createSandpaperCanisterLid,
+  getSandpaperCanisterLidPose,
+} from "../models/sandpaperCanister";
+import {
   useEffect,
   useRef,
   useState,
@@ -220,6 +225,17 @@ function createPreviewObject(
         mainMaterial,
       ),
     );
+  } else if (definition.viewer === "sandpaper-canister-v1") {
+    sourceGeometry.dispose();
+    mainMaterial.color.set("#393f48");
+    group.add(new THREE.Mesh(createSandpaperCanisterBody(params), mainMaterial));
+    const lidMaterial = mainMaterial.clone();
+    lidMaterial.color.set("#4ba9ba");
+    const lid = new THREE.Mesh(createSandpaperCanisterLid(params), lidMaterial);
+    const pose = getSandpaperCanisterLidPose(params, false);
+    lid.position.z = pose.z;
+    lid.rotation.set(pose.flip, 0, pose.turn, "ZYX");
+    group.add(lid);
   } else if (definition.viewer === "pipe-clamp-bed-v1") {
     sourceGeometry.dispose();
     group.add(

@@ -1,0 +1,48 @@
+{
+  "id": "sandpaper-canister",
+  "name": "Sandpaper Canister",
+  "subtitle": "Adjustable canister with a three-lug twist-lock lid",
+  "description": "Stores a flat stack of 6-inch sanding discs at the default size. Lower the lid until it seats, turn clockwise to the stop, then turn back and lift to open.",
+  "viewer": "sandpaper-canister-v1",
+  "stl": {
+    "fileName": "sandpaper-canister-body.stl",
+    "sourceName": "Default canister body",
+    "units": "mm",
+    "url": "/models/sandpaper-canister/sandpaper-canister-body.stl"
+  },
+  "export": { "filePrefix": "sandpaper-canister" },
+  "geometry": { "mainAxis": { "x": 0, "y": 0, "z": 0 } },
+  "parameters": [
+    { "key": "outsideDiameter", "label": "Outside diameter", "default": 165.1, "limits": { "min": 65, "max": 250, "step": 0.1 } },
+    { "key": "stackDepth", "label": "Stack depth", "default": 45, "limits": { "min": 12, "max": 180, "step": 0.5 } },
+    { "key": "bodyWall", "label": "Body wall thickness", "default": 2.4, "limits": { "min": 2, "max": 4, "step": 0.1 } },
+    { "key": "floorThickness", "label": "Floor thickness", "default": 2.6, "limits": { "min": 1.6, "max": 5, "step": 0.1 } },
+    { "key": "lidThickness", "label": "Lid top thickness", "default": 2.4, "limits": { "min": 1.6, "max": 5, "step": 0.1 } },
+    { "key": "radialClearance", "label": "Lock radial clearance per side", "default": 0.35, "limits": { "min": 0.2, "max": 0.7, "step": 0.05 } },
+    { "key": "axialClearance", "label": "Lock vertical clearance", "default": 0.35, "limits": { "min": 0.2, "max": 0.8, "step": 0.05 } }
+  ],
+  "audit": {
+    "toleranceMm": 0.05,
+    "dimensionTargets": [
+      "The default outside diameter is 165.1 mm (6.5 in).",
+      "A 155 mm nominal opening gives 152.4 mm sanding discs 2.6 mm of diametral clearance.",
+      "Default usable stack depth is 45 mm with a closed height of 50.3 mm.",
+      "Default lock clearances are 0.35 mm radial per side and 0.35 mm vertical."
+    ],
+    "invariants": [
+      "Three open-bottom entries lead into captive tracks with clockwise stops.",
+      "A clockwise stop limits travel after the lugs enter the tracks.",
+      "The lugs can lift through the entries after reversing the twist.",
+      "The body prints upright and the lid prints with its top face on the bed.",
+      "Both export meshes use the same parameters as the on-screen model."
+    ],
+    "checks": [
+      { "key": "discFit", "label": "6-inch disc fit" },
+      { "key": "capacity", "label": "Usable stack depth" },
+      { "key": "lock", "label": "Bayonet lock" }
+    ]
+  },
+  "scripts": [
+    { "name": "audit", "path": "models/sandpaper-canister/audit.mjs", "command": "npm run audit -- sandpaper-canister" }
+  ]
+}
