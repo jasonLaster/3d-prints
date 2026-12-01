@@ -15,3 +15,5 @@ Run `npm run audit -- sandpaper-canister` to check the dimensions, meshes, and m
 ## Lid fit test
 
 The 65 mm fit-test pair uses a 12 mm stack depth and the same lug profile and 0.35 mm radial and vertical clearances as the full-size model. Print the [test body](../../public/models/sandpaper-canister/sandpaper-canister-fit-test-body.stl) upright and the [test lid](../../public/models/sandpaper-canister/sandpaper-canister-fit-test-lid.stl) top face down. Check that the lid drops into the entries, turns clockwise to the stop, resists lifting while locked, and lifts off after turning back. The shorter arc length at this diameter and the smaller print footprint can affect how the lock feels compared with the full-size print.
+
+If the printed lid has play, try the [tighter replacement lid](../../public/models/sandpaper-canister/sandpaper-canister-fit-test-tight-lid.stl) on the same 65 mm test body. It reduces the modeled radial clearance from 0.35 to 0.20 mm per side and the vertical clearance from 0.35 to 0.12 mm. Print it top face down.

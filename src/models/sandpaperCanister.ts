@@ -104,8 +104,14 @@ export function createSandpaperCanisterBody(params: ModelParams) {
   ]);
 }
 
-export function createSandpaperCanisterLid(params: ModelParams) {
+export function createSandpaperCanisterLid(
+  params: ModelParams,
+  takeUp = { radial: 0, axial: 0 },
+) {
   const s = getSandpaperCanisterSpec(params);
+  // Take up play on the lid side so a replacement can reuse the printed body.
+  const cavity = s.cavity - takeUp.radial;
+  const railStart = s.railStart - takeUp.axial;
   const grip = (angle: number) => s.outer - 0.225 * (1 - Math.cos(24 * angle * DEG));
   const stop = (angle: number) => {
     const local = withinLugPitch(angle);
@@ -113,9 +119,9 @@ export function createSandpaperCanisterLid(params: ModelParams) {
   };
   const rail = (angle: number) =>
     THREE.MathUtils.clamp(-withinLugPitch(angle) - 6, 0, 1);
-  const earlyTrack = (angle: number) => s.cavity - LUG_PROJECTION * stop(angle);
+  const earlyTrack = (angle: number) => cavity - LUG_PROJECTION * stop(angle);
   const fullTrack = (angle: number) =>
-    s.cavity - LUG_PROJECTION * Math.max(stop(angle), rail(angle));
+    cavity - LUG_PROJECTION * Math.max(stop(angle), rail(angle));
   // The lid is drawn face down. Stops grow first, then the retention rail
   // grows below the lugs in the assembled pose. Both grow at 45 degrees.
   const stopStart = s.lidTop;
@@ -125,10 +131,10 @@ export function createSandpaperCanisterLid(params: ModelParams) {
     { radius: grip, z: s.skirtHeight - EDGE_CHAMFER },
     { radius: (angle) => grip(angle) - EDGE_CHAMFER, z: s.skirtHeight },
     { radius: fullTrack, z: s.skirtHeight },
-    { radius: fullTrack, z: s.railStart + LUG_PROJECTION },
-    { radius: earlyTrack, z: s.railStart },
+    { radius: fullTrack, z: railStart + LUG_PROJECTION },
+    { radius: earlyTrack, z: railStart },
     { radius: earlyTrack, z: stopStart + LUG_PROJECTION },
-    { radius: s.cavity, z: stopStart },
+    { radius: cavity, z: stopStart },
   ]);
 }
 

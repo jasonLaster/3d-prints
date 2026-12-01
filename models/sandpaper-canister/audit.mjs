@@ -107,7 +107,9 @@ function measureLock(body, lid, spec) {
   assert.ok(clearanceAt(27, 2.3) < -0.4, "Rail retains the lifted lid");
   assert.ok(spec.lidZ - spec.skirtHeight > spec.shoulder, "Skirt clears the body shoulder");
   assert.ok(spec.lidZ - spec.lidTop > spec.rim, "Lid clears the rim");
+  const lockedClearanceAtHalfMillimeterLift = clearanceAt(27, 0.5);
   material.dispose();
+  return lockedClearanceAtHalfMillimeterLift;
 }
 
 function verifyStl(part, geometry, prefix = "sandpaper-canister") {
@@ -153,7 +155,7 @@ try {
     const lid = createSandpaperCanisterLid(params);
     checkSolid(body, spec.diameter, spec.rim);
     checkSolid(lid, spec.diameter, spec.skirtHeight);
-    measureLock(body, lid, spec);
+    const liftedClearance = measureLock(body, lid, spec);
     if (setting === "default") {
       assert.ok(Math.abs(spec.mouth * 2 - 155) < 0.001);
       assert.equal(spec.stackDepth, 45);
@@ -163,6 +165,12 @@ try {
     if (setting === "lid fit test") {
       verifyStl("body", body, "sandpaper-canister-fit-test");
       verifyStl("lid", lid, "sandpaper-canister-fit-test");
+      const tightLid = createSandpaperCanisterLid(params, { radial: 0.15, axial: 0.23 });
+      checkSolid(tightLid, spec.diameter, spec.skirtHeight);
+      assert.ok(liftedClearance > 0, "Original lid has room to lift 0.5 mm");
+      assert.ok(measureLock(body, tightLid, spec) < 0, "Tighter lid catches before 0.5 mm lift");
+      verifyStl("lid", tightLid, "sandpaper-canister-fit-test-tight");
+      tightLid.dispose();
     }
     console.log(`PASS ${setting} dimensions, closed solids, insertion, twist, stops and retention`);
     body.dispose();
