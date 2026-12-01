@@ -11,3 +11,7 @@ To close, lower the lid onto the rim and rotate gently until the three lugs drop
 The [body STL](../../public/models/sandpaper-canister/sandpaper-canister-body.stl) and [lid STL](../../public/models/sandpaper-canister/sandpaper-canister-lid.stl) contain the default configuration. The concept uses the supplied screenshots as visual references. The geometry is generated from the parameters in this repository.
 
 Run `npm run audit -- sandpaper-canister` to check the dimensions, meshes, and modeled lock travel. After intentional default geometry changes, regenerate both STLs with `node models/sandpaper-canister/audit.mjs public/models/sandpaper-canister/model.json --write-stls`.
+
+## Lid fit test
+
+The 65 mm fit-test pair uses a 12 mm stack depth and the same lug profile and 0.35 mm radial and vertical clearances as the full-size model. Print the [test body](../../public/models/sandpaper-canister/sandpaper-canister-fit-test-body.stl) upright and the [test lid](../../public/models/sandpaper-canister/sandpaper-canister-fit-test-lid.stl) top face down. Check that the lid drops into the entries, turns clockwise to the stop, resists lifting while locked, and lifts off after turning back. The shorter arc length at this diameter and the smaller print footprint can affect how the lock feels compared with the full-size print.

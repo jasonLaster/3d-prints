@@ -110,12 +110,12 @@ function measureLock(body, lid, spec) {
   material.dispose();
 }
 
-function verifyDefaultStl(part, geometry) {
+function verifyStl(part, geometry, prefix = "sandpaper-canister") {
   const result = new STLExporter().parse(new THREE.Mesh(geometry), { binary: true });
   const bytes = new Uint8Array(result.buffer, result.byteOffset, result.byteLength);
-  const output = path.join(path.dirname(configPath), `sandpaper-canister-${part}.stl`);
+  const output = path.join(path.dirname(configPath), `${prefix}-${part}.stl`);
   if (process.argv.includes("--write-stls")) fs.writeFileSync(output, bytes);
-  assert.deepEqual(fs.readFileSync(output), Buffer.from(bytes), `Default ${part} matches the model`);
+  assert.deepEqual(fs.readFileSync(output), Buffer.from(bytes), `${prefix} ${part} matches the model`);
 }
 
 try {
@@ -136,6 +136,11 @@ try {
     default: defaults,
     minimum,
     maximum,
+    "lid fit test": {
+      ...defaults,
+      outsideDiameter: minimum.outsideDiameter,
+      stackDepth: minimum.stackDepth,
+    },
     "short body with loosest lock": {
       ...minimum,
       radialClearance: maximum.radialClearance,
@@ -152,8 +157,12 @@ try {
     if (setting === "default") {
       assert.ok(Math.abs(spec.mouth * 2 - 155) < 0.001);
       assert.equal(spec.stackDepth, 45);
-      verifyDefaultStl("body", body);
-      verifyDefaultStl("lid", lid);
+      verifyStl("body", body);
+      verifyStl("lid", lid);
+    }
+    if (setting === "lid fit test") {
+      verifyStl("body", body, "sandpaper-canister-fit-test");
+      verifyStl("lid", lid, "sandpaper-canister-fit-test");
     }
     console.log(`PASS ${setting} dimensions, closed solids, insertion, twist, stops and retention`);
     body.dispose();
