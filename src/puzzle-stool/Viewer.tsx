@@ -106,7 +106,7 @@ export default function Viewer({ design, kitView }: { design: Design; kitView: b
       />
       <span className="model-size">
         {apart && validName(design.name)
-          ? "1 seat · 4 legs · " +
+          ? "1 seat · 4 legs · 4 wedges · " +
             design.name.length +
             (design.name.length === 1 ? " letter" : " letters")
           : size(design)}

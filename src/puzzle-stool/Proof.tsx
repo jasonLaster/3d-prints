@@ -46,15 +46,21 @@ export function Proof({ design: d }: { design: Design }) {
       />
       {[-1, 1].flatMap((x) =>
         [-1, 1].map((y) => (
-          <circle
+          <g
             key={x + "_" + y}
-            cx={x * (width / 2 - inset)}
-            cy={y * (height / 2 - inset)}
-            r={legRadius}
+            transform={`translate(${x * (width / 2 - inset)} ${y * (height / 2 - inset)})`}
             stroke="#794028"
-            strokeWidth=".028"
-            fill={wood(d.legs)}
-          />
+          >
+            <circle r={legRadius} strokeWidth=".028" fill={wood(d.legs)} />
+            <rect
+              x={-parts.wedgeWidth / 2}
+              y={-legRadius + 0.014}
+              width={parts.wedgeWidth}
+              height={2 * legRadius - 0.028}
+              strokeWidth=".012"
+              fill={wood(d.wedge)}
+            />
+          </g>
         )),
       )}
       <rect

@@ -12,6 +12,7 @@ import {
   minimumWidth,
   money,
   original,
+  parts,
   price,
   priceLines,
   rename,
@@ -332,6 +333,31 @@ export function Designer({
               choose={(legs) => update({ ...d, legs })}
               guide={guide}
             />
+            <div className="wedges" role="group" aria-label="Wedge wood">
+              <div>
+                Wedge wood<small>{woods[d.wedge].label}</small>
+              </div>
+              <div className="wedge-choices">
+                {woodIds.map((wood) => (
+                  <button
+                    key={wood}
+                    type="button"
+                    title={woods[wood].label + " wedges"}
+                    aria-label={woods[wood].label + " wedges"}
+                    aria-pressed={wood === d.wedge}
+                    onClick={() => update({ ...d, wedge: wood })}
+                  >
+                    <span className={"grain " + d.legs} aria-hidden="true">
+                      <span
+                        className={"grain " + wood}
+                        style={{ width: (100 * parts.wedgeWidth) / (2 * parts.legRadius) + "%" }}
+                      />
+                    </span>
+                    {woods[wood].label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="finish-row">
               <label>
                 Wood finish

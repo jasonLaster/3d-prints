@@ -62,6 +62,7 @@ export interface Design {
   name: string;
   top: Wood;
   legs: Wood;
+  wedge: Wood;
   finish: keyof typeof finishes;
   medium: "stain" | "paint";
   letters: Color[];
@@ -75,6 +76,7 @@ export const original: Design = {
   name: "LEE",
   top: "sycamore",
   legs: "cherry",
+  wedge: "maple",
   finish: "natural",
   medium: "stain",
   letters: ["blue", "blue", "blue"],
@@ -114,6 +116,10 @@ export const parts = {
   pieceGap: 0.0379,
   roundover: 0.0625,
   thumb: 0.5,
+  // Illustrative tapered joint for the storefront preview.
+  wedgeWidth: 0.1875,
+  wedgeTip: 0.04,
+  wedgeDepth: 1,
 };
 export const endMargin = parts.inset + parts.legRadius + parts.socketGap + 0.25;
 export function minimumWidth(count: number) {
@@ -159,7 +165,11 @@ export function contents(d: Design) {
       inches(d.length) +
       " × " +
       inches(d.depth),
-    "4 " + woods[d.legs].label.toLowerCase() + " legs, 4 wedges and 4 felt pads",
+    "4 " +
+      woods[d.legs].label.toLowerCase() +
+      " legs, 4 " +
+      woods[d.wedge].label.toLowerCase() +
+      " wedges and 4 felt pads",
     d.letters.length +
       " maple puzzle " +
       (d.letters.length === 1 ? "letter" : "letters") +
@@ -181,12 +191,14 @@ export function contents(d: Design) {
 // Treat links and local storage as user input. Prices always come from this catalog.
 export function readDesign(input: unknown): Design | null {
   if (!input || typeof input !== "object") return null;
-  const d = input as Partial<Design>;
+  // Designs saved before wedge selection used the default kit.
+  const d: Partial<Design> = { wedge: original.wedge, ...input };
   if (
     typeof d.name !== "string" ||
     !validName(d.name) ||
     !woodIds.includes(d.top!) ||
     !woodIds.includes(d.legs!) ||
+    !woodIds.includes(d.wedge!) ||
     !Object.keys(finishes).includes(d.finish!) ||
     (d.medium !== "paint" && d.medium !== "stain") ||
     !Array.isArray(d.letters) ||
@@ -213,6 +225,7 @@ export function designQuery(d: Design) {
     name: d.name,
     top: d.top,
     legs: d.legs,
+    wedge: d.wedge,
     finish: d.finish,
     medium: d.medium,
     letters: d.letters.join(","),
@@ -237,6 +250,7 @@ export function fromQuery(query: string) {
     name: p.get("name"),
     top: p.get("top"),
     legs: p.get("legs"),
+    wedge: p.get("wedge") ?? original.wedge,
     finish: p.get("finish"),
     medium: p.get("medium"),
     letters: p.get("letters")?.split(","),

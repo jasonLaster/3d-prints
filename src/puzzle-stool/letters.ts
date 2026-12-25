@@ -264,6 +264,28 @@ function glyph(letter: string, w: number, h: number): Loops {
   return expand(lines, s / 2, true);
 }
 
+// Slice just above the lowest point to find the actual feet, including
+// rounded stems and slanted strokes. Prefer the left foot on a tie.
+function fingerWell(outline: Point[], width: number) {
+  const bottom = Math.min(...outline.map(([, y]) => y));
+  const level = bottom + width * 0.015;
+  const crossings: number[] = [];
+  outline.forEach(([x, y], i) => {
+    const [nx, ny] = outline[(i + 1) % outline.length];
+    if (y > level !== ny > level) crossings.push(x + ((nx - x) * (level - y)) / (ny - y));
+  });
+  crossings.sort((a, b) => a - b);
+  let best = 0;
+  for (let i = 2; i < crossings.length; i += 2) {
+    if (crossings[i + 1] - crossings[i] > crossings[best + 1] - crossings[best] + width * 0.01) best = i;
+  }
+  const x = (crossings[best] + crossings[best + 1]) / 2;
+  const thumb: Point = [x, bottom - parts.pieceGap];
+  // Limit overhang at outside stems so the scoop stays inside its letter's bay.
+  const radius = Math.min((parts.thumb * width) / 2, x + 0.06, width - x + 0.06);
+  return { thumb, radius };
+}
+
 function cutPocket(insert: Loops, thumb: Point, radius: number) {
   const gap = expand(insert, parts.pieceGap);
   const cutter = new C.Clipper();
@@ -284,10 +306,8 @@ export function layout({ name, length }: Pick<Design, "name" | "length">): Lette
   return Array.from(name, (char, i) => {
     const center = (i - (count - 1) / 2) * (w + gap);
     const insert = glyph(char, w, h);
-    const x = "AFHKMNPRX".includes(char) ? 0.245 : char === "W" ? 0.32 : 0.5;
-    const thumb: Point = [w * x, -parts.pieceGap];
-    const radius = Math.min(w * 0.24, x * w - 0.03);
-    const pocket = cutPocket(insert, thumb, x === 0.5 ? (parts.thumb * w) / 2 : radius);
+    const { thumb, radius } = fingerWell(insert[0], w);
+    const pocket = cutPocket(insert, thumb, radius);
     const shift = (loops: Loops) =>
       loops.map((loop) => loop.map(([x, y]): Point => [x - w / 2 + center, y - h / 2]));
     return {

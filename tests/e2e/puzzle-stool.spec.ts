@@ -65,6 +65,13 @@ test("Lee’s dimensions, independent pieces, sockets and half-inch thumb wells 
   expect(box.getSize(new Vector3()).toArray()).toEqual([13, 9, 1.5]);
   expect(box.min.z).toBe(6.25);
   expect(inspect(model.leg).getSize(new Vector3()).toArray()).toEqual([1.25, 1.25, 7.75]);
+  const wedge = inspect(model.wedge);
+  expect(wedge.getSize(new Vector3()).toArray()).toEqual([
+    parts.wedgeWidth,
+    2 * parts.legRadius,
+    parts.wedgeDepth,
+  ]);
+  expect(wedge.max.z).toBe(d.height);
   expect(model.inserts).toHaveLength(3);
   model.inserts.forEach((g, i) => {
     const bb = inspect(g);
@@ -105,6 +112,28 @@ test("every letter forms a closed insert, including counters, at the minimum nin
   }
 });
 
+test("each well is centered under a solid foot at full and reduced sizes", () => {
+  for (const char of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+    for (const count of [1, 9]) {
+      const name = char.repeat(count);
+      const { insert, thumb, width, height } = layout({ name, length: minimumWidth(count) })[0];
+      // Sample just above the baseline, away from the well calculation's slice.
+      // A centered finger has wood to lift on both sides of its centerline.
+      const y = -height / 2 + width * 0.025;
+      for (const x of [thumb[0] - width * 0.05, thumb[0] + width * 0.05]) {
+        let inside = false;
+        for (const loop of insert) {
+          loop.forEach(([ax, ay], i) => {
+            const [bx, by] = loop[(i + 1) % loop.length];
+            if (ay > y !== by > y && x < ax + ((bx - ax) * (y - ay)) / (by - ay)) inside = !inside;
+          });
+        }
+        expect(inside, char + " at width " + width).toBe(true);
+      }
+    }
+  }
+});
+
 test("curved strokes remain closed after rounding at intermediate seat widths", () => {
   // At these sizes overlapping stroke caps used to fold back on themselves.
   const cases: [string, number[]][] = [
@@ -128,6 +157,13 @@ test("bag and URL data preserve choices and never supply their own price", () =>
   const d = { ...nora, mallet: false, brushes: false };
   expect(fromQuery(designQuery(d))).toEqual(d);
   expect(readDesign({ ...d, price: 1 })).toEqual(d);
+  const legacy = new URLSearchParams(designQuery(d));
+  legacy.delete("wedge");
+  expect(fromQuery(legacy.toString())).toEqual(d);
+  expect(fromQuery(legacy.toString() + "&wedge=unknown")).toBeNull();
+  const { wedge, ...oldDesign } = d;
+  expect(readBag([{ design: oldDesign, count: 1 }])).toEqual([{ design: d, count: 1 }]);
+  expect(wedge).toBe("maple");
   expect(price(original)).toBe(149);
   expect(price(d)).toBe(134);
   expect(contents(d)).toContain("Clay paint");
@@ -227,6 +263,9 @@ test("an edited design round trips through saved designs, sharing, kit contents 
   await page.getByLabel("Depth", { exact: true }).selectOption("10");
   await page.getByLabel("Width", { exact: true }).selectOption("15");
   await button(page, "Maple").click();
+  await button(page, "Cherry wedges").click();
+  await expect(button(page, "Cherry wedges")).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "Maple")).toHaveAttribute("aria-pressed", "true");
   await page.getByLabel("Wood finish").selectOption("honey");
   await button(page, "Paint").click();
   await tab(page, "Kit options").click();
@@ -235,7 +274,7 @@ test("an edited design round trips through saved designs, sharing, kit contents 
     .filter({ has: page.getByRole("checkbox") })
     .click();
   await expect(page.locator("#kit")).toContainText("1 CNC-cut white oak top, 15″ × 10″");
-  await expect(page.locator("#kit")).toContainText("4 maple legs, 4 wedges and 4 felt pads");
+  await expect(page.locator("#kit")).toContainText("4 maple legs, 4 cherry wedges and 4 felt pads");
   await expect(page.locator("#kit")).not.toContainText("Wooden mallet");
   await expect(page.locator(".price")).toHaveText("$164");
   await button(page, "Save design").click();
@@ -257,6 +296,7 @@ test("an edited design round trips through saved designs, sharing, kit contents 
     height: 8,
     top: "oak",
     legs: "maple",
+    wedge: "cherry",
     medium: "paint",
     letters: ["blue", "blue", "sage"],
     finish: "honey",
@@ -276,6 +316,7 @@ test("an edited design round trips through saved designs, sharing, kit contents 
   const sheet = page.getByRole("dialog");
   await expect(sheet).toContainText("Amy’s Puzzle Stool");
   await expect(sheet).toContainText("Quantity 2");
+  await expect(sheet).toContainText("4 cherry wedges");
   await expect(sheet).toContainText("Sage paint");
   await expect(sheet).toContainText("Y · Sage");
   await expect(sheet).toContainText("Honey stain");
@@ -304,7 +345,7 @@ test("typing replaces the example and the kit separates into the selected parts"
   await page.keyboard.type("rg");
   await expect(field).toHaveValue("MARGE");
   await tab(page, "Kit options").click();
-  await expect(page.locator(".model-size")).toHaveText("1 seat · 4 legs · 5 letters");
+  await expect(page.locator(".model-size")).toHaveText("1 seat · 4 legs · 4 wedges · 5 letters");
   await expect(page.locator(".packing").first()).toContainText("M · A · R · G · E");
   await expect.poll(() => renderedWood(page), { timeout: 15000 }).toBeGreaterThan(0.05);
   const canvas = page.locator("canvas");
@@ -421,7 +462,13 @@ test("without WebGL the same name and wood still have a top view and working bag
   await openShop(page);
   await nameInput(page).fill("Rory");
   await button(page, "Cherry").click();
-  await expect(page.getByRole("img", { name: "RORY stool, top view" })).toBeVisible();
+  const proof = page.getByRole("img", { name: "RORY stool, top view" });
+  await expect(proof).toBeVisible();
+  await tab(page, "Size & finish").click();
+  await button(page, "White oak wedges").click();
+  await expect(proof.locator('rect[fill$="oak)"]')).toHaveCount(4);
+  await expect(proof.locator('circle[fill$="cherry)"]')).toHaveCount(4);
   await page.getByRole("button", { name: /Add to bag/ }).click();
   await expect(page.getByRole("dialog")).toContainText("Cherry top");
+  await expect(page.getByRole("dialog")).toContainText("White oak wedges");
 });

@@ -55,6 +55,7 @@ export async function savePicture(design: Design, svg: SVGSVGElement) {
   const line = [
     woods[design.top].label + " top",
     woods[design.legs].label + " legs",
+    woods[design.wedge].label + " wedges",
     finishes[design.finish].label,
     medium + " letters",
   ];

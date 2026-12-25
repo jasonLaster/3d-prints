@@ -81,7 +81,10 @@ export function Panel({
 export function WoodGuide() {
   return (
     <>
-      <p>Choose any combination for the top and legs. Each board has a unique grain.</p>
+      <p>
+        Choose the top, legs and wedges independently. Look for the narrow strip of wedge wood across the
+        end of each leg.
+      </p>
       <div className="samples">
         {woodIds.map((wood) => (
           <div key={wood}>
@@ -186,7 +189,7 @@ function Summary({ d }: { d: Design }) {
       <strong>{titleCase(d.name)}’s Puzzle Stool</strong>
       <p>{size(d)}</p>
       <p>
-        {woods[d.top].label} top · {woods[d.legs].label} legs
+        {woods[d.top].label} top · {woods[d.legs].label} legs · {woods[d.wedge].label} wedges
       </p>
       <p>
         {finishes[d.finish].label} ·{" "}

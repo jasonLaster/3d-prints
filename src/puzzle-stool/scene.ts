@@ -89,9 +89,10 @@ export function createScene(canvas: HTMLCanvasElement, onUnavailable: () => void
   }
 
   const letters: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>[] = [];
-  let seat: T.MeshStandardMaterial, legs: T.MeshStandardMaterial;
+  const wedges: T.Mesh[] = [];
+  let seat: T.MeshStandardMaterial, legs: T.MeshStandardMaterial, wedgeWood: T.MeshStandardMaterial;
   let board: T.Mesh;
-  const separate = { seat: 4.8, letters: 3.3 };
+  const separate = { seat: 4.8, letters: 3.3, wedges: 2.1 };
   let design: Design;
   let distance = 35;
   const front = new T.Vector3(-0.36, -1, 0.75).normalize();
@@ -112,6 +113,7 @@ export function createScene(canvas: HTMLCanvasElement, onUnavailable: () => void
       [0, halfX - feet, halfY - feet],
       [top, halfX, halfY],
     ];
+    if (rise) boxes.push([top + (rise * separate.wedges) / separate.seat, halfX - feet, halfY - feet]);
     const lift = (rise * separate.letters) / separate.seat;
     if (rise && letters.length)
       boxes.push([top + lift, Math.min(halfX - 2, letters.length * 1.5), 1.625]);
@@ -156,6 +158,7 @@ export function createScene(canvas: HTMLCanvasElement, onUnavailable: () => void
     materials.forEach((m) => m.dispose());
     stool.clear();
     letters.length = 0;
+    wedges.length = 0;
   }
   function part(g: T.BufferGeometry, material: T.MeshStandardMaterial) {
     const m = new T.Mesh(g, material);
@@ -178,9 +181,13 @@ export function createScene(canvas: HTMLCanvasElement, onUnavailable: () => void
       const geo = stoolGeometry(next);
       seat = woodMaterial();
       legs = woodMaterial();
+      wedgeWood = woodMaterial();
       board = part(geo.top, seat);
       for (const [x, y] of legCenters(next)) {
         part(geo.leg, legs).position.set(x, y, 0);
+        const wedge = part(geo.wedge, wedgeWood);
+        wedge.position.set(x, y, 0);
+        wedges.push(wedge);
         shadeFloor(x, y, 2.95, 2.95, 0.62);
         shadeFloor(x + 0.6, y + 0.4, 5, 3, 0.21);
       }
@@ -190,7 +197,8 @@ export function createScene(canvas: HTMLCanvasElement, onUnavailable: () => void
     design = next;
     seat.map = map(next.top);
     legs.map = map(next.legs);
-    for (const m of [seat, legs]) {
+    wedgeWood.map = map(next.wedge);
+    for (const m of [seat, legs, wedgeWood]) {
       // Keep the satin highlight broad so even pale maple retains visible grain.
       m.roughness = next.finish === "clear" ? 0.5 : 0.65;
       m.color.set(next.finish === "clear" ? "#ffffff" : next.finish === "honey" ? "#e8b47a" : "#faf9f9");
@@ -232,6 +240,8 @@ export function createScene(canvas: HTMLCanvasElement, onUnavailable: () => void
           ? T.MathUtils.smoothstep(elapsed, 0, 370)
           : T.MathUtils.smoothstep(elapsed, apart ? 0 : 295, apart ? 445 : 740);
       board.position.z = T.MathUtils.lerp(from, to, seatProgress);
+      for (const wedge of wedges)
+        wedge.position.z = board.position.z * (1 + separate.wedges / separate.seat);
       letters.forEach((letter, i) => {
         letter.position.z =
           board.position.z + T.MathUtils.lerp(starts[i] ?? 0, targets[i] ?? 0, letterProgress);

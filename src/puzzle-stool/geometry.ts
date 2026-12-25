@@ -144,22 +144,69 @@ export function stoolGeometry(d: Design) {
     return piece.finish(d);
   });
 
-  const leg = new T.CylinderGeometry(p.legRadius, p.legRadius, z, 64, 12);
-  leg.rotateX(Math.PI / 2).translate(0, 0, z / 2);
-  const light = [],
-    { position, normal, uv } = leg.attributes;
-  for (let i = 0; i < position.count; i++) {
-    // The two UVs at the cylinder seam share one exact position. sin(2π)
-    // otherwise leaves a tiny negative X at the end of each ring.
-    if (Math.abs(position.getX(i)) < 1e-12) position.setX(i, 0);
-    if (Math.abs(position.getY(i)) < 1e-12) position.setY(i, 0);
-    const h = position.getZ(i),
-      end = Math.abs(normal.getZ(i)) > 0.99;
-    const shade = end ? 0.72 : 0.68 + 0.32 * T.MathUtils.smoothstep(Math.min(h, base - h), 0, 1.6);
-    light.push(shade, shade, shade);
-    if (end) uv.setXY(i, 0.05 + uv.getX(i) * 0.32, 0.15 + uv.getY(i) * 0.35);
-    else uv.setXY(i, 0.04 + (0.92 * h) / z, 0.25 + 0.4 * uv.getX(i));
+  return { top: slab.finish(d), inserts, ...joint(d) };
+}
+
+// Both halves of the split leg and the wedge use the same cut lines.
+// The short arcs at the ends of the wedge follow the outside of the leg.
+function profile(width: number) {
+  const r = p.legRadius;
+  const a = Math.acos(width / (2 * r));
+  const right = Array.from({ length: 33 }, (_, i): Point => {
+    const t = (i / 16 - 1) * a;
+    return [r * Math.cos(t), r * Math.sin(t)];
+  });
+  const left = right.map(([x, y]): Point => [-x, -y]);
+  const back: Point = [0, r],
+    front: Point = [0, -r];
+  return {
+    right,
+    left,
+    band: [right[right.length - 1], back, left[0], left[left.length - 1], front, right[0]],
+    ring: [...right, back, ...left, front],
+  };
+}
+
+function joint(d: Design) {
+  const leg = new Solid(),
+    wedge = new Solid();
+  const lower = profile(p.wedgeTip),
+    upper = profile(p.wedgeWidth);
+  const z = d.height - p.wedgeDepth;
+  leg.cap([lower.ring], 0, false, 0.72);
+  const shaft = d.height - p.thickness;
+  // Shade the foot and the section in the seat's shadow.
+  const ring = lower.ring;
+  leg.wall(ring, ring, 0, 1.6, false, 0.68, 1);
+  leg.wall(ring, ring, 1.6, shaft - 1.6);
+  leg.wall(ring, ring, shaft - 1.6, shaft, false, 1, 0.68);
+  leg.wall(ring, ring, shaft, z, false, 0.68, 0.68);
+  leg.cap([lower.band], z, true, 0.45);
+  for (const side of ["left", "right"] as const) {
+    leg.wall(lower[side], upper[side], z, d.height, false, 0.68, 0.68);
+    leg.cap([upper[side]], d.height, true, 0.72);
   }
-  leg.setAttribute("color", new T.Float32BufferAttribute(light, 3));
-  return { top: slab.finish(d), inserts, leg };
+  wedge.cap([lower.band], z, false);
+  wedge.wall(lower.band, upper.band, z, d.height);
+  wedge.cap([upper.band], d.height);
+  return { leg: finishJoint(leg, d), wedge: finishJoint(wedge, d) };
+}
+
+function finishJoint(solid: Solid, d: Design) {
+  const g = solid.finish(d);
+  const { position, normal, uv } = g.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i),
+      y = position.getY(i),
+      z = position.getZ(i);
+    if (Math.abs(normal.getZ(i)) > 0.99) {
+      uv.setXY(i, 0.21 + x * 0.24, 0.32 + y * 0.25);
+    } else {
+      // Smooth the cylindrical surface, leaving the mating faces flat.
+      if (normal.getX(i) * x + normal.getY(i) * y > p.legRadius * 0.9)
+        normal.setXYZ(i, x / p.legRadius, y / p.legRadius, 0);
+      uv.setXY(i, 0.04 + (0.92 * z) / d.height, 0.45 + x * 0.18 + y * 0.15);
+    }
+  }
+  return g;
 }
