@@ -10,8 +10,8 @@ npm run dev -- --open /puzzle-stool/
 ```
 
 1. Open **View in 3D** and tap either E in Lee’s stool. Rotate the model to look into the matching pocket.
-2. Type a new name. Choose a seat wood and use **Mix colors** to choose each letter independently. The picture switches to a live model when you make a change. The gallery always shows examples.
-3. Under **Size & finish**, adjust the width, depth and total height in quarter-inch increments. Choose **Leg wood** and **Wedge wood** separately. Try walnut wedges across the ends of maple legs, then switch to **Top view** for a closer look. Switch between stained and painted letters.
+2. Under **Personalize**, type a new name and use **Mix colors** to choose each letter independently. Open **Seat wood** to compare hardwoods. The picture switches to a live model when you make a change. The gallery always shows examples.
+3. Open **Size** to adjust the width, depth and total height in quarter-inch increments. **Legs & wedges** lets you choose the two woods separately. Try walnut wedges across the ends of maple legs, then switch to **Top view** for a closer look. Open **Finish** to select a wood finish and switch between stained and painted letters. The other rows fold up and show your current choices.
 4. **Kit options** shows the wooden parts separated. Try **Assemble**, then choose whether to include a mallet and brushes. **What’s included** lists the supplies for this exact design.
 5. Use the heart to save a copy or **Share design** for a price-free image. The web version also offers a link. Add the design to the bag and **Review your kit** to print or save a sheet for each design.
 

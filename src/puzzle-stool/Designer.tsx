@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type ReactNode, type KeyboardEvent } from "react";
 import { ArrowRight, Check, Heart, Minus, Plus, RotateCcw, Share, ChevronDown } from "lucide-react";
 import {
   colors,
@@ -16,6 +16,7 @@ import {
   price,
   priceLines,
   rename,
+  size,
   supplies,
   toolIds,
   validName,
@@ -27,11 +28,68 @@ import {
 } from "./product";
 import { Spark } from "./Identity";
 
-export const tabs = ["Personalize", "Size & finish", "Kit options"] as const;
+export const tabs = ["Personalize", "Kit options"] as const;
 export type Tab = (typeof tabs)[number];
 
 export function WoodSample({ wood }: { wood: Wood }) {
   return <span aria-hidden="true" className={"grain " + wood} />;
+}
+
+function JointSample({ legs, wedge }: Pick<Design, "legs" | "wedge">) {
+  return (
+    <span className={"grain joint " + legs} aria-hidden="true">
+      <span
+        className={"grain " + wedge}
+        style={{ width: (100 * parts.wedgeWidth) / (2 * parts.legRadius) + "%" }}
+      />
+    </span>
+  );
+}
+
+type SectionName = "Seat wood" | "Legs & wedges" | "Size" | "Finish";
+
+function DesignSection({
+  label,
+  summary,
+  children,
+  current,
+  toggle,
+}: {
+  label: SectionName;
+  summary: ReactNode;
+  children: ReactNode;
+  current: SectionName | null;
+  toggle: (section: SectionName | null) => void;
+}) {
+  const id = useId();
+  const section = useRef<HTMLDivElement>(null);
+  const open = current === label;
+  return (
+    <div ref={section} className="design-section">
+      <button
+        type="button"
+        className="section-toggle"
+        aria-expanded={open}
+        aria-controls={id}
+        aria-label={label}
+        aria-describedby={id + "-selection"}
+        onClick={() => {
+          toggle(open ? null : label);
+          // Keep the new controls in reach when a taller section above closes.
+          if (!open) requestAnimationFrame(() => section.current?.scrollIntoView({ block: "nearest" }));
+        }}
+      >
+        {label}
+        <span className="selection" id={id + "-selection"}>
+          {summary}
+        </span>
+        {open ? <Minus aria-hidden="true" /> : <Plus aria-hidden="true" />}
+      </button>
+      <div id={id} className="section-body" hidden={!open}>
+        {children}
+      </div>
+    </div>
+  );
 }
 
 function WoodChoices({
@@ -41,14 +99,14 @@ function WoodChoices({
   guide,
 }: {
   value: Wood;
-  label: string;
+  label?: string;
   choose: (wood: Wood) => void;
-  guide?: () => void;
+  guide: () => void;
 }) {
   return (
-    <fieldset className="woods">
-      <legend>{label}</legend>
-      {guide && (
+    <fieldset className="woods" aria-label={label ? undefined : "Seat wood"}>
+      {label && <legend>{label}</legend>}
+      {label && (
         <button type="button" className="link aside" onClick={guide}>
           Wood guide
         </button>
@@ -61,6 +119,11 @@ function WoodChoices({
           </button>
         ))}
       </div>
+      {!label && (
+        <button type="button" className="link" onClick={guide}>
+          Wood guide
+        </button>
+      )}
     </fieldset>
   );
 }
@@ -94,6 +157,8 @@ export function Designer({
   cancelEdit,
   submit,
 }: Props) {
+  const [section, setSection] = useState<SectionName | null>(null);
+  const sections = { current: section, toggle: setSection };
   const [mix, setMix] = useState(false);
   const [index, setIndex] = useState(0);
   const [widened, setWidened] = useState(false);
@@ -114,8 +179,8 @@ export function Designer({
       e.key === "Home"
         ? 0
         : e.key === "End"
-          ? 2
-          : (tabs.indexOf(tab) + (e.key === "ArrowRight" ? 1 : -1) + 3) % 3;
+          ? tabs.length - 1
+          : (tabs.indexOf(tab) + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
     setTab(tabs[next]);
     document.getElementById("tab-" + next)?.focus();
   };
@@ -124,6 +189,7 @@ export function Designer({
     setMix(false);
     setIndex(0);
     setWidened(false);
+    setSection(null);
     reset();
   };
   return (
@@ -212,12 +278,6 @@ export function Designer({
                 )}
               </div>
             </div>
-            <WoodChoices
-              label="Seat wood"
-              value={d.top}
-              choose={(top) => update({ ...d, top })}
-              guide={guide}
-            />
             <fieldset className="letters">
               <legend>
                 Letter color <span>{!mix && hasColorMix ? "Mixed" : colors[chosen].label}</span>
@@ -226,6 +286,7 @@ export function Designer({
                 <button
                   type="button"
                   className="link aside"
+                  aria-expanded={mix}
                   onClick={() => {
                     if (!mix) {
                       setIndex(0);
@@ -270,138 +331,166 @@ export function Designer({
                 ))}
               </div>
             </fieldset>
-          </>
-        )}
-        {tab === "Size & finish" && (
-          <>
-            <fieldset className="sizing">
-              <legend>
-                Dimensions <span>inches</span>
-              </legend>
-              <div className="size-grid">
-                {dimIds.map((key) => {
-                  const min = key === "length" ? minimum : dims[key].min;
-                  const { label, max } = dims[key];
-                  return (
-                    <div key={key}>
-                      <span>{label}</span>
-                      <div className="stepper">
-                        <button
-                          type="button"
-                          aria-label={"Decrease " + label.toLowerCase()}
-                          disabled={d[key] <= min}
-                          onClick={() => update({ ...d, [key]: d[key] - 0.25 })}
-                        >
-                          <Minus />
-                        </button>
-                        <label>
-                          <span>{inches(d[key])}</span>
-                          <select
-                            aria-label={label}
-                            value={d[key]}
-                            onChange={(e) => update({ ...d, [key]: +e.target.value })}
-                          >
-                            {Array.from({ length: (max - min) * 4 + 1 }, (_, i) => (
-                              <option key={i} value={min + i * 0.25}>
-                                {inches(min + i * 0.25)}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        <button
-                          type="button"
-                          aria-label={"Increase " + label.toLowerCase()}
-                          disabled={d[key] >= max}
-                          onClick={() => update({ ...d, [key]: d[key] + 0.25 })}
-                        >
-                          <Plus />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              {minimum > dims.length.min && (
-                <small>
-                  {d.name.length} letters need at least {inches(minimum)} of width.
-                </small>
-              )}
-            </fieldset>
-            <WoodChoices
-              label="Leg wood"
-              value={d.legs}
-              choose={(legs) => update({ ...d, legs })}
-              guide={guide}
-            />
-            <div className="wedges" role="group" aria-label="Wedge wood">
-              <div>
-                Wedge wood<small>{woods[d.wedge].label}</small>
-              </div>
-              <div className="wedge-choices">
-                {woodIds.map((wood) => (
-                  <button
-                    key={wood}
-                    type="button"
-                    title={woods[wood].label + " wedges"}
-                    aria-label={woods[wood].label + " wedges"}
-                    aria-pressed={wood === d.wedge}
-                    onClick={() => update({ ...d, wedge: wood })}
-                  >
-                    <span className={"grain " + d.legs} aria-hidden="true">
-                      <span
-                        className={"grain " + wood}
-                        style={{ width: (100 * parts.wedgeWidth) / (2 * parts.legRadius) + "%" }}
-                      />
-                    </span>
-                    {woods[wood].label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="finish-row">
-              <label>
-                Wood finish
-                <span className="select-wrap">
-                  <select
-                    value={d.finish}
-                    onChange={(e) => update({ ...d, finish: e.target.value as Design["finish"] })}
-                  >
-                    {Object.entries(finishes).map(([id, f]) => (
-                      <option key={id} value={id}>
-                        {f.label}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown />
-                </span>
-              </label>
-              <fieldset>
-                <legend>Letters</legend>
-                {isNatural(d) ? (
-                  <span className="natural">Natural maple</span>
-                ) : (
-                  <div className="segmented">
-                    {(["stain", "paint"] as const).map((medium) => (
+            <div className="design-sections">
+              <DesignSection
+                {...sections}
+                label="Seat wood"
+                summary={
+                  <>
+                    <WoodSample wood={d.top} />
+                    {woods[d.top].label}
+                  </>
+                }
+              >
+                <WoodChoices value={d.top} choose={(top) => update({ ...d, top })} guide={guide} />
+              </DesignSection>
+              <DesignSection
+                {...sections}
+                label="Legs & wedges"
+                summary={
+                  <>
+                    <JointSample legs={d.legs} wedge={d.wedge} />
+                    {woods[d.legs].label} · {woods[d.wedge].label}
+                  </>
+                }
+              >
+                <WoodChoices
+                  label="Leg wood"
+                  value={d.legs}
+                  choose={(legs) => update({ ...d, legs })}
+                  guide={guide}
+                />
+                <div className="wedges" role="group" aria-label="Wedge wood">
+                  <div>
+                    Wedge wood<small>{woods[d.wedge].label}</small>
+                  </div>
+                  <div className="wedge-choices">
+                    {woodIds.map((wood) => (
                       <button
+                        key={wood}
                         type="button"
-                        key={medium}
-                        aria-pressed={d.medium === medium}
-                        onClick={() => update({ ...d, medium })}
+                        title={woods[wood].label + " wedges"}
+                        aria-label={woods[wood].label + " wedges"}
+                        aria-pressed={wood === d.wedge}
+                        onClick={() => update({ ...d, wedge: wood })}
                       >
-                        {medium === "stain" ? "Stain" : "Paint"}
+                        <JointSample legs={d.legs} wedge={wood} />
+                        {woods[wood].label}
                       </button>
                     ))}
                   </div>
-                )}
-              </fieldset>
+                </div>
+              </DesignSection>
+              <DesignSection {...sections} label="Size" summary={size(d)}>
+                <fieldset className="sizing">
+                  <legend>
+                    Dimensions <span>inches</span>
+                  </legend>
+                  <div className="size-grid">
+                    {dimIds.map((key) => {
+                      const min = key === "length" ? minimum : dims[key].min;
+                      const { label, max } = dims[key];
+                      return (
+                        <div key={key}>
+                          <span>{label}</span>
+                          <div className="stepper">
+                            <button
+                              type="button"
+                              aria-label={"Decrease " + label.toLowerCase()}
+                              disabled={d[key] <= min}
+                              onClick={() => update({ ...d, [key]: d[key] - 0.25 })}
+                            >
+                              <Minus />
+                            </button>
+                            <label>
+                              <span>{inches(d[key])}</span>
+                              <select
+                                aria-label={label}
+                                value={d[key]}
+                                onChange={(e) => update({ ...d, [key]: +e.target.value })}
+                              >
+                                {Array.from({ length: (max - min) * 4 + 1 }, (_, i) => (
+                                  <option key={i} value={min + i * 0.25}>
+                                    {inches(min + i * 0.25)}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <button
+                              type="button"
+                              aria-label={"Increase " + label.toLowerCase()}
+                              disabled={d[key] >= max}
+                              onClick={() => update({ ...d, [key]: d[key] + 0.25 })}
+                            >
+                              <Plus />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {minimum > dims.length.min && (
+                    <small>
+                      {d.name.length} letters need at least {inches(minimum)} of width.
+                    </small>
+                  )}
+                </fieldset>
+              </DesignSection>
+              <DesignSection
+                {...sections}
+                label="Finish"
+                summary={
+                  finishes[d.finish].label +
+                  " · " +
+                  (isNatural(d) ? "Natural maple" : d.medium === "stain" ? "Stain" : "Paint")
+                }
+              >
+                <div className="finish-row">
+                  <label>
+                    Wood finish
+                    <span className="select-wrap">
+                      <select
+                        value={d.finish}
+                        onChange={(e) => update({ ...d, finish: e.target.value as Design["finish"] })}
+                      >
+                        {Object.entries(finishes).map(([id, f]) => (
+                          <option key={id} value={id}>
+                            {f.label}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown />
+                    </span>
+                  </label>
+                  <fieldset>
+                    <legend>Letters</legend>
+                    {isNatural(d) ? (
+                      <span className="natural">Natural maple</span>
+                    ) : (
+                      <div className="segmented">
+                        {(["stain", "paint"] as const).map((medium) => (
+                          <button
+                            type="button"
+                            key={medium}
+                            aria-pressed={d.medium === medium}
+                            onClick={() => update({ ...d, medium })}
+                          >
+                            {medium === "stain" ? "Stain" : "Paint"}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </fieldset>
+                </div>
+                <small className="finish-note">
+                  {finishes[d.finish].note}{" "}
+                  {!isNatural(d) &&
+                    (d.medium === "stain"
+                      ? "Stain lets the letter grain show."
+                      : "Paint gives the letters solid color.")}
+                </small>
+              </DesignSection>
             </div>
-            <small className="finish-note">
-              {finishes[d.finish].note}{" "}
-              {!isNatural(d) &&
-                (d.medium === "stain"
-                  ? "Stain lets the letter grain show."
-                  : "Paint gives the letters solid color.")}
-            </small>
           </>
         )}
         {tab === "Kit options" && (

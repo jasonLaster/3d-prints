@@ -172,13 +172,27 @@ h1 { font-size: clamp(39px, 3.7vw, 61px); line-height: 1.04; }
 .grain.walnut { background-image: url("./images/walnut.webp"); background-position: center; background-size: cover; }
 .wood-grid .grain { border-radius: 6px; height: clamp(43px, 3.5vw, 60px); }
 .wood-grid button .grain::before { border-radius: 9px; }
-.options:has(.wedges) { gap: clamp(18px, 1.45vw, 24px); }
+/* Keep the name and palette in view. Only one group of details opens at a time. */
+.options:has(.design-sections) { gap: clamp(19px, 1.3vw, 26px); padding-top: clamp(18px, 1.3vw, 26px); }
+.design-sections { border-bottom: 1px solid var(--rule); }
+.design-section { border-top: 1px solid var(--rule); scroll-margin-bottom: 16px; }
+.section-toggle { display: flex; align-items: center; width: 100%; min-height: clamp(47px, 3.3vw, 56px); gap: 14px; text-align: left; font-weight: 620; font-size: clamp(14px, 1.055vw, 17px); }
+.section-toggle > svg { width: 18px; height: 18px; stroke-width: 1.7; }
+.section-toggle:hover > svg { color: var(--accent); }
+.selection { margin-left: auto; display: flex; align-items: center; gap: 9px; text-align: right; font-size: clamp(13px, .98vw, 15px); font-weight: 460; color: var(--muted); }
+.selection > .grain { width: 30px; height: 21px; border-radius: 4px; }
+.selection > .joint { width: 25px; height: 25px; border-radius: 50%; }
+.section-body:not([hidden]) { display: grid; gap: 20px; padding: 3px 0 21px; }
+.woods[aria-label] .wood-grid { margin-top: 1px; }
+.woods[aria-label] .link { margin-top: 13px; }
+.designer:has(.design-sections) .order-actions { margin-top: clamp(20px, 1.4vw, 30px); }
 .wedges { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .wedges small { margin-top: 2px; font-weight: 430; }
 .wedge-choices { display: flex; justify-content: space-between; width: 74%; gap: 6px; }
 .wedge-choices button { display: grid; justify-items: center; gap: 8px; font-weight: 460; font-size: clamp(12px, .9vw, 14px); }
-.wedge-choices button > span { width: clamp(32px, 2.8vw, 46px); aspect-ratio: 1; background-size: 212% 212%; border-radius: 50%; overflow: hidden; outline-offset: 3px; }
-.wedge-choices span span { height: 100%; margin: auto; background-size: 1400% 212%; box-shadow: 0 0 0 1px #50281240; }
+.joint { aspect-ratio: 1; background-size: 212% 212%; border-radius: 50%; overflow: hidden; }
+.wedge-choices .joint { width: clamp(32px, 2.8vw, 46px); outline-offset: 3px; }
+.joint > span { height: 100%; margin: auto; background-size: 1400% 212%; box-shadow: 0 0 0 1px #50281240; }
 .wedge-choices button:hover > span { outline: 1px solid var(--muted); }
 .wedge-choices button[aria-pressed=true] { font-weight: 630; }
 .wedge-choices button[aria-pressed=true] > span { outline: 1.5px solid var(--ink); }
@@ -383,7 +397,9 @@ footer span { color: var(--muted); }
   .gallery { display: contents; }
   .main-media { aspect-ratio: 1.19; background: var(--paper); }
   .modeling .main-media { position: sticky; top: 0; z-index: 4; padding-block: 8px; margin-block: -8px; box-shadow: 0 0 0 8px var(--paper); max-height: 43svh; }
-  .modeling .options :where(button, input, select) { scroll-margin-top: 45svh; }
+  .modeling :where(.design-section, .tabs button, .options button, .options input, .options select) { scroll-margin-top: 45svh; }
+  .section-toggle { min-height: 48px; font-size: 15px; gap: 10px; }
+  .selection { gap: 7px; }
   .thumbbar { gap: 11px; margin: 14px 2px 0; }
   .thumb { aspect-ratio: 1.24; border-radius: 5px; }
   .thumb::after { inset: -3px; border-radius: 8px; }
@@ -464,6 +480,9 @@ footer span { color: var(--muted); }
   .swatches { gap: 6px; }
   .tabs button, .options label, .options legend, .wedges { font-size: 13px; }
   .wood-grid { gap: 9px; }
+  .section-toggle { font-size: 13px; gap: 8px; }
+  .selection { font-size: 12px; gap: 5px; }
+  .selection > .joint { width: 21px; height: 21px; }
   .link { font-size: 12px; }
   .wood-grid button, .wedge-choices button { font-size: 11px; }
   .wood-grid, .wedge-choices { grid-template-columns: 1.2fr .95fr 1.15fr 1fr 1fr; }
@@ -480,6 +499,7 @@ footer span { color: var(--muted); }
 }
 @media (max-height: 635px) {
   .modeling .main-media { position: static; max-height: none; }
+  .modeling :where(.design-section, .tabs button, .options button, .options input, .options select) { scroll-margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
@@ -519,6 +539,7 @@ footer span { color: var(--muted); }
   .designer { padding-top: 3px; }
   .title-row { margin-block: 10px 12px; }
   .options { gap: 20px; padding-top: 22px; }
+  .section-toggle { min-height: 46px; }
   .order-actions { margin-top: 26px; }
   .tabs { margin-top: 13px; }
   .text-input input { min-height: 46px; }

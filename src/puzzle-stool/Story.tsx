@@ -45,7 +45,7 @@ const questions = [
   ],
   [
     "Can I mix wood species and colors?",
-    "Yes. Choose the seat wood under Personalize and the leg and wedge woods under Size & finish. Each circle on the seat shows the end of a leg with a wedge across it. Use Mix colors to give each maple letter a different color or leave some natural.",
+    "Yes. Under Personalize, open Seat wood or Legs & wedges to choose each hardwood separately. Each circle on the seat shows the end of a leg with a wedge across it. Use Mix colors to give each maple letter a different color or leave some natural.",
   ],
   [
     "How will the letters fit?",

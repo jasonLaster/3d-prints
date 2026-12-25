@@ -257,15 +257,18 @@ test("an edited design round trips through saved designs, sharing, kit contents 
   await button(page, "Letter 3, E").click();
   await button(page, "Sage").click();
   await button(page, "Done").click();
+  await button(page, "Seat wood").click();
   await button(page, "White oak").click();
-  await tab(page, "Size & finish").click();
+  await button(page, "Size").click();
   await button(page, "Increase height").click();
   await page.getByLabel("Depth", { exact: true }).selectOption("10");
   await page.getByLabel("Width", { exact: true }).selectOption("15");
+  await button(page, "Legs & wedges").click();
   await button(page, "Maple").click();
   await button(page, "Cherry wedges").click();
   await expect(button(page, "Cherry wedges")).toHaveAttribute("aria-pressed", "true");
   await expect(button(page, "Maple")).toHaveAttribute("aria-pressed", "true");
+  await button(page, "Finish").click();
   await page.getByLabel("Wood finish").selectOption("honey");
   await button(page, "Paint").click();
   await tab(page, "Kit options").click();
@@ -359,7 +362,7 @@ test("typing replaces the example and the kit separates into the selected parts"
   await expect(button(page, "Lift letters")).toBeVisible();
   await expect(page.locator(".model-size")).toContainText("13″");
   await button(page, "Natural").click();
-  await tab(page, "Size & finish").click();
+  await button(page, "Finish").click();
   await expect(page.getByText("Natural maple", { exact: true })).toBeVisible();
   await expect(page.locator("#kit")).not.toContainText("Deep blue stain");
 });
@@ -375,9 +378,9 @@ test("invalid names cannot be ordered, and letters fit a long name automatically
   await nameInput(page).fill("Charlotte");
   await expect(nameInput(page)).toHaveValue("CHARLOTTE");
   await expect(page.locator(".model-size")).toHaveText("20″ × 9″ × 7¾″");
-  await tab(page, "Size & finish").click();
+  await button(page, "Size").click();
   await expect(button(page, "Decrease width")).toBeDisabled();
-  await tab(page, "Size & finish").press("ArrowRight");
+  await tab(page, "Personalize").press("ArrowRight");
   await expect(tab(page, "Kit options")).toHaveAttribute("aria-selected", "true");
   await button(page, "Reset design").click();
   await expect(nameInput(page)).toHaveValue("LEE");
@@ -389,8 +392,9 @@ test("walnut is independent on all three parts and exports with the lighter leg 
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openShop(page);
+  await button(page, "Seat wood").click();
   await button(page, "Walnut").click();
-  await tab(page, "Size & finish").click();
+  await button(page, "Legs & wedges").click();
   await button(page, "Walnut").click();
   await button(page, "Walnut wedges").click();
   await expect(page.locator("#kit")).toContainText("4 walnut legs, 4 walnut wedges");
@@ -431,6 +435,7 @@ test("a phone keeps the preview visible and the kit sheet usable with reduced mo
   await page.getByRole("link", { name: "How it works" }).focus();
   await page.keyboard.press("Escape");
   await expect(button(page, "Menu")).toBeFocused();
+  await button(page, "Seat wood").click();
   await button(page, "Wood guide").click();
   await expect(page.getByRole("heading", { name: "Wood guide" })).toBeFocused();
   await page.keyboard.press("Escape");
@@ -452,6 +457,49 @@ test("a phone keeps the preview visible and the kit sheet usable with reduced mo
   }
   await page.keyboard.press("Escape");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+});
+
+test("Personalize keeps live summaries and just one section open", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openShop(page);
+  await expect(page.getByRole("tab")).toHaveCount(2);
+  await expect(page.locator(".section-toggle[aria-expanded=true]")).toHaveCount(0);
+  await nameInput(page).fill("Charlotte");
+  const seat = button(page, "Seat wood"),
+    legs = button(page, "Legs & wedges"),
+    size = button(page, "Size"),
+    finish = button(page, "Finish");
+  await expect(size).toContainText("20″");
+  await seat.press("Enter");
+  await expect(seat).toHaveAttribute("aria-expanded", "true");
+  await button(page, "Walnut").click();
+  await legs.click();
+  await expect(seat).toHaveAttribute("aria-expanded", "false");
+  await expect(seat).toContainText("Walnut");
+  await button(page, "White oak").click();
+  await button(page, "Walnut wedges").click();
+  await expect(legs).toContainText("White oak · Walnut");
+  await size.click();
+  await expect(legs).toHaveAttribute("aria-expanded", "false");
+  await button(page, "Increase height").click();
+  await expect(size).toContainText("20″ × 9″ × 8″");
+  await finish.click();
+  await page.getByLabel("Wood finish").selectOption("clear");
+  await button(page, "Paint").click();
+  await finish.press("Space");
+  await expect(finish).toHaveAttribute("aria-expanded", "false");
+  await expect(finish).toContainText("Clear satin · Paint");
+  await expect(page.locator(".section-toggle[aria-expanded=true]")).toHaveCount(0);
+  await tab(page, "Personalize").press("End");
+  await expect(tab(page, "Kit options")).toBeFocused();
+  await tab(page, "Kit options").press("ArrowRight");
+  await expect(tab(page, "Personalize")).toBeFocused();
+  await expect(legs).toContainText("White oak · Walnut");
+  await size.click();
+  await button(page, "Reset design").click();
+  await expect(size).toHaveAttribute("aria-expanded", "false");
+  await expect(size).toContainText("13″ × 9″ × 7¾″");
 });
 
 test("the longest kit with every color fits on one printed page", async ({ page }) => {
@@ -494,10 +542,11 @@ test("without WebGL the same name and wood still have a top view and working bag
   });
   await openShop(page);
   await nameInput(page).fill("Rory");
+  await button(page, "Seat wood").click();
   await button(page, "Cherry").click();
   const proof = page.getByRole("img", { name: "RORY stool, top view" });
   await expect(proof).toBeVisible();
-  await tab(page, "Size & finish").click();
+  await button(page, "Legs & wedges").click();
   await button(page, "White oak wedges").click();
   await expect(proof.locator('rect[fill$="oak)"]')).toHaveCount(4);
   await expect(proof.locator('circle[fill$="cherry)"]')).toHaveCount(4);
