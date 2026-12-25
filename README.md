@@ -1,6 +1,6 @@
 # 3D Prints
 
-Parametric React/Three.js viewers for printable 3D models.
+Parametric 3D print workspace with Sculta WebAssembly previews and mesh checks, React controls and interactive Three.js cameras.
 
 ## Models
 
@@ -119,7 +119,23 @@ maps the original product requests to the model audit scripts, app behavior, and
 Playwright coverage. The sampled code/docs/tests cross-audit lives in
 `docs/line-coverage-audit.md`.
 
+### Sculta print review
+
+The library renders default views with Sculta in a browser worker. Moving the
+camera switches that thumbnail to Three.js. The main editor keeps its interactive
+camera and materials. After an edit settles, **Review STL** checks the current
+primary export locally, including individual parts for the router jigs and
+bandsaw sled. Switch between shaded and section views to inspect the mesh.
+Alternate downloads such as lids and two-up plates are outside this live check.
+Warnings stay visible and downloads preserve the original geometry.
+
+The browser worker and command line share the same mesh import and strict check.
+The bundled engine is `sculta-3d` (GPL-3.0-or-later). No remote renderer is needed.
+
 ### Headless STL review with Sculta
+
+`npm run audit` runs model-specific checks followed by Sculta on the saved STLs.
+Those files can differ from the live export when a model adds generated parts.
 
 Run `npm run audit:sculta` to inspect every STL under the active catalog model directories.
 Pass model IDs to narrow the run, e.g. `npm run audit:sculta -- keyhole-leveling-tabs`.
@@ -131,5 +147,4 @@ Sculta checks the saved meshes in millimeters. The script compares triangle coun
 bounding boxes (0.001 mm tolerance) with Three.js. Strict geometry findings appear
 first and trigger a diagnostic render of the original mesh without repairs.
 Use `npm run audit:sculta -- --gate` to exit nonzero on those findings too.
-Processing errors and parity failures always exit nonzero. Keep running `npm run audit`
-for parametric fit and fabrication checks. The STL review cannot see unsaved edits.
+Processing errors and parity failures always exit nonzero. The command line checks saved files only.

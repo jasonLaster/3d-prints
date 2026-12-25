@@ -1,3 +1,4 @@
+import { PrintReview } from "./components/PrintReview";
 import { KeyholeTabsControls } from "./components/KeyholeTabsControls";
 import {
   Box,
@@ -1343,6 +1344,9 @@ const HolderViewer = forwardRef<
   ref,
 ) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const reviewOpen = useRef(false);
+  const onReviewChange = useCallback((open: boolean) => { reviewOpen.current = open; }, []);
+  const [meshReady, setMeshReady] = useState(false);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
@@ -2245,16 +2249,21 @@ const HolderViewer = forwardRef<
     meshes.forEach((mesh) => mesh.geometry.dispose());
   }, [model]);
 
-  const exportRouterMortiseJigStls = useCallback(() => {
-    if (model.viewer !== "router-mortise-jig-v1") return;
-    const baseName = getExportFileName(model, latestParamsRef.current).replace(
-      /\.stl$/,
-      "",
-    );
-    const files = createRouterMortiseJigPartGeometries(
-      latestParamsRef.current,
-      model,
-    ).map((part) => {
+  const printFiles = useCallback(() => {
+    const current = latestParamsRef.current;
+    const name = getExportFileName(model, current);
+    const parts = model.viewer === "router-mortise-jig-v1"
+      ? createRouterMortiseJigPartGeometries(current, model)
+      : model.viewer === "router-tenon-jig-v1"
+        ? createRouterTenonJigPartGeometries(current, model)
+        : model.viewer === "bandsaw-sled-v1"
+          ? createBandsawSledPartGeometries(current, model)
+          : null;
+    if (!parts) {
+      const blob = createStlBlob();
+      return blob ? [{ blob, fileName: name }] : [];
+    }
+    return parts.map((part) => {
       const mesh = new THREE.Mesh(createCleanExportGeometry(part.geometry));
       mesh.name = `${model.id}-${part.key}`;
       mesh.updateMatrixWorld(true);
@@ -2263,84 +2272,23 @@ const HolderViewer = forwardRef<
       mesh.geometry.dispose();
       return {
         blob: new Blob([result], { type: "model/stl" }),
-        fileName: `${baseName}-${part.key}.stl`,
+        fileName: name.replace(/\.stl$/, `-${part.key}.stl`),
       };
     });
-    const downloadNext = (index: number) => {
-      const file = files[index];
-      if (!file) return;
-      downloadBlob(file.blob, file.fileName);
-      if (index + 1 < files.length) {
-        window.setTimeout(() => downloadNext(index + 1), 100);
-      }
-    };
-    downloadNext(0);
-  }, [model]);
-
-  const exportRouterTenonJigStls = useCallback(() => {
-    if (model.viewer !== "router-tenon-jig-v1") return;
-    const baseName = getExportFileName(model, latestParamsRef.current).replace(
-      /\.stl$/,
-      "",
-    );
-    const files = createRouterTenonJigPartGeometries(
-      latestParamsRef.current,
-      model,
-    ).map((part) => {
-      const mesh = new THREE.Mesh(createCleanExportGeometry(part.geometry));
-      mesh.name = `${model.id}-${part.key}`;
-      mesh.updateMatrixWorld(true);
-      const result = new STLExporter().parse(mesh, { binary: true });
-      part.geometry.dispose();
-      mesh.geometry.dispose();
-      return {
-        blob: new Blob([result], { type: "model/stl" }),
-        fileName: `${baseName}-${part.key}.stl`,
-      };
-    });
-    const downloadNext = (index: number) => {
-      const file = files[index];
-      if (!file) return;
-      downloadBlob(file.blob, file.fileName);
-      if (index + 1 < files.length) {
-        window.setTimeout(() => downloadNext(index + 1), 100);
-      }
-    };
-    downloadNext(0);
-  }, [model]);
-
-  const exportBandsawSledStls = useCallback(() => {
-    if (model.viewer !== "bandsaw-sled-v1") return;
-    const baseName = getExportFileName(model, latestParamsRef.current).replace(/\.stl$/, "");
-    const files = createBandsawSledPartGeometries(latestParamsRef.current, model).map((part) => {
-      const mesh = new THREE.Mesh(createCleanExportGeometry(part.geometry));
-      mesh.name = `${model.id}-${part.key}`;
-      mesh.updateMatrixWorld(true);
-      const result = new STLExporter().parse(mesh, { binary: true });
-      part.geometry.dispose();
-      mesh.geometry.dispose();
-      return { blob: new Blob([result], { type: "model/stl" }), fileName: `${baseName}-${part.key}.stl` };
-    });
-    const downloadNext = (index: number) => {
-      const file = files[index];
-      if (!file) return;
-      downloadBlob(file.blob, file.fileName);
-      if (index + 1 < files.length) window.setTimeout(() => downloadNext(index + 1), 100);
-    };
-    downloadNext(0);
-  }, [model]);
+  }, [model, createStlBlob]);
 
   const exportStl = useCallback(() => {
-    if (model.viewer === "router-mortise-jig-v1") {
-      exportRouterMortiseJigStls();
-      return;
-    }
-    if (model.viewer === "router-tenon-jig-v1") {
-      exportRouterTenonJigStls();
-      return;
-    }
-    if (model.viewer === "bandsaw-sled-v1") {
-      exportBandsawSledStls();
+    if (model.viewer === "router-mortise-jig-v1" ||
+        model.viewer === "router-tenon-jig-v1" ||
+        model.viewer === "bandsaw-sled-v1") {
+      const files = printFiles();
+      const downloadNext = (index: number) => {
+        const file = files[index];
+        if (!file) return;
+        downloadBlob(file.blob, file.fileName);
+        if (index + 1 < files.length) window.setTimeout(() => downloadNext(index + 1), 100);
+      };
+      downloadNext(0);
       return;
     }
     const blob = createStlBlob();
@@ -2370,9 +2318,7 @@ const HolderViewer = forwardRef<
   }, [
     createDiningTableHardwareStlBlob,
     createStlBlob,
-    exportBandsawSledStls,
-    exportRouterMortiseJigStls,
-    exportRouterTenonJigStls,
+    printFiles,
     model,
   ]);
 
@@ -3028,6 +2974,7 @@ const HolderViewer = forwardRef<
         resetCamera();
 
         mainGeometry.dispose();
+        setMeshReady(true);
       })
       .catch((error) => {
         console.error(`Unable to load STL for ${model.name}`, error);
@@ -3049,6 +2996,7 @@ const HolderViewer = forwardRef<
 
     const animate = () => {
       animationRef.current = requestAnimationFrame(animate);
+      if (reviewOpen.current) return;
       controls.update();
       renderer.render(scene, camera);
     };
@@ -3099,6 +3047,9 @@ const HolderViewer = forwardRef<
       ref={containerRef}
     >
       <div className="viewer-backdrop" aria-hidden="true" />
+      {meshReady && assemblyMode !== "cut-list" && assemblyMode !== "templates" && (
+        <PrintReview files={printFiles} params={params} onOpenChange={onReviewChange} />
+      )}
       {model.viewer === "hover-dining-table-v1" &&
       assemblyMode === "cut-list" ? (
         <HoverDiningTableCutList model={model} params={params} unit={unit} />

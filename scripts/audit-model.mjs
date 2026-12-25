@@ -60,3 +60,6 @@ if (missing.length > 0) {
 for (const entry of entries) {
   runAudit(entry);
 }
+
+// Run mesh review after model audits so generated STLs are up to date.
+await import("./audit-sculta.mjs");

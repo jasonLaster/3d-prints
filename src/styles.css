@@ -4140,3 +4140,69 @@ html.dark .segmented-control button.active {
 .keyhole-section { width: 100%; height: auto; margin: 12px 0 0; font-size: 11px; color: var(--foreground); }
 .keyhole-section text { fill: currentColor; }
 .keyhole-downloads { display: flex; flex-direction: column; gap: 12px; font-size: 12px; }
+
+.review-trigger, .print-review button, .print-review select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  padding: 9px 12px;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.review-trigger {
+  position: absolute;
+  bottom: 18px;
+  right: 18px;
+  z-index: 4;
+}
+
+.review-trigger[data-warning="true"] svg { color: var(--warning); }
+.print-review {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  overflow: auto;
+  font-size: 13px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.print-review header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.print-review select { max-width: 100%; }
+.review-modes { display: flex; gap: 4px; }
+.print-review button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.print-review img {
+  min-height: 190px;
+  width: 100%;
+  height: 0;
+  flex: 1 0 190px;
+  object-fit: contain;
+}
+.print-review p { margin: 4px 0; color: var(--muted-strong); }
+.print-review [role="alert"] { color: var(--danger); max-width: 64ch; }
+
+.review-trigger[hidden], .print-review ~ .viewer-nav { display: none; }

@@ -1,3 +1,4 @@
+import { inspectStl } from "../src/sculta.mjs";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -22,37 +23,20 @@ function audit(bytes, dest) {
   const geometry = loader.parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length));
   geometry.computeBoundingBox();
   const { min, max } = geometry.boundingBox;
-  const session = engine.createSession();
   try {
-    session.insertAsset("input.stl", bytes);
-    const evaluate = strict => session.eval('part = load("input.stl")', { strict, unit: "mm" });
-    const start = performance.now();
-    let observation, finding;
-    try {
-      observation = evaluate(true);
-    } catch (error) {
-      if (!error.message.includes("invariant violation")) throw error;
-      finding = error.message;
-      // Strict rollback leaves an empty session. Retry only for diagnostic views.
-      observation = evaluate(false);
-    }
-    if (!observation.ok && !finding) throw Error(observation.text || "Strict import failed");
-    const mesh = observation.parts.part;
-    const bounds = [...mesh.bbox_min, ...mesh.bbox_max];
-    const source = [...min.toArray(), ...max.toArray()];
-    if (mesh.tris !== geometry.attributes.position.count / 3 ||
-        source.some((n, i) => !(Math.abs(n - bounds[i]) <= 0.001))) {
-      throw Error("Triangle count or bounds differ from Three.js STLLoader");
-    }
-    const loaded = performance.now();
-    for (const mode of ["shaded", "section"]) {
-      const png = session.exportViewPngBytes({ part: "part", size: 768, view: "quad", mode });
-      fs.writeFileSync(dest + "." + mode + ".png", png);
-    }
-    return { finding, mesh, warnings: observation.warnings,
-      inspectMs: loaded - start, renderMs: performance.now() - loaded };
+    return inspectStl(engine, bytes, (session, mesh) => {
+      const bounds = [...mesh.bbox_min, ...mesh.bbox_max];
+      const source = [...min.toArray(), ...max.toArray()];
+      if (mesh.tris !== geometry.attributes.position.count / 3 ||
+          source.some((n, i) => !(Math.abs(n - bounds[i]) <= 0.001))) {
+        throw Error("Triangle count or bounds differ from Three.js STLLoader");
+      }
+      for (const mode of ["shaded", "section"]) {
+        const png = session.exportViewPngBytes({ part: "part", size: 768, view: "quad", mode });
+        fs.writeFileSync(dest + "." + mode + ".png", png);
+      }
+    });
   } finally {
-    session.free();
     geometry.dispose();
   }
 }

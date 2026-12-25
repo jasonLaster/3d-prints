@@ -1,3 +1,5 @@
+import { renderStl } from "../scultaClient";
+import { STLExporter } from "three/examples/jsm/exporters/STLExporter.js";
 import {
   useEffect,
   useRef,
@@ -102,7 +104,7 @@ function normalizeSourceGeometry(
 
 function createPreviewObject(
   definition: ModelDefinition,
-  sourceGeometry: THREE.BufferGeometry,
+  sourceGeometry: THREE.BufferGeometry | undefined,
   theme: ThemeMode,
 ) {
   const group = new THREE.Group();
@@ -131,6 +133,7 @@ function createPreviewObject(
   const brassMaterial = new THREE.MeshStandardMaterial({ color: "#b9892f", roughness: 0.36, metalness: 0.72, side: THREE.DoubleSide });
 
   if (definition.viewer === "weighted-paper-towel-holder-v1") {
+    if (!sourceGeometry) throw Error("Missing preview STL");
     const normalized = normalizeSourceGeometry(
       sourceGeometry,
       definition.geometry.mainAxis,
@@ -158,6 +161,7 @@ function createPreviewObject(
     definition.viewer === "japandi-tray-v1" ||
     definition.viewer === "simple-box-v1"
   ) {
+    if (!sourceGeometry) throw Error("Missing preview STL");
     const normalized = normalizeSourceGeometry(
       sourceGeometry,
       definition.geometry.mainAxis,
@@ -181,7 +185,6 @@ function createPreviewObject(
       });
     }
   } else if (definition.viewer === "door-lock-adapter-v1") {
-    sourceGeometry.dispose();
     group.add(
       new THREE.Mesh(
         createDoorLockAdapterGeometry(params, definition),
@@ -189,7 +192,6 @@ function createPreviewObject(
       ),
     );
   } else if (definition.viewer === "compact-wall-bracket-v1") {
-    sourceGeometry.dispose();
     group.add(
       new THREE.Mesh(
         createCompactWallBracketGeometry(params, definition),
@@ -197,7 +199,6 @@ function createPreviewObject(
       ),
     );
   } else if (definition.viewer === "concentric-tube-jig-v1") {
-    sourceGeometry.dispose();
     group.add(
       new THREE.Mesh(
         createConcentricTubeJigGeometry(params, definition),
@@ -205,7 +206,6 @@ function createPreviewObject(
       ),
     );
   } else if (definition.viewer === "drill-bit-holder-v1") {
-    sourceGeometry.dispose();
     group.add(
       new THREE.Mesh(
         createDrillBitHolderGeometry(params, definition),
@@ -213,7 +213,6 @@ function createPreviewObject(
       ),
     );
   } else if (definition.viewer === "metric-nut-knob-v1") {
-    sourceGeometry.dispose();
     group.add(
       new THREE.Mesh(
         createMetricNutKnobGeometry(params, definition),
@@ -221,7 +220,6 @@ function createPreviewObject(
       ),
     );
   } else if (definition.viewer === "pipe-clamp-bed-v1") {
-    sourceGeometry.dispose();
     group.add(
       new THREE.Mesh(
         createPipeClampBedGeometry(params, definition),
@@ -232,12 +230,10 @@ function createPreviewObject(
       group.add(new THREE.Mesh(part.geometry, metalMaterial));
     });
   } else if (definition.viewer === "keyhole-leveling-tabs-v1") {
-    sourceGeometry.dispose();
     group.add(
       new THREE.Mesh(createKeyholeTabsGeometry(params, definition), mainMaterial),
     );
   } else if (definition.viewer === "miter-runner-wedge-v1") {
-    sourceGeometry.dispose();
     group.add(
       new THREE.Mesh(
         createMiterRunnerWedgeGeometry(params, definition),
@@ -245,7 +241,6 @@ function createPreviewObject(
       ),
     );
   } else if (definition.viewer === "router-mortise-jig-v1") {
-    sourceGeometry.dispose();
     group.add(
       new THREE.Mesh(
         createRouterMortiseJigGuideGeometry(params, definition),
@@ -261,7 +256,6 @@ function createPreviewObject(
       );
     });
   } else if (definition.viewer === "router-tenon-jig-v1") {
-    sourceGeometry.dispose();
     group.add(
       new THREE.Mesh(
         createRouterTenonJigBaseGeometry(params, definition),
@@ -281,7 +275,6 @@ function createPreviewObject(
       );
     });
   } else if (definition.viewer === "bandsaw-sled-v1") {
-    sourceGeometry.dispose();
     group.add(new THREE.Mesh(createBandsawSledGeometry(params, definition), mainMaterial));
     createBandsawSledPreviewParts(params, definition).forEach((part) => {
       const material = part.material === "wood"
@@ -294,7 +287,6 @@ function createPreviewObject(
       group.add(new THREE.Mesh(part.geometry, material));
     });
   } else if (definition.viewer === "dining-table-v1") {
-    sourceGeometry.dispose();
     group.add(
       new THREE.Mesh(
         createDiningTableWoodGeometry(params, definition),
@@ -306,7 +298,6 @@ function createPreviewObject(
       group.add(new THREE.Mesh(geometry, metalMaterial));
     });
   } else {
-    sourceGeometry.dispose();
     group.add(
       new THREE.Mesh(
         createHoverDiningTableGeometry(params, definition),
@@ -367,23 +358,17 @@ export function MiniModelViewer({
 
     setLoadState("loading");
     const scene = new THREE.Scene();
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: "low-power",
-    });
-    renderer.setClearAlpha(0);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.domElement.setAttribute("aria-hidden", "true");
-    renderer.domElement.tabIndex = -1;
-    container.append(renderer.domElement);
+    const thumbnail = document.createElement("canvas");
+    thumbnail.width = thumbnail.height = 192;
+    thumbnail.setAttribute("aria-hidden", "true");
+    container.append(thumbnail);
+    let renderer: THREE.WebGLRenderer | undefined;
 
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 10000);
     camera.up.set(0, 0, 1);
     cameraRef.current = camera;
 
-    const controls = new OrbitControls(camera, renderer.domElement);
+    const controls = new OrbitControls(camera, container);
     controls.enableDamping = false;
     controls.enablePan = false;
     controls.minDistance = 0.1;
@@ -401,20 +386,43 @@ export function MiniModelViewer({
     rimLight.position.set(-3, 2, 2);
     scene.add(rimLight);
 
-    const render = () => renderer.render(scene, camera);
+    // Allocate WebGL only when a user moves the camera, or as a fallback.
+    const render = () => {
+      if (!initialViewRef.current) return;
+      if (!renderer) {
+        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+        renderer.setSize(container.clientWidth, container.clientHeight, false);
+        renderer.domElement.setAttribute("aria-hidden", "true");
+        thumbnail.replaceWith(renderer.domElement);
+        container.dataset.renderer = "interactive";
+      }
+      renderer.render(scene, camera);
+    };
     renderRef.current = render;
     controls.addEventListener("change", render);
 
     let disposed = false;
     const loader = new STLLoader();
     void loadModelDefinition(configUrl)
-      .then(async (definition) => ({
-        definition,
-        geometry: await loader.loadAsync(definition.stl.url),
-      }))
-      .then(({ definition, geometry }) => {
+      .then(async (definition) => {
+        if (disposed) return;
+        // Only the morph-based models need a source STL.
+        let geometry: THREE.BufferGeometry | undefined;
+        if (definition.viewer === "weighted-paper-towel-holder-v1" ||
+            definition.viewer === "japandi-tray-v1" || definition.viewer === "simple-box-v1") {
+          try {
+            geometry = await loader.loadAsync(definition.stl.url);
+          } catch (error) {
+            // Navigation can cancel in-flight requests before React unmounts.
+            if (!(error instanceof TypeError)) throw error;
+            await new Promise(resolve => window.setTimeout(resolve, 150));
+            if (disposed) return;
+            geometry = await loader.loadAsync(definition.stl.url);
+          }
+        }
         if (disposed) {
-          geometry.dispose();
+          geometry?.dispose();
           return;
         }
 
@@ -443,8 +451,19 @@ export function MiniModelViewer({
           position: camera.position.clone(),
           target: target.clone(),
         };
-        setLoadState("ready");
-        render();
+        try {
+          const stl = new STLExporter().parse(previewObject, { binary: true });
+          const { images } = await renderStl(new Blob([stl]), true);
+          const bitmap = await createImageBitmap(images[0]);
+          if (!disposed && !renderer) {
+            thumbnail.getContext("2d")!.drawImage(bitmap, 0, 0);
+            container.dataset.renderer = "sculta";
+          }
+          bitmap.close();
+        } catch {
+          if (!disposed) render();
+        }
+        if (!disposed) setLoadState("ready");
       })
       .catch((error) => {
         if (!disposed) {
@@ -458,10 +477,10 @@ export function MiniModelViewer({
       if (rect.width === 0 || rect.height === 0) {
         return;
       }
-      renderer.setSize(rect.width, rect.height, false);
+      renderer?.setSize(rect.width, rect.height, false);
       camera.aspect = rect.width / rect.height;
       camera.updateProjectionMatrix();
-      render();
+      if (renderer) render();
     };
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
@@ -482,9 +501,11 @@ export function MiniModelViewer({
           : [object.material];
         materials.forEach((material) => material.dispose());
       });
-      renderer.dispose();
-      renderer.forceContextLoss();
-      renderer.domElement.remove();
+      renderer?.dispose();
+      renderer?.forceContextLoss();
+      renderer?.domElement.remove();
+      thumbnail.remove();
+      delete container.dataset.renderer;
       cameraRef.current = null;
       controlsRef.current = null;
       renderRef.current = null;
