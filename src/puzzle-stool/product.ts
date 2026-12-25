@@ -88,7 +88,7 @@ export const original: Design = {
   letters: ["blue", "blue", "blue"],
   length: 13,
   depth: 9,
-  height: 7.75,
+  height: 7,
   mallet: true,
   brushes: true,
 };
@@ -146,7 +146,7 @@ export function rename(d: Design, name: string): Design {
 }
 
 export function priceLines(d: Design): [string, number][] {
-  const costs: [string, number][] = [["Personalized stool kit", 129]];
+  const costs: [string, number][] = [["Personalized stool kit", 175]];
   const top = woods[d.top],
     legs = woods[d.legs];
   if (top.top) costs.push([top.label + " top", top.top]);

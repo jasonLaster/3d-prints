@@ -56,8 +56,19 @@ function inspect(geometry: BufferGeometry) {
   return g.boundingBox!;
 }
 
+test("new designs start at seven inches with the same seat thickness", () => {
+  expect(size(original)).toBe("13″ × 9″ × 7″");
+  const model = stoolGeometry(original);
+  const seat = inspect(model.top);
+  expect(seat.min.z).toBe(5.5);
+  expect(seat.max.z).toBe(7);
+  expect(inspect(model.leg).getSize(new Vector3()).toArray()).toEqual([1.25, 1.25, 7]);
+  expect(inspect(model.wedge).max.z).toBe(7);
+});
+
 test("Lee’s dimensions, independent pieces, sockets and half-inch thumb wells match the jig", () => {
-  const d = original;
+  const d = { ...original, height: 7.75 };
+  expect(fromQuery(designQuery(d))).toEqual(d);
   expect(size(d)).toBe("13″ × 9″ × 7¾″");
   expect(legCenters(d)).toHaveLength(4);
   const model = stoolGeometry(d);
@@ -164,8 +175,9 @@ test("bag and URL data preserve choices and never supply their own price", () =>
   const { wedge, ...oldDesign } = d;
   expect(readBag([{ design: oldDesign, count: 1 }])).toEqual([{ design: d, count: 1 }]);
   expect(wedge).toBe("maple");
-  expect(price(original)).toBe(149);
-  expect(price(d)).toBe(134);
+  expect(price(original)).toBe(195);
+  expect(price({ ...original, mallet: false, brushes: false })).toBe(175);
+  expect(price(d)).toBe(180);
   expect(contents(d)).toContain("Clay paint");
   expect(contents(d)).not.toContain("Wooden mallet");
   expect(readBag([{ design: d, count: -1 }, null, { design: d, count: 2 }])).toEqual([
@@ -279,7 +291,7 @@ test("an edited design round trips through saved designs, sharing, kit contents 
   await expect(page.locator("#kit")).toContainText("1 CNC-cut white oak top, 15″ × 10″");
   await expect(page.locator("#kit")).toContainText("4 maple legs, 4 cherry wedges and 4 felt pads");
   await expect(page.locator("#kit")).not.toContainText("Wooden mallet");
-  await expect(page.locator(".price")).toHaveText("$164");
+  await expect(page.locator(".price")).toHaveText("$210");
   await button(page, "Save design").click();
   await button(page, "Share design").click();
   const link = await page.getByLabel("Design link").inputValue();
@@ -296,7 +308,7 @@ test("an edited design round trips through saved designs, sharing, kit contents 
     ...original,
     length: 15,
     depth: 10,
-    height: 8,
+    height: 7.25,
     top: "oak",
     legs: "maple",
     wedge: "cherry",
@@ -311,7 +323,7 @@ test("an edited design round trips through saved designs, sharing, kit contents 
   await button(page, "Open design").click();
   await page.getByRole("button", { name: /Add to bag/ }).click();
   await button(page, "Increase quantity").click();
-  await expect(page.locator(".panel-total")).toHaveText("Subtotal$328");
+  await expect(page.locator(".panel-total")).toHaveText("Subtotal$420");
   await button(page, "Edit").click();
   await nameInput(page).fill("amy");
   await page.getByRole("button", { name: /Update bag/ }).click();
@@ -329,7 +341,7 @@ test("an edited design round trips through saved designs, sharing, kit contents 
   await expect(button(page, "Print or save kit sheet")).toBeVisible();
   await page.goto(link);
   await expect(nameInput(page)).toHaveValue("LEE");
-  await expect(page.locator(".model-size")).toContainText("15″ × 10″ × 8″");
+  await expect(page.locator(".model-size")).toContainText("15″ × 10″ × 7¼″");
   await button(page, "Shopping bag, 2 items").click();
   await expect(page.getByRole("dialog")).toContainText("Amy’s Puzzle Stool");
   await button(page, "Remove AMY from bag").click();
@@ -354,7 +366,7 @@ test("typing replaces the example and the kit separates into the selected parts"
   const canvas = page.locator("canvas");
   const parts = await canvas.screenshot();
   await button(page, "Assemble").click();
-  await expect(page.locator(".model-size")).toContainText("13″ × 9″ × 7¾″");
+  await expect(page.locator(".model-size")).toContainText("13″ × 9″ × 7″");
   await expect.poll(async () => !(await canvas.screenshot()).equals(parts)).toBe(true);
   await button(page, "Separate parts").click();
   await expect(button(page, "Assemble")).toBeVisible();
@@ -377,14 +389,14 @@ test("invalid names cannot be ordered, and letters fit a long name automatically
   }
   await nameInput(page).fill("Charlotte");
   await expect(nameInput(page)).toHaveValue("CHARLOTTE");
-  await expect(page.locator(".model-size")).toHaveText("20″ × 9″ × 7¾″");
+  await expect(page.locator(".model-size")).toHaveText("20″ × 9″ × 7″");
   await button(page, "Size").click();
   await expect(button(page, "Decrease width")).toBeDisabled();
   await tab(page, "Personalize").press("ArrowRight");
   await expect(tab(page, "Kit options")).toHaveAttribute("aria-selected", "true");
   await button(page, "Reset design").click();
   await expect(nameInput(page)).toHaveValue("LEE");
-  await expect(page.locator(".price")).toHaveText("$149");
+  await expect(page.locator(".price")).toHaveText("$195");
 });
 
 test("walnut is independent on all three parts and exports with the lighter leg wood", async ({
@@ -398,7 +410,7 @@ test("walnut is independent on all three parts and exports with the lighter leg 
   await button(page, "Walnut").click();
   await button(page, "Walnut wedges").click();
   await expect(page.locator("#kit")).toContainText("4 walnut legs, 4 walnut wedges");
-  await expect(page.locator(".price")).toHaveText("$175");
+  await expect(page.locator(".price")).toHaveText("$221");
   await button(page, "Maple").click();
   await button(page, "Share design").click();
   const link = await page.getByLabel("Design link").inputValue();
@@ -483,7 +495,7 @@ test("Personalize keeps live summaries and just one section open", async ({ page
   await size.click();
   await expect(legs).toHaveAttribute("aria-expanded", "false");
   await button(page, "Increase height").click();
-  await expect(size).toContainText("20″ × 9″ × 8″");
+  await expect(size).toContainText("20″ × 9″ × 7¼″");
   await finish.click();
   await page.getByLabel("Wood finish").selectOption("clear");
   await button(page, "Paint").click();
@@ -499,7 +511,7 @@ test("Personalize keeps live summaries and just one section open", async ({ page
   await size.click();
   await button(page, "Reset design").click();
   await expect(size).toHaveAttribute("aria-expanded", "false");
-  await expect(size).toContainText("13″ × 9″ × 7¾″");
+  await expect(size).toContainText("13″ × 9″ × 7″");
 });
 
 test("the longest kit with every color fits on one printed page", async ({ page }) => {
@@ -521,7 +533,7 @@ test("the longest kit with every color fits on one printed page", async ({ page 
   await button(page, "Review your kit").click();
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator(".letter-key li")).toHaveCount(9);
-  await expect(page.locator(".panel-total")).toHaveText("Subtotal$221");
+  await expect(page.locator(".panel-total")).toHaveText("Subtotal$267");
   for (const format of ["Letter", "A4"]) {
     const pdf = await page.pdf({ format, printBackground: true });
     const pages = pdf.toString("latin1").match(/\/Type\s*\/Page\b/g);

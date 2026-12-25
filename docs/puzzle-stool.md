@@ -26,7 +26,7 @@ Open `dist/little-joinery.html` in a browser. Images, fonts and the modeler are 
 
 ## Where the design came from
 
-The starting point is the **Lee Step Stool** in the Jig repository at revision `3447f3f499dd0bb6ac5c8bdfe780143641a5503c`. The design notes in `docs/lee-step-stool-design.md` and the source in `src/models/leeStepStool.ts` specify the selected dimensions, which supersede the illustration. Lee’s stool has a 13 × 9 × 1½ inch sycamore seat, four 1¼ inch diameter cherry legs with 6¼ inches exposed, and a total height of 7¾ inches. The three 2 × 3¼ × ¾ inch inserts have an inch of space between them, a half-inch finger well at each pocket and a 1/16 inch top roundover.
+The starting point is the **Lee Step Stool** in the Jig repository at revision `3447f3f499dd0bb6ac5c8bdfe780143641a5503c`. The design notes in `docs/lee-step-stool-design.md` and the source in `src/models/leeStepStool.ts` specify the selected dimensions, which supersede the illustration. Lee’s stool has a 13 × 9 × 1½ inch sycamore seat, four 1¼ inch diameter cherry legs with 6¼ inches exposed, and a total height of 7¾ inches. The storefront starts new designs at 7 inches overall, with 5½ inches of leg exposed below the same seat. The three 2 × 3¼ × ¾ inch inserts have an inch of space between them, a half-inch finger well at each pocket and a 1/16 inch top roundover.
 
 The [product options](../src/puzzle-stool/product.ts) feed the [letter outlines](../src/puzzle-stool/letters.ts), [3D parts](../src/puzzle-stool/geometry.ts), [top view](../src/puzzle-stool/Proof.tsx), estimates and packing lists. The viewer adapts Lee’s L and E and adds a rounded A–Z alphabet. Repeated letters are separate pieces. The seat has real sockets and pocket floors, including the islands inside letters such as O. Each finger well sits beneath the widest foot near the bottom of its letter. The four through legs have tapered slots and removable wedges that sit flush with the seat. Wedge proportions are illustrative. Older links and saved designs default to maple wedges at the same price. Rotation, lifting, assembly and zoom only change the view.
 
@@ -36,7 +36,7 @@ The design borrows the size and color choices of [JandP Wood Products on Etsy](h
 
 - The working range is one to nine unaccented letters A–Z, width 11–21 inches, depth 8½–12 inches and overall height 5½–9½ inches. The minimum width rises with the letter count. The workshop still needs to approve the range, minimum strokes, tooling, retention, finish allowance, load limits and physical fit. The model is a customer preview. Keep manufacturing files and CAM in Jig.
 - The images and [wood samples](../src/puzzle-stool/images) are generated illustrations. The grain, finishes and sample colors are approximate. Substitute approved photography and material swatches before sale. DM Sans and Fraunces are served with their [font licenses](../src/puzzle-stool/fonts).
-- Pricing is illustrative in USD. The example base kit is $129, the mallet adds $15 and two brushes add $5. Material, size and finish options can change the estimate. The sample walnut premium is $20 for the top and $6 for the legs. All wedge woods are included. A kit includes a prepared seat, four legs, wedges, felt, maple letters, finishing supplies, selected colors, sandpaper, glue and a guide. Only distinct paint or stain colors appear in the packing list.
+- Pricing is illustrative in USD. The default kit costs $195, including the $175 base kit, a $15 mallet and two brushes for $5. Both tool options can be removed. Material, size and finish options can change the estimate. The sample walnut premium is $20 for the top and $6 for the legs. All wedge woods are included. A kit includes a prepared seat, four legs, wedges, felt, maple letters, finishing supplies, selected colors, sandpaper, glue and a guide. Only distinct paint or stain colors appear in the packing list.
 - The saved list and bag live in this browser. URLs can contain the name and design details. Share a picture to leave the price and link out. A private browser or disabled storage may keep changes for only the current visit.
 - The flow ends at the kit sheet. A future Shopify integration can take each line’s validated `Design` and quantity, preserve letter order, and map the selections to actual inventory and pricing. Recheck availability, pricing and workshop constraints on the server. No customer, shipping, order or payment data is collected by checkout here.
 
@@ -48,3 +48,14 @@ npx playwright test tests/e2e/puzzle-stool.spec.ts --workers=1
 ```
 
 The [tests](../tests/e2e/puzzle-stool.spec.ts) cover geometry and letter fit, saved configurations, URL and bag validation, the photo and 3D views, assembly, a keyboard edit, mobile layout, downloads, printed pages and a WebGL fallback. Run `npx playwright test --workers=1` for the full workspace suite.
+
+## Publish the storefront
+
+The dedicated Vercel project `puzzle-stool` serves [stool.jlast.io](https://stool.jlast.io/). Build from the verified commit and upload only the static shop directory. The repository root has a separate Vercel configuration for the 3D Prints workspace and Convex.
+
+```sh
+node scripts/build-puzzle-stool-site.mjs
+vercel deploy dist/stool --scope jlasters-projects --project puzzle-stool --prod --meta "sourceCommit=$(git rev-parse HEAD)"
+```
+
+Verify the public homepage against `dist/stool/index.html`, then check the 3D viewer, shared design links and kit sheet without signing in.
