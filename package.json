@@ -19,6 +19,7 @@
     "@radix-ui/react-select": "^2.3.2",
     "@vitejs/plugin-react": "^5.0.0",
     "ai": "^7.0.58",
+    "clipper-lib": "6.4.2",
     "convex": "^1.42.1",
     "lucide-react": "^0.468.0",
     "manifold-3d": "3.0.1",
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",
+    "@types/clipper-lib": "6.4.0",
     "@types/pngjs": "^6.0.5",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",

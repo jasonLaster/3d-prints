@@ -1,0 +1,427 @@
+import { expect, test, type Page } from "@playwright/test";
+import { PNG } from "pngjs";
+import { readFile } from "node:fs/promises";
+import { Vector3, type BufferGeometry } from "three";
+import { legCenters, stoolGeometry } from "../../src/puzzle-stool/geometry";
+import { layout } from "../../src/puzzle-stool/letters";
+import {
+  contents,
+  designQuery,
+  fromQuery,
+  minimumWidth,
+  nora,
+  original,
+  parts,
+  price,
+  readBag,
+  readDesign,
+  rename,
+  size,
+} from "../../src/puzzle-stool/product";
+
+function inspect(geometry: BufferGeometry) {
+  const g = geometry.index ? geometry.toNonIndexed() : geometry;
+  g.computeBoundingBox();
+  const pos = g.getAttribute("position");
+  const edges = new Map<string, { count: number; balance: number }>();
+  const a = new Vector3(),
+    b = new Vector3(),
+    c = new Vector3();
+  let degenerate = 0;
+  for (let i = 0; i < pos.count; i += 3) {
+    a.fromBufferAttribute(pos, i);
+    b.fromBufferAttribute(pos, i + 1);
+    c.fromBufferAttribute(pos, i + 2);
+    const vertices = [a, b, c].map((v) =>
+      v
+        .toArray()
+        .map((n) => n.toFixed(6))
+        .join(","),
+    );
+    if (!(b.sub(a).cross(c.sub(a)).length() > 1e-12)) degenerate++;
+    for (let j = 0; j < 3; j++) {
+      const start = vertices[j],
+        end = vertices[(j + 1) % 3];
+      const id = start < end ? start + "|" + end : end + "|" + start;
+      const edge = edges.get(id) ?? { count: 0, balance: 0 };
+      edge.count++;
+      edge.balance += start < end ? 1 : -1;
+      edges.set(id, edge);
+    }
+  }
+  expect(degenerate).toBe(0);
+  expect([...edges.values()].filter(({ count, balance }) => count !== 2 || balance !== 0)).toHaveLength(
+    0,
+  );
+  return g.boundingBox!;
+}
+
+test("Lee’s dimensions, independent pieces, sockets and half-inch thumb wells match the jig", () => {
+  const d = original;
+  expect(size(d)).toBe("13″ × 9″ × 7¾″");
+  expect(legCenters(d)).toHaveLength(4);
+  const model = stoolGeometry(d);
+  const box = inspect(model.top);
+  expect(box.getSize(new Vector3()).toArray()).toEqual([13, 9, 1.5]);
+  expect(box.min.z).toBe(6.25);
+  expect(inspect(model.leg).getSize(new Vector3()).toArray()).toEqual([1.25, 1.25, 7.75]);
+  expect(model.inserts).toHaveLength(3);
+  model.inserts.forEach((g, i) => {
+    const bb = inspect(g);
+    expect(bb.getSize(new Vector3()).toArray()).toEqual([2, 3.25, 0.75]);
+    expect(bb.getCenter(new Vector3()).x).toBe(3 * (i - 1));
+    expect(bb.max.z).toBe(d.height);
+    expect(bb.min.z).toBe(d.height - 0.75);
+  });
+  for (const l of layout(d)) {
+    const low = Math.min(...l.pocket[0].map(([, y]) => y));
+    expect(l.thumb[1] - low).toBeCloseTo(0.5, 4);
+    expect(-l.height / 2 - l.thumb[1]).toBeCloseTo(0.0379, 4);
+  }
+});
+
+test("every letter forms a closed insert, including counters, at the minimum nine-letter width", () => {
+  for (const name of ["ABCDEFGHI", "JKLMNOPQR", "STUVWXYZA"]) {
+    const d = rename({ ...original, depth: 8.5, height: 5.5 }, name);
+    expect(d.length).toBe(minimumWidth(name.length));
+    const geometry = stoolGeometry(d);
+    inspect(geometry.top);
+    geometry.inserts.forEach(inspect);
+    let lastRight = -d.length / 2;
+    layout(d).forEach(({ insert, pocket }, i) => {
+      const char = name[i];
+      const rings = char === "B" ? 3 : "ADOPQR".includes(char) ? 2 : 1;
+      expect(insert).toHaveLength(rings);
+      expect(pocket).toHaveLength(rings);
+      const xs = pocket[0].map(([x]) => x);
+      const left = Math.min(...xs),
+        right = Math.max(...xs);
+      expect(left - lastRight).toBeGreaterThan(0.05);
+      expect(
+        Math.max(-left, right) + parts.inset + parts.legRadius + parts.socketGap + 0.125,
+      ).toBeLessThan(d.length / 2);
+      lastRight = right;
+    });
+  }
+});
+
+test("curved strokes remain closed after rounding at intermediate seat widths", () => {
+  // At these sizes overlapping stroke caps used to fold back on themselves.
+  const cases: [string, number[]][] = [
+    ["DEB", [11.25, 12.25]],
+    ["BRADY", [13.75, 16.25]],
+    ["DEBBIE", [15.75, 16.5, 17.75]],
+    ["BRANDON", [17.5, 20, 20.25]],
+  ];
+  for (const [name, widths] of cases) {
+    for (const length of widths) {
+      const d = rename({ ...original, length }, name);
+      expect(d.length).toBe(length);
+      const { top, inserts } = stoolGeometry(d);
+      inspect(top);
+      inserts.forEach(inspect);
+    }
+  }
+});
+
+test("bag and URL data preserve choices and never supply their own price", () => {
+  const d = { ...nora, mallet: false, brushes: false };
+  expect(fromQuery(designQuery(d))).toEqual(d);
+  expect(readDesign({ ...d, price: 1 })).toEqual(d);
+  expect(price(original)).toBe(149);
+  expect(price(d)).toBe(134);
+  expect(contents(d)).toContain("Clay paint");
+  expect(contents(d)).not.toContain("Wooden mallet");
+  expect(readBag([{ design: d, count: -1 }, null, { design: d, count: 2 }])).toEqual([
+    { design: d, count: 2 },
+  ]);
+  for (const change of [
+    { name: "ÉRIC" },
+    { name: "" },
+    { letters: ["rose"] },
+    { top: "constructor" },
+    { height: 99 },
+    { length: 11 },
+    { depth: 9.1 },
+    { mallet: 1 },
+  ])
+    expect(readDesign({ ...d, ...change })).toBeNull();
+  expect(fromQuery(designQuery(d).replace("clay", "no-such-color"))).toBeNull();
+});
+
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const tab = (page: Page, name: string) => page.getByRole("tab", { name });
+const nameInput = (page: Page) => page.getByLabel("Name on stool");
+async function openShop(page: Page) {
+  await page.goto("/puzzle-stool/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("The Puzzle Stool");
+  await page.evaluate(() => document.fonts.ready);
+}
+async function renderedWood(page: Page) {
+  const shot = PNG.sync.read(await page.locator("canvas").screenshot());
+  let wood = 0;
+  for (let i = 0; i < shot.data.length; i += 4) {
+    const [r, g, b] = shot.data.subarray(i, i + 3);
+    if (r > 100 && r > g + 13 && g > b + 10) wood++;
+  }
+  return wood / (shot.width * shot.height);
+}
+
+test("the image gallery, example palette, expanded view and 3D controls work", async ({ page }) => {
+  test.setTimeout(60000);
+  const failures: Error[] = [];
+  page.on("pageerror", (e) => failures.push(e));
+  await openShop(page);
+  await button(page, "Previous photo").click();
+  await expect(page.locator(".main-photo")).toHaveAttribute("alt", /pre-cut/);
+  await button(page, "Expand view").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await button(page, "Next photo").click();
+  await expect(page.locator(".main-photo")).toHaveAttribute("alt", /sycamore/);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: /Nora’s maple/ }).click();
+  await button(page, "Try these colors").click();
+  await expect(nameInput(page)).toHaveValue("LEE");
+  await expect(page.getByText("Mixed", { exact: true })).toBeVisible();
+  await expect.poll(() => renderedWood(page), { timeout: 15000 }).toBeGreaterThan(0.12);
+  const canvas = page.locator("canvas");
+  const before = await canvas.screenshot();
+  await button(page, "Lift letters").click();
+  await expect(button(page, "Fit letters")).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(async () => !(await canvas.screenshot()).equals(before)).toBe(true);
+  await button(page, "Fit letters").click();
+  await button(page, "Top view").click();
+  await expect(button(page, "Perspective view")).toBeVisible();
+  // The middle arm of the first E is directly under the center of this top view.
+  await canvas.click();
+  await expect(button(page, "Fit letters")).toBeVisible();
+  await button(page, "Expand view").click();
+  await expect(page.getByRole("dialog").locator("canvas")).toBeVisible();
+  await expect(button(page, "Fit letters")).toBeVisible();
+  await expect(button(page, "Perspective view")).toBeVisible();
+  await button(page, "Close full view").click();
+  await expect(button(page, "Fit letters")).toBeVisible();
+  await button(page, "Fit letters").click();
+  await button(page, "Zoom in").click();
+  await button(page, "Zoom out").click();
+  await button(page, "Reset view").click();
+  await canvas.press("ArrowRight");
+  await button(page, "Photos").click();
+  await expect(page.locator(".main-photo")).toHaveAttribute("alt", /Nora/);
+  expect(failures).toEqual([]);
+});
+
+test("an edited design round trips through saved designs, sharing, kit contents and the bag", async ({
+  page,
+}) => {
+  test.setTimeout(75000);
+  await openShop(page);
+  await button(page, "Mix colors").click();
+  await button(page, "Letter 3, E").click();
+  await button(page, "Sage").click();
+  await button(page, "Done").click();
+  await button(page, "White oak").click();
+  await tab(page, "Size & finish").click();
+  await button(page, "Increase height").click();
+  await page.getByLabel("Depth", { exact: true }).selectOption("10");
+  await page.getByLabel("Width", { exact: true }).selectOption("15");
+  await button(page, "Maple").click();
+  await page.getByLabel("Wood finish").selectOption("honey");
+  await button(page, "Paint").click();
+  await tab(page, "Kit options").click();
+  await page
+    .getByText("Wooden mallet", { exact: false })
+    .filter({ has: page.getByRole("checkbox") })
+    .click();
+  await expect(page.locator("#kit")).toContainText("1 CNC-cut white oak top, 15″ × 10″");
+  await expect(page.locator("#kit")).toContainText("4 maple legs, 4 wedges and 4 felt pads");
+  await expect(page.locator("#kit")).not.toContainText("Wooden mallet");
+  await expect(page.locator(".price")).toHaveText("$164");
+  await button(page, "Save design").click();
+  await button(page, "Share design").click();
+  const link = await page.getByLabel("Design link").inputValue();
+  const download = page.waitForEvent("download");
+  await button(page, "Download design image").click();
+  const png = await download;
+  expect(png.suggestedFilename()).toBe("lee-puzzle-stool.png");
+  const picture = PNG.sync.read(await readFile(await png.path()));
+  expect(picture.width).toBe(1440);
+  expect(picture.height).toBeGreaterThan(1300);
+  const swatch = (Math.round(picture.height / 2) * picture.width + 300) * 4;
+  expect(picture.data[swatch] - picture.data[swatch + 2]).toBeGreaterThan(35);
+  expect(fromQuery(new URL(link).search)).toEqual({
+    ...original,
+    length: 15,
+    depth: 10,
+    height: 8,
+    top: "oak",
+    legs: "maple",
+    medium: "paint",
+    letters: ["blue", "blue", "sage"],
+    finish: "honey",
+    mallet: false,
+  });
+  await page.keyboard.press("Escape");
+  await button(page, "Reset design").click();
+  await button(page, "Saved designs").click();
+  await button(page, "Open design").click();
+  await page.getByRole("button", { name: /Add to bag/ }).click();
+  await button(page, "Increase quantity").click();
+  await expect(page.locator(".panel-total")).toHaveText("Subtotal$328");
+  await button(page, "Edit").click();
+  await nameInput(page).fill("amy");
+  await page.getByRole("button", { name: /Update bag/ }).click();
+  await button(page, "Review your kit").click();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet).toContainText("Amy’s Puzzle Stool");
+  await expect(sheet).toContainText("Quantity 2");
+  await expect(sheet).toContainText("Sage paint");
+  await expect(sheet).toContainText("Y · Sage");
+  await expect(sheet).toContainText("Honey stain");
+  await expect(sheet).toContainText("Two paintbrushes");
+  await expect(sheet).not.toContainText("Wooden mallet");
+  await expect(sheet.locator("input")).toHaveCount(0);
+  await expect(button(page, "Print or save kit sheet")).toBeVisible();
+  await page.goto(link);
+  await expect(nameInput(page)).toHaveValue("LEE");
+  await expect(page.locator(".model-size")).toContainText("15″ × 10″ × 8″");
+  await button(page, "Shopping bag, 2 items").click();
+  await expect(page.getByRole("dialog")).toContainText("Amy’s Puzzle Stool");
+  await button(page, "Remove AMY from bag").click();
+  await expect(page.getByRole("dialog")).toContainText("Your bag is empty");
+});
+
+test("typing replaces the example and the kit separates into the selected parts", async ({ page }) => {
+  test.setTimeout(60000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openShop(page);
+  const field = nameInput(page);
+  await field.click();
+  await page.keyboard.type("mae");
+  await expect(field).toHaveValue("MAE");
+  await field.press("ArrowLeft");
+  await page.keyboard.type("rg");
+  await expect(field).toHaveValue("MARGE");
+  await tab(page, "Kit options").click();
+  await expect(page.locator(".model-size")).toHaveText("1 seat · 4 legs · 5 letters");
+  await expect(page.locator(".packing").first()).toContainText("M · A · R · G · E");
+  await expect.poll(() => renderedWood(page), { timeout: 15000 }).toBeGreaterThan(0.05);
+  const canvas = page.locator("canvas");
+  const parts = await canvas.screenshot();
+  await button(page, "Assemble").click();
+  await expect(page.locator(".model-size")).toContainText("13″ × 9″ × 7¾″");
+  await expect.poll(async () => !(await canvas.screenshot()).equals(parts)).toBe(true);
+  await button(page, "Separate parts").click();
+  await expect(button(page, "Assemble")).toBeVisible();
+  await tab(page, "Personalize").click();
+  await expect(button(page, "Lift letters")).toBeVisible();
+  await expect(page.locator(".model-size")).toContainText("13″");
+  await button(page, "Natural").click();
+  await tab(page, "Size & finish").click();
+  await expect(page.getByText("Natural maple", { exact: true })).toBeVisible();
+  await expect(page.locator("#kit")).not.toContainText("Deep blue stain");
+});
+
+test("invalid names cannot be ordered, and letters fit a long name automatically", async ({ page }) => {
+  await page.goto("/puzzle-stool");
+  for (const text of ["", "Éric", "Ella-May", "JASON123", "ABCDEFGHIJ"]) {
+    await nameInput(page).fill(text);
+    await expect(page.locator(".warning")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Add to bag/ })).toBeDisabled();
+    await expect(button(page, "Save design")).toBeDisabled();
+  }
+  await nameInput(page).fill("Charlotte");
+  await expect(nameInput(page)).toHaveValue("CHARLOTTE");
+  await expect(page.locator(".model-size")).toHaveText("20″ × 9″ × 7¾″");
+  await tab(page, "Size & finish").click();
+  await expect(button(page, "Decrease width")).toBeDisabled();
+  await tab(page, "Size & finish").press("ArrowRight");
+  await expect(tab(page, "Kit options")).toHaveAttribute("aria-selected", "true");
+  await button(page, "Reset design").click();
+  await expect(nameInput(page)).toHaveValue("LEE");
+  await expect(page.locator(".price")).toHaveText("$149");
+});
+
+test("a phone keeps the preview visible and the kit sheet usable with reduced motion", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openShop(page);
+  await button(page, "Menu").click();
+  await expect(page.getByRole("navigation")).toBeVisible();
+  await button(page, "Close menu").click();
+  await button(page, "Menu").click();
+  await page.getByRole("link", { name: "How it works" }).focus();
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Menu")).toBeFocused();
+  await button(page, "Wood guide").click();
+  await expect(page.getByRole("heading", { name: "Wood guide" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Wood guide")).toBeFocused();
+  await nameInput(page).fill("harper");
+  await button(page, "Mix colors").click();
+  await button(page, "Letter 2, A").click();
+  await button(page, "Marigold").click();
+  await expect(page.locator("canvas")).toBeInViewport({ ratio: 0.98 });
+  await page.getByRole("button", { name: /Add to bag/ }).click();
+  await button(page, "Review your kit").click();
+  await expect(page.getByRole("dialog")).toContainText("A · Marigold");
+  await expect(page.getByRole("heading", { name: "Your kit sheet" })).toBeFocused();
+  for (const width of [390, 320, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(
+      await page.locator(".panel").evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(1);
+  }
+  await page.keyboard.press("Escape");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+});
+
+test("the longest kit with every color fits on one printed page", async ({ page }) => {
+  const design = designQuery({
+    ...original,
+    name: "CHARLOTTE",
+    length: 21,
+    depth: 12,
+    height: 9.5,
+    top: "cherry",
+    legs: "oak",
+    medium: "paint",
+    finish: "honey",
+    letters: ["wood", "clay", "sky", "blue", "rose", "sage", "yellow", "clay", "sage"],
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/puzzle-stool/?" + design);
+  await page.getByRole("button", { name: /Add to bag/ }).click();
+  await button(page, "Review your kit").click();
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator(".letter-key li")).toHaveCount(9);
+  await expect(page.locator(".panel-total")).toHaveText("Subtotal$221");
+  for (const format of ["Letter", "A4"]) {
+    const pdf = await page.pdf({ format, printBackground: true });
+    const pages = pdf.toString("latin1").match(/\/Type\s*\/Page\b/g);
+    expect(pages, format).toHaveLength(1);
+  }
+});
+
+test("without WebGL the same name and wood still have a top view and working bag", async ({ page }) => {
+  await page.addInitScript(() => {
+    const originalGetContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      ...args: Parameters<typeof originalGetContext>
+    ) {
+      if (args[0] === "webgl2") return null;
+      return originalGetContext.apply(this, args);
+    } as typeof originalGetContext;
+  });
+  await openShop(page);
+  await nameInput(page).fill("Rory");
+  await button(page, "Cherry").click();
+  await expect(page.getByRole("img", { name: "RORY stool, top view" })).toBeVisible();
+  await page.getByRole("button", { name: /Add to bag/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Cherry top");
+});

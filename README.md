@@ -76,6 +76,9 @@ The Plate Table, Whisperer, X-Hover, The Wave, and Concentric Tube Jig now live
 in the focused [Jig](https://jig.jlast.io) project. They are no longer part of
 the 3D Prints catalog.
 
+The [Puzzle Stool storefront](docs/puzzle-stool.md) at `/puzzle-stool/` adapts
+Lee’s Jig model into a customizable hardwood kit. It has a standalone offline build.
+
 ## Workspace And Persistence
 
 The root route opens the default model workspace. Catalog models live in the
