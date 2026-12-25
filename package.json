@@ -12,7 +12,8 @@
     "audit": "node scripts/audit-model.mjs",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
-    "verify": "npm run audit && npm run build && npm run test:e2e"
+    "verify": "npm run audit && npm run build && npm run test:e2e",
+    "audit:sculta": "node scripts/audit-sculta.mjs"
   },
   "dependencies": {
     "@radix-ui/react-select": "^2.3.2",
@@ -32,6 +33,7 @@
     "@types/react-dom": "^18.3.1",
     "@types/three": "^0.185.0",
     "pngjs": "^7.0.0",
+    "sculta-3d": "0.5.1",
     "typescript": "^5.6.3"
   }
 }

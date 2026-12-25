@@ -118,3 +118,18 @@ npm run build:vercel
 maps the original product requests to the model audit scripts, app behavior, and
 Playwright coverage. The sampled code/docs/tests cross-audit lives in
 `docs/line-coverage-audit.md`.
+
+### Headless STL review with Sculta
+
+Run `npm run audit:sculta` to inspect every STL under the active catalog model directories.
+Pass model IDs to narrow the run, e.g. `npm run audit:sculta -- keyhole-leveling-tabs`.
+Open `artifacts/sculta/index.html` for four-view shaded and section previews.
+Each run replaces the index and `report.json` with the selected files. The JSON records
+input SHA-256, mesh metrics, warnings and timings in milliseconds.
+
+Sculta checks the saved meshes in millimeters. The script compares triangle counts and
+bounding boxes (0.001 mm tolerance) with Three.js. Strict geometry findings appear
+first and trigger a diagnostic render of the original mesh without repairs.
+Use `npm run audit:sculta -- --gate` to exit nonzero on those findings too.
+Processing errors and parity failures always exit nonzero. Keep running `npm run audit`
+for parametric fit and fabrication checks. The STL review cannot see unsaved edits.
