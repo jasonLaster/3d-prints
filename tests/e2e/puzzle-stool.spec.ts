@@ -9,6 +9,7 @@ import {
   designQuery,
   fromQuery,
   minimumWidth,
+  money,
   nora,
   original,
   parts,
@@ -16,6 +17,7 @@ import {
   readBag,
   readDesign,
   rename,
+  sameDesign,
   size,
 } from "../../src/puzzle-stool/product";
 
@@ -172,7 +174,8 @@ test("bag and URL data preserve choices and never supply their own price", () =>
   legacy.delete("wedge");
   expect(fromQuery(legacy.toString())).toEqual(d);
   expect(fromQuery(legacy.toString() + "&wedge=unknown")).toBeNull();
-  const { wedge, ...oldDesign } = d;
+  const { wedge, format, ...oldDesign } = d;
+  expect(format).toBe("kit");
   expect(readBag([{ design: oldDesign, count: 1 }])).toEqual([{ design: d, count: 1 }]);
   expect(wedge).toBe("maple");
   expect(price(original)).toBe(195);
@@ -184,6 +187,7 @@ test("bag and URL data preserve choices and never supply their own price", () =>
     { design: d, count: 2 },
   ]);
   for (const change of [
+    { format: "wholesale" },
     { name: "ÉRIC" },
     { name: "" },
     { letters: ["rose"] },
@@ -195,6 +199,34 @@ test("bag and URL data preserve choices and never supply their own price", () =>
   ])
     expect(readDesign({ ...d, ...change })).toBeNull();
   expect(fromQuery(designQuery(d).replace("clay", "no-such-color"))).toBeNull();
+});
+
+test("pre-made is 25% above the complete design, independent of DIY tool choices", () => {
+  const ready = { ...original, format: "premade" as const };
+  expect(price(ready)).toBe(243.75);
+  expect(money(price(ready) * 2)).toBe("$487.50");
+  for (const kit of [
+    original,
+    nora,
+    {
+      ...nora,
+      length: 21,
+      depth: 12,
+      top: "walnut" as const,
+      legs: "oak" as const,
+      finish: "honey" as const,
+    },
+  ]) {
+    const stool = { ...kit, format: "premade" as const };
+    expect(price(stool)).toBe(price(kit) * 1.25);
+    expect(price({ ...stool, mallet: false, brushes: false })).toBe(price(stool));
+    expect(sameDesign(stool, kit)).toBe(false);
+    expect(sameDesign(stool, { ...stool, mallet: false })).toBe(true);
+    expect(fromQuery(designQuery(stool))).toEqual(stool);
+    expect(contents(stool).join(" ")).not.toMatch(/mallet|brush|sandpaper|glue|cloth/i);
+  }
+  expect(fromQuery(designQuery(ready) + "&tools=mallet")).toBeNull();
+  expect(fromQuery(designQuery(original) + "&format=other")).toBeNull();
 });
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -512,6 +544,68 @@ test("Personalize keeps live summaries and just one section open", async ({ page
   await button(page, "Reset design").click();
   await expect(size).toHaveAttribute("aria-expanded", "false");
   await expect(size).toContainText("13″ × 9″ × 7″");
+});
+
+test("pre-made preserves customization and stays distinct from the kit in a mixed bag", async ({
+  page,
+}) => {
+  test.setTimeout(75000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openShop(page);
+  const made = page.getByRole("radio", { name: /Pre-made/ });
+  const kit = page.getByRole("radio", { name: /DIY kit/ });
+  await expect(kit).toBeChecked();
+  await nameInput(page).fill("Mia");
+  await tab(page, "Kit options").click();
+  const mallet = page.getByRole("checkbox", { name: /Wooden mallet/ });
+  await mallet.uncheck({ force: true });
+  await expect(page.locator(".price")).toHaveText("$180");
+  await made.check();
+  await expect(page.locator(".price")).toHaveText("$243.75");
+  await expect(tab(page, "Stool details")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(".options")).toContainText("Assembly & finishing (25%)");
+  await expect(page.locator(".options")).toContainText("$48.75");
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+  await expect(button(page, "Lift letters")).toBeVisible();
+  await expect(page.locator("#kit")).toContainText("One assembled stool");
+  await expect(page.locator("#kit")).not.toContainText("Sandpaper");
+  await kit.check();
+  await expect(mallet).not.toBeChecked();
+  await mallet.check({ force: true });
+  await made.check();
+  await tab(page, "Personalize").click();
+  await expect(nameInput(page)).toHaveValue("MIA");
+  await button(page, "Save design").click();
+  await button(page, "Share design").click();
+  const url = await page.getByLabel("Design link").inputValue();
+  await page.goto(url);
+  await expect(made).toBeChecked();
+  await expect(button(page, "Remove saved design")).toBeVisible();
+  const add = page.getByRole("button", { name: /Add to bag/ });
+  await add.click();
+  await expect(page.getByRole("dialog")).toContainText("Pre-made");
+  await button(page, "Increase quantity").click();
+  await expect(page.locator(".panel-total")).toHaveText("Subtotal$487.50");
+  await button(page, "Continue designing").click();
+  await kit.check();
+  await add.click();
+  await expect(page.locator(".bag-item")).toHaveCount(2);
+  await expect(page.locator(".panel-total")).toHaveText("Subtotal$682.50");
+  await button(page, "Review designs").click();
+  const first = page.locator(".bag-item").first();
+  await expect(first).toContainText("Ready to use");
+  await expect(first).not.toContainText("Wooden mallet");
+  await expect(page.locator(".bag-item").last()).toContainText("Wooden mallet");
+  await expect(button(page, "Print or save summary")).toBeVisible();
+  await button(page, "Back to bag").click();
+  await first.getByRole("button", { name: "Edit" }).click();
+  await expect(made).toBeChecked();
+  await button(page, "Seat wood").click();
+  await button(page, "White oak").click();
+  await expect(page.locator(".price")).toHaveText("$261.25");
+  await page.getByRole("button", { name: /Update bag/ }).click();
+  await expect(page.locator(".panel-total")).toHaveText("Subtotal$717.50");
 });
 
 test("the longest kit with every color fits on one printed page", async ({ page }) => {

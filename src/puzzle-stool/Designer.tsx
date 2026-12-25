@@ -6,6 +6,7 @@ import {
   dimIds,
   dims,
   finishes,
+  formats,
   inches,
   isNatural,
   maxLetters,
@@ -163,6 +164,7 @@ export function Designer({
   const [index, setIndex] = useState(0);
   const [widened, setWidened] = useState(false);
   const nameId = useId();
+  const premade = d.format === "premade";
   const replaceExample = useRef(!editing && d.name === original.name);
   const hasColorMix = d.letters.some((c) => c !== d.letters[0]);
   const active = Math.min(index, d.letters.length - 1);
@@ -196,18 +198,34 @@ export function Designer({
     <div className="designer">
       <div className="product-heading">
         <div className="eyebrow">
-          <Spark /> DIY woodworking kit
+          <Spark /> Personalized hardwood
         </div>
-        <div className="title-row">
-          <h1>The Puzzle Stool</h1>
-          <span className="price" aria-live="polite">
-            {money(price(d))}
-          </span>
-        </div>
-        <p>
-          We cut the hardwood and fit each letter. You get a complete kit to sand, paint, and assemble at
-          home.
-        </p>
+        <h1 className="title-row">The Puzzle Stool</h1>
+        <fieldset className="formats" aria-label="How would you like your stool?">
+          {(["kit", "premade"] as const).map((format) => {
+            const selected = d.format === format;
+            const option = { ...d, format };
+            return (
+              <label key={format}>
+                <input
+                  type="radio"
+                  name="format"
+                  checked={selected}
+                  value={format}
+                  onChange={() => update(option, tab !== "Personalize")}
+                />
+                <span>{formats[format]}</span>
+                <span
+                  className={selected ? "price" : undefined}
+                  aria-live={selected ? "polite" : undefined}
+                >
+                  {money(price(option))}
+                </span>
+                <small>{format === "kit" ? "You finish and assemble" : "Arrives ready to use"}</small>
+              </label>
+            );
+          })}
+        </fieldset>
       </div>
       <div className="tabs" role="tablist" aria-label="Customize your stool">
         {tabs.map((name, i) => (
@@ -222,7 +240,7 @@ export function Designer({
             tabIndex={name === tab ? 0 : -1}
             onClick={() => setTab(name)}
           >
-            {name}
+            {premade && name === "Kit options" ? "Stool details" : name}
           </button>
         ))}
       </div>
@@ -495,22 +513,33 @@ export function Designer({
         )}
         {tab === "Kit options" && (
           <>
-            <div className="tools">
-              <strong>Tools for your workbench</strong>
-              <p>Already have these? Leave them out of your kit.</p>
-              {toolIds.map((id) => (
-                <label key={id}>
-                  <input
-                    type="checkbox"
-                    checked={d[id]}
-                    onChange={() => update({ ...d, [id]: !d[id] }, false)}
-                  />
-                  <span className="checkbox">{d[id] && <Check />}</span>
-                  {supplies[id].label}
-                  <span>{money(supplies[id].cost)}</span>
-                </label>
-              ))}
-            </div>
+            {premade ? (
+              <div className="tools">
+                <strong>Finished in our workshop</strong>
+                <p>
+                  We sand and assemble the stool, apply your finish and fit the felt pads. The puzzle
+                  letters lift out individually.
+                </p>
+                <p>Pre-made costs 25% more than the complete DIY kit in the same design.</p>
+              </div>
+            ) : (
+              <div className="tools">
+                <strong>Tools for your workbench</strong>
+                <p>Already have these? Leave them out of your kit.</p>
+                {toolIds.map((id) => (
+                  <label key={id}>
+                    <input
+                      type="checkbox"
+                      checked={d[id]}
+                      onChange={() => update({ ...d, [id]: !d[id] }, false)}
+                    />
+                    <span className="checkbox">{d[id] && <Check />}</span>
+                    {supplies[id].label}
+                    <span>{money(supplies[id].cost)}</span>
+                  </label>
+                ))}
+              </div>
+            )}
             <div className="breakdown">
               {priceLines(d).map(([line, cost]) => (
                 <p key={line}>

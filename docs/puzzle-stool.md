@@ -1,6 +1,6 @@
 # The Puzzle Stool
 
-Little Joinery is a working name for a DIY hardwood kit shop. The storefront has its own entry at `/puzzle-stool/`. The root URL still opens the 3D Prints workspace. The two applications share the Vite build. The shop does not need a Convex account, Shopify credentials or a server to try the standalone version.
+Little Joinery is a working name for a hardwood puzzle stool shop offering DIY kits and pre-made stools. The storefront has its own entry at `/puzzle-stool/`. The root URL still opens the 3D Prints workspace. The two applications share the Vite build. The shop does not need a Convex account, Shopify credentials or a server to try the standalone version.
 
 ## Try it
 
@@ -9,11 +9,11 @@ npm ci
 npm run dev -- --open /puzzle-stool/
 ```
 
-1. Open **View in 3D** and tap either E in Lee’s stool. Rotate the model to look into the matching pocket.
+1. Choose **DIY kit** or **Pre-made**. Switching keeps the design intact. Open **View in 3D** and tap either E in Lee’s stool. Rotate the model to look into the matching pocket.
 2. Under **Personalize**, type a new name and use **Mix colors** to choose each letter independently. Open **Seat wood** to compare hardwoods. The picture switches to a live model when you make a change. The gallery always shows examples.
 3. Open **Size** to adjust the width, depth and total height in quarter-inch increments. **Legs & wedges** lets you choose the two woods separately. Try walnut wedges across the ends of maple legs, then switch to **Top view** for a closer look. Open **Finish** to select a wood finish and switch between stained and painted letters. The other rows fold up and show your current choices.
-4. **Kit options** shows the wooden parts separated. Try **Assemble**, then choose whether to include a mallet and brushes. **What’s included** lists the supplies for this exact design.
-5. Use the heart to save a copy or **Share design** for a price-free image. The web version also offers a link. Add the design to the bag and **Review your kit** to print or save a sheet for each design.
+4. For a pre-made stool, **Stool details** explains the workshop finish and shows the assembly charge. For a DIY kit, **Kit options** shows the wooden parts separated. Try **Assemble**, then choose whether to include a mallet and brushes. **What’s included** lists the supplies for this exact design.
+5. Use the heart to save a copy or **Share design** for a price-free image. The web version also offers a link. Add the design to the bag. Choose **Review designs** (or **Review your kit** for kits only) to print or save a summary.
 
 To build the regular site and then a single HTML file for offline review, run the following commands in order. A regular Vite build clears the output directory.
 
@@ -37,8 +37,9 @@ The design borrows the size and color choices of [JandP Wood Products on Etsy](h
 - The working range is one to nine unaccented letters A–Z, width 11–21 inches, depth 8½–12 inches and overall height 5½–9½ inches. The minimum width rises with the letter count. The workshop still needs to approve the range, minimum strokes, tooling, retention, finish allowance, load limits and physical fit. The model is a customer preview. Keep manufacturing files and CAM in Jig.
 - The images and [wood samples](../src/puzzle-stool/images) are generated illustrations. The grain, finishes and sample colors are approximate. Substitute approved photography and material swatches before sale. DM Sans and Fraunces are served with their [font licenses](../src/puzzle-stool/fonts).
 - Pricing is illustrative in USD. The default kit costs $195, including the $175 base kit, a $15 mallet and two brushes for $5. Both tool options can be removed. Material, size and finish options can change the estimate. The sample walnut premium is $20 for the top and $6 for the legs. All wedge woods are included. A kit includes a prepared seat, four legs, wedges, felt, maple letters, finishing supplies, selected colors, sandpaper, glue and a guide. Only distinct paint or stain colors appear in the packing list.
+- Pre-made stools cost 25% more than the complete DIY kit with the same wood, size and finish. The standard pre-made stool costs $243.75. Tool preferences affect DIY pricing only. Pre-made stools arrive assembled and finished with removable letters and no DIY supplies. Older saved designs and links default to DIY.
 - The saved list and bag live in this browser. URLs can contain the name and design details. Share a picture to leave the price and link out. A private browser or disabled storage may keep changes for only the current visit.
-- The flow ends at the kit sheet. A future Shopify integration can take each line’s validated `Design` and quantity, preserve letter order, and map the selections to actual inventory and pricing. Recheck availability, pricing and workshop constraints on the server. No customer, shipping, order or payment data is collected by checkout here.
+- The flow ends at the printable summary. A future Shopify integration can take each line’s validated `Design` and quantity, preserve letter order, and map the selections to actual inventory and pricing. Recheck availability, pricing and workshop constraints on the server. No customer, shipping, order or payment data is collected by checkout here.
 
 ## Checks
 

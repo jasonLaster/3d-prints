@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowUpRight, ArrowUp, Check, Plus } from "lucide-react";
 import { Logo, Spark } from "./Identity";
 import { contents, original, validName, type Design } from "./product";
+import detail from "./images/detail.webp";
 import kit from "./images/box.webp";
 import paint from "./images/paint.webp";
 import shop from "./images/woodshop.webp";
@@ -41,7 +42,7 @@ const stages = [
 const questions = [
   [
     "What do I need at home?",
-    "A flat work surface, a cover for your table and a place for the finish to dry. Choose the mallet and brushes in Kit options if you need them. The cutting, drilling and initial sanding are already done.",
+    "Pre-made stools arrive ready to use. For the DIY kit, you’ll need a flat work surface, a cover for your table and a place for the finish to dry. Choose the mallet and brushes in Kit options if you need them. The cutting, drilling and initial sanding are already done.",
   ],
   [
     "Can I mix wood species and colors?",
@@ -66,7 +67,19 @@ export function Story({
   restore: () => void;
 }) {
   const [open, setOpen] = useState(-1);
-  const d = validName(design.name) ? design : original;
+  const premade = design.format === "premade";
+  const d = validName(design.name) ? design : { ...original, format: design.format };
+  const steps = premade
+    ? [
+        stages[0],
+        stages[1],
+        {
+          ...stages[2],
+          title: "We finish it",
+          copy: "We assemble the legs and wedges, finish the wood and letters to your design, and fit the felt pads. Just unpack and play.",
+        },
+      ]
+    : stages;
   return (
     <>
       <section className="how" id="how" aria-labelledby="how-title">
@@ -77,7 +90,7 @@ export function Story({
           </div>
           <h2 id="how-title">From our shop to your hands.</h2>
           <div className="steps">
-            {stages.map((stage) => (
+            {steps.map((stage) => (
               <article key={stage.title}>
                 <svg
                   aria-hidden="true"
@@ -98,25 +111,32 @@ export function Story({
         </div>
       </section>
       <section id="kit" className="wrap feature">
-        <figure className="kit-example">
-          <img
-            loading="lazy"
-            src={kit}
-            alt="Lee’s sample kit spread out on a table with both optional tools"
-          />
-          <figcaption>Lee’s kit with the optional mallet and brushes</figcaption>
-        </figure>
+        {premade ? (
+          <figure className="kit-example">
+            <img loading="lazy" src={detail} alt="A blue maple E lifted out of Lee’s finished stool" />
+            <figcaption>Lee’s stool with removable maple letters</figcaption>
+          </figure>
+        ) : (
+          <figure className="kit-example">
+            <img
+              loading="lazy"
+              src={kit}
+              alt="Lee’s sample kit spread out on a table with both optional tools"
+            />
+            <figcaption>Lee’s kit with the optional mallet and brushes</figcaption>
+          </figure>
+        )}
         <div className="feature-copy">
           <div className="eyebrow">
             <Spark />
             What’s included
           </div>
-          <h2>In your box</h2>
+          <h2>{premade ? "Ready to use" : "In your box"}</h2>
           <p>
             {validName(design.name) ? (
               <>Here’s what we’ll pack for {d.name}, based on your design.</>
             ) : (
-              "Here’s what’s in Lee’s kit. Enter a name above to see your own list."
+              "Enter a name above to see what we’ll pack for you."
             )}
           </p>
           <ul className="packing">
@@ -128,7 +148,7 @@ export function Story({
             ))}
           </ul>
           <button className="link with-icon" onClick={kitOptions}>
-            Choose your tools <ArrowUpRight />
+            {premade ? "Review stool details" : "Choose your tools"} <ArrowUpRight />
           </button>
         </div>
       </section>
@@ -144,8 +164,10 @@ export function Story({
             legs, set flush with the sycamore top.
           </p>
           <p>
-            We made the first stool for Lee. With this kit, you get to watch the grain come alive under
-            your brush and fit the last letter into place, even if your workshop is the kitchen table.
+            We made the first stool for Lee.{" "}
+            {premade
+              ? "We’ll give yours the same attention, from picking out the grain to fitting the last letter into place."
+              : "With this kit, you get to watch the grain come alive under your brush and fit the last letter into place, even if your workshop is the kitchen table."}
           </p>
           <button className="link with-icon" onClick={restore}>
             Start with Lee’s design <ArrowUpRight />

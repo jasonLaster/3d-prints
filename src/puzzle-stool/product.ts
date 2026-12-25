@@ -64,7 +64,9 @@ export const dims = {
 export type Dimension = keyof typeof dims;
 export const dimIds = Object.keys(dims) as Dimension[];
 
+export const formats = { kit: "DIY kit", premade: "Pre-made" };
 export interface Design {
+  format: keyof typeof formats;
   name: string;
   top: Wood;
   legs: Wood;
@@ -79,6 +81,7 @@ export interface Design {
   brushes: boolean;
 }
 export const original: Design = {
+  format: "kit",
   name: "LEE",
   top: "sycamore",
   legs: "cherry",
@@ -106,7 +109,8 @@ export const validName = (name: string) => /^[A-Z]+$/.test(name) && name.length 
 export const inches = (n: number) =>
   Math.floor(n) + (["", "¼", "½", "¾"][Math.round((n % 1) * 4)] ?? "") + "″";
 export const size = (d: Design) => dimIds.map((id) => inches(d[id])).join(" × ");
-export const money = (n: number) => "$" + n.toLocaleString("en-US");
+export const money = (n: number) =>
+  "$" + n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 });
 export const titleCase = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 
 // The fixed rail widths keep every thumb well clear of the four through legs.
@@ -145,7 +149,7 @@ export function rename(d: Design, name: string): Design {
   };
 }
 
-export function priceLines(d: Design): [string, number][] {
+function kitLines(d: Design): [string, number][] {
   const costs: [string, number][] = [["Personalized stool kit", 175]];
   const top = woods[d.top],
     legs = woods[d.legs];
@@ -160,9 +164,35 @@ export function priceLines(d: Design): [string, number][] {
   return costs;
 }
 
-export const price = (d: Design) => priceLines(d).reduce((sum, [, cost]) => sum + cost, 0);
+const total = (lines: [string, number][]) => lines.reduce((sum, [, cost]) => sum + cost, 0);
+export function priceLines(d: Design): [string, number][] {
+  if (d.format === "kit") return kitLines(d);
+  // DIY tool preferences don't change the price of the same finished stool.
+  const complete = total(kitLines({ ...d, mallet: true, brushes: true }));
+  return [
+    ["Personalized stool", complete],
+    ["Assembly & finishing (25%)", complete * 0.25],
+  ];
+}
+
+export const price = (d: Design) => total(priceLines(d));
 export const isNatural = (d: Design) => d.letters.every((c) => c === "wood");
 export function contents(d: Design) {
+  if (d.format === "premade") {
+    const letterCount = d.letters.length;
+    return [
+      "One assembled stool with a " + woods[d.top].label.toLowerCase() + " top",
+      woods[d.legs].label + " legs with " + woods[d.wedge].label.toLowerCase() + " wedges",
+      finishes[d.finish].label + (d.finish === "honey" ? " and clear topcoat" : "") + " applied",
+      "Felt pads fitted to all four feet",
+      letterCount +
+        " removable maple " +
+        (letterCount === 1 ? "letter" : "letters") +
+        " (" +
+        d.name.split("").join(" · ") +
+        ")",
+    ];
+  }
   const stains = [...new Set(d.letters)].filter((c) => c !== "wood");
   const list = [
     "1 CNC-cut " +
@@ -197,9 +227,10 @@ export function contents(d: Design) {
 // Treat links and local storage as user input. Prices always come from this catalog.
 export function readDesign(input: unknown): Design | null {
   if (!input || typeof input !== "object") return null;
-  // Designs saved before wedge selection used the default kit.
-  const d: Partial<Design> = { wedge: original.wedge, ...input };
+  // Older designs were DIY kits with maple wedges.
+  const d: Partial<Design> = { format: original.format, wedge: original.wedge, ...input };
   if (
+    (d.format !== "kit" && d.format !== "premade") ||
     typeof d.name !== "string" ||
     !validName(d.name) ||
     !woodIds.includes(d.top!) ||
@@ -236,8 +267,9 @@ export function designQuery(d: Design) {
     medium: d.medium,
     letters: d.letters.join(","),
     size: dimIds.map((key) => d[key]).join(","),
-    tools: toolIds.filter((id) => d[id]).join(","),
   });
+  if (d.format === "premade") p.set("format", d.format);
+  else p.set("tools", toolIds.filter((id) => d[id]).join(","));
   return p.toString();
 }
 
@@ -245,14 +277,18 @@ export function fromQuery(query: string) {
   const p = new URLSearchParams(query);
   const dimensions = (p.get("size") ?? "").split(",").map(Number);
   const [length, depth, height] = dimensions;
-  const tools = p.get("tools")?.split(",");
+  const format = p.get("format") ?? "kit";
+  // Pre-made links contain no DIY tools. Default to the complete kit if switching back.
+  const tools = format === "premade" ? toolIds : p.get("tools")?.split(",");
   if (
+    (format === "premade" && p.has("tools")) ||
     dimensions.length !== 3 ||
     !tools ||
     tools.some((id) => id !== "" && !toolIds.includes(id as Tool))
   )
     return null;
   return readDesign({
+    format,
     name: p.get("name"),
     top: p.get("top"),
     legs: p.get("legs"),

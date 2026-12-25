@@ -22,6 +22,7 @@ import {
   contents,
   designQuery,
   finishes,
+  formats,
   isNatural,
   money,
   price,
@@ -177,7 +178,7 @@ export function ShareDesign({ design }: { design: Design }) {
         {picture === "saving" ? "Preparing image…" : "Download design image"}
       </button>
       {picture === "failed" && (
-        <p role="alert">The image couldn’t be saved. You can still print a kit sheet from the bag.</p>
+        <p role="alert">The image couldn’t be saved. You can still print a summary from the bag.</p>
       )}
     </div>
   );
@@ -187,7 +188,9 @@ function Summary({ d }: { d: Design }) {
   return (
     <>
       <strong>{titleCase(d.name)}’s Puzzle Stool</strong>
-      <p>{size(d)}</p>
+      <p>
+        {formats[d.format]} · {size(d)}
+      </p>
       <p>
         {woods[d.top].label} top · {woods[d.legs].label} legs · {woods[d.wedge].label} wedges
       </p>
@@ -253,6 +256,7 @@ export function SavedPanel({
 
 type BagProps = {
   bag: LineItem[];
+  hasPremade: boolean;
   change: (index: number, count: number) => void;
   edit: (i: number) => void;
   review: boolean;
@@ -260,7 +264,7 @@ type BagProps = {
   close: () => void;
 };
 
-export function Bag({ bag, change, edit, review, switchView, close }: BagProps) {
+export function Bag({ bag, hasPremade, change, edit, review, switchView, close }: BagProps) {
   if (!bag.length)
     return (
       <div className="empty">
@@ -277,10 +281,10 @@ export function Bag({ bag, change, edit, review, switchView, close }: BagProps) 
     <>
       {review && (
         <div className="preview-note">
-          <strong>Kit preview</strong>
+          <strong>{hasPremade ? "Design preview" : "Kit preview"}</strong>
           <p>
-            Check the spelling and supplies before saving your kit sheet. Prices are estimates. This
-            preview doesn’t place an order.
+            Check the spelling and your selections before saving. Prices are estimates. This preview
+            doesn’t place an order.
           </p>
         </div>
       )}
@@ -331,7 +335,7 @@ export function Bag({ bag, change, edit, review, switchView, close }: BagProps) 
           {review && (
             <div className="kit-sheet">
               <div className="kit-contents">
-                <strong>In each kit</strong>
+                <strong>{d.format === "premade" ? "Ready to use" : "In each kit"}</strong>
                 <ul className="packing">
                   {contents(d).map((item) => (
                     <li key={item}>
@@ -356,7 +360,7 @@ export function Bag({ bag, change, edit, review, switchView, close }: BagProps) 
                 </ol>
               </div>
               <div className="breakdown">
-                <strong>Price per kit</strong>
+                <strong>{d.format === "premade" ? "Price per stool" : "Price per kit"}</strong>
                 {priceLines(d).map(([name, cost]) => (
                   <p key={name}>
                     {name}
@@ -376,7 +380,7 @@ export function Bag({ bag, change, edit, review, switchView, close }: BagProps) 
         {review ? (
           <>
             <button className="primary" onClick={() => window.print()}>
-              <Printer /> Print or save kit sheet
+              <Printer /> {hasPremade ? "Print or save summary" : "Print or save kit sheet"}
             </button>
             <button className="link" onClick={switchView}>
               <ArrowLeft /> Back to bag
@@ -385,7 +389,7 @@ export function Bag({ bag, change, edit, review, switchView, close }: BagProps) 
         ) : (
           <>
             <button className="primary" onClick={switchView}>
-              Review your kit <ArrowRight />
+              {hasPremade ? "Review designs" : "Review your kit"} <ArrowRight />
             </button>
             <button className="link" onClick={close}>
               Continue designing

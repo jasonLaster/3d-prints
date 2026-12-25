@@ -1,4 +1,4 @@
-import { finishes, isNatural, size, titleCase, woods, type Design } from "./product";
+import { finishes, formats, isNatural, size, titleCase, woods, type Design } from "./product";
 
 // The same top-down proof appears in the bag, the print sheet and the gift image.
 async function embeddedGrain(grain: string) {
@@ -54,7 +54,7 @@ export async function savePicture(design: Design, svg: SVGSVGElement) {
   ctx.drawImage(image, (1440 - w) / 2, 290, w, h);
   ctx.restore();
   ctx.font = '550 40px "DM Sans", sans-serif';
-  ctx.fillText(size(design), 720, h + 400);
+  ctx.fillText(formats[design.format] + "  ·  " + size(design), 720, h + 400);
   ctx.font = '440 32px "DM Sans", sans-serif';
   const medium = isNatural(design) ? "Natural" : design.medium === "paint" ? "Painted" : "Stained";
   const line = [

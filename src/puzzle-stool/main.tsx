@@ -61,6 +61,7 @@ function Shop() {
   const [editing, setEditing] = useState<number | null>(null);
   const [note, setNote] = useState("");
   const timeout = useRef<number>();
+  const hasPremade = bag.some(({ design }) => design.format === "premade");
   const selected = saved.some((d) => sameDesign(d, design));
   const count = bag.reduce((sum, l) => sum + l.count, 0);
   const [version, setVersion] = useState(0);
@@ -155,7 +156,7 @@ function Shop() {
           aria-label="Design your puzzle stool"
         >
           <Gallery
-            kitView={tab === "Kit options"}
+            kitView={tab === "Kit options" && design.format === "kit"}
             view={view}
             setView={setView}
             design={design}
@@ -200,7 +201,10 @@ function Shop() {
         />
       </main>
       {panel && (
-        <Panel title={pages[panel]} close={close}>
+        <Panel
+          title={panel === "review" && hasPremade ? "Your design summary" : pages[panel]}
+          close={close}
+        >
           {((panel === "saved" && localSaved) || (panel === "bag" && localBag)) && (
             <p>Storage is unavailable. Changes last for this visit only.</p>
           )}
@@ -220,6 +224,7 @@ function Shop() {
           {(panel === "bag" || panel === "review") && (
             <Bag
               bag={bag}
+              hasPremade={hasPremade}
               change={setCount}
               edit={(i) => load(bag[i].design, i)}
               review={panel === "review"}
