@@ -384,6 +384,39 @@ test("invalid names cannot be ordered, and letters fit a long name automatically
   await expect(page.locator(".price")).toHaveText("$149");
 });
 
+test("walnut is independent on all three parts and exports with the lighter leg wood", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openShop(page);
+  await button(page, "Walnut").click();
+  await tab(page, "Size & finish").click();
+  await button(page, "Walnut").click();
+  await button(page, "Walnut wedges").click();
+  await expect(page.locator("#kit")).toContainText("4 walnut legs, 4 walnut wedges");
+  await expect(page.locator(".price")).toHaveText("$175");
+  await button(page, "Maple").click();
+  await button(page, "Share design").click();
+  const link = await page.getByLabel("Design link").inputValue();
+  expect(fromQuery(new URL(link).search)).toEqual({
+    ...original,
+    top: "walnut",
+    legs: "maple",
+    wedge: "walnut",
+  });
+  const download = page.waitForEvent("download");
+  await button(page, "Download design image").click();
+  const png = PNG.sync.read(await readFile(await (await download).path()));
+  // Sample the seat, left side of a leg, and its central wedge on Lee's proof.
+  const scale = 835 / original.depth;
+  const legX = png.width / 2 - scale * (original.length / 2 - parts.inset);
+  const row = Math.round(290 + scale * parts.inset);
+  const red = (x: number) => png.data[(row * png.width + Math.round(x)) * 4];
+  expect(red(legX - 0.3 * scale)).toBeGreaterThan(190);
+  expect(red(legX)).toBeLessThan(155);
+  expect(red(png.width / 2)).toBeLessThan(155);
+});
+
 test("a phone keeps the preview visible and the kit sheet usable with reduced motion", async ({
   page,
 }) => {

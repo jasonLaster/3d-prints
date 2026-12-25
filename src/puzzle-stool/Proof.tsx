@@ -1,7 +1,7 @@
 import { useId, useMemo } from "react";
 import { layout, type Loops } from "./letters";
-import { colors, parts, woodIds, type Design, type Wood } from "./product";
-import grain from "./images/grain.webp";
+import { colors, parts, type Design, type Wood } from "./product";
+import { woodTextures } from "./woodTextures";
 
 const path = (loops: Loops) =>
   loops
@@ -22,19 +22,22 @@ export function Proof({ design: d }: { design: Design }) {
       viewBox={[-width / 2, -height / 2, width, height].join(" ")}
     >
       <defs>
-        {woodIds.map((w, i) => (
-          <pattern
-            key={w}
-            id={id + w}
-            patternUnits="objectBoundingBox"
-            width="1"
-            height="1"
-            viewBox={[(i % 2) * 50 + 1, i < 2 ? 1 : 51, 48, 48].join(" ")}
-            preserveAspectRatio="xMidYMid slice"
-          >
-            <image href={grain} width={100} height={100} />
-          </pattern>
-        ))}
+        {Array.from(new Set([d.top, d.legs, d.wedge, "maple", "sycamore"] as const)).map((w) => {
+          const { src, x, y, size } = woodTextures[w];
+          return (
+            <pattern
+              key={w}
+              id={id + w}
+              patternUnits="objectBoundingBox"
+              width="1"
+              height="1"
+              viewBox={[x, y, size, size].join(" ")}
+              preserveAspectRatio="xMidYMid slice"
+            >
+              <image href={src} width={100} height={100} />
+            </pattern>
+          );
+        })}
       </defs>
       <rect
         x={-width / 2}

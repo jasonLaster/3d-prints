@@ -11,7 +11,7 @@ npm run dev -- --open /puzzle-stool/
 
 1. Open **View in 3D** and tap either E in Lee’s stool. Rotate the model to look into the matching pocket.
 2. Type a new name. Choose a seat wood and use **Mix colors** to choose each letter independently. The picture switches to a live model when you make a change. The gallery always shows examples.
-3. Under **Size & finish**, adjust the width, depth and total height in quarter-inch increments. Choose **Leg wood** and **Wedge wood** separately. Try maple wedges across the ends of cherry legs, then switch to **Top view** for a closer look. Switch between stained and painted letters.
+3. Under **Size & finish**, adjust the width, depth and total height in quarter-inch increments. Choose **Leg wood** and **Wedge wood** separately. Try walnut wedges across the ends of maple legs, then switch to **Top view** for a closer look. Switch between stained and painted letters.
 4. **Kit options** shows the wooden parts separated. Try **Assemble**, then choose whether to include a mallet and brushes. **What’s included** lists the supplies for this exact design.
 5. Use the heart to save a copy or **Share design** for a price-free image. The web version also offers a link. Add the design to the bag and **Review your kit** to print or save a sheet for each design.
 
@@ -36,7 +36,7 @@ The design borrows the size and color choices of [JandP Wood Products on Etsy](h
 
 - The working range is one to nine unaccented letters A–Z, width 11–21 inches, depth 8½–12 inches and overall height 5½–9½ inches. The minimum width rises with the letter count. The workshop still needs to approve the range, minimum strokes, tooling, retention, finish allowance, load limits and physical fit. The model is a customer preview. Keep manufacturing files and CAM in Jig.
 - The images and [wood samples](../src/puzzle-stool/images) are generated illustrations. The grain, finishes and sample colors are approximate. Substitute approved photography and material swatches before sale. DM Sans and Fraunces are served with their [font licenses](../src/puzzle-stool/fonts).
-- Pricing is illustrative in USD. The example base kit is $129, the mallet adds $15 and two brushes add $5. Material, size and finish options can change the estimate. A kit includes a prepared seat, four legs, wedges, felt, maple letters, finishing supplies, selected colors, sandpaper, glue and a guide. Only distinct paint or stain colors appear in the packing list.
+- Pricing is illustrative in USD. The example base kit is $129, the mallet adds $15 and two brushes add $5. Material, size and finish options can change the estimate. The sample walnut premium is $20 for the top and $6 for the legs. All wedge woods are included. A kit includes a prepared seat, four legs, wedges, felt, maple letters, finishing supplies, selected colors, sandpaper, glue and a guide. Only distinct paint or stain colors appear in the packing list.
 - The saved list and bag live in this browser. URLs can contain the name and design details. Share a picture to leave the price and link out. A private browser or disabled storage may keep changes for only the current visit.
 - The flow ends at the kit sheet. A future Shopify integration can take each line’s validated `Design` and quantity, preserve letter order, and map the selections to actual inventory and pricing. Recheck availability, pricing and workshop constraints on the server. No customer, shipping, order or payment data is collected by checkout here.
 

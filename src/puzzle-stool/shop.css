@@ -161,20 +161,21 @@ h1 { font-size: clamp(39px, 3.7vw, 61px); line-height: 1.04; }
 .text-input > span { white-space: nowrap; font-size: 13px; color: var(--muted); }
 .options small { display: block; line-height: 1.5; margin-top: 7px; color: var(--muted); font-size: 13px; }
 .options .warning { color: #8f3619; }
-.wood-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 1.05vw, 20px); margin: 15px 3px 0; }
-.wood-grid button { font-size: clamp(13px, .96vw, 15px); font-weight: 460; display: grid; gap: 9px; }
+.wood-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(9px, .95vw, 18px); margin: 15px 3px 0; }
+.wood-grid button { font-size: clamp(12px, .96vw, 15px); font-weight: 460; display: grid; gap: 9px; }
 .wood-grid button[aria-pressed=true] { font-weight: 630; }
 .grain { background-image: url("./images/grain.webp"); background-size: 210% auto; position: relative; display: block; }
-.sycamore { background-position: 2% 11%; }
-.maple { background-position: 98% 18%; }
-.oak { background-position: 3% 80%; }
-.cherry { background-position: 97% 90%; }
+.sycamore { background-position: 2% 2%; }
+.maple { background-position: 98% 2%; }
+.oak { background-position: 2% 98%; }
+.cherry { background-position: 98% 98%; }
+.grain.walnut { background-image: url("./images/walnut.webp"); background-position: center; background-size: cover; }
 .wood-grid .grain { border-radius: 6px; height: clamp(43px, 3.5vw, 60px); }
 .wood-grid button .grain::before { border-radius: 9px; }
 .options:has(.wedges) { gap: clamp(18px, 1.45vw, 24px); }
 .wedges { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .wedges small { margin-top: 2px; font-weight: 430; }
-.wedge-choices { display: flex; justify-content: space-between; width: 68%; gap: 6px; }
+.wedge-choices { display: flex; justify-content: space-between; width: 74%; gap: 6px; }
 .wedge-choices button { display: grid; justify-items: center; gap: 8px; font-weight: 460; font-size: clamp(12px, .9vw, 14px); }
 .wedge-choices button > span { width: clamp(32px, 2.8vw, 46px); aspect-ratio: 1; background-size: 212% 212%; border-radius: 50%; overflow: hidden; outline-offset: 3px; }
 .wedge-choices span span { height: 100%; margin: auto; background-size: 1400% 212%; box-shadow: 0 0 0 1px #50281240; }
@@ -201,7 +202,6 @@ h1 { font-size: clamp(39px, 3.7vw, 61px); line-height: 1.04; }
 
 
 .swatches .grain, .samples .grain { background-size: 212% 212%; }
-.swatches .maple { background-position: 98% 2%; }
 .size-grid { display: grid; gap: 12px; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 10px; }
 .size-grid > div > span { color: var(--muted); display: block; font-size: 13px; margin-bottom: 6px; }
 .stepper { justify-content: space-evenly; min-height: 42px; font-weight: 540; }
@@ -285,10 +285,6 @@ footer span { color: var(--muted); }
 .samples > div { display: flex; align-items: center; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
 .samples .grain { width: 96px; aspect-ratio: 1; flex: none; border-radius: 7px; }
 .samples p { margin-top: 4px; font-size: 14px; }
-.samples .maple { background-position: 98% 2%; }
-.samples .sycamore { background-position: 2% 2%; }
-.samples .oak { background-position: 2% 98%; }
-.samples .cherry { background-position: 98% 98%; }
 .proof-box { border-radius: 10px; padding: 10%; aspect-ratio: 1.14; background: var(--linen); display: grid; place-items: center; }
 .proof-box svg { width: 100%; max-height: 100%; filter: drop-shadow(0 2px 2px #4b342c27); }
 .share p { margin: 22px 0 16px; font-size: 15px; }
@@ -456,6 +452,11 @@ footer span { color: var(--muted); }
   .samples .grain { width: 80px; }
   .toast { font-size: 13px; }
 }
+@media (max-width: 460px), (min-width: 801px) and (max-width: 1160px) {
+  .wedges { display: grid; justify-content: stretch; gap: 12px; }
+  .wedges small { display: inline; margin-left: 8px; }
+  .wedge-choices { width: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; margin: 0 3px; }
+}
 @media (max-width: 380px) {
   .header-inner .logo { font-size: 19px; gap: 6px; }
   .header-actions .plain-icon { min-width: 31px; }
@@ -463,10 +464,9 @@ footer span { color: var(--muted); }
   .swatches { gap: 6px; }
   .tabs button, .options label, .options legend, .wedges { font-size: 13px; }
   .wood-grid { gap: 9px; }
-  .wedges { display: grid; gap: 12px; }
-  .wedges small { display: inline; margin-left: 8px; }
-  .wedge-choices { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
-  .wood-grid button, .link { font-size: 12px; }
+  .link { font-size: 12px; }
+  .wood-grid button, .wedge-choices button { font-size: 11px; }
+  .wood-grid, .wedge-choices { grid-template-columns: 1.2fr .95fr 1.15fr 1fr 1fr; }
   .wood-grid .grain { height: 38px; }
   .options .aside { top: -22px; }
   .line { grid-template-columns: 22% 1fr; position: relative; }

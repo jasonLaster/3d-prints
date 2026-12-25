@@ -23,6 +23,12 @@ export const woods = {
     top: 20,
     legs: 0,
   },
+  walnut: {
+    label: "Walnut",
+    note: "Deep chocolate brown with flowing grain. Try a walnut wedge across a pale maple leg.",
+    top: 20,
+    legs: 6,
+  },
 };
 export type Wood = keyof typeof woods;
 export const woodIds = Object.keys(woods) as Wood[];

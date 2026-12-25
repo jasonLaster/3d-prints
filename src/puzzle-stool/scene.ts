@@ -1,6 +1,6 @@
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import atlas from "./images/grain.webp";
+import { woodTextures } from "./woodTextures";
 import { legCenters, stoolGeometry } from "./geometry";
 import { colors, parts, woodIds, type Design, type Wood } from "./product";
 
@@ -39,31 +39,36 @@ export function createScene(canvas: HTMLCanvasElement, onUnavailable: () => void
   let frame = 0,
     disposed = false;
   const draw = () => {
-    if (disposed || frame || !grain.image) return;
+    if (disposed || frame || maps.some((m) => !m.image)) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
       renderer.render(scene, camera);
     });
   };
   controls.addEventListener("change", draw);
-  const grain = new T.TextureLoader().load(
-    atlas,
-    () => {
-      if (disposed) return;
-      maps.forEach((t) => {
-        t.needsUpdate = true;
-      });
-      draw();
-    },
-    undefined,
-    onUnavailable,
-  );
-  grain.colorSpace = T.SRGBColorSpace;
-  grain.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  const maps = woodIds.map((_, i) => {
-    const texture = grain.clone();
-    texture.offset.set(i % 2 === 0 ? 0.009 : 0.509, i < 2 ? 0.509 : 0.009);
-    texture.repeat.set(0.482, 0.482);
+  const loader = new T.TextureLoader();
+  const sources = new Map<string, T.Texture>();
+  const maps = woodIds.map((wood) => {
+    const { src, x, y, size } = woodTextures[wood];
+    let source = sources.get(src);
+    if (!source) {
+      source = loader.load(
+        src,
+        () => {
+          if (disposed) return;
+          for (const m of maps) if (m.source === source?.source) m.needsUpdate = true;
+          draw();
+        },
+        undefined,
+        onUnavailable,
+      );
+      source.colorSpace = T.SRGBColorSpace;
+      source.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      sources.set(src, source);
+    }
+    const texture = source.clone();
+    texture.offset.set(x / 100, (100 - y - size) / 100);
+    texture.repeat.set(size / 100, size / 100);
     return texture;
   });
   const map = (wood: Wood) => maps[woodIds.indexOf(wood)];
@@ -293,7 +298,7 @@ export function createScene(canvas: HTMLCanvasElement, onUnavailable: () => void
       shadow.dispose();
       key.shadow.dispose();
       maps.forEach((t) => t.dispose());
-      grain.dispose();
+      sources.forEach((t) => t.dispose());
       renderer.dispose();
     },
   };

@@ -1,8 +1,7 @@
-import grain from "./images/grain.webp";
 import { finishes, isNatural, size, titleCase, woods, type Design } from "./product";
 
 // The same top-down proof appears in the bag, the print sheet and the gift image.
-async function embeddedGrain() {
+async function embeddedGrain(grain: string) {
   if (grain.startsWith("data:")) return grain;
   const response = await fetch(grain);
   if (!response.ok) throw new Error("Could not load the wood sample");
@@ -17,8 +16,14 @@ async function embeddedGrain() {
 
 export async function savePicture(design: Design, svg: SVGSVGElement) {
   const copy = svg.cloneNode(true) as SVGSVGElement;
-  const texture = await embeddedGrain();
-  copy.querySelectorAll("image").forEach((el) => el.setAttribute("href", texture));
+  const textures = new Map<string, Promise<string>>();
+  await Promise.all(
+    Array.from(copy.querySelectorAll("image"), async (el) => {
+      const src = el.href.baseVal;
+      if (!textures.has(src)) textures.set(src, embeddedGrain(src));
+      el.setAttribute("href", await textures.get(src)!);
+    }),
+  );
   const scale = Math.min(1220 / design.length, 835 / design.depth);
   const w = design.length * scale,
     h = design.depth * scale;
