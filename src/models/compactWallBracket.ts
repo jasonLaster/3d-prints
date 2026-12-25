@@ -159,6 +159,31 @@ export function createCompactWallBracketGeometry(
     -spec.rise / 2,
     spec.edgeChamfer > EPSILON ? spec.edgeChamfer : 0,
   );
+  // ExtrudeGeometry triangulates the original outline before offsetting the
+  // bevel. A diagonal can then cut across a window and invert a cap face.
+  // Re-triangulate both caps from the actual inset boundary vertices.
+  if (spec.edgeChamfer > EPSILON) {
+    const position = geometry.getAttribute("position");
+    const capCount = geometry.groups[0].count / 2;
+    // Each edge contributes one side quad per extrusion and bevel step.
+    let side = geometry.groups[1].start;
+    const stride = 6 * (1 + 2 * model.geometry.bevelSegments);
+    const inset = (outline: THREE.Vector2[]) => outline.map(() => {
+      const point = new THREE.Vector2(position.getX(side), position.getY(side));
+      side += stride;
+      return point;
+    });
+    const contour = inset(outer);
+    const holes = [inset(leftHole), inset(rightHole)];
+    const vertices = [...contour, ...holes.flat()];
+    const faces = THREE.ShapeUtils.triangulateShape(contour, holes);
+    if (faces.length * 3 !== capCount) throw Error("Invalid bracket cap");
+    faces.flat().forEach((index, i) => {
+      const { x, y } = vertices[index];
+      position.setXYZ(capCount - 1 - i, x, y, position.getZ(0));
+      position.setXYZ(capCount + i, x, y, position.getZ(capCount));
+    });
+  }
   geometry.computeVertexNormals();
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();

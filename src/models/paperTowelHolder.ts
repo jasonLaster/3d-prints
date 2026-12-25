@@ -43,6 +43,62 @@ export function getHolderDimensions(
   };
 }
 
+// Changing the bore independently can move an old base diagonal across the
+// tube. Rebuild the two annuli from their boundary edges after the morph.
+function triangulateBase(source: Float32Array, target: Float32Array, tubeRadius: number) {
+  const planes = new Map<number, number[]>();
+  for (let i = 0; i < source.length; i += 9) {
+    const z = source[i + 2];
+    if (z !== source[i + 5] || z !== source[i + 8]) continue;
+    const core = [i, i + 3, i + 6].map(j => Math.hypot(source[j], source[j + 1]) <= tubeRadius + 0.1);
+    if (!core.includes(true) || !core.includes(false)) continue;
+    if (!planes.has(z)) planes.set(z, []);
+    planes.get(z)!.push(i);
+  }
+  for (const [z, offsets] of planes) {
+    const edges = new Map<string, [string, string]>();
+    const points = new Map<string, THREE.Vector2>();
+    for (const i of offsets) {
+      const keys = [i, i + 3, i + 6].map(j => {
+        const key = source[j] + "," + source[j + 1];
+        points.set(key, new THREE.Vector2(target[j], target[j + 1]));
+        return key;
+      });
+      keys.forEach((a, j) => {
+        const b = keys[(j + 1) % 3];
+        if (!edges.delete(b + ":" + a)) edges.set(a + ":" + b, [a, b]);
+      });
+    }
+    const next = new Map(edges.values());
+    const rings: THREE.Vector2[][] = [];
+    while (next.size) {
+      const start = next.keys().next().value!;
+      const ring: THREE.Vector2[] = [];
+      let key = start;
+      do {
+        ring.push(points.get(key)!);
+        const end = next.get(key);
+        if (!end) throw Error("Open holder base boundary");
+        next.delete(key);
+        key = end;
+      } while (key !== start);
+      rings.push(ring);
+    }
+    rings.sort((a, b) => Math.abs(THREE.ShapeUtils.area(b)) - Math.abs(THREE.ShapeUtils.area(a)));
+    const faces = THREE.ShapeUtils.triangulateShape(rings[0], rings.slice(1));
+    if (faces.length !== offsets.length) throw Error("Invalid holder base triangulation");
+    const vertices = rings.flat();
+    faces.forEach((face, i) => {
+      if (z === 0) face.reverse();
+      face.forEach((index, j) => {
+        const offset = offsets[i] + j * 3;
+        target[offset] = vertices[index].x;
+        target[offset + 1] = vertices[index].y;
+      });
+    });
+  }
+}
+
 export function applyHolderMorph(
   geometry: THREE.BufferGeometry,
   basePositions: Float32Array,
@@ -58,7 +114,7 @@ export function applyHolderMorph(
   const radiusDelta = diameter / 2 - settings.originalDiameter / 2;
   const originalTubeRadius = settings.centerTubeOuterDiameter / 2;
   const targetTubeRadius = tubeDiameter / 2;
-  const tubeRadiusScale = targetTubeRadius / originalTubeRadius;
+  const chamberRadius = getSandChamberDiameter(params, model) / 2;
   const originalDomeBase =
     settings.centerTubeOriginalTop - originalTubeRadius;
   const currentDomeBase = getDomeBase(params, model);
@@ -77,7 +133,10 @@ export function applyHolderMorph(
     let nextZ = z;
 
     if (radius <= originalTubeRadius + 0.1) {
-      nextRadius = radius * tubeRadiusScale;
+      // The source bore is 26 mm, while the design calls for 25 mm at
+      // default size. Match the bore to the floor and keep wall thickness
+      // constant as the independently controlled tube diameter changes.
+      nextRadius = radius < originalTubeRadius - 0.1 ? chamberRadius : targetTubeRadius;
       if (z >= originalDomeBase) {
         nextZ = currentDomeBase;
       } else if (z > settings.bottomLockedHeight) {
@@ -110,6 +169,7 @@ export function applyHolderMorph(
     target[index * 3 + 2] = nextZ;
   }
 
+  triangulateBase(basePositions, target, originalTubeRadius);
   position.needsUpdate = true;
   geometry.computeVertexNormals();
   geometry.computeBoundingBox();

@@ -1,3 +1,5 @@
+import { prepareSolidExport, solidStl } from "./solidExport.mjs";
+import solidWasm from "manifold-3d/manifold.wasm?url";
 import { PrintReview } from "./components/PrintReview";
 import { KeyholeTabsControls } from "./components/KeyholeTabsControls";
 import {
@@ -2166,7 +2168,9 @@ const HolderViewer = forwardRef<
     group.updateMatrixWorld(true);
 
     const exporter = new STLExporter();
-    const result = exporter.parse(group, { binary: true });
+    const result = model.viewer === "simple-box-v1" || model.viewer === "weighted-paper-towel-holder-v1"
+      ? solidStl(group)
+      : exporter.parse(group, { binary: true });
     const blob = new Blob([result], { type: "model/stl" });
 
     holder.geometry.dispose();
@@ -2267,7 +2271,9 @@ const HolderViewer = forwardRef<
       const mesh = new THREE.Mesh(createCleanExportGeometry(part.geometry));
       mesh.name = `${model.id}-${part.key}`;
       mesh.updateMatrixWorld(true);
-      const result = new STLExporter().parse(mesh, { binary: true });
+      const result = model.viewer === "bandsaw-sled-v1" && part.key.endsWith("-bracket")
+        ? solidStl(mesh)
+        : new STLExporter().parse(mesh, { binary: true });
       part.geometry.dispose();
       mesh.geometry.dispose();
       return {
@@ -2335,7 +2341,7 @@ const HolderViewer = forwardRef<
       },
     );
     group.updateMatrixWorld(true);
-    const result = new STLExporter().parse(group, { binary: true });
+    const result = solidStl(group);
     downloadBlob(
       new Blob([result], { type: "model/stl" }),
       `${model.id}-lid-length-${getParam(latestParamsRef.current, "length").toFixed(1)}-width-${getParam(latestParamsRef.current, "width").toFixed(1)}.stl`,
@@ -2382,7 +2388,7 @@ const HolderViewer = forwardRef<
       },
     );
     group.updateMatrixWorld(true);
-    const result = new STLExporter().parse(group, { binary: true });
+    const result = solidStl(group);
     downloadBlob(
       new Blob([result], { type: "model/stl" }),
       `${model.id}-box-and-lid-length-${getParam(latestParamsRef.current, "length").toFixed(1)}-width-${getParam(latestParamsRef.current, "width").toFixed(1)}.stl`,
@@ -6219,6 +6225,9 @@ export default function App({
           throw new Error(`Unable to load ${configUrl}`);
         }
         const nextModel = (await response.json()) as ModelDefinition;
+        if (["simple-box-v1", "weighted-paper-towel-holder-v1", "bandsaw-sled-v1"].includes(nextModel.viewer)) {
+          await prepareSolidExport(solidWasm);
+        }
         if (cancelled) {
           return;
         }

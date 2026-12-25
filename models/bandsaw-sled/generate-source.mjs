@@ -1,3 +1,4 @@
+import { prepareSolidExport, solidStl } from "../../src/solidExport.mjs";
 import { build } from "esbuild";
 import fs from "node:fs";
 import os from "node:os";
@@ -29,6 +30,7 @@ try {
     `${pathToFileURL(bundlePath).href}?v=${Date.now()}`
   );
   const parts = createBandsawSledPartGeometries(params, model);
+  await prepareSolidExport();
   const exporter = new STLExporter();
 
   for (const part of parts) {
@@ -37,7 +39,7 @@ try {
     const mesh = new THREE.Mesh(part.geometry);
     mesh.name = `${model.id}-${part.key}`;
     mesh.updateMatrixWorld(true);
-    const result = exporter.parse(mesh, { binary: true });
+    const result = part.key.endsWith("-bracket") ? solidStl(mesh) : exporter.parse(mesh, { binary: true });
     const outputPath = path.join(
       root,
       "public/models/bandsaw-sled",
