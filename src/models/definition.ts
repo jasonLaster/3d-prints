@@ -18,6 +18,8 @@ export type ModelConfig = BaseModelDefinition & {
   geometry: { mainAxis: { x: number; y: number; z?: number } };
 };
 
+export type KernelName = "csg" | "solid-export";
+
 // ---------------------------------------------------------------- Parameters
 
 export type ChoiceOption = { value: number; label: string; caption?: string };
@@ -41,6 +43,8 @@ export type ParameterSpec = {
       decimalInches?: boolean;
       /** Show millimeters with two decimals. */
       fineMetric?: boolean;
+      /** mm decimals kept after an edit, when it differs from `precision`. */
+      decimals?: number;
     }
   | { kind: "angle" }
   | { kind: "count" }
@@ -195,7 +199,7 @@ export type CameraDefinition<C> = {
 export type ThumbnailDefinition<C> = {
   body?: (config: C) => Partial<MaterialSpec> | undefined;
   /** Material of each preview part, by the part's own material name. */
-  partMaterial?: (material: string) => ThumbnailMaterial;
+  partMaterial?: (material: string) => ThumbnailMaterial | undefined;
   /** Set to false to show the printed body alone. */
   parts?: false | ((params: ModelParams, config: C) => ScenePart[]);
 };
@@ -274,7 +278,7 @@ export type InspectorDefinition<C> = {
   Controls?: ComponentType<InspectorProps<C>>;
   /** Added below the parameter controls, in the same section. */
   AfterControls?: ComponentType<InspectorProps<C>>;
-  /** Extra panels, before and after the print notes. */
+  /** Extra panels, above the print notes. */
   sections?: { title: string; Content: ComponentType<InspectorProps<C>> }[];
   notes?: NoteSection<C>;
 };
@@ -292,12 +296,12 @@ export type PrintDefinition<C extends ModelConfig = ModelConfig> = {
   /** Matches `viewer` in model.json. */
   viewer: C["viewer"];
   /** WebAssembly kernels to load before any of the functions below run. */
-  kernels?: ("csg" | "solid-export")[];
+  kernels?: KernelName[];
 
   /** Every parameter key in the config, with its kind. */
   parameters: ParameterSpecs;
   presets?: Presets<C>;
-  /** Decimals kept after an edit. Defaults to 4 mm decimals. */
+  /** mm decimals kept after an edit. Defaults to 4. */
   precision?: number;
 
   limits: (config: C, params: ModelParams, key: string) => NumberLimits;
@@ -362,6 +366,10 @@ export type PrintDefinition<C extends ModelConfig = ModelConfig> = {
   };
   /** Drawn over the 3D view. */
   Overlay?: ComponentType<OverlayProps<C>>;
+  /** Extra buttons in the tool rail next to the 3D view. */
+  ViewerTools?: ComponentType<
+    OverlayProps<C> & { onChange: (key: string, value: number) => void }
+  >;
   /** Assembly modes that cover the 3D view, where "Review STL" is hidden. */
   hideReviewIn?: AssemblyMode[];
   initialAssemblyMode?: AssemblyMode;

@@ -2686,11 +2686,11 @@ html.dark .panel-section:nth-child(even) {
   margin-top: 14px;
 }
 
-.router-mortise-preset-section {
+.preset-section {
   margin-bottom: 20px;
 }
 
-.router-mortise-preset-section h3 {
+.preset-section h3 {
   margin: 0 0 10px;
   color: var(--muted-strong);
   font-size: 12px;
@@ -2735,7 +2735,7 @@ html.dark .panel-section:nth-child(even) {
   color: var(--accent);
 }
 
-.router-mortise-presets small {
+.preset-buttons small {
   display: block;
   margin-top: 9px;
   color: var(--muted);
@@ -2743,25 +2743,25 @@ html.dark .panel-section:nth-child(even) {
   line-height: 1.45;
 }
 
-.router-tenon-guide-pair {
+.choice-control {
   display: grid;
   gap: 9px;
   margin: 0 0 18px;
 }
 
-.router-tenon-guide-pair > span {
+.choice-control > span {
   color: var(--muted-strong);
   font-size: 12px;
   font-weight: 800;
 }
 
-.router-tenon-guide-pair small {
+.choice-control small {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.45;
 }
 
-.router-mortise-print-set ul {
+.print-notes ul {
   display: grid;
   gap: 6px;
   margin: 0;
@@ -2771,7 +2771,7 @@ html.dark .panel-section:nth-child(even) {
   font-weight: 720;
 }
 
-.router-mortise-print-set p {
+.print-notes p {
   margin: 12px 0 0;
   color: var(--muted);
   font-size: 11px;

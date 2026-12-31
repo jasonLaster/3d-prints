@@ -14,9 +14,18 @@ import {
   type ModelDefinition,
   type ModelParams,
 } from "../models";
+import type { ModelConfig, PrintDefinition } from "../models/definition";
 import type { Id } from "../../convex/_generated/dataModel";
 import type { RenderMode, ThemeMode } from "../appTypes";
 import { RenderModeControl, OriginalOverlayToggle } from "../inspector/controls";
+
+function getExportLabel(
+  { export: { label = "Export" } }: PrintDefinition,
+  config: ModelConfig,
+  params: ModelParams,
+) {
+  return typeof label === "function" ? label(params, config) : label;
+}
 
 export function WorkspaceActionsMenu({
   activeVersionId,
@@ -30,6 +39,8 @@ export function WorkspaceActionsMenu({
   unit,
   onCreateStlBlob,
   onExport,
+  definition,
+  onExportExtra,
   onExportTwoUp,
   onExportLid,
   onExportBoxAndLid,
@@ -50,6 +61,8 @@ export function WorkspaceActionsMenu({
   unit: LengthUnit;
   onCreateStlBlob: () => Blob | null;
   onExport: () => void;
+  definition?: PrintDefinition;
+  onExportExtra: (index: number) => void;
   onExportTwoUp: () => void;
   onExportLid: () => void;
   onExportBoxAndLid: () => void;
@@ -132,7 +145,15 @@ export function WorkspaceActionsMenu({
                 onChange={onRenderModeChange}
                 value={renderMode}
               />
-              {model.viewer !== "dining-table-v1" &&
+              {definition ? (
+                definition.scene.original?.toggle !== false && (
+                  <OriginalOverlayToggle
+                    checked={showOriginal}
+                    label={definition.scene.original?.label}
+                    onChange={onShowOriginalChange}
+                  />
+                )
+              ) : model.viewer !== "dining-table-v1" &&
               model.viewer !== "hover-dining-table-v1" ? (
                 <OriginalOverlayToggle
                   checked={showOriginal}
@@ -150,7 +171,9 @@ export function WorkspaceActionsMenu({
             <div className="workspace-menu-group">
               <button className="primary-action" onClick={onExport} type="button">
                 <Download aria-hidden="true" />
-                {model.viewer === "dining-table-v1" &&
+                {definition
+                  ? getExportLabel(definition, model, params)
+                  : model.viewer === "dining-table-v1" &&
                 (model.id !== "whisperer" ||
                   getParam(params, "levelingFeetEnabled") >= 0.5)
                   ? "Export two-color STLs"
@@ -166,7 +189,13 @@ export function WorkspaceActionsMenu({
                     ? "Export single STL"
                   : "Export"}
               </button>
-              {model.viewer === "compact-wall-bracket-v1" ? (
+              {definition?.export.extras?.map(({ label }, index) => (
+                <button key={label} onClick={() => onExportExtra(index)} type="button">
+                  <Download aria-hidden="true" />
+                  {label}
+                </button>
+              ))}
+              {!definition && model.viewer === "compact-wall-bracket-v1" ? (
                 <button onClick={onExportTwoUp} type="button">
                   <Download aria-hidden="true" />
                   Export two-up STL
@@ -211,6 +240,8 @@ export function WorkspaceHeader({
   unit,
   onCreateStlBlob,
   onExport,
+  definition,
+  onExportExtra,
   onExportTwoUp,
   onExportLid,
   onExportBoxAndLid,
@@ -234,6 +265,8 @@ export function WorkspaceHeader({
   unit: LengthUnit;
   onCreateStlBlob: () => Blob | null;
   onExport: () => void;
+  definition?: PrintDefinition;
+  onExportExtra: (index: number) => void;
   onExportTwoUp: () => void;
   onExportLid: () => void;
   onExportBoxAndLid: () => void;
@@ -272,6 +305,8 @@ export function WorkspaceHeader({
           model={model}
           onCreateStlBlob={onCreateStlBlob}
           onExport={onExport}
+          definition={definition}
+          onExportExtra={onExportExtra}
           onExportTwoUp={onExportTwoUp}
           onExportLid={onExportLid}
           onExportBoxAndLid={onExportBoxAndLid}

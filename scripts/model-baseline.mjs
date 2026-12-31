@@ -346,7 +346,14 @@ async function capture(baseUrl, outDir, onlyIds) {
   }
 }
 
-function* differences(a, b, trail = "") {
+// The order of keys in a link has no meaning.
+const sortLink = (value) =>
+  typeof value === "string" && value.startsWith("?")
+    ? `?${value.slice(1).split("&").sort().join("&")}`
+    : value;
+
+function* differences(left, right, trail = "") {
+  const [a, b] = [sortLink(left), sortLink(right)];
   if (a === b) return;
   if (a && b && typeof a === "object" && typeof b === "object") {
     for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {

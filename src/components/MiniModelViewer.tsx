@@ -43,6 +43,10 @@ import {
   type ModelDefinition,
 } from "../models";
 
+import { loadKernels } from "../kernels";
+import { findPrintDefinition } from "../models/registry";
+import { createPreviewObject } from "./previewObject";
+
 type ThemeMode = "light" | "dark";
 
 type MiniModelViewerProps = {
@@ -107,7 +111,7 @@ function normalizeSourceGeometry(
   return { geometry: source, basePositions };
 }
 
-function createPreviewObject(
+function createLegacyPreviewObject(
   definition: ModelDefinition,
   sourceGeometry: THREE.BufferGeometry | undefined,
   theme: ThemeMode,
@@ -423,6 +427,8 @@ export function MiniModelViewer({
       .then(async (definition) => {
         if (disposed) return;
         if (definition.viewer === "miter-sled-bracket-v1") await initCsg({ wasmUrl: csgWasm });
+        const print = findPrintDefinition(definition);
+        if (print) await loadKernels(print, ["csg"]);
         // Only the morph-based models need a source STL.
         let geometry: THREE.BufferGeometry | undefined;
         if (definition.viewer === "weighted-paper-towel-holder-v1" ||
@@ -442,7 +448,9 @@ export function MiniModelViewer({
           return;
         }
 
-        const previewObject = createPreviewObject(definition, geometry, theme);
+        const previewObject = print
+          ? createPreviewObject(print, definition, geometry, theme)
+          : createLegacyPreviewObject(definition, geometry, theme);
         scene.add(previewObject);
         const bounds = new THREE.Box3().setFromObject(previewObject);
         const boundingSphere = bounds.getBoundingSphere(new THREE.Sphere());

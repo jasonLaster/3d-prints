@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../components/ui/select";
-import type { LengthUnit, NumberLimits } from "../models";
+import type { LengthUnit, NumberLimits } from "../models/types";
 import {
   UNIT_OPTIONS,
   formatLengthInput,

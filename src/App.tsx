@@ -76,8 +76,8 @@ import {
 } from "./inspector/controls";
 import { AuditList, CollapsiblePanelSection } from "./inspector/panels";
 import { HoverDesignChecks } from "./inspector/StructureChecks";
+import { DrillBitSizesControl } from "./inspector/DrillBitSizesControl";
 import {
-  DrillBitSizesControl,
   RouterMortisePresetControl,
   RouterMortiseAssemblyControl,
   RouterTenonPresetControl,
@@ -98,7 +98,7 @@ import {
 } from "./inspector/legacyControls";
 import {
   DRILL_BIT_PARAMETER_KEY_SET,
-  PARAM_QUERY_KEYS,
+  clearLinkParams,
   ANGLE_PARAM_KEYS,
   CURVE_PARAM_KEYS,
   OPTION_PARAM_KEYS,
@@ -123,6 +123,12 @@ import {
   HolderViewer,
 } from "./viewer/LegacyViewer";
 import type { AssemblyMode, CoreViewMode } from "./models/definition";
+import { ParameterControls } from "./inspector/ParameterControls";
+import { PrintNotes } from "./inspector/PrintNotes";
+import { loadKernels } from "./kernels";
+import { changeParam, openSavedParams } from "./models/parameters";
+import { findPrintDefinition } from "./models/registry";
+import { ModelViewer, type ModelViewerHandle } from "./viewer/ModelViewer";
 
 type ModelCatalogEntry = {
   id: string;
@@ -181,7 +187,7 @@ export default function App({
   const [activeVersionTitle, setActiveVersionTitle] = useState<string | null>(
     null,
   );
-  const viewerRef = useRef<ViewerHandle | null>(null);
+  const viewerRef = useRef<(ModelViewerHandle & Partial<ViewerHandle>) | null>(null);
   const brochureAbortRef = useRef<AbortController | null>(null);
   const brochureRequestRef = useRef(0);
   const brochurePendingSaveRef = useRef<PendingBrochureSave | null>(null);
@@ -235,9 +241,7 @@ export default function App({
             const url = new URL(window.location.href);
             url.searchParams.set("model", defaultModel.id);
             url.searchParams.delete("theme");
-            for (const key of PARAM_QUERY_KEYS) {
-              url.searchParams.delete(key);
-            }
+            clearLinkParams(url);
             window.history.replaceState(null, "", url);
             return defaultModel.id;
           }
@@ -293,6 +297,8 @@ export default function App({
           throw new Error(`Unable to load ${configUrl}`);
         }
         const nextModel = (await response.json()) as ModelDefinition;
+        const nextDefinition = findPrintDefinition(nextModel);
+        if (nextDefinition) await loadKernels(nextDefinition);
         if (["simple-box-v1", "weighted-paper-towel-holder-v1", "bandsaw-sled-v1"].includes(nextModel.viewer)) {
           await prepareSolidExport(solidWasm);
         }
@@ -603,8 +609,16 @@ export default function App({
     );
   };
 
+  const definition = model ? findPrintDefinition(model) : undefined;
+
   const updateParam = (key: string, value: number) => {
     if (!model) {
+      return;
+    }
+    if (definition) {
+      setParams(
+        (current) => current && changeParam(definition, model, current, key, value),
+      );
       return;
     }
     setParams((current) => {
@@ -1001,9 +1015,7 @@ export default function App({
     url.searchParams.set("unit", unit);
     url.searchParams.delete("theme");
     url.searchParams.delete("brochure");
-    for (const key of PARAM_QUERY_KEYS) {
-      url.searchParams.delete(key);
-    }
+    clearLinkParams(url);
     window.history.replaceState(null, "", url);
 
     setActiveVersionId(null);
@@ -1031,7 +1043,9 @@ export default function App({
     setActiveVersionId(version._id);
     setActiveVersionTitle(version.title);
 
-    if (model?.id === version.modelKey) {
+    if (definition && model?.id === version.modelKey) {
+      setParams(openSavedParams(definition, model, version.params));
+    } else if (model?.id === version.modelKey) {
       const nextParams = getDefaultParams(model);
       for (const parameter of model.parameters) {
         const value = version.params[parameter.key];
@@ -1183,6 +1197,23 @@ export default function App({
     return <LoadingShell message="Loading model" />;
   }
 
+  const inspectorProps = definition && {
+    assemblyMode,
+    config: model,
+    coreViewMode,
+    definition,
+    onAssemblyModeChange: changeHoverAssemblyMode,
+    onChange: updateParam,
+    onCoreViewModeChange: setCoreViewMode,
+    onUnitChange: setUnit,
+    onUpdate: (update: (current: ModelParams) => ModelParams) =>
+      setParams((current) => current && update(current)),
+    params,
+    unit,
+  };
+  const Controls = definition?.inspector?.Controls ?? ParameterControls;
+  const AfterControls = definition?.inspector?.AfterControls;
+
   return (
     <main
       className="workspace-shell"
@@ -1204,15 +1235,19 @@ export default function App({
         activeVersionId={activeVersionId}
         activeVersionTitle={activeVersionTitle}
         convexEnabled={convexEnabled}
-        exportFileName={getExportFileName(model, params)}
+        definition={definition}
+        exportFileName={
+          definition?.export.fileName(params, model) ?? getExportFileName(model, params)
+        }
+        onExportExtra={(index) => viewerRef.current?.exportExtra(index)}
         model={model}
         onCreateStlBlob={() => viewerRef.current?.getStlBlob() ?? null}
         onExport={() => viewerRef.current?.exportStl()}
-        onExportTwoUp={() => viewerRef.current?.exportTwoUpStl()}
-        onExportLid={() => viewerRef.current?.exportLidStl()}
-        onExportBoxAndLid={() => viewerRef.current?.exportBoxAndLidStl()}
+        onExportTwoUp={() => viewerRef.current?.exportTwoUpStl?.()}
+        onExportLid={() => viewerRef.current?.exportLidStl?.()}
+        onExportBoxAndLid={() => viewerRef.current?.exportBoxAndLidStl?.()}
         onExportHoverTemplates={() =>
-          viewerRef.current?.exportHoverTemplateStls()
+          viewerRef.current?.exportHoverTemplateStls?.()
         }
         onRenderModeChange={setRenderMode}
         onSavedVersion={handleSavedVersion}
@@ -1319,7 +1354,23 @@ export default function App({
           className="scene-panel"
           aria-label={`${model.name} model viewer`}
         >
-          <HolderViewer
+          {definition ? (
+            <ModelViewer
+              assemblyMode={assemblyMode}
+              config={model}
+              coreViewMode={coreViewMode}
+              definition={definition}
+              key={model.id}
+              onParamChange={updateParam}
+              onResetParams={resetParams}
+              params={params}
+              ref={viewerRef}
+              renderMode={renderMode}
+              showOriginal={showOriginal}
+              theme={theme}
+              unit={unit}
+            />
+          ) : <HolderViewer
             assemblyMode={assemblyMode}
             coreViewMode={coreViewMode}
             key={model.id}
@@ -1327,12 +1378,12 @@ export default function App({
             onResetParams={resetParams}
             onTrayRotationChange={(value) => updateParam("rotation", value)}
             params={params}
-            ref={viewerRef}
+            ref={viewerRef as never}
             renderMode={renderMode}
             showOriginal={showOriginal}
             theme={theme}
             unit={unit}
-          />
+          />}
           {(model.viewer === "hover-dining-table-v1" ||
             model.viewer === "dining-table-v1") &&
           assemblyMode === "brochure" ? (
@@ -1464,8 +1515,14 @@ export default function App({
                       ? "Model controls"
                       : "Parameters"}
                   </h2>
+                  {definition ? (
+                    <>
+                      <Controls {...inspectorProps!} />
+                      {AfterControls ? <AfterControls {...inspectorProps!} /> : null}
+                    </>
+                  ) : <>
                   {model.viewer === "router-mortise-jig-v1" ? (
-                    <div className="router-mortise-preset-section">
+                    <div className="preset-section">
                       <h3>Common mortises</h3>
                       <RouterMortisePresetControl
                         model={model}
@@ -1476,7 +1533,7 @@ export default function App({
                     </div>
                   ) : null}
                   {model.viewer === "router-tenon-jig-v1" ? (
-                    <div className="router-mortise-preset-section">
+                    <div className="preset-section">
                       <h3>Common tenons · T × W × L</h3>
                       <RouterTenonPresetControl
                         model={model}
@@ -1490,7 +1547,7 @@ export default function App({
                     </div>
                   ) : null}
                   {model.viewer === "miter-sled-bracket-v1" ? (
-                    <div className="router-mortise-preset-section">
+                    <div className="preset-section">
                       <MiterSledBladeSideControl
                         onChange={(value) => updateParam("bladeSide", value)}
                         value={getParam(params, "bladeSide")}
@@ -1650,7 +1707,22 @@ export default function App({
                       value={getParam(params, "cutoutRotation")}
                     />
                   ) : null}
+                  </>}
                 </section>
+
+                {definition ? (
+                  <>
+                    {definition.inspector?.sections?.map(({ title, Content }) => (
+                      <section className="panel-section" key={title}>
+                        <h2>{title}</h2>
+                        <Content {...inspectorProps!} />
+                      </section>
+                    ))}
+                    {definition.inspector?.notes ? (
+                      <PrintNotes config={model} notes={definition.inspector.notes} />
+                    ) : null}
+                  </>
+                ) : <>
 
                 {model.viewer === "drill-bit-holder-v1" ? (
                   <section className="panel-section">
@@ -1667,7 +1739,7 @@ export default function App({
                 ) : null}
 
                 {model.viewer === "metric-nut-knob-v1" ? (
-                  <section className="panel-section router-mortise-print-set">
+                  <section className="panel-section print-notes">
                     <h2>Fit &amp; print notes</h2>
                     <ul>
                       <li>Print with the broad handle face and nut opening on the build plate</li>
@@ -1686,7 +1758,7 @@ export default function App({
                 ) : null}
 
                 {model.viewer === "pipe-clamp-bed-v1" ? (
-                  <section className="panel-section router-mortise-print-set">
+                  <section className="panel-section print-notes">
                     <h2>Fit &amp; print notes</h2>
                     <ul>
                       <li>Print with the broad support face on the build plate and both clips opening upward</li>
@@ -1710,7 +1782,7 @@ export default function App({
                 ) : null}
 
                 {model.viewer === "miter-runner-wedge-v1" ? (
-                  <section className="panel-section router-mortise-print-set">
+                  <section className="panel-section print-notes">
                     <h2>Fit &amp; print notes</h2>
                     <ul>
                       <li>Measure the slot at the front, middle, and rear; use the smallest reading</li>
@@ -1728,7 +1800,7 @@ export default function App({
                 ) : null}
 
                 {model.viewer === "router-mortise-jig-v1" ? (
-                  <section className="panel-section router-mortise-print-set">
+                  <section className="panel-section print-notes">
                     <h2>Print set &amp; hardware</h2>
                     <ul>
                       <li>2 deck-rail STLs + 2 cross-stop STLs</li>
@@ -1747,7 +1819,7 @@ export default function App({
                 ) : null}
 
                 {model.viewer === "router-tenon-jig-v1" ? (
-                  <section className="panel-section router-mortise-print-set">
+                  <section className="panel-section print-notes">
                     <h2>Print set &amp; hardware</h2>
                     <ul>
                       <li>1 base-bridge STL</li>
@@ -1768,7 +1840,7 @@ export default function App({
                 ) : null}
 
                 {model.viewer === "miter-sled-bracket-v1" ? (
-                  <section className="panel-section router-mortise-print-set">
+                  <section className="panel-section print-notes">
                     <h2>Print set, wood &amp; hardware</h2>
                     <ul>
                       <li>Print: triangular bracket, base down</li>
@@ -1794,7 +1866,7 @@ export default function App({
                 ) : null}
 
                 {model.viewer === "bandsaw-sled-v1" ? (
-                  <section className="panel-section router-mortise-print-set">
+                  <section className="panel-section print-notes">
                     <h2>Wood, print set &amp; hardware</h2>
                     <ul>
                       <li>Wood: 1 plywood base, 1 sacrificial fence, 1 hardwood runner</li>
@@ -1820,7 +1892,7 @@ export default function App({
                 ) : null}
 
                 {model.viewer === "compact-wall-bracket-v1" ? (
-                  <section className="panel-section router-mortise-print-set">
+                  <section className="panel-section print-notes">
                     <h2>Two-up print</h2>
                     <ul>
                       <li>Single-bracket STL for individual placement</li>
@@ -1876,6 +1948,7 @@ export default function App({
                     />
                   </section>
                 ) : null}
+                </>}
 
                 {(model.viewer === "dining-table-v1" ||
                   model.viewer === "hover-dining-table-v1") ? (

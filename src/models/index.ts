@@ -1,3 +1,4 @@
+import { findPrintDefinition } from "./registry";
 import {
   getKeyholeTabsAuditValue,
   getKeyholeTabsDimensions,
@@ -275,6 +276,8 @@ function getAuditValue(
   unit: LengthUnit,
   model: ModelDefinition,
 ): AuditItem {
+  const definition = findPrintDefinition(model);
+  if (definition) return definition.audit(check, params, unit, model);
   if (model.viewer === "keyhole-leveling-tabs-v1") {
     return getKeyholeTabsAuditValue(check, params, unit, model);
   }
@@ -340,6 +343,8 @@ export function getParameterLimits(
   params: ModelParams,
   key: string,
 ): NumberLimits {
+  const definition = findPrintDefinition(model);
+  if (definition) return definition.limits(model, params, key);
   if (model.viewer === "keyhole-leveling-tabs-v1") {
     return getKeyholeTabsParameterLimits(model, params, key);
   }
@@ -394,6 +399,8 @@ export function getModelDimensions(
   model: ModelDefinition,
   params: ModelParams,
 ): ModelDimensions {
+  const definition = findPrintDefinition(model);
+  if (definition) return definition.dimensions(params, model);
   if (model.viewer === "keyhole-leveling-tabs-v1") {
     return getKeyholeTabsDimensions(params, model);
   }
@@ -449,6 +456,8 @@ export function getStatusItems(
   params: ModelParams,
   unit: LengthUnit,
 ) {
+  const definition = findPrintDefinition(model);
+  if (definition) return definition.status(params, unit, model);
   if (model.viewer === "keyhole-leveling-tabs-v1") {
     const spec = getKeyholeTabsSpec(params, model);
     return [

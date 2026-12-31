@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
-import type { AuditItem } from "../models";
+import type { AuditItem } from "../models/types";
 
 export function AuditList({ items }: { items: AuditItem[] }) {
   return (

@@ -26,6 +26,11 @@ export function fromUnit(value: number, unit: LengthUnit) {
   return value * UNIT_OPTIONS[unit].mmPerUnit;
 }
 
+/** A plain number in the given unit, as links and file lists store it. */
+export function formatLengthNumber(valueMm: number, unit: LengthUnit) {
+  return Number(toUnit(valueMm, unit).toFixed(4)).toString();
+}
+
 const FRACTIONAL_INCH_DENOMINATORS = [1, 2, 4, 8, 16, 32, 64] as const;
 const FRACTIONAL_INCH_EPSILON = 1e-6;
 
