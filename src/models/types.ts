@@ -418,31 +418,13 @@ export type KeyholeTabsModelDefinition = BaseModelDefinition & {
   };
 };
 
-export type SupportedViewer =
-  | "keyhole-leveling-tabs-v1"
-  | "weighted-paper-towel-holder-v1"
-  | "japandi-tray-v1"
-  | "simple-box-v1"
-  | "door-lock-adapter-v1"
-  | "compact-wall-bracket-v1"
-  | "concentric-tube-jig-v1"
-  | "drill-bit-holder-v1"
-  | "metric-nut-knob-v1"
-  | "pipe-clamp-bed-v1"
-  | "miter-runner-wedge-v1"
-  | "router-mortise-jig-v1"
-  | "router-tenon-jig-v1"
-  | "bandsaw-sled-v1"
-  | "miter-sled-bracket-v1"
-  | "dining-table-v1"
-  | "hover-dining-table-v1";
-
 export type BaseModelDefinition = {
   id: string;
   name: string;
   subtitle: string;
   description: string;
-  viewer: SupportedViewer;
+  /** Names the definition in registry.ts that knows how to use this file. */
+  viewer: string;
   stl: {
     fileName: string;
     sourceName: string;
@@ -602,24 +584,10 @@ export type HoverDiningTableModelDefinition = BaseModelDefinition & {
   geometry: HoverDiningTableGeometry;
 };
 
-export type ModelDefinition =
-  | KeyholeTabsModelDefinition
-  | HolderModelDefinition
-  | TrayModelDefinition
-  | SimpleBoxModelDefinition
-  | DoorLockAdapterModelDefinition
-  | CompactWallBracketModelDefinition
-  | ConcentricTubeJigModelDefinition
-  | DrillBitHolderModelDefinition
-  | MetricNutKnobModelDefinition
-  | PipeClampBedModelDefinition
-  | MiterRunnerWedgeModelDefinition
-  | RouterMortiseJigModelDefinition
-  | RouterTenonJigModelDefinition
-  | BandsawSledModelDefinition
-  | MiterSledBracketModelDefinition
-  | DiningTableModelDefinition
-  | HoverDiningTableModelDefinition;
+/** Any model.json file. */
+export type ModelConfig = BaseModelDefinition & {
+  geometry: { mainAxis: { x: number; y: number; z?: number } };
+};
 
 export type ModelDimensions = {
   length: number;

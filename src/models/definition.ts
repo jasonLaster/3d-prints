@@ -3,8 +3,8 @@ import type * as THREE from "three";
 import type {
   AuditCheckDefinition,
   AuditItem,
-  BaseModelDefinition,
   LengthUnit,
+  ModelConfig,
   ModelDimensions,
   ModelParams,
   NumberLimits,
@@ -14,9 +14,7 @@ import type {
 // defaults, limits and fixed geometry numbers. "Definition" is the code that
 // knows how to use one, shared by every config with the same `viewer`.
 
-export type ModelConfig = BaseModelDefinition & {
-  geometry: { mainAxis: { x: number; y: number; z?: number } };
-};
+export type { ModelConfig };
 
 export type KernelName = "csg" | "solid-export";
 

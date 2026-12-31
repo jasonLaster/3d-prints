@@ -1,15 +1,11 @@
 import { Info } from "lucide-react";
 import { useId, useState } from "react";
-import {
-  getDiningTableStructuralAssessment,
-  getHoverDiningTableStructuralAssessment,
-  type AuditItem,
-  type LengthUnit,
-  type HoverDiningTableStructuralMetric,
-  type ModelParams,
-} from "../models";
+import type {
+  HoverDiningTableStructuralAssessment,
+  HoverDiningTableStructuralMetric,
+} from "../models/hoverDiningTable";
+import type { LengthUnit } from "../models/types";
 import { formatLength } from "../units";
-import { AuditList, CollapsiblePanelSection } from "./panels";
 
 export type StructuralCalculationInput =
   HoverDiningTableStructuralMetric["calculation"]["inputs"][number];
@@ -313,27 +309,15 @@ export function HoverStructuralMetric({
   );
 }
 
-export function HoverStructuralAssessment({
-  modelId,
-  modelViewer,
-  params,
+export function StructuralAssessment({
+  assessment,
+  assessmentModel,
   unit,
 }: {
-  modelId: string;
-  modelViewer: "dining-table-v1" | "hover-dining-table-v1";
-  params: ModelParams;
+  assessment: HoverDiningTableStructuralAssessment;
+  assessmentModel: StructuralAssessmentModel;
   unit: LengthUnit;
 }) {
-  const assessmentModel: StructuralAssessmentModel =
-    modelId === "whisperer"
-      ? "whisperer"
-      : modelViewer === "dining-table-v1"
-      ? "dining-table"
-      : "hover-dining-table";
-  const assessment =
-    modelViewer === "dining-table-v1"
-      ? getDiningTableStructuralAssessment(params)
-      : getHoverDiningTableStructuralAssessment(params);
   const [isOverallCalculationExpanded, setIsOverallCalculationExpanded] =
     useState(false);
   const overallCalculationId = useId();
@@ -470,55 +454,5 @@ export function HoverStructuralAssessment({
         tabletop height, loaded deflection, and repeated-load joint inspection.
       </p>
     </section>
-  );
-}
-
-export function HoverDesignChecks({
-  auditExpanded,
-  auditItems,
-  idPrefix,
-  modelId,
-  modelViewer,
-  onAuditToggle,
-  onStructureToggle,
-  params,
-  structureExpanded,
-  unit,
-}: {
-  auditExpanded: boolean;
-  auditItems: AuditItem[];
-  idPrefix: string;
-  modelId: string;
-  modelViewer: "dining-table-v1" | "hover-dining-table-v1";
-  onAuditToggle: () => void;
-  onStructureToggle: () => void;
-  params: ModelParams;
-  structureExpanded: boolean;
-  unit: LengthUnit;
-}) {
-  return (
-    <>
-      <CollapsiblePanelSection
-        expanded={structureExpanded}
-        id={`${idPrefix}-structure`}
-        onToggle={onStructureToggle}
-        title="Structure"
-      >
-        <HoverStructuralAssessment
-          modelId={modelId}
-          modelViewer={modelViewer}
-          params={params}
-          unit={unit}
-        />
-      </CollapsiblePanelSection>
-      <CollapsiblePanelSection
-        expanded={auditExpanded}
-        id={`${idPrefix}-audit`}
-        onToggle={onAuditToggle}
-        title="Audit"
-      >
-        <AuditList items={auditItems} />
-      </CollapsiblePanelSection>
-    </>
   );
 }

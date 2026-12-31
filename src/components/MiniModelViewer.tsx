@@ -1,5 +1,4 @@
 import { renderStl } from "../scultaClient";
-import csgWasm from "manifold-3d-v4/manifold.wasm?url";
 import { STLExporter } from "three/examples/jsm/exporters/STLExporter.js";
 import {
   useEffect,
@@ -10,41 +9,9 @@ import {
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
-import {
-  applyHolderMorph,
-  applyTrayMorph,
-  createBandsawSledGeometry,
-  createBandsawSledPreviewParts,
-  createCompactWallBracketGeometry,
-  createConcentricTubeJigGeometry,
-  createDrillBitHolderGeometry,
-  createMetricNutKnobGeometry,
-  createMiterRunnerWedgeGeometry,
-  createMiterSledBracketGeometry,
-  createMiterSledBracketPreviewParts,
-  createKeyholeTabsGeometry,
-  createPipeClampBedGeometry,
-  createPipeClampBedPreviewParts,
-  createRouterMortiseJigGuideGeometry,
-  createRouterMortiseJigPreviewParts,
-  createRouterTenonJigBaseGeometry,
-  createRouterTenonJigPreviewParts,
-  createDiningTableHardwareGeometries,
-  createDiningTableWoodGeometry,
-  createDoorLockAdapterGeometry,
-  createHoverDiningTableGeometry,
-  createHoverDiningTableHardwareGeometries,
-  createRoundedTopGeometry,
-  createSandChamberFloorGeometry,
-  createTrayDividerGeometries,
-  createTrayStackingLipGeometry,
-  getDefaultParams,
-  initCsg,
-  type ModelDefinition,
-} from "../models";
-
 import { loadKernels } from "../kernels";
-import { findPrintDefinition } from "../models/registry";
+import { getPrintDefinition } from "../models/registry";
+import type { ModelConfig } from "../models/types";
 import { createPreviewObject } from "./previewObject";
 
 type ThemeMode = "light" | "dark";
@@ -56,13 +23,13 @@ type MiniModelViewerProps = {
   theme: ThemeMode;
 };
 
-const modelDefinitionRequests = new Map<
+const configRequests = new Map<
   string,
-  Promise<ModelDefinition>
+  Promise<ModelConfig>
 >();
 
-function loadModelDefinition(configUrl: string) {
-  const cached = modelDefinitionRequests.get(configUrl);
+function loadConfig(configUrl: string) {
+  const cached = configRequests.get(configUrl);
   if (cached) {
     return cached;
   }
@@ -71,270 +38,10 @@ function loadModelDefinition(configUrl: string) {
     if (!response.ok) {
       throw new Error(`Unable to load ${configUrl}`);
     }
-    return (await response.json()) as ModelDefinition;
+    return (await response.json()) as ModelConfig;
   });
-  modelDefinitionRequests.set(configUrl, request);
+  configRequests.set(configUrl, request);
   return request;
-}
-
-function materialColor(modelKey: string, theme: ThemeMode) {
-  if (modelKey === "miter-sled-bracket") return "#4a628c";
-  if (modelKey === "router-mortise-jig") return "#eee5d2";
-  if (modelKey.includes("dining-table")) {
-    return "#b9824f";
-  }
-  if (modelKey === "paper-towel-holder") {
-    return theme === "dark" ? "#8d97a8" : "#596273";
-  }
-  return theme === "dark" ? "#d7dde7" : "#aeb8c7";
-}
-
-function normalizeSourceGeometry(
-  geometry: THREE.BufferGeometry,
-  axis: { x: number; y: number; z?: number },
-) {
-  const source = geometry.index ? geometry.toNonIndexed() : geometry.clone();
-  const sourcePosition = source.getAttribute("position");
-  const basePositions = new Float32Array(sourcePosition.count * 3);
-  for (let index = 0; index < sourcePosition.count; index += 1) {
-    basePositions[index * 3] = sourcePosition.getX(index) - axis.x;
-    basePositions[index * 3 + 1] = sourcePosition.getY(index) - axis.y;
-    basePositions[index * 3 + 2] =
-      sourcePosition.getZ(index) - (axis.z ?? 0);
-  }
-  source.setAttribute(
-    "position",
-    new THREE.BufferAttribute(basePositions.slice(), 3),
-  );
-  source.computeVertexNormals();
-  geometry.dispose();
-  return { geometry: source, basePositions };
-}
-
-function createLegacyPreviewObject(
-  definition: ModelDefinition,
-  sourceGeometry: THREE.BufferGeometry | undefined,
-  theme: ThemeMode,
-) {
-  const group = new THREE.Group();
-  const params = getDefaultParams(definition);
-  const mainMaterial = new THREE.MeshStandardMaterial({
-    color: materialColor(definition.id, theme),
-    metalness: definition.id.includes("dining-table") ? 0 : 0.08,
-    roughness: definition.id.includes("dining-table") ? 0.72 : 0.64,
-    side: THREE.DoubleSide,
-  });
-  const metalMaterial = new THREE.MeshStandardMaterial({
-    color: theme === "dark" ? "#343b47" : "#4a5361",
-    metalness: 0.72,
-    roughness: 0.42,
-    side: THREE.DoubleSide,
-  });
-  const workpieceMaterial = new THREE.MeshStandardMaterial({
-    color: "#c99a62",
-    roughness: 0.78,
-    metalness: 0,
-    transparent: true,
-    opacity: 0.7,
-    side: THREE.DoubleSide,
-  });
-  const woodMaterial = new THREE.MeshStandardMaterial({ color: "#d2a66f", roughness: 0.8, metalness: 0, side: THREE.DoubleSide });
-  const brassMaterial = new THREE.MeshStandardMaterial({ color: "#b9892f", roughness: 0.36, metalness: 0.72, side: THREE.DoubleSide });
-
-  if (definition.viewer === "weighted-paper-towel-holder-v1") {
-    if (!sourceGeometry) throw Error("Missing preview STL");
-    const normalized = normalizeSourceGeometry(
-      sourceGeometry,
-      definition.geometry.mainAxis,
-    );
-    applyHolderMorph(
-      normalized.geometry,
-      normalized.basePositions,
-      params,
-      definition,
-    );
-    group.add(new THREE.Mesh(normalized.geometry, mainMaterial));
-    group.add(
-      new THREE.Mesh(
-        createRoundedTopGeometry(params, definition),
-        mainMaterial,
-      ),
-    );
-    group.add(
-      new THREE.Mesh(
-        createSandChamberFloorGeometry(params, definition),
-        mainMaterial,
-      ),
-    );
-  } else if (
-    definition.viewer === "japandi-tray-v1" ||
-    definition.viewer === "simple-box-v1"
-  ) {
-    if (!sourceGeometry) throw Error("Missing preview STL");
-    const normalized = normalizeSourceGeometry(
-      sourceGeometry,
-      definition.geometry.mainAxis,
-    );
-    applyTrayMorph(
-      normalized.geometry,
-      normalized.basePositions,
-      params,
-      definition,
-    );
-    group.add(new THREE.Mesh(normalized.geometry, mainMaterial));
-    if (definition.viewer === "simple-box-v1") {
-      group.add(
-        new THREE.Mesh(
-          createTrayStackingLipGeometry(params, definition),
-          mainMaterial,
-        ),
-      );
-      createTrayDividerGeometries(params, definition).forEach((geometry) => {
-        group.add(new THREE.Mesh(geometry, mainMaterial));
-      });
-    }
-  } else if (definition.viewer === "door-lock-adapter-v1") {
-    group.add(
-      new THREE.Mesh(
-        createDoorLockAdapterGeometry(params, definition),
-        mainMaterial,
-      ),
-    );
-  } else if (definition.viewer === "compact-wall-bracket-v1") {
-    group.add(
-      new THREE.Mesh(
-        createCompactWallBracketGeometry(params, definition),
-        mainMaterial,
-      ),
-    );
-  } else if (definition.viewer === "concentric-tube-jig-v1") {
-    group.add(
-      new THREE.Mesh(
-        createConcentricTubeJigGeometry(params, definition),
-        mainMaterial,
-      ),
-    );
-  } else if (definition.viewer === "drill-bit-holder-v1") {
-    group.add(
-      new THREE.Mesh(
-        createDrillBitHolderGeometry(params, definition),
-        mainMaterial,
-      ),
-    );
-  } else if (definition.viewer === "metric-nut-knob-v1") {
-    group.add(
-      new THREE.Mesh(
-        createMetricNutKnobGeometry(params, definition),
-        mainMaterial,
-      ),
-    );
-  } else if (definition.viewer === "pipe-clamp-bed-v1") {
-    group.add(
-      new THREE.Mesh(
-        createPipeClampBedGeometry(params, definition),
-        mainMaterial,
-      ),
-    );
-    createPipeClampBedPreviewParts(params, definition).forEach((part) => {
-      group.add(new THREE.Mesh(part.geometry, metalMaterial));
-    });
-  } else if (definition.viewer === "keyhole-leveling-tabs-v1") {
-    group.add(
-      new THREE.Mesh(createKeyholeTabsGeometry(params, definition), mainMaterial),
-    );
-  } else if (definition.viewer === "miter-runner-wedge-v1") {
-    group.add(
-      new THREE.Mesh(
-        createMiterRunnerWedgeGeometry(params, definition),
-        mainMaterial,
-      ),
-    );
-  } else if (definition.viewer === "router-mortise-jig-v1") {
-    group.add(
-      new THREE.Mesh(
-        createRouterMortiseJigGuideGeometry(params, definition),
-        mainMaterial,
-      ),
-    );
-    createRouterMortiseJigPreviewParts(params, definition).forEach((part) => {
-      group.add(
-        new THREE.Mesh(
-          part.geometry,
-          part.material === "printed" ? mainMaterial : part.material === "printed-accent" || part.material === "workpiece" ? workpieceMaterial : metalMaterial,
-        ),
-      );
-    });
-  } else if (definition.viewer === "router-tenon-jig-v1") {
-    group.add(
-      new THREE.Mesh(
-        createRouterTenonJigBaseGeometry(params, definition),
-        mainMaterial,
-      ),
-    );
-    createRouterTenonJigPreviewParts(params, definition).forEach((part) => {
-      group.add(
-        new THREE.Mesh(
-          part.geometry,
-          part.material === "printed"
-            ? mainMaterial
-            : part.material === "workpiece" || part.material === "tenon"
-              ? workpieceMaterial
-              : metalMaterial,
-        ),
-      );
-    });
-  } else if (definition.viewer === "miter-sled-bracket-v1") {
-    group.add(new THREE.Mesh(createMiterSledBracketGeometry(params, definition), mainMaterial));
-    createMiterSledBracketPreviewParts(params, definition).forEach((part) => {
-      const material = part.material === "wood"
-        ? woodMaterial
-        : part.material === "printed-accent"
-          ? mainMaterial
-          : metalMaterial;
-      group.add(new THREE.Mesh(part.geometry, material));
-    });
-  } else if (definition.viewer === "bandsaw-sled-v1") {
-    group.add(new THREE.Mesh(createBandsawSledGeometry(params, definition), mainMaterial));
-    createBandsawSledPreviewParts(params, definition).forEach((part) => {
-      const material = part.material === "wood"
-        ? woodMaterial
-        : part.material === "brass"
-          ? brassMaterial
-          : part.material === "printed" || part.material === "printed-accent"
-            ? mainMaterial
-            : metalMaterial;
-      group.add(new THREE.Mesh(part.geometry, material));
-    });
-  } else if (definition.viewer === "dining-table-v1") {
-    group.add(
-      new THREE.Mesh(
-        createDiningTableWoodGeometry(params, definition),
-        mainMaterial,
-      ),
-    );
-    const hardware = createDiningTableHardwareGeometries(params);
-    [...hardware.plates, ...hardware.channels, ...hardware.feet].forEach((geometry) => {
-      group.add(new THREE.Mesh(geometry, metalMaterial));
-    });
-  } else {
-    group.add(
-      new THREE.Mesh(
-        createHoverDiningTableGeometry(params, definition),
-        mainMaterial,
-      ),
-    );
-    const hardware = createHoverDiningTableHardwareGeometries(params);
-    [...hardware.channels, ...hardware.feet].forEach((geometry) => {
-      group.add(new THREE.Mesh(geometry, metalMaterial));
-    });
-  }
-
-  group.updateMatrixWorld(true);
-  const bounds = new THREE.Box3().setFromObject(group);
-  const center = bounds.getCenter(new THREE.Vector3());
-  group.position.sub(center);
-  group.updateMatrixWorld(true);
-  return group;
 }
 
 export function MiniModelViewer({
@@ -423,24 +130,22 @@ export function MiniModelViewer({
 
     let disposed = false;
     const loader = new STLLoader();
-    void loadModelDefinition(configUrl)
-      .then(async (definition) => {
+    void loadConfig(configUrl)
+      .then(async (config) => {
         if (disposed) return;
-        if (definition.viewer === "miter-sled-bracket-v1") await initCsg({ wasmUrl: csgWasm });
-        const print = findPrintDefinition(definition);
-        if (print) await loadKernels(print, ["csg"]);
+        const definition = getPrintDefinition(config);
+        await loadKernels(definition, ["csg"]);
         // Only the morph-based models need a source STL.
         let geometry: THREE.BufferGeometry | undefined;
-        if (definition.viewer === "weighted-paper-towel-holder-v1" ||
-            definition.viewer === "japandi-tray-v1" || definition.viewer === "simple-box-v1") {
+        if ("morph" in definition.scene.body) {
           try {
-            geometry = await loader.loadAsync(definition.stl.url);
+            geometry = await loader.loadAsync(config.stl.url);
           } catch (error) {
             // Navigation can cancel in-flight requests before React unmounts.
             if (!(error instanceof TypeError)) throw error;
             await new Promise(resolve => window.setTimeout(resolve, 150));
             if (disposed) return;
-            geometry = await loader.loadAsync(definition.stl.url);
+            geometry = await loader.loadAsync(config.stl.url);
           }
         }
         if (disposed) {
@@ -448,9 +153,7 @@ export function MiniModelViewer({
           return;
         }
 
-        const previewObject = print
-          ? createPreviewObject(print, definition, geometry, theme)
-          : createLegacyPreviewObject(definition, geometry, theme);
+        const previewObject = createPreviewObject(definition, config, geometry, theme);
         scene.add(previewObject);
         const bounds = new THREE.Box3().setFromObject(previewObject);
         const boundingSphere = bounds.getBoundingSphere(new THREE.Sphere());

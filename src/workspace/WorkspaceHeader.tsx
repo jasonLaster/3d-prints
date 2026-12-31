@@ -8,13 +8,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { LibraryUnavailableMessage, SaveForkControls } from "../LibraryPanel";
-import {
-  getParam,
-  type LengthUnit,
-  type ModelDefinition,
-  type ModelParams,
-} from "../models";
 import type { ModelConfig, PrintDefinition } from "../models/definition";
+import type { LengthUnit, ModelParams } from "../models/types";
 import type { Id } from "../../convex/_generated/dataModel";
 import type { RenderMode, ThemeMode } from "../appTypes";
 import { RenderModeControl, OriginalOverlayToggle } from "../inspector/controls";
@@ -41,10 +36,6 @@ export function WorkspaceActionsMenu({
   onExport,
   definition,
   onExportExtra,
-  onExportTwoUp,
-  onExportLid,
-  onExportBoxAndLid,
-  onExportHoverTemplates,
   onRenderModeChange,
   onSavedVersion,
   onShowOriginalChange,
@@ -53,7 +44,7 @@ export function WorkspaceActionsMenu({
   activeVersionId: Id<"versions"> | null;
   convexEnabled: boolean;
   exportFileName: string;
-  model: ModelDefinition;
+  model: ModelConfig;
   params: ModelParams;
   renderMode: RenderMode;
   showOriginal: boolean;
@@ -61,12 +52,8 @@ export function WorkspaceActionsMenu({
   unit: LengthUnit;
   onCreateStlBlob: () => Blob | null;
   onExport: () => void;
-  definition?: PrintDefinition;
+  definition: PrintDefinition;
   onExportExtra: (index: number) => void;
-  onExportTwoUp: () => void;
-  onExportLid: () => void;
-  onExportBoxAndLid: () => void;
-  onExportHoverTemplates: () => void;
   onRenderModeChange: (renderMode: RenderMode) => void;
   onSavedVersion: (versionId: Id<"versions">, title: string) => void;
   onShowOriginalChange: (checked: boolean) => void;
@@ -145,80 +132,25 @@ export function WorkspaceActionsMenu({
                 onChange={onRenderModeChange}
                 value={renderMode}
               />
-              {definition ? (
-                definition.scene.original?.toggle !== false && (
-                  <OriginalOverlayToggle
-                    checked={showOriginal}
-                    label={definition.scene.original?.label}
-                    onChange={onShowOriginalChange}
-                  />
-                )
-              ) : model.viewer !== "dining-table-v1" &&
-              model.viewer !== "hover-dining-table-v1" ? (
+              {definition.scene.original?.toggle === false ? null : (
                 <OriginalOverlayToggle
                   checked={showOriginal}
-                  label={
-                    model.viewer === "weighted-paper-towel-holder-v1"
-                      ? "Original inlay"
-                      : model.viewer === "compact-wall-bracket-v1"
-                        ? "Default compact STL"
-                      : "Original STL"
-                  }
+                  label={definition.scene.original?.label}
                   onChange={onShowOriginalChange}
                 />
-              ) : null}
+              )}
             </div>
             <div className="workspace-menu-group">
               <button className="primary-action" onClick={onExport} type="button">
                 <Download aria-hidden="true" />
-                {definition
-                  ? getExportLabel(definition, model, params)
-                  : model.viewer === "dining-table-v1" &&
-                (model.id !== "whisperer" ||
-                  getParam(params, "levelingFeetEnabled") >= 0.5)
-                  ? "Export two-color STLs"
-                  : model.viewer === "router-mortise-jig-v1"
-                    ? "Export 10 individual STLs"
-                  : model.viewer === "router-tenon-jig-v1"
-                    ? "Export 5 individual STLs"
-                  : model.viewer === "miter-sled-bracket-v1"
-                    ? "Export bracket, rail & coupon STLs"
-                  : model.viewer === "bandsaw-sled-v1"
-                    ? "Export 4 printed-part STLs"
-                  : model.viewer === "compact-wall-bracket-v1"
-                    ? "Export single STL"
-                  : "Export"}
+                {getExportLabel(definition, model, params)}
               </button>
-              {definition?.export.extras?.map(({ label }, index) => (
+              {definition.export.extras?.map(({ label }, index) => (
                 <button key={label} onClick={() => onExportExtra(index)} type="button">
                   <Download aria-hidden="true" />
                   {label}
                 </button>
               ))}
-              {!definition && model.viewer === "compact-wall-bracket-v1" ? (
-                <button onClick={onExportTwoUp} type="button">
-                  <Download aria-hidden="true" />
-                  Export two-up STL
-                </button>
-              ) : null}
-              {!definition && model.viewer === "simple-box-v1" ? (
-                <>
-                  <button onClick={onExportLid} type="button">
-                    <Download aria-hidden="true" />
-                    Export lid
-                  </button>
-                  <button onClick={onExportBoxAndLid} type="button">
-                    <Download aria-hidden="true" />
-                    Export box + lid
-                  </button>
-                </>
-              ) : null}
-              {!definition && model.viewer === "hover-dining-table-v1" ? (
-                <button onClick={onExportHoverTemplates} type="button">
-                  <Download aria-hidden="true" />
-                  Export routing-template STL set
-                </button>
-              ) : null}
             </div>
           </div>
         </>
@@ -242,10 +174,6 @@ export function WorkspaceHeader({
   onExport,
   definition,
   onExportExtra,
-  onExportTwoUp,
-  onExportLid,
-  onExportBoxAndLid,
-  onExportHoverTemplates,
   onRenderModeChange,
   onSavedVersion,
   onShowOriginalChange,
@@ -257,7 +185,7 @@ export function WorkspaceHeader({
   activeVersionTitle: string | null;
   convexEnabled: boolean;
   exportFileName: string;
-  model: ModelDefinition;
+  model: ModelConfig;
   params: ModelParams;
   renderMode: RenderMode;
   showOriginal: boolean;
@@ -265,12 +193,8 @@ export function WorkspaceHeader({
   unit: LengthUnit;
   onCreateStlBlob: () => Blob | null;
   onExport: () => void;
-  definition?: PrintDefinition;
+  definition: PrintDefinition;
   onExportExtra: (index: number) => void;
-  onExportTwoUp: () => void;
-  onExportLid: () => void;
-  onExportBoxAndLid: () => void;
-  onExportHoverTemplates: () => void;
   onRenderModeChange: (renderMode: RenderMode) => void;
   onSavedVersion: (versionId: Id<"versions">, title: string) => void;
   onShowOriginalChange: (checked: boolean) => void;
@@ -307,10 +231,6 @@ export function WorkspaceHeader({
           onExport={onExport}
           definition={definition}
           onExportExtra={onExportExtra}
-          onExportTwoUp={onExportTwoUp}
-          onExportLid={onExportLid}
-          onExportBoxAndLid={onExportBoxAndLid}
-          onExportHoverTemplates={onExportHoverTemplates}
           onRenderModeChange={onRenderModeChange}
           onSavedVersion={onSavedVersion}
           onShowOriginalChange={onShowOriginalChange}

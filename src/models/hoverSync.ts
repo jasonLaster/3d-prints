@@ -1,4 +1,6 @@
-import { getParam, getParameterLimits, type ModelDefinition, type ModelParams } from ".";
+import { getHoverDiningTableParameterLimits } from "./hoverDiningTable";
+import { getParam } from "./shared";
+import type { HoverDiningTableModelDefinition, ModelParams } from "./types";
 import { clamp } from "../appTypes";
 
 export const HOVER_SUPPORT_SYNC_PAIRS = [
@@ -23,15 +25,15 @@ export function isHoverCrossbarSyncActive(params: ModelParams) {
 }
 
 export function getHoverSyncedParameterLimits(
-  model: ModelDefinition,
+  model: HoverDiningTableModelDefinition,
   params: ModelParams,
   key: string,
 ) {
-  const limits = getParameterLimits(model, params, key);
+  const limits = getHoverDiningTableParameterLimits(model, params, key);
   const pair = getHoverSupportSyncPair(key);
   if (!pair || !isHoverCrossbarSyncActive(params)) return limits;
   const partnerKey = pair[0] === key ? pair[1] : pair[0];
-  const partnerLimits = getParameterLimits(model, params, partnerKey);
+  const partnerLimits = getHoverDiningTableParameterLimits(model, params, partnerKey);
   const min = Math.max(limits.min, partnerLimits.min);
   return {
     ...limits,
@@ -41,7 +43,7 @@ export function getHoverSyncedParameterLimits(
 }
 
 export function synchronizeHoverCrossbarDimensions(
-  model: ModelDefinition,
+  model: HoverDiningTableModelDefinition,
   params: ModelParams,
 ) {
   if (!isHoverCrossbarSyncActive(params)) return params;

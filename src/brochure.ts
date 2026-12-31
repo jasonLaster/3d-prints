@@ -1,4 +1,4 @@
-import { getParam, type ModelDefinition, type ModelParams } from "./models";
+import { getParam, type ModelConfig, type ModelParams } from "./models";
 
 export type BrochureDimensions = {
   height: number;
@@ -101,7 +101,7 @@ export async function requestDiningTableBrochure({
   clientId: string;
   generationId: string;
   images: string[];
-  model: ModelDefinition;
+  model: ModelConfig;
   params: ModelParams;
   signal: AbortSignal;
   uploads?: Array<{ kind: BrochureAssetKind; url: string }>;

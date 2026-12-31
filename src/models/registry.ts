@@ -2,8 +2,10 @@ import type { ModelConfig, PrintDefinition } from "./definition";
 import { bandsawSled } from "./definitions/bandsawSled";
 import { compactWallBracket } from "./definitions/compactWallBracket";
 import { concentricTubeJig } from "./definitions/concentricTubeJig";
+import { diningTable } from "./definitions/diningTable";
 import { doorLockAdapter } from "./definitions/doorLockAdapter";
 import { drillBitHolder } from "./definitions/drillBitHolder";
+import { hoverDiningTable } from "./definitions/hoverDiningTable";
 import { japandiTray } from "./definitions/japandiTray";
 import { keyholeLevelingTabs } from "./definitions/keyholeLevelingTabs";
 import { metricNutKnob } from "./definitions/metricNutKnob";
@@ -50,19 +52,20 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
   { definition: miterSledBracket, models: ["miter-sled-bracket"] },
   { definition: keyholeLevelingTabs, models: ["keyhole-leveling-tabs"] },
   { definition: concentricTubeJig, models: [], retired: ["concentric-tube-jig"] },
+  { definition: diningTable, models: [], retired: ["dining-table", "whisperer"] },
+  {
+    definition: hoverDiningTable,
+    models: [],
+    retired: ["hover-dining-table", "wave-dining-table"],
+  },
 ];
 
 const byViewer = new Map(
-  PRINT_REGISTRY.map(({ definition }) => [definition.viewer as string, definition]),
+  PRINT_REGISTRY.map(({ definition }) => [definition.viewer, definition]),
 );
 
-// Used while models move over. Undefined means the old code handles it.
-export function findPrintDefinition(config: Pick<ModelConfig, "viewer">) {
-  return byViewer.get(config.viewer);
-}
-
 export function getPrintDefinition(config: Pick<ModelConfig, "viewer">): PrintDefinition {
-  const definition = findPrintDefinition(config);
+  const definition = byViewer.get(config.viewer);
   if (!definition) throw new Error(`No definition is registered for "${config.viewer}"`);
   return definition;
 }
