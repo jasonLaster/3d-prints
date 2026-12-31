@@ -180,8 +180,8 @@ export const ModelViewer = forwardRef<ModelViewerHandle, ModelViewerProps>(
         minDistance: definition.camera?.minDistance ?? 18,
         interactionMode: "orbit",
         isPaused: () => reviewOpen.current,
+        beforeFrame: () => workbenchFrame.current?.() ?? true,
         onCameraMove: updateCube,
-        beforeRender: () => workbenchFrame.current?.() ?? true,
       });
       stageRef.current = stage;
 

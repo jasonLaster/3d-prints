@@ -78,16 +78,16 @@ export function createStage(
     minDistance: number;
     interactionMode: ViewerInteractionMode;
     isPaused: () => boolean;
+    /** Runs before each frame is drawn. Return false to skip drawing it. */
+    beforeFrame: () => boolean;
     onCameraMove: () => void;
-    /** Runs before each frame. Return false to skip drawing it. */
-    beforeRender?: () => boolean;
   },
 ) {
   const scene = new THREE.Scene();
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
     alpha: true,
-    // The workbench fills cut faces with it.
+    // For the filled faces of the workbench cut plane.
     stencil: true,
     powerPreference: "high-performance",
   });
@@ -124,7 +124,7 @@ export function createStage(
     frame = requestAnimationFrame(animate);
     if (options.isPaused()) return;
     controls.update();
-    if (options.beforeRender?.() === false) return;
+    if (!options.beforeFrame()) return;
     renderer.render(scene, camera);
   };
 
