@@ -72,6 +72,11 @@
       "configUrl": "/models/bandsaw-sled/model.json"
     },
     {
+      "id": "miter-sled-bracket",
+      "name": "45° Miter Sled Bracket",
+      "configUrl": "/models/miter-sled-bracket/model.json"
+    },
+    {
       "id": "keyhole-leveling-tabs",
       "name": "Keyhole Leveling Tabs",
       "configUrl": "/models/keyhole-leveling-tabs/model.json"

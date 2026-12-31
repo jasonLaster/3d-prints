@@ -54,12 +54,25 @@ function getFractionalInchFormatDenominator(valueIn: number) {
   return getFractionalInchStepDenominator(valueIn);
 }
 
+/**
+ * Fit clearances such as 0.15 mm need one more digit than ordinary lengths.
+ * Only widen values that are exact at 0.01 mm so converted inches stay short.
+ */
+function getLengthDigits(valueMm: number, unit: LengthUnit) {
+  const { digits } = UNIT_OPTIONS[unit];
+  const hundredths = Math.abs(valueMm) * 100;
+  const rounded = Math.round(hundredths);
+  const needsExtraDigit =
+    hundredths < 100 && Math.abs(hundredths - rounded) < 1e-6 && rounded % 10 !== 0;
+  return needsExtraDigit ? digits + 1 : digits;
+}
+
 export function formatLength(valueMm: number, unit: LengthUnit, digits?: number) {
   const option = UNIT_OPTIONS[unit];
   if (unit === "in") {
     return `${formatFractionalInches(toUnit(valueMm, unit))} ${option.label}`;
   }
-  return `${toUnit(valueMm, unit).toFixed(digits ?? option.digits)} ${
+  return `${toUnit(valueMm, unit).toFixed(digits ?? getLengthDigits(valueMm, unit))} ${
     option.label
   }`;
 }
@@ -105,7 +118,7 @@ export function formatLengthInput(valueMm: number, unit: LengthUnit) {
     return formatFractionalInches(toUnit(valueMm, unit));
   }
 
-  return toUnit(valueMm, unit).toFixed(UNIT_OPTIONS[unit].digits);
+  return toUnit(valueMm, unit).toFixed(getLengthDigits(valueMm, unit));
 }
 
 const UNICODE_FRACTIONS: Record<string, string> = {

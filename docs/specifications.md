@@ -109,6 +109,14 @@ Compact Wall Bracket:
 - The fit and strength checks are geometric screens, not load certification; the actual slicer profile, material, layer bonding, attachment, fasteners, and installed proof load govern use.
 - See `docs/compact-wall-bracket-audit-specifications.md` for source custody, selective-scaling, print-layout, and audit details.
 
+45° Miter Sled Bracket:
+
+- A printed triangular bracket holds a wood fence at 45° to the sled runner; a removable printed rail slides into a stopped dovetail and registers its lip on the plywood edge.
+- The bracket and rail are handed; they default to a sled left of the blade and can be mirrored for the right.
+- Gussets are trimmed automatically where a washer, the groove, or a nut trap needs room.
+- Three individual support-free STLs export the bracket, rail, and dovetail fit coupons; wood and hardware are preview only.
+- See `docs/miter-sled-bracket-audit-specifications.md` for the full contract and the departures from the design brief.
+
 Drill Bit Holder:
 
 - A comma-delimited bit-size field adds, removes, and resizes blind-hole positions; it defaults to the ordered set 1/8, 5/32, 3/16, 1/4, 5/16, 3/8, and 1/2 inch.

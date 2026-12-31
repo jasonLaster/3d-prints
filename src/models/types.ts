@@ -168,6 +168,59 @@ export type PipeClampBedGeometry = {
   sourceNonManifoldEdges: number;
 };
 
+export type MiterSledBracketGeometry = {
+  mainAxis: { x: number; y: number; z: number };
+  bedSize: number;
+  bedMargin: number;
+  bossWidth: number;
+  bossHeight: number;
+  grooveDepth: number;
+  grooveMouth: number;
+  dovetailFlankDegrees: number;
+  grooveStopWall: number;
+  tongueRootGap: number;
+  tongueStopGap: number;
+  leadIn: number;
+  reliefStep: number;
+  lipProjection: number;
+  lipThickness: number;
+  flangeFillet: number;
+  ribTopDrop: number;
+  ribFillet: number;
+  ribStations: number[];
+  fenceHoleStations: number[];
+  fenceHoleDiameter: number;
+  fenceHoleTopMargin: number;
+  fenceAboveFlange: number;
+  slotCenters: Array<[number, number]>;
+  slotLength: number;
+  slotWidth: number;
+  washerThickness: number;
+  washerMargin: number;
+  edgeMargin: number;
+  retainerStartInset: number;
+  retainerEndInset: number;
+  retainerHoleDiameter: number;
+  retainerScrewLength: number;
+  retainerBackWall: number;
+  nutSlotWidth: number;
+  nutSlotThickness: number;
+  nutSlotSetback: number;
+  nutSlotDepthBelowAxis: number;
+  nutSlotMargin: number;
+  fenceScrewLength: number;
+  baseScrewLength: number;
+  screwHeadDiameter: number;
+  fencePreviewLength: number;
+  couponClearances: number[];
+  couponLength: number;
+  minimumRibProtrusion: number;
+  minimumHoleEdgeDistance: number;
+  minimumSlotWeb: number;
+  minimumScrewCover: number;
+  minimumPlywoodBelowLip: number;
+};
+
 export type MiterRunnerWedgeGeometry = {
   mainAxis: { x: number; y: number; z: number };
   sourceRunnerWidth: number;
@@ -381,6 +434,7 @@ export type SupportedViewer =
   | "router-mortise-jig-v1"
   | "router-tenon-jig-v1"
   | "bandsaw-sled-v1"
+  | "miter-sled-bracket-v1"
   | "dining-table-v1"
   | "hover-dining-table-v1";
 
@@ -525,6 +579,20 @@ export type BandsawSledModelDefinition = BaseModelDefinition & {
   parts: BandsawSledPartDefinition[];
 };
 
+export type MiterSledBracketPartDefinition = {
+  key: "bracket" | "locating-rail" | "fit-coupons";
+  label: string;
+  quantity: number;
+  fileName: string;
+  url: string;
+};
+
+export type MiterSledBracketModelDefinition = BaseModelDefinition & {
+  viewer: "miter-sled-bracket-v1";
+  geometry: MiterSledBracketGeometry;
+  parts: MiterSledBracketPartDefinition[];
+};
+
 export type DiningTableModelDefinition = BaseModelDefinition & {
   viewer: "dining-table-v1";
   geometry: DiningTableGeometry;
@@ -550,6 +618,7 @@ export type ModelDefinition =
   | RouterMortiseJigModelDefinition
   | RouterTenonJigModelDefinition
   | BandsawSledModelDefinition
+  | MiterSledBracketModelDefinition
   | DiningTableModelDefinition
   | HoverDiningTableModelDefinition;
 
