@@ -1,4 +1,4 @@
-import { PanelRightClose, PanelRightOpen } from "lucide-react";
+import { PanelRightClose, PanelRightOpen, Redo2, Undo2 } from "lucide-react";
 import { useState } from "react";
 import type { MobileInspectorSection } from "../appTypes";
 import type { InspectorProps, PrintDefinition } from "../models/definition";
@@ -26,6 +26,7 @@ export function Inspector({
   checks,
   collapsed,
   definition,
+  history,
   isCompact,
   isMobile,
   onCollapsedChange,
@@ -34,6 +35,7 @@ export function Inspector({
   checks: ChecksState;
   collapsed: boolean;
   definition: PrintDefinition;
+  history: { canUndo: boolean; canRedo: boolean; undo: () => void; redo: () => void };
   isCompact: boolean;
   isMobile: boolean;
   onCollapsedChange: (collapsed: boolean) => void;
@@ -66,15 +68,37 @@ export function Inspector({
               {Assembly ? null : <p>Model controls</p>}
               <h2>Inspector</h2>
             </div>
-            <button
-              aria-label="Collapse inspector"
-              className="inspector-collapse-button"
-              onClick={() => onCollapsedChange(true)}
-              title="Collapse inspector"
-              type="button"
-            >
-              <PanelRightClose aria-hidden="true" />
-            </button>
+            <div className="inspector-actions">
+              <button
+                aria-label="Undo parameter change"
+                className="inspector-collapse-button"
+                disabled={!history.canUndo}
+                onClick={history.undo}
+                title="Undo (Ctrl+Z or ⌘Z)"
+                type="button"
+              >
+                <Undo2 aria-hidden="true" />
+              </button>
+              <button
+                aria-label="Redo parameter change"
+                className="inspector-collapse-button"
+                disabled={!history.canRedo}
+                onClick={history.redo}
+                title="Redo (Ctrl+Shift+Z or ⇧⌘Z)"
+                type="button"
+              >
+                <Redo2 aria-hidden="true" />
+              </button>
+              <button
+                aria-label="Collapse inspector"
+                className="inspector-collapse-button"
+                onClick={() => onCollapsedChange(true)}
+                title="Collapse inspector"
+                type="button"
+              >
+                <PanelRightClose aria-hidden="true" />
+              </button>
+            </div>
           </header>
 
           {Assembly && isMobile ? (

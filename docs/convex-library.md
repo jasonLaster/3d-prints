@@ -51,4 +51,4 @@ Convex deploys the backend first, then injects the deployment URL into the Vite 
 - `convex/schema.ts` defines `models` and `versions`.
 - `convex/library.ts` owns generated-STL upload URLs, catalog seeding, saved versions, forks, and library listing.
 - `src/LibraryPanel.tsx` owns the Convex Save and Fork controls plus shared library messaging.
-- `src/App.tsx` owns the model sidebar, STL blob generation, and saved-version rehydration.
+- `src/App.tsx` opens saved versions, `src/workspace/WorkspaceLibrarySidebar.tsx` owns the model sidebar, and `src/viewer/ModelViewer.tsx` generates the STL blob.

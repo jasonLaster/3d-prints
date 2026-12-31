@@ -18,7 +18,7 @@ import type { AssemblyMode, CoreViewMode, InspectorProps } from "./models/defini
 import { changeParam, openSavedParams } from "./models/parameters";
 import { getPrintDefinition } from "./models/registry";
 import { getDefaultParams } from "./models/shared";
-import type { LengthUnit, ModelParams } from "./models/types";
+import type { LengthUnit } from "./models/types";
 import { ModelViewer, type ModelViewerHandle } from "./viewer/ModelViewer";
 import { LoadingShell } from "./workspace/LoadingShell";
 import { PanelResizer } from "./workspace/PanelResizer";
@@ -39,6 +39,7 @@ import {
 } from "./workspace/preferences";
 import { useBrochure } from "./workspace/useBrochure";
 import { useModelLibrary } from "./workspace/useModelLibrary";
+import { useParamHistory } from "./workspace/useParamHistory";
 import { WorkspaceHeader } from "./workspace/WorkspaceHeader";
 import { WorkspaceLibrarySidebar } from "./workspace/WorkspaceLibrarySidebar";
 
@@ -53,7 +54,7 @@ export default function App({
   convexEnabled?: boolean;
   savedBrochures?: SavedBrochure[];
 }) {
-  const [params, setParams] = useState<ModelParams | null>(null);
+  const { editParams, openParams, params, ...history } = useParamHistory();
   const [unit, setUnit] = useState<LengthUnit>(() => getInitialUnit());
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [assemblyMode, setAssemblyMode] = useState<AssemblyMode>("box");
@@ -74,7 +75,7 @@ export default function App({
 
   const library = useModelLibrary((config) => {
     const definition = getPrintDefinition(config);
-    setParams(
+    openParams(
       readLinkParams(definition, config, new URLSearchParams(window.location.search)),
     );
     setShowOriginal(false);
@@ -143,11 +144,8 @@ export default function App({
   if (!catalog) return <LoadingShell message="Loading model library" />;
   if (!model || !definition || !params) return <LoadingShell message="Loading model" />;
 
-  const updateParams = (update: (current: ModelParams) => ModelParams) =>
-    setParams((current) => current && update(current));
-
   const updateParam = (key: string, value: number) =>
-    updateParams((current) => changeParam(definition, model, current, key, value));
+    editParams((current) => changeParam(definition, model, current, key, value), key);
 
   const changeAssemblyMode = (mode: AssemblyMode) =>
     mode === "brochure" ? brochure.startBrochureGeneration() : setAssemblyMode(mode);
@@ -169,7 +167,7 @@ export default function App({
     window.history.replaceState(null, "", url);
 
     setVersion(null);
-    setParams(null);
+    openParams(null);
     library.openModel(modelId);
   };
 
@@ -185,7 +183,7 @@ export default function App({
     setUnit(saved.unit);
     setVersion({ id: saved._id, title: saved.title });
     if (model.id === saved.modelKey) {
-      setParams(openSavedParams(definition, model, saved.params));
+      openParams(openSavedParams(definition, model, saved.params));
     }
     library.selectModel(saved.modelKey);
   };
@@ -197,7 +195,7 @@ export default function App({
     onChange: updateParam,
     onCoreViewModeChange: setCoreViewMode,
     onUnitChange: setUnit,
-    onUpdate: updateParams,
+    onUpdate: (update) => editParams(update),
   };
   const checks: ChecksState = {
     auditExpanded: isAuditExpanded,
@@ -311,7 +309,7 @@ export default function App({
             definition={definition}
             key={model.id}
             onParamChange={updateParam}
-            onResetParams={() => setParams(getDefaultParams(model))}
+            onResetParams={() => editParams(() => getDefaultParams(model))}
             ref={viewerRef}
             renderMode={renderMode}
             showOriginal={showOriginal}
@@ -345,6 +343,7 @@ export default function App({
           checks={checks}
           collapsed={isInspectorCollapsed}
           definition={definition}
+          history={history}
           isCompact={isCompact}
           isMobile={isMobile}
           onCollapsedChange={setIsInspectorCollapsed}

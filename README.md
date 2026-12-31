@@ -127,6 +127,8 @@ npm run verify
 npm run build:vercel
 ```
 
+`docs/model-definitions.md` explains how models are described and how to add one.
+
 `docs/specifications.md` defines the product and engineering contract.
 `docs/test-plan.md` defines the release gates. `docs/testing-and-audit-coverage.md`
 maps the original product requests to the model audit scripts, app behavior, and

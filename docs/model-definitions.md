@@ -3,10 +3,6 @@
 Each printable model is described in one place. The app looks the description up
 in a registry and has no per-model conditions of its own.
 
-> Status: this is the target of the `feat/model-registry` branch. The types in
-> `src/models/definition.ts` are meant to stay stable. Models move over a few at
-> a time, so until that finishes some still run through the old code in `App.tsx`.
-
 ## The pieces
 
 | File | What it holds |
@@ -28,6 +24,14 @@ Several configs can share a definition. The three metric nut knobs do.
 Nothing in `App.tsx`, the viewer, the thumbnails or the link code changes.
 TypeScript reports missing pieces, and `tests/e2e/model-registry.spec.ts` checks
 that every config parameter has a kind and that the catalog is up to date.
+`static-contract.spec.ts` also pins the number of catalog models and the audit
+checks of each `viewer`, so add the new model there.
+
+`tests/fixtures/spacer/` is a complete small example. The registry spec adds it
+to the running app with one registry line and uses its controls, link and export.
+
+Types for the config belong next to the definition, as in the spacer. A model
+does not have to add anything to `src/models/types.ts`.
 
 ## Parameters
 
@@ -50,6 +54,15 @@ the app clamps every value again, twice, so dependent limits settle.
 Links are permanent. Do not rename a parameter key without adding the old name
 to `link.aliases`.
 
+Parameters with a `group` in the config appear under that heading. For controls
+the kinds do not cover, set `inspector.Controls` or `inspector.AfterControls`.
+
+### Undo
+
+Report edits with `onChange(key, value)`, or `onUpdate(fn)` when one action
+changes several values. Quick edits of the same key become one undo step. Undo
+covers parameters only, and starts over when another model or version opens.
+
 ## Scene, camera and export
 
 - `scene.body` is the printed solid. `scene.parts` is everything else on screen,
@@ -63,9 +76,13 @@ to `link.aliases`.
 - `getPrintDefinition(config)` returns the definition for a loaded config.
 - `ModelViewer` in `src/viewer/ModelViewer.tsx` is the 3D view. Its props are
   `definition`, `config`, `params`, `unit`, `theme`, `renderMode`,
-  `coreViewMode`, `assemblyMode`, `showOriginal` and `onResetParams`. Its ref
-  offers `getPrintFiles()`, `getStlBlob()`, `exportStl()`, `resetCamera()` and
-  `setView()`.
+  `coreViewMode`, `assemblyMode`, `showOriginal`, `onResetParams` and
+  `onParamChange`. Its ref offers `getPrintFiles()`, `getStlBlob()`,
+  `exportStl()`, `exportExtra(index)`, `resetCamera()` and `setView()`.
+- `src/models/parameters.ts` has the plain functions behind every change:
+  `openParams`, `changeParam`, `applyPreset` and `openSavedParams`.
+- `src/models/index.ts` and the registry also run in Node, for tests and
+  scripts. Do not import `?url` files or use `import.meta.glob` there.
 
 ## Retired models
 
@@ -78,3 +95,14 @@ still work, but the app answers their links with "Unknown model".
 `scripts/model-baseline.mjs` records exported STL hashes, file names, links,
 control values, edits and screenshots for every model from a running copy of the
 app, and compares two recordings. Record both on the same machine.
+
+## Where the rest of the app lives
+
+| File | What it holds |
+| --- | --- |
+| `src/App.tsx` | Page state and layout. |
+| `src/links.ts` | Reading and writing links. |
+| `src/viewer/` | The 3D view, materials, camera and STL files. |
+| `src/inspector/` | Controls, print notes, structure and audit panels. |
+| `src/workspace/` | Header, library, model loading, undo history and brochures. |
+| `src/kernels.ts` | Loads the WebAssembly solid modelers a definition asks for. |
