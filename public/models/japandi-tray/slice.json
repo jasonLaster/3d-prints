@@ -1,0 +1,54 @@
+{
+  "modelId": "japandi-tray",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "3f6aade9530efc6dc7be2c28a4ebe6e6ed5a91a99e07b257726d3e8baeaad01e",
+  "params": {
+    "length": 190.1,
+    "width": 110.1,
+    "height": 20,
+    "floorThickness": 2.6,
+    "ribRelief": 1,
+    "rotation": 0
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Basic",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 3,
+    "infillPercent": 15,
+    "supports": false,
+    "notes": [
+      "Print floor down. No overhangs need support."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 8532,
+      "grams": 63.24,
+      "parts": [
+        "body"
+      ]
+    }
+  ],
+  "seconds": 8532,
+  "grams": 63.24,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Basic. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "japandi-tray.3mf"
+}

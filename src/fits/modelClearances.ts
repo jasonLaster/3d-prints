@@ -1,0 +1,189 @@
+import { getMetricNutKnobSpec } from "../models/metricNutKnob";
+import { getMiterRunnerWedgeSpec } from "../models/miterRunnerWedge";
+import { getMiterSledBracketSpec } from "../models/miterSledBracket";
+import { getParam } from "../models/shared";
+import type {
+  MiterRunnerWedgeModelDefinition,
+  MiterSledBracketModelDefinition,
+  ModelConfig,
+  ModelParams,
+  SimpleBoxModelDefinition,
+} from "../models/types";
+import type { ClearanceMeaning, JointType } from "./library";
+
+// What every raw clearance number in the catalog does to the geometry. Each
+// entry was read from the model's geometry code, not from the parameter name,
+// and fit-library.spec.ts measures the built geometry to keep it true.
+
+type NamedFitMapping = {
+  joint: JointType;
+  /** model parameter = joint clearance × factor (0.5 when the joint is a total and the parameter is per side). */
+  factor: number;
+  engagedLengthMm: (params: ModelParams, model: ModelConfig) => number;
+  /** Reason named fits do not apply at these settings, or null when they do. */
+  unavailable?: (params: ModelParams, model: ModelConfig) => string | null;
+  caveat?: string;
+};
+
+export type ClearanceMapping = {
+  meaning: ClearanceMeaning;
+  detail: string;
+} & ({ fit: NamedFitMapping; noFit?: undefined } | { fit?: undefined; noFit: string });
+
+function narrow<C extends ModelConfig>(model: ModelConfig, viewer: C["viewer"]) {
+  if (model.viewer !== viewer) throw new Error(`Expected ${viewer}, got ${model.viewer}`);
+  return model as C;
+}
+
+/**
+ * The box is a stretched source mesh, so its wall grows with length and width,
+ * while the lid and stacking foot assume the original wall. Returns the real
+ * gap per side in each direction for a given clearance.
+ */
+export function getSimpleBoxActualGaps(clearance: number, params: ModelParams, model: SimpleBoxModelDefinition) {
+  const { stackingLipWallInset: wall, originalLength, originalWidth } = model.geometry;
+  return {
+    length: clearance + wall * (1 - getParam(params, "length") / originalLength),
+    width: clearance + wall * (1 - getParam(params, "width") / originalWidth),
+  };
+}
+
+function boxFit(key: "lidClearance" | "lipClearance", engaged: NamedFitMapping["engagedLengthMm"]): NamedFitMapping {
+  return {
+    joint: "flat-tongue",
+    factor: 0.5,
+    engagedLengthMm: engaged,
+    caveat: "The coupon tongue is 20 mm wide. A long box can also warp or shrink.",
+    unavailable: (params, model) => {
+      if (key === "lipClearance" && getParam(params, "gridfinityCompatible") >= 0.5) {
+        return "Not used while Gridfinity is on; that foot has fixed dimensions.";
+      }
+      const clearance = getParam(params, key);
+      const gaps = getSimpleBoxActualGaps(clearance, params, narrow<SimpleBoxModelDefinition>(model, "simple-box-v1"));
+      if (Math.max(Math.abs(gaps.length - clearance), Math.abs(gaps.width - clearance)) > 0.02) {
+        const show = (gap: number) => (gap < 0 ? `${(-gap).toFixed(2)} mm overlap` : `${gap.toFixed(2)} mm gap`);
+        return `Box walls stretch with its size, so the real fit per side here is ${show(gaps.length)} (length) and ${show(gaps.width)} (width). Named fits only work at the original size.`;
+      }
+      return null;
+    },
+  };
+}
+
+const knob: Record<string, ClearanceMapping> = {
+  boltClearance: {
+    meaning: "diametral",
+    detail: "added to the bolt diameter",
+    fit: {
+      joint: "shaft-hole",
+      factor: 1,
+      engagedLengthMm: (params) => {
+        const spec = getMetricNutKnobSpec(params);
+        return spec.overallHeight - spec.nutPocketDepth;
+      },
+    },
+  },
+  nutClearance: {
+    meaning: "total",
+    detail: "added to the nut's across-flats size",
+    fit: {
+      joint: "nut-pocket",
+      factor: 1,
+      engagedLengthMm: (params) => getParam(params, "nutPocketDepth"),
+      caveat: "This pocket prints face down; the coupon pocket prints face up.",
+    },
+  },
+};
+
+export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> = {
+  "miter-sled-bracket": {
+    fitClearance: {
+      meaning: "per flank",
+      detail: "gap square to each 45° flank",
+      fit: {
+        joint: "sliding-dovetail",
+        factor: 1,
+        engagedLengthMm: (params, model) => getMiterSledBracketSpec(params, narrow<MiterSledBracketModelDefinition>(model, "miter-sled-bracket-v1")).tongueEnd,
+      },
+    },
+  },
+  "simple-box": {
+    lidClearance: {
+      meaning: "per side",
+      detail: "gap on every side of the lid skirt",
+      fit: boxFit(
+        "lidClearance",
+        (params, model) => getParam(params, "lidSkirtHeight") - narrow<SimpleBoxModelDefinition>(model, "simple-box-v1").geometry.stackingLipFloorOverlap,
+      ),
+    },
+    lipClearance: {
+      meaning: "per side",
+      detail: "gap on every side of the stacking foot",
+      fit: boxFit("lipClearance", (params, model) => {
+        const { stackingLipFloorOverlap, stackingLipChamferHeight } = narrow<SimpleBoxModelDefinition>(model, "simple-box-v1").geometry;
+        return getParam(params, "lipHeight") - stackingLipFloorOverlap - stackingLipChamferHeight;
+      }),
+    },
+  },
+  "metric-nut-knob": knob,
+  "metric-nut-knob-large-grip": knob,
+  "metric-nut-knob-three-lobe": knob,
+  "drill-bit-holder": {
+    bitClearance: {
+      meaning: "diametral",
+      detail: "added to every bit's diameter",
+      fit: {
+        joint: "shaft-hole",
+        factor: 1,
+        engagedLengthMm: (params) => Math.min(getParam(params, "holeDepth"), getParam(params, "holderHeight")),
+      },
+    },
+  },
+  "miter-runner-wedge": {
+    runningClearance: {
+      meaning: "total",
+      detail: "slot width minus the finished runner",
+      fit: {
+        joint: "runner-slot",
+        factor: 1,
+        engagedLengthMm: (params, model) => getMiterRunnerWedgeSpec(params, narrow<MiterRunnerWedgeModelDefinition>(model, "miter-runner-wedge-v1")).length,
+      },
+    },
+  },
+  "pipe-clamp-bed": {
+    pipeClearance: {
+      meaning: "diametral",
+      detail: "added to the pipe diameter",
+      noFit: "No named fit: this is a snap clip, so the hook undercut and wall flex set how it feels. Use its own fit coupon.",
+    },
+  },
+  "router-mortise-jig": {
+    templateWiggle: {
+      meaning: "total",
+      detail: "added to the length and width of the template opening",
+      noFit: "No named fit: this also makes the cut mortise bigger by the same amount.",
+    },
+    workpieceWiggle: {
+      meaning: "total",
+      detail: "shared between the two fence jaws",
+      noFit: "No named fit: the jaws slide, so you set this gap by hand. It only moves the printed markers and preview.",
+    },
+  },
+  "router-tenon-jig": {
+    tenonAllowance: {
+      meaning: "total",
+      detail: "extra wood left on the tenon",
+      noFit: "No named fit: a bigger number makes a tighter wood joint, the opposite of a clearance.",
+    },
+  },
+  "keyhole-leveling-tabs": {
+    clearance: {
+      meaning: "total",
+      detail: "minimum allowed gap used by the checks and the leg-width limit",
+      noFit: "No named fit: it does not add a gap to the printed tab.",
+    },
+  },
+};
+
+export function getClearanceMapping(modelId: string, key: string): ClearanceMapping | undefined {
+  return MODEL_CLEARANCES[modelId]?.[key];
+}

@@ -1,6 +1,8 @@
 import { PanelRightClose, PanelRightOpen, Redo2, Undo2 } from "lucide-react";
 import { useState } from "react";
 import type { MobileInspectorSection } from "../appTypes";
+import { SliceEstimate } from "../components/SliceEstimate";
+import { FitLibrarySection } from "../fits/FitLibrarySection";
 import type { InspectorProps, PrintDefinition } from "../models/definition";
 import type { AuditItem } from "../models/types";
 import { DesignChecks } from "./DesignChecks";
@@ -135,6 +137,8 @@ export function Inspector({
               {AfterControls ? <AfterControls {...props} /> : null}
             </section>
 
+            <FitLibrarySection />
+
             {inspector?.sections?.map(({ title, Content }) => (
               <section className="panel-section" key={title}>
                 <h2>{title}</h2>
@@ -144,6 +148,8 @@ export function Inspector({
             {inspector?.notes ? (
               <PrintNotes config={props.config} notes={inspector.notes} />
             ) : null}
+
+            <SliceEstimate modelId={props.config.id} params={props.params} />
 
             {!furniture ? (
               <CollapsiblePanelSection

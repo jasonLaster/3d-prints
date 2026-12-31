@@ -1,0 +1,30 @@
+.slice-estimate { font-size: 12px; line-height: 1.5; color: var(--muted-strong); overflow-wrap: anywhere; }
+.slice-estimate p { margin: 0 0 10px; }
+.slice-estimate ul { margin: 0 0 12px; padding-left: 18px; }
+.slice-estimate li { margin-bottom: 6px; }
+.slice-estimate li[data-level="problem"], .slice-estimate [role="alert"] { color: var(--danger); }
+.slice-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.slice-total strong { font-size: 17px; color: var(--foreground); }
+.slice-estimate .slice-changed {
+  padding: 8px 10px;
+  border: 1px solid var(--warning);
+  border-radius: 6px;
+  color: var(--foreground);
+}
+.slice-report[data-changed="true"] > :is(p, ul) { opacity: 0.55; }
+.slice-estimate a { color: var(--accent); font-weight: 650; }
+.slice-estimate button {
+  display: block;
+  margin-top: 12px;
+  padding: 8px 12px;
+  min-height: 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.slice-estimate button:disabled { opacity: 0.6; cursor: default; }
+.slice-estimate [role="alert"] { margin: 10px 0 0; }

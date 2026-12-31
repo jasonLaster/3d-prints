@@ -75,6 +75,36 @@ Current models:
 The model JSON owns the display name, STL URL, parameter definitions, audit
 checks, dimension invariants, and associated scripts for that print.
 
+## Slicing And Print Projects
+
+Each catalog model has three print files next to its `model.json`:
+
+- `print.json` holds its material, walls, infill, supports and orientation notes.
+  Anything it leaves out comes from `public/models/print-defaults.json`
+  (Bambu Lab P2S, 0.4 mm nozzle, PETG HF, Textured PEI Plate).
+- `<model-id>.3mf` is a Bambu Studio project with the parts arranged and the
+  settings applied. Open it, check it, slice it and press Print yourself.
+- `slice.json` is the saved time, filament and warning report the app shows.
+
+```bash
+npm run slice                          # whole catalog, takes a couple of minutes
+npm run slice -- miter-sled-bracket    # one model
+npm run slice -- --check               # list out-of-date results; no Bambu Studio needed
+npm run slice:server                   # let the local app slice its current parameters
+```
+
+Slicing needs Bambu Studio in `/Applications` (or set `BAMBU_STUDIO_APP`).
+Nothing is ever sent to a printer. Every slice runs with supports off and on:
+Studio only reports floating areas when supports are off. Parts too large for
+the bed are left out of the project and listed as a problem. Builds, audits and
+tests do not need Bambu Studio; `npm run audit` only prints a reminder when
+saved results are out of date.
+
+The local helper listens on `127.0.0.1:5199` and accepts only a catalog model id
+and in-range parameters, only from the app at port 5173. If Vite uses another
+port, set `SLICE_ORIGINS=http://127.0.0.1:<port>`. Its projects go to
+`artifacts/slice/`, which is not committed.
+
 ## Solid Modeling
 
 New printable parts should use the shared CSG kernel in `src/models/csg.ts`,
@@ -83,6 +113,13 @@ Build solids and cutters, combine them with real booleans inside `withCsg`, and
 convert with `manifoldToGeometry`. The kernel is WASM: the app awaits `initCsg`
 when it loads a model that needs it, and Node scripts and tests must await it
 too. `miterSledBracket.ts` is the reference example.
+
+## Fit Library
+
+Measured fits live in `src/fits/measurements.json` and every model shares them.
+Named fits (snug, sliding, loose) use a measurement when one exists and a labeled
+default otherwise. The standard coupon set is `public/fit-coupons/fit-coupon-set.stl`.
+See `docs/fit-library.md`.
 
 ## Woodworking Models
 

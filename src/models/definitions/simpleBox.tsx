@@ -178,7 +178,8 @@ export const simpleBox = definePrint<Box>({
       "lidThickness",
       "lidSkirtHeight",
     ),
-    ...lengthsWith({ fine: true }, "lipClearance", "lidClearance"),
+    // Named fits need more than one decimal.
+    ...lengthsWith({ decimals: 3, fine: true }, "lipClearance", "lidClearance"),
     rotation: { kind: "angle", hidden: true },
     // These four have their own controls below the list.
     gridfinityCompatible: { kind: "toggle", hidden: true },

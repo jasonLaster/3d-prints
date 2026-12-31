@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import {
   Select,
   SelectContent,
@@ -41,7 +41,9 @@ export function NumberControl({
   preferDecimalInches = false,
   preferFineMetric = false,
   preferFineStep = false,
+  footer,
 }: {
+  footer?: ReactNode;
   label: string;
   valueMm: number;
   limits: NumberLimits;
@@ -165,6 +167,7 @@ export function NumberControl({
           </SelectContent>
         </Select>
       </div>
+      {footer}
     </div>
   );
 }

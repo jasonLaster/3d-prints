@@ -1,3 +1,4 @@
+import { NamedFitControl } from "../fits/NamedFitControl";
 import type { InspectorProps, ParameterSpec, PrintDefinition } from "../models/definition";
 import { applyPreset, getEditLimits } from "../models/parameters";
 import { getParam } from "../models/shared";
@@ -113,6 +114,14 @@ function ParameterControl({
       return (
         <NumberControl
           {...shared}
+          footer={
+            <NamedFitControl
+              model={config}
+              onChange={shared.onChange}
+              paramKey={key}
+              params={params}
+            />
+          }
           onUnitChange={onUnitChange}
           preferDecimalInches={spec.decimalInches}
           preferFineMetric={spec.fineMetric}
