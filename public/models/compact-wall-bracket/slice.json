@@ -1,0 +1,58 @@
+{
+  "modelId": "compact-wall-bracket",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "28dcb97868582fbdaead15873043dba7211dc25108495f4f5fccb0ae0931dc99",
+  "params": {
+    "span": 115,
+    "rise": 60.2,
+    "depth": 25.6,
+    "baseThickness": 10,
+    "diagonalThickness": 6.4,
+    "centerWebThickness": 6.4,
+    "edgeChamfer": 1.2,
+    "plateSize": 250,
+    "plateEdgeMargin": 5,
+    "pairGap": 5
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PETG HF",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 70
+    },
+    "walls": 5,
+    "infillPercent": 40,
+    "supports": false,
+    "notes": [
+      "Print broad face down so the layers run along the bracket's load path."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 4714,
+      "grams": 49.74,
+      "parts": [
+        "body"
+      ]
+    }
+  ],
+  "seconds": 4714,
+  "grams": 49.74,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 70 °C bed is at or above the 70 °C softening point of Bambu PETG HF. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "compact-wall-bracket.3mf"
+}

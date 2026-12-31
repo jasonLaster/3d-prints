@@ -1,0 +1,63 @@
+{
+  "modelId": "drill-bit-holder",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "b667baf0ec9883947161507eb3b3462e65c0c225edaec4d36d068e099fa93922",
+  "params": {
+    "bitCount": 7,
+    "bitClearance": 0.5,
+    "bitSpacing": 3,
+    "edgeMargin": 3.2,
+    "holderHeight": 24,
+    "holeDepth": 20,
+    "cornerRadius": 3.2,
+    "edgeBevel": 0.8,
+    "bitDiameter1": 3.175,
+    "bitDiameter2": 3.96875,
+    "bitDiameter3": 4.7625,
+    "bitDiameter4": 6.35,
+    "bitDiameter5": 7.9375,
+    "bitDiameter6": 9.525,
+    "bitDiameter7": 12.7
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Basic",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 3,
+    "infillPercent": 15,
+    "supports": false,
+    "notes": [
+      "Print flat face down with the holes opening upward."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 2233,
+      "grams": 18.94,
+      "parts": [
+        "body"
+      ]
+    }
+  ],
+  "seconds": 2233,
+  "grams": 18.94,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Basic. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "drill-bit-holder.3mf"
+}

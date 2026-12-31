@@ -1,0 +1,73 @@
+{
+  "modelId": "router-tenon-jig",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "add9ec6407fe89ccc443706303cb77adf17192ecb5bafc82737ccece4ba20308",
+  "params": {
+    "tenonThickness": 10,
+    "tenonWidth": 40,
+    "tenonLength": 30,
+    "routerCutterDiameter": 12.7,
+    "guideBearingDiameter": 12.7,
+    "tenonAllowance": 0.2,
+    "workpieceWidth": 64,
+    "workpieceThickness": 38,
+    "activeGuidePair": 0,
+    "baseThickness": 12,
+    "guidePlateThickness": 10,
+    "insertPocketDiameter": 7.2,
+    "insertDepth": 7,
+    "knobScrewLength": 16,
+    "routerBaseDiameter": 150
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PETG HF",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 70
+    },
+    "walls": 5,
+    "infillPercent": 40,
+    "supports": false,
+    "notes": [
+      "Print the base with its broad bottom face down, and the guides flat."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 25355,
+      "grams": 409.81,
+      "parts": [
+        "base-bridge",
+        "left-cheek-guide",
+        "right-cheek-guide"
+      ]
+    },
+    {
+      "seconds": 5523,
+      "grams": 71.78,
+      "parts": [
+        "front-edge-guide",
+        "rear-edge-guide"
+      ]
+    }
+  ],
+  "seconds": 30878,
+  "grams": 481.59,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 70 °C bed is at or above the 70 °C softening point of Bambu PETG HF. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "router-tenon-jig.3mf"
+}

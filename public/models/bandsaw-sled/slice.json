@@ -1,0 +1,71 @@
+{
+  "modelId": "bandsaw-sled",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "acc7a2899e91dd8adcd9fd12bc9f53c6d51298658a9e17a4dcba0f2454f238a8",
+  "params": {
+    "baseWidth": 420,
+    "baseDepth": 320,
+    "baseThickness": 18,
+    "fenceWidth": 380,
+    "fenceHeight": 100,
+    "fenceThickness": 18,
+    "fencePosition": 55,
+    "bladeKerf": 1.5,
+    "bracketSpacing": 280,
+    "bracketWidth": 58,
+    "bracketDepth": 90,
+    "bracketGussetDepth": 62,
+    "lockBoltDiameter": 6.6,
+    "lockBoltLength": 25,
+    "baseInsertDiameter": 10,
+    "baseInsertDepth": 13,
+    "boardBoltDiameter": 5,
+    "boardBoltLength": 25,
+    "insertPocketDiameter": 7.2,
+    "insertDepth": 6
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PETG HF",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 70
+    },
+    "walls": 5,
+    "infillPercent": 40,
+    "supports": false,
+    "notes": [
+      "Print brackets foot down with the back upright. The insert pockets bridge 7.2 mm without support."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 16551,
+      "grams": 215.7,
+      "parts": [
+        "left-bracket",
+        "right-bracket",
+        "left-lock-knob",
+        "right-lock-knob"
+      ]
+    }
+  ],
+  "seconds": 16551,
+  "grams": 215.7,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 142,
+    "supportGrams": 1.07
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 70 °C bed is at or above the 70 °C softening point of Bambu PETG HF. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "bandsaw-sled.3mf"
+}

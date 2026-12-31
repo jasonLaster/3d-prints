@@ -1,0 +1,93 @@
+{
+  "modelId": "router-mortise-jig",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "15b0774ff712408134eae16928ad76d43458bef049964364ada93c1458338d57",
+  "params": {
+    "assemblyView": 0,
+    "mortiseWidth": 8,
+    "mortiseLength": 30,
+    "routerBitDiameter": 6,
+    "guideBushingDiameter": 16,
+    "templateWiggle": 0.25,
+    "workpieceWidth": 50,
+    "stockThickness": 30,
+    "workpieceWiggle": 0.5,
+    "railGap": 20,
+    "plateThickness": 10,
+    "stopThickness": 8,
+    "jawDepth": 30,
+    "insertPocketDiameter": 7.2,
+    "insertDepth": 6,
+    "railScrewLength": 18,
+    "stopScrewLength": 16,
+    "routerBaseDiameter": 100
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PETG HF",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 70
+    },
+    "walls": 5,
+    "infillPercent": 40,
+    "supports": false,
+    "notes": [
+      "Print broad faces down. The deck rails only fit diagonally, one per plate."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 29987,
+      "grams": 440.43,
+      "parts": [
+        "left-fence",
+        "right-fence",
+        "centering-left-fence",
+        "centering-right-fence",
+        "front-stop",
+        "rear-stop"
+      ]
+    },
+    {
+      "seconds": 11690,
+      "grams": 187.46,
+      "parts": [
+        "left-deck-rail",
+        "positioning-bridge"
+      ]
+    },
+    {
+      "seconds": 10136,
+      "grams": 167.73,
+      "parts": [
+        "right-deck-rail"
+      ]
+    }
+  ],
+  "seconds": 51813,
+  "grams": 795.62,
+  "unplaced": [
+    "centering-base"
+  ],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "problem",
+      "code": "does_not_fit",
+      "message": "Too large for the bed: centering-base."
+    },
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 70 °C bed is at or above the 70 °C softening point of Bambu PETG HF. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "router-mortise-jig.3mf"
+}
