@@ -1,0 +1,8 @@
+{
+  "filament": "Bambu PLA Basic",
+  "walls": 3,
+  "infillPercent": 15,
+  "notes": [
+    "Print flat face down with the holes opening upward."
+  ]
+}

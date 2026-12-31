@@ -1,0 +1,58 @@
+{
+  "modelId": "door-lock-adapter",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "5c5b6d7111cddb806e3da8235863fe6992cb3063d014be35118aa482e28ae945",
+  "params": {
+    "tubeDiameter": 9.3,
+    "tubeLength": 23,
+    "boxWidth": 10.3,
+    "boxLength": 10.9,
+    "notchHeight": 1.5,
+    "notchWidth": 4,
+    "notchLength": 10.9,
+    "cutoutWidth": 3,
+    "cutoutLength": 7.3,
+    "cutoutRotation": 90
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PETG HF",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 70
+    },
+    "walls": 5,
+    "infillPercent": 40,
+    "supports": false,
+    "notes": [
+      "Print as exported. The ledge inside the bore at 5.4 mm is a short unsupported ring; check it before fitting."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 1526,
+      "grams": 1.88,
+      "parts": [
+        "body"
+      ]
+    }
+  ],
+  "seconds": 1526,
+  "grams": 1.88,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 100,
+    "supportGrams": 0.24
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 70 °C bed is at or above the 70 °C softening point of Bambu PETG HF. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "door-lock-adapter.3mf"
+}

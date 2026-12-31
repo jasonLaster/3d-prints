@@ -1,0 +1,66 @@
+{
+  "modelId": "miter-sled-bracket",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "9b471fc600910a4d3e1e154a4925c2a3b252e498da053bb9216220912be08a0f",
+  "params": {
+    "bladeSide": 0,
+    "legLength": 120,
+    "plateThickness": 8,
+    "flangeHeight": 40,
+    "flangeThickness": 6,
+    "ribThickness": 5,
+    "ribProtrusion": 30,
+    "fenceHoleHeight": 22,
+    "fitClearance": 0.3,
+    "washerDiameter": 11,
+    "plywoodThickness": 19,
+    "fenceThickness": 19,
+    "fenceHeight": 70
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PETG HF",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 70
+    },
+    "walls": 5,
+    "infillPercent": 40,
+    "supports": true,
+    "notes": [
+      "Print the bracket base down and the rail outer face down with the tongue up.",
+      "Supports are on because the upper lip of the dovetail groove starts in mid-air. Clear the groove fully before fitting the rail.",
+      "The fit coupons are left out of this project. Print them first from their own STL, with supports on: the grooved coupon has the same lip."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 9882,
+      "grams": 111.8,
+      "parts": [
+        "bracket",
+        "locating-rail"
+      ]
+    }
+  ],
+  "seconds": 9882,
+  "grams": 111.8,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [
+      "bracket: floating cantilever"
+    ],
+    "supportSeconds": 292,
+    "supportGrams": 1.55
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 70 °C bed is at or above the 70 °C softening point of Bambu PETG HF. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "miter-sled-bracket.3mf"
+}

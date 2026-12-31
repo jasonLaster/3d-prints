@@ -3,6 +3,7 @@ import solidWasm from "manifold-3d/manifold.wasm?url";
 import csgWasm from "manifold-3d-v4/manifold.wasm?url";
 import { PrintReview } from "./components/PrintReview";
 import { KeyholeTabsControls } from "./components/KeyholeTabsControls";
+import { SliceEstimate } from "./components/SliceEstimate";
 import {
   Box,
   ChevronDown,
@@ -7913,6 +7914,8 @@ export default function App({
                     />
                   </section>
                 ) : null}
+
+                <SliceEstimate modelId={model.id} params={params} />
 
                 {(model.viewer === "dining-table-v1" ||
                   model.viewer === "hover-dining-table-v1") ? (

@@ -1,0 +1,141 @@
+// Builds the same printable STLs the app exports, without a browser.
+// tests/e2e/slice.spec.ts compares this output with the app's own export.
+import { build } from "esbuild";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import * as THREE from "three";
+import { STLExporter } from "three/examples/jsm/exporters/STLExporter.js";
+import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
+import { prepareSolidExport, solidStl } from "../../src/solidExport.mjs";
+
+export const root = fileURLToPath(new URL("../../", import.meta.url));
+const publicDir = path.join(root, "public");
+
+export const readJson = file => JSON.parse(fs.readFileSync(file, "utf8"));
+
+/** Catalog entries with their parsed model definition and folder. */
+export function loadCatalog() {
+  return readJson(path.join(publicDir, "models/index.json")).models.map(entry => {
+    const configPath = path.join(publicDir, entry.configUrl);
+    return { id: entry.id, model: readJson(configPath), dir: path.join(publicDir, "models", entry.id) };
+  });
+}
+
+export const defaultParams = model =>
+  Object.fromEntries(model.parameters.map(p => [p.key, p.default]));
+
+let modelsPromise;
+export function loadModelCode() {
+  return modelsPromise ??= (async () => {
+    // Inside node_modules so the external packages resolve from the bundle.
+    const dir = path.join(root, "node_modules/.cache/slice");
+    fs.mkdirSync(dir, { recursive: true });
+    const outfile = path.join(dir, `models-${process.pid}.mjs`);
+    try {
+      await build({
+        bundle: true,
+        entryPoints: [path.join(root, "src/models/index.ts")],
+        external: ["three", "manifold-3d-v4"],
+        format: "esm",
+        logLevel: "error",
+        outfile,
+        platform: "node",
+      });
+      const code = await import(pathToFileURL(outfile).href);
+      await Promise.all([code.initCsg(), prepareSolidExport()]);
+      return code;
+    } finally {
+      fs.rmSync(outfile, { force: true });
+    }
+  })();
+}
+
+// Matches createCleanExportGeometry in App.tsx: drop zero-area triangles.
+function cleanMesh(geometry) {
+  const source = geometry.index ? geometry.toNonIndexed() : geometry;
+  const { array } = source.getAttribute("position");
+  const kept = [];
+  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  for (let i = 0; i < array.length; i += 9) {
+    a.fromArray(array, i);
+    b.fromArray(array, i + 3).sub(a);
+    c.fromArray(array, i + 6).sub(a);
+    if (b.cross(c).lengthSq() > 1e-12) kept.push(...array.slice(i, i + 9));
+  }
+  const clean = new THREE.BufferGeometry();
+  clean.setAttribute("position", new THREE.Float32BufferAttribute(kept, 3));
+  clean.computeVertexNormals();
+  return new THREE.Mesh(clean);
+}
+
+function stl(geometries, fuse) {
+  const group = new THREE.Group();
+  for (const geometry of geometries) group.add(cleanMesh(geometry));
+  group.updateMatrixWorld(true);
+  const view = fuse ? solidStl(group) : new STLExporter().parse(group, { binary: true });
+  return Buffer.from(view.buffer, view.byteOffset, view.byteLength);
+}
+
+/** The committed source mesh, recentred the way the viewer does, for morph-based models. */
+function sourceGeometry(model) {
+  const bytes = fs.readFileSync(path.join(publicDir, model.stl.url));
+  const loaded = new STLLoader().parse(
+    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+  const { x, y, z = 0 } = model.geometry.mainAxis;
+  loaded.translate(-x, -y, -z);
+  return loaded;
+}
+
+const partSets = {
+  "router-mortise-jig-v1": "createRouterMortiseJigPartGeometries",
+  "router-tenon-jig-v1": "createRouterTenonJigPartGeometries",
+  "bandsaw-sled-v1": "createBandsawSledPartGeometries",
+  "miter-sled-bracket-v1": "createMiterSledBracketPartGeometries",
+};
+const singleParts = {
+  "door-lock-adapter-v1": "createDoorLockAdapterGeometry",
+  "compact-wall-bracket-v1": "createCompactWallBracketGeometry",
+  "drill-bit-holder-v1": "createDrillBitHolderGeometry",
+  "metric-nut-knob-v1": "createMetricNutKnobGeometry",
+  "pipe-clamp-bed-v1": "createPipeClampBedPrintGeometry",
+  "keyhole-leveling-tabs-v1": "createKeyholeTabPrintGeometry",
+  "miter-runner-wedge-v1": "createMiterRunnerWedgeGeometry",
+};
+
+/** Returns [{ key, stl }] for every printable part, in print orientation. */
+export async function buildParts(model, params) {
+  const code = await loadModelCode();
+  if (partSets[model.viewer]) {
+    return code[partSets[model.viewer]](params, model).map(({ key, geometry }) => ({
+      key,
+      stl: stl([geometry], model.viewer === "bandsaw-sled-v1" && key.endsWith("-bracket")),
+    }));
+  }
+  if (singleParts[model.viewer]) {
+    return [{ key: "body", stl: stl([code[singleParts[model.viewer]](params, model)]) }];
+  }
+  const body = sourceGeometry(model);
+  const base = body.getAttribute("position").array.slice();
+  if (model.viewer === "weighted-paper-towel-holder-v1") {
+    code.applyHolderMorph(body, base, params, model);
+    return [{ key: "body", stl: stl([
+      body,
+      code.createRoundedTopGeometry(params, model),
+      code.createSandChamberFloorGeometry(params, model),
+    ], true) }];
+  }
+  if (model.viewer === "japandi-tray-v1" || model.viewer === "simple-box-v1") {
+    code.applyTrayMorph(body, base, params, model);
+    if (model.viewer === "japandi-tray-v1") return [{ key: "body", stl: stl([body]) }];
+    return [
+      { key: "body", stl: stl([
+        body,
+        code.createTrayStackingLipGeometry(params, model),
+        ...code.createTrayDividerGeometries(params, model),
+      ], true) },
+      { key: "lid", stl: stl(code.createSimpleBoxLidPrintGeometries(params, model), true) },
+    ];
+  }
+  throw Error(`No printable parts defined for viewer ${model.viewer}`);
+}

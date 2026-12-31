@@ -1,0 +1,67 @@
+{
+  "modelId": "keyhole-leveling-tabs",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "bfa379d849fbffea91028f7f318b73a20fe4f2f94212e3bcfd7e6f7b869eaca4",
+  "params": {
+    "variant": 6,
+    "previewMode": 0,
+    "padWidth": 22.86,
+    "padHeight": 11.43,
+    "padThickness": 1.52,
+    "legWidth": 4,
+    "legDepth": 1.4,
+    "keyholeSlotWidth": 4.5,
+    "keyholeDepth": 6,
+    "rimThickness": 2,
+    "wideOpeningDiameter": 8.4,
+    "openingCenterDrop": 14,
+    "screwHeadDiameter": 7.62,
+    "screwShankDiameter": 3.5,
+    "screwHeadThickness": 2,
+    "wallGap": 3,
+    "clearance": 0.4,
+    "tapeThickness": 0.2
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.12mm High Quality @BBL P2S",
+    "layerHeight": 0.12,
+    "filament": "Bambu PLA Tough+",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 4,
+    "infillPercent": 100,
+    "supports": false,
+    "notes": [
+      "Print the smooth outer pad face down with the leg pointing up.",
+      "This project holds the one selected offset, not all eight."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 587,
+      "grams": 0.5,
+      "parts": [
+        "body"
+      ]
+    }
+  ],
+  "seconds": 587,
+  "grams": 0.5,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Tough+. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "keyhole-leveling-tabs.3mf"
+}
