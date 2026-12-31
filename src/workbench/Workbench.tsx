@@ -79,6 +79,8 @@ export function Workbench({ stage, frameRef, host, model, params, unit, onParamC
   const [helpOpen, setHelpOpen] = useState(false);
   const [photo, setPhoto] = useState<{ parts: PhotoPart[]; camera: THREE.PerspectiveCamera } | null>(null);
   const crosshair = useRef<HTMLButtonElement | null>(null);
+  /** Set by the keyboard shortcut. The crosshair can appear a little later. */
+  const focusCrosshair = useRef(false);
 
   const measurement = useMemo(
     () => (picks.length === 2 ? measureBetween(picks[0], picks[1]) : null),
@@ -200,8 +202,8 @@ export function Workbench({ stage, frameRef, host, model, params, unit, onParamC
     switch (action) {
       case "parts": return setPartsOpen((open) => !open);
       case "measure":
+        focusCrosshair.current = !measuring;
         toggleMeasuring();
-        if (!measuring) window.requestAnimationFrame(() => crosshair.current?.focus({ preventScroll: true }));
         return undefined;
       case "section": return section ? setSection(null) : openSection();
       case "explode": return canExplode ? changeExplode(explode > 0 ? 0 : 1) : undefined;
@@ -287,7 +289,7 @@ export function Workbench({ stage, frameRef, host, model, params, unit, onParamC
               />
             ))
           : null}
-        {engine && measuring ? <Crosshair engine={engine} ref_={crosshair} /> : null}
+        {engine && measuring ? <Crosshair engine={engine} ref_={crosshair} takeFocus={focusCrosshair} /> : null}
       </div>
 
       {host && panelOpen
@@ -782,15 +784,21 @@ function SectionHandle({
 function Crosshair({
   engine,
   ref_,
+  takeFocus,
 }: {
   engine: WorkbenchEngine;
   ref_: MutableRefObject<HTMLButtonElement | null>;
+  takeFocus: MutableRefObject<boolean>;
 }) {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const center = () => {
     const rect = ref_.current!.getBoundingClientRect();
     return [rect.left + rect.width / 2, rect.top + rect.height / 2] as const;
   };
+  useEffect(() => {
+    if (takeFocus.current) ref_.current?.focus({ preventScroll: true });
+    takeFocus.current = false;
+  }, [ref_, takeFocus]);
   useEffect(() => {
     if (document.activeElement === ref_.current) engine.hoverAt(...center());
   });

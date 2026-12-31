@@ -1,5 +1,5 @@
 /** Single-key shortcuts, and the list shown to the user. */
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 export type ShortcutAction =
   | "parts" | "measure" | "section" | "explode" | "handles" | "render"
@@ -56,7 +56,8 @@ const BLOCKING = 'dialog[open], [role="menu"], [role="listbox"], .print-review, 
 export function useShortcuts(run: (action: ShortcutAction) => void) {
   const latest = useRef(run);
   latest.current = run;
-  useEffect(() => {
+  // Before paint, so a key pressed as soon as the toolbar shows is not lost.
+  useLayoutEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
       const action = ACTIONS.get(event.key.toLowerCase());
