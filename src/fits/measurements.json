@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "measurements": [
+    {
+      "id": "2026-12-31-sliding-dovetail-020",
+      "date": "2026-12-31",
+      "joint": "sliding-dovetail",
+      "clearanceMm": 0.2,
+      "engagedLengthMm": 25,
+      "result": "snug",
+      "printer": null,
+      "nozzleMm": null,
+      "material": null,
+      "note": "\"Just fit, barely fit, pretty snug.\" Miter sled bracket coupon with three notches, 45° flanks."
+    }
+  ]
+}

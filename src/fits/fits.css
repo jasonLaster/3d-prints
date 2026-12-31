@@ -1,0 +1,53 @@
+.named-fit { display: grid; gap: 4px; margin-top: 6px; }
+.named-fit-row { display: flex; align-items: center; gap: 8px; }
+.named-fit select { flex: 1; min-width: 0; }
+.named-fit p, .fit-library p { margin: 0; color: var(--muted-strong); font-size: 12px; line-height: 1.45; }
+
+.named-fit select, .fit-fields input, .fit-fields select, .fit-library button, .fit-actions a, .fit-download {
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+}
+
+.fit-source { padding: 2px 8px; border: 1px solid var(--border-strong); border-radius: 999px; font-size: 12px; }
+.fit-source[data-source="measured"] { border-color: var(--success); }
+.fit-source[data-source="default"] { border-style: dashed; }
+
+.fit-library h2 button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.fit-library h2 svg { width: 16px; }
+.fit-library [aria-expanded="true"] svg { transform: rotate(180deg); }
+.fit-library h3 { margin: 18px 0 6px; font-size: 13px; }
+.fit-library ul { display: grid; gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.fit-library strong { font-size: 13px; }
+.fit-library a { color: var(--accent); font-size: 13px; }
+.fit-library [role="alert"] { color: var(--danger); }
+.fit-library .fit-draft { color: var(--warning); }
+
+.fit-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; align-items: end; margin-top: 8px; }
+.fit-fields label { display: grid; gap: 4px; min-width: 0; font-size: 12px; }
+.fit-fields input, .fit-fields select { width: 100%; min-width: 0; }
+.fit-wide { grid-column: 1 / -1; }
+.fit-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.fit-actions a, .fit-download { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.fit-download { margin-top: 8px; }
+.fit-library button, .fit-actions a { cursor: pointer; }
+
+@media (max-width: 900px) {
+  /* 16px stops phones zooming in when a field gets focus. */
+  .named-fit select, .fit-fields input, .fit-fields select { font-size: 16px; min-height: 40px; }
+}
