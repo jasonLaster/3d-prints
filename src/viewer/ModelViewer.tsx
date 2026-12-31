@@ -23,6 +23,7 @@ import type {
 } from "../models/definition";
 import type { LengthUnit, ModelParams } from "../models/types";
 import { createWoodTexture } from "../woodTexture";
+import { Workbench } from "../workbench/Workbench";
 import { getBrochureCameras, getCameraView, placeCamera } from "./camera";
 import { ModelObject } from "./modelObject";
 import { createPrintFiles, downloadPrintFiles, type PrintFile } from "./printFiles";
@@ -67,6 +68,8 @@ export const ModelViewer = forwardRef<ModelViewerHandle, ModelViewerProps>(
     const stageRef = useRef<Stage | null>(null);
     const objectRef = useRef<ModelObject | null>(null);
     const reviewOpen = useRef(false);
+    const workbenchFrame = useRef<(() => boolean) | null>(null);
+    const getStage = useCallback(() => stageRef.current, []);
     const [ready, setReady] = useState(false);
     const [interactionMode, setInteractionMode] = useState<ViewerInteractionMode>("orbit");
     const [cubeTransform, setCubeTransform] = useState("rotateX(-28deg) rotateY(34deg)");
@@ -178,6 +181,7 @@ export const ModelViewer = forwardRef<ModelViewerHandle, ModelViewerProps>(
         interactionMode: "orbit",
         isPaused: () => reviewOpen.current,
         onCameraMove: updateCube,
+        beforeRender: () => workbenchFrame.current?.() ?? true,
       });
       stageRef.current = stage;
 
@@ -240,6 +244,18 @@ export const ModelViewer = forwardRef<ModelViewerHandle, ModelViewerProps>(
         <div className="viewer-backdrop" aria-hidden="true" />
         {ready && !definition.hideReviewIn?.includes(assemblyMode) ? (
           <PrintReview files={getPrintFiles} params={params} onOpenChange={onReviewChange} />
+        ) : null}
+        {ready ? (
+          <Workbench
+            frameRef={workbenchFrame}
+            host={containerRef.current?.parentElement ?? null}
+            model={config}
+            onParamChange={props.onParamChange}
+            onView={setView}
+            params={params}
+            stage={getStage}
+            unit={unit}
+          />
         ) : null}
         {Overlay ? <Overlay {...overlayProps} /> : null}
         {legend ? (

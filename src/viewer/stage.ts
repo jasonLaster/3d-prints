@@ -79,12 +79,16 @@ export function createStage(
     interactionMode: ViewerInteractionMode;
     isPaused: () => boolean;
     onCameraMove: () => void;
+    /** Runs before each frame. Return false to skip drawing it. */
+    beforeRender?: () => boolean;
   },
 ) {
   const scene = new THREE.Scene();
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
     alpha: true,
+    // The workbench fills cut faces with it.
+    stencil: true,
     powerPreference: "high-performance",
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -120,6 +124,7 @@ export function createStage(
     frame = requestAnimationFrame(animate);
     if (options.isPaused()) return;
     controls.update();
+    if (options.beforeRender?.() === false) return;
     renderer.render(scene, camera);
   };
 
