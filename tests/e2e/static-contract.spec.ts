@@ -234,7 +234,7 @@ test("model JSON files satisfy the stricter catalog schema contract", () => {
       "flange",
       "gussets",
       "fenceHoles",
-      "baseSlots",
+      "baseHoles",
       "dovetail",
       "railFit",
       "registrationLip",

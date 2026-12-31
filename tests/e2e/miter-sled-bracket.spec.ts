@@ -63,7 +63,7 @@ test("holds the fence at 45° and seats the rail without interference", () => {
   const rail = toSolid(createMiterSledBracketRailGeometry(params, model));
   expect(solid.decompose()).toHaveLength(1);
   expect(rail.decompose()).toHaveLength(1);
-  // 4 fence holes + 3 slots + a blind screw hole through each nut slot.
+  // 4 fence holes + 3 base holes + a blind screw hole through each nut slot.
   expect(solid.genus()).toBe(9);
   expect(rail.genus()).toBe(2);
   expect(solid.intersect(rail).volume()).toBeLessThan(0.01);

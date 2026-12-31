@@ -69,12 +69,11 @@ export type MiterSledBracketSpec = {
   fenceHoleDiameter: number;
   fenceHoleEdgeDistance: number;
   fenceHoleRibClearance: number;
-  slots: Array<{ x: number; y: number }>;
-  slotLength: number;
-  slotWidth: number;
+  baseHoles: Array<{ x: number; y: number }>;
+  baseHoleDiameter: number;
   washerDiameter: number;
-  slotWasherClearance: number;
-  slotPlasticWeb: number;
+  baseWasherClearance: number;
+  baseHoleWeb: number;
   bossWidth: number;
   bossHeight: number;
   grooveDepth: number;
@@ -211,14 +210,6 @@ function ribFootprint(spec: { leg: number; flangeThickness: number }, station: n
   ];
 }
 
-function slotSegment(slot: { x: number; y: number }, slotLength: number, slotWidth: number): [P2, P2] {
-  const half = Math.max(0, slotLength / 2 - slotWidth / 2);
-  return [
-    [slot.x - half, slot.y],
-    [slot.x + half, slot.y],
-  ];
-}
-
 export function getMiterSledBracketSpec(
   params: ModelParams,
   model: MiterSledBracketModelDefinition,
@@ -255,7 +246,7 @@ export function getMiterSledBracketSpec(
   const tongueEnd = grooveEnd - g.tongueStopGap;
   const tongueEngagedLength = tongueEnd - retainerXs.length * g.retainerHoleDiameter;
 
-  const slots = g.slotCenters.map(([x, y]) => ({ x: x * scale, y: y * scale }));
+  const baseHoles = g.baseHoleCenters.map(([x, y]) => ({ x: x * scale, y: y * scale }));
   const ribStations = g.ribStations.map((station) => station * stationScale);
   const fenceHoleStations = g.fenceHoleStations.map((station) => station * stationScale);
   const nutSlotY = g.grooveDepth + g.nutSlotSetback;
@@ -269,9 +260,8 @@ export function getMiterSledBracketSpec(
   const ribFits = (station: number, protrusion: number) => {
     const footprint = ribFootprint({ leg, flangeThickness }, station, ribHalfWidth, protrusion);
     if (footprint.some(([x, y]) => x < g.edgeMargin || y < grooveDepth + g.grooveStopWall)) return false;
-    for (const slot of slots) {
-      const [a, b] = slotSegment(slot, g.slotLength, g.slotWidth);
-      if (polygonSegmentDistance(footprint, a, b) < washerRadius + g.washerMargin) return false;
+    for (const hole of baseHoles) {
+      if (polygonSegmentDistance(footprint, [hole.x, hole.y], [hole.x, hole.y]) < washerRadius + g.washerMargin) return false;
     }
     return nutSlotRects.every((rect) => polygonDistance(footprint, rect) >= g.nutSlotMargin);
   };
@@ -287,24 +277,24 @@ export function getMiterSledBracketSpec(
     return Math.floor(low * 10) / 10;
   });
 
-  // Washer clearance to every obstacle a washer could hit along its slot.
+  // Washer clearance to every obstacle a washer could hit.
   const obstacles: P2[][] = [
     ...ribStations.map((station, index) => ribFootprint({ leg, flangeThickness }, station, ribHalfWidth, ribProtrusions[index])),
     ...nutSlotRects,
   ];
-  let slotWasherClearance = Infinity;
-  let slotPlasticWeb = Infinity;
-  for (const slot of slots) {
-    const [a, b] = slotSegment(slot, g.slotLength, g.slotWidth);
+  let baseWasherClearance = Infinity;
+  let baseHoleWeb = Infinity;
+  for (const hole of baseHoles) {
+    const center: P2 = [hole.x, hole.y];
     for (const obstacle of obstacles) {
-      slotWasherClearance = Math.min(slotWasherClearance, polygonSegmentDistance(obstacle, a, b) - washerRadius);
+      baseWasherClearance = Math.min(baseWasherClearance, polygonSegmentDistance(obstacle, center, center) - washerRadius);
     }
-    slotWasherClearance = Math.min(slotWasherClearance, slot.y - bossWidth - washerRadius);
+    baseWasherClearance = Math.min(baseWasherClearance, hole.y - bossWidth - washerRadius);
     const flangeLine = leg - (flangeThickness + g.flangeFillet) * SQRT2;
-    for (const [x, y] of [a, b]) {
-      slotWasherClearance = Math.min(slotWasherClearance, (flangeLine - x - y) / SQRT2 - washerRadius);
-      slotWasherClearance = Math.min(slotWasherClearance, x - washerRadius);
-      slotPlasticWeb = Math.min(slotPlasticWeb, x - g.slotWidth / 2, y - bossWidth - g.slotWidth / 2, (leg - x - y) / SQRT2 - flangeThickness - g.slotWidth / 2);
+    for (const [x, y] of [center]) {
+      baseWasherClearance = Math.min(baseWasherClearance, (flangeLine - x - y) / SQRT2 - washerRadius);
+      baseWasherClearance = Math.min(baseWasherClearance, x - washerRadius);
+      baseHoleWeb = Math.min(baseHoleWeb, x - g.baseHoleDiameter / 2, y - bossWidth - g.baseHoleDiameter / 2, (leg - x - y) / SQRT2 - flangeThickness - g.baseHoleDiameter / 2);
     }
   }
 
@@ -352,12 +342,11 @@ export function getMiterSledBracketSpec(
     fenceHoleDiameter,
     fenceHoleEdgeDistance,
     fenceHoleRibClearance,
-    slots,
-    slotLength: g.slotLength,
-    slotWidth: g.slotWidth,
+    baseHoles,
+    baseHoleDiameter: g.baseHoleDiameter,
     washerDiameter,
-    slotWasherClearance,
-    slotPlasticWeb,
+    baseWasherClearance,
+    baseHoleWeb,
     bossWidth,
     bossHeight,
     grooveDepth,
@@ -454,21 +443,6 @@ function teardrop(a: number, b: number, radius: number, segments = 28): P2[] {
     points.push([a + Math.cos(angle) * radius, b + Math.sin(angle) * radius]);
   }
   points.push([a, b + radius * SQRT2]);
-  return points;
-}
-
-function capsule(a: number, b: number, length: number, width: number, segments = 12): P2[] {
-  const radius = width / 2;
-  const half = Math.max(0, length / 2 - radius);
-  const points: P2[] = [];
-  for (let index = 0; index <= segments; index += 1) {
-    const angle = -Math.PI / 2 + (index / segments) * Math.PI;
-    points.push([a + half + Math.cos(angle) * radius, b + Math.sin(angle) * radius]);
-  }
-  for (let index = 0; index <= segments; index += 1) {
-    const angle = Math.PI / 2 + (index / segments) * Math.PI;
-    points.push([a - half + Math.cos(angle) * radius, b + Math.sin(angle) * radius]);
-  }
   return points;
 }
 
@@ -604,8 +578,8 @@ function buildBracket(scope: CsgScope, spec: MiterSledBracketSpec, model: MiterS
       -CUT,
       spec.reliefStep,
     ),
-    ...spec.slots.map((slot) =>
-      extrudeInFrame(scope, PLAN, capsule(slot.x, slot.y, spec.slotLength, spec.slotWidth), -CUT, plate + CUT),
+    ...spec.baseHoles.map((hole) =>
+      extrudeInFrame(scope, PLAN, circle(hole.x, hole.y, spec.baseHoleDiameter / 2), -CUT, plate + CUT),
     ),
     ...spec.fenceHoleStations.map((station) =>
       extrudeInFrame(
@@ -908,12 +882,12 @@ export function createMiterSledBracketPreviewParts(
     push(`fence-screw-head-${index + 1}`, "metal", cylinderBetween([headA[0], headA[1], holeZ], [head[0], head[1], holeZ], 4.3, 20));
   });
 
-  // Base screws with washers in the slots.
-  spec.slots.forEach((slot, index) => {
+  // Base screws with washers in the base holes.
+  spec.baseHoles.forEach((hole, index) => {
     const top = spec.plateThickness + spec.washerThickness;
-    push(`base-washer-${index + 1}`, "metal", cylinderBetween([slot.x, slot.y, spec.plateThickness], [slot.x, slot.y, top], spec.washerDiameter / 2, 24));
-    push(`base-screw-${index + 1}`, "metal", cylinderBetween([slot.x, slot.y, top + 3], [slot.x, slot.y, top - spec.baseScrewLength], 2.1));
-    push(`base-screw-head-${index + 1}`, "metal", cylinderBetween([slot.x, slot.y, top], [slot.x, slot.y, top + 3], 4.3, 20));
+    push(`base-washer-${index + 1}`, "metal", cylinderBetween([hole.x, hole.y, spec.plateThickness], [hole.x, hole.y, top], spec.washerDiameter / 2, 24));
+    push(`base-screw-${index + 1}`, "metal", cylinderBetween([hole.x, hole.y, top + 3], [hole.x, hole.y, top - spec.baseScrewLength], 2.1));
+    push(`base-screw-head-${index + 1}`, "metal", cylinderBetween([hole.x, hole.y, top], [hole.x, hole.y, top + 3], 4.3, 20));
   });
 
   // M3 retaining screws and captive nuts.
@@ -1034,9 +1008,9 @@ export function getMiterSledBracketAuditValue(
         ? pass(text)
         : warn(`${text} · driver or edge clearance is tight`);
     }
-    case "baseSlots": {
-      const text = `3 × ${formatLength(spec.slotLength, unit)} × ${formatLength(spec.slotWidth, unit)} slots · Ø${formatLength(spec.washerDiameter, unit)} washers clear by ${formatLength(spec.slotWasherClearance, unit)} · ${formatLength(spec.slotPlasticWeb, unit)} min web`;
-      return spec.slotWasherClearance >= 0 && spec.slotPlasticWeb >= g.minimumSlotWeb ? pass(text) : warn(`${text} · washer or web clearance fails`);
+    case "baseHoles": {
+      const text = `3 × Ø${formatLength(spec.baseHoleDiameter, unit)} round holes · Ø${formatLength(spec.washerDiameter, unit)} washers clear by ${formatLength(spec.baseWasherClearance, unit)} · ${formatLength(spec.baseHoleWeb, unit)} min web`;
+      return spec.baseWasherClearance >= 0 && spec.baseHoleWeb >= g.minimumBaseHoleWeb ? pass(text) : warn(`${text} · washer or web clearance fails`);
     }
     case "dovetail":
       return pass(

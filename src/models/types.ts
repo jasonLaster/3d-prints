@@ -192,9 +192,8 @@ export type MiterSledBracketGeometry = {
   fenceHoleDiameter: number;
   fenceHoleTopMargin: number;
   fenceAboveFlange: number;
-  slotCenters: Array<[number, number]>;
-  slotLength: number;
-  slotWidth: number;
+  baseHoleCenters: Array<[number, number]>;
+  baseHoleDiameter: number;
   washerThickness: number;
   washerMargin: number;
   edgeMargin: number;
@@ -216,7 +215,7 @@ export type MiterSledBracketGeometry = {
   couponLength: number;
   minimumRibProtrusion: number;
   minimumHoleEdgeDistance: number;
-  minimumSlotWeb: number;
+  minimumBaseHoleWeb: number;
   minimumScrewCover: number;
   minimumPlywoodBelowLip: number;
 };

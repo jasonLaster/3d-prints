@@ -42,8 +42,8 @@ try {
   const spec = module.getMiterSledBracketSpec(params, model);
   console.log(JSON.stringify({
     ribProtrusions: spec.ribProtrusions,
-    slotWasherClearance: spec.slotWasherClearance,
-    slotPlasticWeb: spec.slotPlasticWeb,
+    baseWasherClearance: spec.baseWasherClearance,
+    baseHoleWeb: spec.baseHoleWeb,
     fenceHoleEdgeDistance: spec.fenceHoleEdgeDistance,
     fenceHoleRibClearance: spec.fenceHoleRibClearance,
     grooveEnd: spec.grooveEnd,

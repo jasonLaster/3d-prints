@@ -7813,7 +7813,7 @@ export default function App({
                       <li>Print first: dovetail fit coupons at 0.25 / 0.30 / 0.35 mm (4 / 5 / 6 notches)</li>
                       <li>Wood: 19 mm plywood base with a straight edge parallel to the runner; straight hardwood fence</li>
                       <li>4 #8 × 3/4 in pan-head screws through the flange into the fence</li>
-                      <li>3 #8 × 1 in washer-head screws + washers in the base slots</li>
+                      <li>3 #8 × 1 in washer-head screws + washers in the round base holes</li>
                       <li>2 M3 × 14 mm screws + 2 M3 nuts in the captive slots</li>
                     </ul>
                     <ol>

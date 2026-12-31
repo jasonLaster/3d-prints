@@ -19,7 +19,8 @@ Source: design brief Revision A, December 30, 2026.
 
 ## Departures from the brief
 
-- The middle base slot is at (58, 20), not (58, 18), so an 11 mm washer clears the dovetail boss.
+- The base has three round Ø5 mm holes instead of the brief's 12 × 4.5 mm slots. The rail sets position and angle, so the screws only clamp; round holes stop the bracket creeping along the edge and leave about 0.4 mm of play per side for a #8 screw.
+- The middle base hole is at (58, 20), not (58, 18), so an 11 mm washer clears the dovetail boss.
 - The end gussets are trimmed from 30 mm to clear the groove and a washer. The audit reports the live values.
 - The second M3 retaining screw is near X = 96.5, not 105, because the flange covers its nut slot at 105.
 - The groove stops near X = 106.5, before the flange corner. The rail and its lip still run the full 120 mm.

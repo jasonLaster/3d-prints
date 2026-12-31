@@ -74,8 +74,8 @@ const retainerEnd = grooveEnd - g.retainerEndInset;
 const nutFar = retainerEnd + g.nutSlotWidth / 2 + g.grooveDepth + g.nutSlotSetback + g.nutSlotThickness;
 assert(nutFar < leg - value("flangeThickness") * root2, "second captive nut slot stays clear of the flange footprint");
 assert(-g.lipThickness + g.retainerScrewLength <= g.bossWidth - g.retainerBackWall, "M3 screw tip stays inside the blind retainer hole");
-for (const [x, y] of g.slotCenters) {
-  assert(y - g.bossWidth - value("washerDiameter") / 2 >= 0, `slot at (${x}, ${y}) washer clears the dovetail boss`);
+for (const [x, y] of g.baseHoleCenters) {
+  assert(y - g.bossWidth - value("washerDiameter") / 2 >= 0, `base hole at (${x}, ${y}) washer clears the dovetail boss`);
 }
 
 for (const part of model.parts) {

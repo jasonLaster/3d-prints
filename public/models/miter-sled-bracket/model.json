@@ -60,9 +60,8 @@
     "fenceHoleDiameter": 4.5,
     "fenceHoleTopMargin": 6,
     "fenceAboveFlange": 6,
-    "slotCenters": [[25, 26], [58, 20], [18, 63]],
-    "slotLength": 12,
-    "slotWidth": 4.5,
+    "baseHoleCenters": [[25, 26], [58, 20], [18, 63]],
+    "baseHoleDiameter": 5,
     "washerThickness": 1.6,
     "washerMargin": 1,
     "edgeMargin": 1,
@@ -84,7 +83,7 @@
     "couponLength": 25,
     "minimumRibProtrusion": 12,
     "minimumHoleEdgeDistance": 8,
-    "minimumSlotWeb": 3,
+    "minimumBaseHoleWeb": 3,
     "minimumScrewCover": 2,
     "minimumPlywoodBelowLip": 4
   },
@@ -112,7 +111,7 @@
       "Four Ø4.5 mm teardrop fence holes sit at S = 21, 64, 106, and 149 mm, 22 mm above the plate.",
       "The dovetail groove is 3 mm deep with a 5 mm mouth, an 11 mm root, and 45° flanks; the rail tongue has 0.3 mm clearance per flank and a 0.3 mm root gap.",
       "The locating rail is 120 mm long with an 8 mm lip below the plate and a 5 mm thick straight registration face.",
-      "Three 12 × 4.5 mm base slots sit at (25, 26), (58, 20), and (18, 63) mm; the middle slot moved up 2 mm from the brief so its washer clears the dovetail boss."
+      "Three round Ø5 mm base holes sit at (25, 26), (58, 20), and (18, 63) mm; the middle hole moved up 2 mm from the brief so its washer clears the dovetail boss."
     ],
     "invariants": [
       "Left-of-blade and right-of-blade parts are exact mirror images; bracket and rail must always be the same hand.",
@@ -132,7 +131,7 @@
       { "key": "flange", "label": "Flange" },
       { "key": "gussets", "label": "Gussets" },
       { "key": "fenceHoles", "label": "Fence holes" },
-      { "key": "baseSlots", "label": "Base slots & washers" },
+      { "key": "baseHoles", "label": "Base holes & washers" },
       { "key": "dovetail", "label": "Dovetail groove" },
       { "key": "railFit", "label": "Rail fit" },
       { "key": "registrationLip", "label": "Registration lip" },
