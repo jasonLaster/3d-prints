@@ -7,12 +7,16 @@ import {
   createRouterMortiseJigPreviewParts,
   getRouterMortiseJigAuditValue,
   getRouterMortiseJigDimensions,
+  getRouterMortiseJigGeometry,
   getRouterMortiseJigParameterLimits,
+  getRouterMortiseJigSpec,
   updateRouterMortiseJigGuide,
 } from "../routerMortiseJigPhoto";
 import { getParam } from "../shared";
-import type { RouterMortiseJigModelDefinition } from "../types";
+import type { ModelParams, RouterMortiseJigModelDefinition } from "../types";
 import { compactNumber } from "./shared";
+
+const isCentering = (params: ModelParams) => getParam(params, "assemblyView") >= 1.5;
 
 const SETUPS = ["Main jig", "Positioning bridge", "Centering fixture"];
 
@@ -98,6 +102,57 @@ export const routerMortiseJig = definePrint<RouterMortiseJigModelDefinition>({
     partMaterial: (material) =>
       ({ "printed-accent": "workpiece", knob: "metal" } as const)[material],
   },
+  handles: [
+    {
+      parameter: "workpieceWidth",
+      label: "Workpiece width",
+      at: (params, config) => {
+        const geometry = getRouterMortiseJigGeometry(config);
+        const front = -getParam(params, "workpieceWidth") / 2;
+        // The centering fixture holds the workpiece upright.
+        return isCentering(params)
+          ? [0, front, geometry.centeringBaseThickness + 110]
+          : [geometry.workpiecePreviewLength / 2, front, -getParam(params, "stockThickness") / 2];
+      },
+    },
+    {
+      parameter: "jawDepth",
+      label: "Fence depth",
+      when: (params) => !isCentering(params),
+      at: (params, config) => {
+        const { jawCenterY, jawDepth, jawLength } = getRouterMortiseJigSpec(params, config);
+        return [jawLength / 2, -jawCenterY, -jawDepth];
+      },
+    },
+    {
+      parameter: "plateThickness",
+      label: "Rail thickness",
+      when: (params) => !isCentering(params),
+      at: (params, config) => {
+        const { overallWidth, railThickness } = getRouterMortiseJigSpec(params, config);
+        return [20, -overallWidth / 2, railThickness];
+      },
+    },
+    {
+      parameter: "stopThickness",
+      label: "Stop thickness",
+      when: (params) => !isCentering(params),
+      at: (params, config) => {
+        const { railLength, railThickness, stopThickness } = getRouterMortiseJigSpec(params, config);
+        const { stopLength, stopWidth } = getRouterMortiseJigGeometry(config);
+        return [stopWidth / 2 + 5 - railLength / 2, -stopLength / 2, railThickness + stopThickness];
+      },
+    },
+    {
+      parameter: "railGap",
+      label: "Router opening",
+      when: (params) => !isCentering(params),
+      at: (params, config) => {
+        const { railGap, railThickness } = getRouterMortiseJigSpec(params, config);
+        return [-40, -railGap / 2, railThickness];
+      },
+    },
+  ],
   export: {
     fileName: (params, config) => {
       const size = (key: string) => compactNumber(getParam(params, key));

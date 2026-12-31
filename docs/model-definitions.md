@@ -68,6 +68,9 @@ covers parameters only, and starts over when another model or version opens.
 - `scene.body` is the printed solid. `scene.parts` is everything else on screen,
   such as hardware and stand-ins, each with a material name.
 - `camera` only needs the differences from the default view.
+- `handles` adds drag handles for the workbench. Each names a length parameter
+  and a point on the surface it moves. The drag direction and speed follow from
+  that point, and `workbench.spec.ts` checks that it lies on the model.
 - `export.fileName` names the STL. A model that prints as several files lists
   them in `export.parts`. `export.extras` adds menu entries.
 
@@ -83,6 +86,10 @@ covers parameters only, and starts over when another model or version opens.
   `openParams`, `changeParam`, `applyPreset` and `openSavedParams`.
 - `src/models/index.ts` and the registry also run in Node, for tests and
   scripts. Do not import `?url` files or use `import.meta.glob` there.
+  The same goes for everything a definition imports, including its controls:
+  no stylesheets, no bare `window` when the file loads, and JSON only with
+  `with { type: "json" }`. `npm run catalog` and `npx playwright test --list`
+  both fail quickly when this is broken.
 
 ## Retired models
 

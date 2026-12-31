@@ -6,11 +6,13 @@ import {
   createRoundedTopGeometry,
   createSandChamberFloorGeometry,
   createSandPreviewGeometry,
+  getDomeBase,
   getHolderAuditValue,
   getHolderDimensions,
   getHolderParameterLimits,
   updateHolderGuide,
 } from "../paperTowelHolder";
+import { getParam } from "../shared";
 import type { HolderModelDefinition } from "../types";
 import { lengthStatus, listAllInFileName } from "./shared";
 
@@ -73,6 +75,28 @@ export const paperTowelHolder = definePrint<HolderModelDefinition>({
     ],
   },
   thumbnail: { body: () => ({ color: { light: "#596273", dark: "#8d97a8" } }) },
+  handles: [
+    {
+      parameter: "height",
+      label: "Height",
+      // The rim dips toward the front, so the full height is at the back.
+      at: (params) => [0, getParam(params, "diameter") / 2, getParam(params, "height")],
+    },
+    {
+      parameter: "diameter",
+      label: "Diameter",
+      at: (params) => [getParam(params, "diameter") / 2, 0, getParam(params, "height") / 4],
+    },
+    {
+      parameter: "tubeDiameter",
+      label: "Tube diameter",
+      at: (params, config) => [
+        0,
+        -getParam(params, "tubeDiameter") / 2,
+        getDomeBase(params, config),
+      ],
+    },
+  ],
   export: {
     fileName: (params, config) =>
       listAllInFileName(config, params, (value) => value.toFixed(1)),

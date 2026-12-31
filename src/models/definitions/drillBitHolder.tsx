@@ -7,6 +7,7 @@ import {
   getDrillBitDiameters,
   getDrillBitHolderAuditValue,
   getDrillBitHolderDimensions,
+  getDrillBitHolderLayout,
   getDrillBitHolderParameterLimits,
   isDrillBitDiameterKey,
   updateDrillBitHolderGuide,
@@ -129,6 +130,25 @@ export const drillBitHolder = definePrint<DrillBitHolderModelDefinition>({
     body: { create: createDrillBitHolderGeometry },
     guide: updateDrillBitHolderGuide,
   },
+  handles: [
+    {
+      parameter: "holderHeight",
+      label: "Holder height",
+      at: (params, config) => [
+        0,
+        -getDrillBitHolderLayout(params, config).width / 4,
+        getParam(params, "holderHeight"),
+      ],
+    },
+    {
+      parameter: "edgeMargin",
+      label: "Edge margin",
+      at: (params, config) => {
+        const { height, width } = getDrillBitHolderLayout(params, config);
+        return [0, -width / 2, height / 2];
+      },
+    },
+  ],
   export: {
     fileName: (params, config) => {
       const bits = getDrillBitDiameters(params, config).map((bit) => compactNumber(bit, 4));

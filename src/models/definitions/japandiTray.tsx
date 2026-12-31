@@ -8,7 +8,7 @@ import {
   updateTrayGuide,
 } from "../japandiTray";
 import type { TrayModelDefinition } from "../types";
-import { lengthStatus, listAllInFileName } from "./shared";
+import { lengthStatus, listAllInFileName, trayHandles } from "./shared";
 
 export const japandiTray = definePrint<TrayModelDefinition>({
   viewer: "japandi-tray-v1",
@@ -25,6 +25,7 @@ export const japandiTray = definePrint<TrayModelDefinition>({
   scene: { body: { morph: applyTrayMorph }, guide: updateTrayGuide },
   camera: { minDistance: 80 },
   ViewerTools: TrayOrientationTools,
+  handles: trayHandles(3.3),
   export: {
     fileName: (params, config) =>
       listAllInFileName(config, params, (value) => value.toFixed(1)),

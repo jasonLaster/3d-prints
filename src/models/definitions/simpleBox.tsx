@@ -7,6 +7,7 @@ import {
   lengths,
   lengthsWith,
   type ExportContext,
+  type HandleDefinition,
   type InspectorProps,
   type SceneContext,
   type ScenePart,
@@ -18,6 +19,7 @@ import {
   createTrayDividerGeometries,
   createTrayStackingLipGeometry,
   getGridfinityUnitCount,
+  getSimpleBoxDividerTop,
   getTrayAuditValue,
   getTrayDimensions,
   getTrayParameterLimits,
@@ -26,7 +28,7 @@ import {
 } from "../japandiTray";
 import { getParam } from "../shared";
 import type { ModelParams, SimpleBoxModelDefinition } from "../types";
-import { lengthStatus, listAllInFileName } from "./shared";
+import { lengthStatus, listAllInFileName, trayHandles, turnWithTray } from "./shared";
 
 type Box = SimpleBoxModelDefinition;
 
@@ -218,6 +220,20 @@ export const simpleBox = definePrint<Box>({
     guide: updateTrayGuide,
   },
   camera: { minDistance: 80 },
+  handles: [
+    ...trayHandles(),
+    ...[1, 2, 3, 4].map((index): HandleDefinition<Box> => ({
+      parameter: `dividerPosition${index}`,
+      label: `Divider ${index}`,
+      when: (params) => getParam(params, "dividerCount") >= index,
+      at: (params, config) =>
+        turnWithTray(params, [
+          getParam(params, `dividerPosition${index}`) - getParam(params, "length") / 2,
+          0,
+          getSimpleBoxDividerTop(params, config),
+        ]),
+    })),
+  ],
   export: {
     fileName: (params, config) =>
       listAllInFileName(config, params, (value) => value.toFixed(1)),

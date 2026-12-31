@@ -10,6 +10,7 @@ import {
   updateCompactWallBracketGuide,
 } from "../compactWallBracket";
 import { definePrint, lengths, lengthsWith } from "../definition";
+import { getParam } from "../shared";
 import type { CompactWallBracketModelDefinition } from "../types";
 
 const compact = (value: number) => value.toFixed(1).replace(/\.0$/, "");
@@ -49,6 +50,32 @@ export const compactWallBracket = definePrint<CompactWallBracketModelDefinition>
     target: (_params, _config, { height }) => new THREE.Vector3(0, 0, height * 0.5),
     iso: ({ distance }) => [distance * 1.05, -distance * 1.1, distance * 1.25],
   },
+  handles: [
+    {
+      parameter: "span",
+      label: "Span",
+      at: (params) => {
+        const [span, base] = [getParam(params, "span"), getParam(params, "baseThickness")];
+        // The two bottom corners are cut off by this much.
+        const corner = Math.min(4.5, base * 0.45, span * 0.04);
+        return [span / 2, corner - getParam(params, "rise") / 2, getParam(params, "depth") / 2];
+      },
+    },
+    {
+      parameter: "rise",
+      label: "Rise",
+      at: (params) => [0, getParam(params, "rise") / 2, getParam(params, "depth") / 2],
+    },
+    {
+      parameter: "depth",
+      label: "Depth",
+      at: (params) => [
+        0,
+        (getParam(params, "baseThickness") - getParam(params, "rise")) / 2,
+        getParam(params, "depth"),
+      ],
+    },
+  ],
   export: {
     fileName: (params, config) => {
       const { span, rise, depth } = getCompactWallBracketSpec(params, config);

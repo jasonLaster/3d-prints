@@ -14,6 +14,7 @@ type G = RouterMortiseJigModelDefinition["geometry"] & {
   centeringFenceLength: number; centeringFenceHeight: number; centeringFenceThickness: number;
 };
 const g = (model: RouterMortiseJigModelDefinition) => model.geometry as G;
+export { g as getRouterMortiseJigGeometry };
 
 export type RouterMortiseJigSpec = {
   assemblyView: number; openingLength: number; openingWidth: number; railLength: number; railWidth: number; railThickness: number;

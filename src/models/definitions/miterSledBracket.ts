@@ -6,6 +6,7 @@ import {
   getMiterSledBracketAuditValue,
   getMiterSledBracketDimensions,
   getMiterSledBracketParameterLimits,
+  getMiterSledBracketSpec,
   getMiterSledBracketStatusItems,
   updateMiterSledBracketGuide,
 } from "../miterSledBracket";
@@ -14,6 +15,15 @@ import type { MiterSledBracketModelDefinition, ModelParams } from "../types";
 import { compactNumber } from "./shared";
 
 const isLeft = (params: ModelParams) => getParam(params, "bladeSide") < 0.5;
+
+/**
+ * A point given as a share of each leg. The preview is centered on the
+ * triangle's square, and mirrored for a sled left of the blade.
+ */
+function onPlan(params: ModelParams, x: number, y: number, z: number): [number, number, number] {
+  const leg = getParam(params, "legLength");
+  return [(isLeft(params) ? 0.5 - x : x - 0.5) * leg, (y - 0.5) * leg, z];
+}
 
 export const miterSledBracket = definePrint<MiterSledBracketModelDefinition>({
   viewer: "miter-sled-bracket-v1",
@@ -80,6 +90,19 @@ export const miterSledBracket = definePrint<MiterSledBracketModelDefinition>({
       { swatch: "steel", label: "Screws, washers & nuts" },
     ],
   },
+  handles: [
+    {
+      parameter: "legLength",
+      label: "Leg length",
+      at: (params) => onPlan(params, 0, 1, getParam(params, "plateThickness")),
+    },
+    {
+      parameter: "flangeHeight",
+      label: "Flange height",
+      at: (params, config) =>
+        onPlan(params, 0.5, 0.5, getMiterSledBracketSpec(params, config).flangeTop),
+    },
+  ],
   export: {
     fileName: (params, config) => {
       const size = (key: string) => compactNumber(getParam(params, key));
