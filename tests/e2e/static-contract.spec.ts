@@ -53,7 +53,7 @@ type ModelJson = {
 
 test("cataloged models declare STL files, parameters, audits, and scripts", () => {
   const catalog = readJson(path.join(root, "public/models/index.json"));
-  expect(catalog.models).toHaveLength(15);
+  expect(catalog.models).toHaveLength(16);
 
   for (const entry of catalog.models) {
     const model = readJson(path.join(root, "public", entry.configUrl.replace(/^\//, "")));
@@ -226,6 +226,24 @@ test("model JSON files satisfy the stricter catalog schema contract", () => {
       "printSet",
       "previewStandIn",
       "printOrientation",
+    ],
+    "miter-sled-bracket-v1": [
+      "bladeSide",
+      "fenceAngle",
+      "triangle",
+      "flange",
+      "gussets",
+      "fenceHoles",
+      "baseHoles",
+      "dovetail",
+      "railFit",
+      "registrationLip",
+      "retainers",
+      "hardware",
+      "bedFit",
+      "fitCoupons",
+      "printOrientation",
+      "bladePath",
     ],
     "bandsaw-sled-v1": [
       "materials",
@@ -744,6 +762,9 @@ test("model-specific audit docs mention their JSON-owned runtime checks", () => 
   const routerTenonJigDoc = readText(
     path.join(root, "docs/router-tenon-jig-audit-specifications.md"),
   );
+  const miterSledBracketDoc = readText(
+    path.join(root, "docs/miter-sled-bracket-audit-specifications.md"),
+  );
   const bandsawSledDoc = readText(
     path.join(root, "docs/bandsaw-sled-audit-specifications.md"),
   );
@@ -875,6 +896,15 @@ test("model-specific audit docs mention their JSON-owned runtime checks", () => 
     "does not prescribe a climb cut",
   ]) {
     expect(routerTenonJigDoc).toContain(phrase);
+  }
+
+  for (const phrase of [
+    "X + Y = leg",
+    "stopped dovetail groove",
+    "0.25, 0.30, and 0.35 mm",
+    "zero solid interference",
+  ]) {
+    expect(miterSledBracketDoc).toContain(phrase);
   }
 
   for (const phrase of [

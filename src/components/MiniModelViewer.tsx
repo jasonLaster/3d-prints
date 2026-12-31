@@ -1,4 +1,5 @@
 import { renderStl } from "../scultaClient";
+import csgWasm from "manifold-3d-v4/manifold.wasm?url";
 import { STLExporter } from "three/examples/jsm/exporters/STLExporter.js";
 import {
   useEffect,
@@ -19,6 +20,8 @@ import {
   createDrillBitHolderGeometry,
   createMetricNutKnobGeometry,
   createMiterRunnerWedgeGeometry,
+  createMiterSledBracketGeometry,
+  createMiterSledBracketPreviewParts,
   createKeyholeTabsGeometry,
   createPipeClampBedGeometry,
   createPipeClampBedPreviewParts,
@@ -36,6 +39,7 @@ import {
   createTrayDividerGeometries,
   createTrayStackingLipGeometry,
   getDefaultParams,
+  initCsg,
   type ModelDefinition,
 } from "../models";
 
@@ -70,6 +74,7 @@ function loadModelDefinition(configUrl: string) {
 }
 
 function materialColor(modelKey: string, theme: ThemeMode) {
+  if (modelKey === "miter-sled-bracket") return "#4a628c";
   if (modelKey === "router-mortise-jig") return "#eee5d2";
   if (modelKey.includes("dining-table")) {
     return "#b9824f";
@@ -274,6 +279,16 @@ function createPreviewObject(
         ),
       );
     });
+  } else if (definition.viewer === "miter-sled-bracket-v1") {
+    group.add(new THREE.Mesh(createMiterSledBracketGeometry(params, definition), mainMaterial));
+    createMiterSledBracketPreviewParts(params, definition).forEach((part) => {
+      const material = part.material === "wood"
+        ? woodMaterial
+        : part.material === "printed-accent"
+          ? mainMaterial
+          : metalMaterial;
+      group.add(new THREE.Mesh(part.geometry, material));
+    });
   } else if (definition.viewer === "bandsaw-sled-v1") {
     group.add(new THREE.Mesh(createBandsawSledGeometry(params, definition), mainMaterial));
     createBandsawSledPreviewParts(params, definition).forEach((part) => {
@@ -407,6 +422,7 @@ export function MiniModelViewer({
     void loadModelDefinition(configUrl)
       .then(async (definition) => {
         if (disposed) return;
+        if (definition.viewer === "miter-sled-bracket-v1") await initCsg({ wasmUrl: csgWasm });
         // Only the morph-based models need a source STL.
         let geometry: THREE.BufferGeometry | undefined;
         if (definition.viewer === "weighted-paper-towel-holder-v1" ||

@@ -14,6 +14,28 @@ export {
   keyholeVariantName,
   getKeyholeTabsViewBounds,
 } from "./keyholeLevelingTabs";
+export {
+  createMiterSledBracketBracketGeometry,
+  createMiterSledBracketCouponGeometry,
+  createMiterSledBracketGeometry,
+  createMiterSledBracketPartGeometries,
+  createMiterSledBracketPreviewParts,
+  createMiterSledBracketRailGeometry,
+  getMiterSledBracketSpec,
+  updateMiterSledBracketGuide,
+} from "./miterSledBracket";
+export type {
+  MiterSledBracketPart,
+  MiterSledBracketPreviewPart,
+  MiterSledBracketSpec,
+} from "./miterSledBracket";
+export { initCsg, isCsgReady } from "./csg";
+import {
+  getMiterSledBracketAuditValue,
+  getMiterSledBracketDimensions,
+  getMiterSledBracketParameterLimits,
+  getMiterSledBracketStatusItems,
+} from "./miterSledBracket";
 import { formatLength, toUnit } from "../units";
 import {
   getHolderAuditValue,
@@ -283,6 +305,9 @@ function getAuditValue(
   if (model.viewer === "router-tenon-jig-v1") {
     return getRouterTenonJigAuditValue(check, params, unit, model);
   }
+  if (model.viewer === "miter-sled-bracket-v1") {
+    return getMiterSledBracketAuditValue(check, params, unit, model);
+  }
   if (model.viewer === "bandsaw-sled-v1") {
     return getBandsawSledAuditValue(check, params, unit, model);
   }
@@ -345,6 +370,9 @@ export function getParameterLimits(
   if (model.viewer === "router-tenon-jig-v1") {
     return getRouterTenonJigParameterLimits(model, params, key);
   }
+  if (model.viewer === "miter-sled-bracket-v1") {
+    return getMiterSledBracketParameterLimits(model, params, key);
+  }
   if (model.viewer === "bandsaw-sled-v1") {
     return getBandsawSledParameterLimits(model, params, key);
   }
@@ -395,6 +423,9 @@ export function getModelDimensions(
   }
   if (model.viewer === "router-tenon-jig-v1") {
     return getRouterTenonJigDimensions(params, model);
+  }
+  if (model.viewer === "miter-sled-bracket-v1") {
+    return getMiterSledBracketDimensions(params, model);
   }
   if (model.viewer === "bandsaw-sled-v1") {
     return getBandsawSledDimensions(params, model);
@@ -509,6 +540,9 @@ export function getStatusItems(
       `${getParam(params, "activeGuidePair") >= 0.5 ? "Thickness / edge" : "Width / cheek"} guide pair`,
       "M5 heat-set inserts × 8",
     ];
+  }
+  if (model.viewer === "miter-sled-bracket-v1") {
+    return getMiterSledBracketStatusItems(params, unit, model);
   }
   if (model.viewer === "bandsaw-sled-v1") {
     const spec = getBandsawSledSpec(params, model);

@@ -1,5 +1,6 @@
 import { prepareSolidExport, solidStl } from "./solidExport.mjs";
 import solidWasm from "manifold-3d/manifold.wasm?url";
+import csgWasm from "manifold-3d-v4/manifold.wasm?url";
 import { PrintReview } from "./components/PrintReview";
 import { KeyholeTabsControls } from "./components/KeyholeTabsControls";
 import {
@@ -84,6 +85,11 @@ import {
   createDrillBitHolderGeometry,
   createMetricNutKnobGeometry,
   createMiterRunnerWedgeGeometry,
+  createMiterSledBracketGeometry,
+  createMiterSledBracketPartGeometries,
+  createMiterSledBracketPreviewParts,
+  initCsg,
+  updateMiterSledBracketGuide,
   createKeyholeTabsGeometry,
   createKeyholeTabPrintGeometry,
   createKeyholeTabsPreviewParts,
@@ -294,6 +300,16 @@ const CATALOG_URL = "/models/index.json";
 const DEFAULT_MODEL_ID = "japandi-tray";
 const DEFAULT_LENGTH_UNIT: LengthUnit = "in";
 const PARAM_QUERY_KEYS = [
+  "bladeSide",
+  "legLength",
+  "flangeHeight",
+  "flangeThickness",
+  "ribThickness",
+  "ribProtrusion",
+  "fenceHoleHeight",
+  "fitClearance",
+  "washerDiameter",
+  "plywoodThickness",
   "variant",
   "previewMode",
   "padWidth",
@@ -527,6 +543,7 @@ const PARAM_QUERY_KEYS = [
 ];
 const ANGLE_PARAM_KEYS = new Set(["rotation", "cutoutRotation"]);
 const SCALAR_PARAM_KEYS = new Set([
+  "bladeSide",
   "variant",
   "previewMode",
   "bitCount",
@@ -555,6 +572,7 @@ const CURVE_PARAM_KEYS = new Set([
 ]);
 const OPTION_PARAM_KEYS = new Set([
   "assemblyView",
+  "bladeSide",
   "bitCount",
   "gridfinityCompatible",
   "legGrooveEnabled",
@@ -909,7 +927,8 @@ function getParamsFromUrl(model: ModelDefinition) {
     model.viewer === "miter-runner-wedge-v1" ||
     model.viewer === "router-mortise-jig-v1" ||
     model.viewer === "router-tenon-jig-v1" ||
-    model.viewer === "bandsaw-sled-v1"
+    model.viewer === "bandsaw-sled-v1" ||
+    model.viewer === "miter-sled-bracket-v1"
   ) {
     const passes =
       model.viewer === "drill-bit-holder-v1" ||
@@ -920,7 +939,8 @@ function getParamsFromUrl(model: ModelDefinition) {
       model.viewer === "compact-wall-bracket-v1" ||
       model.viewer === "router-mortise-jig-v1" ||
       model.viewer === "router-tenon-jig-v1" ||
-      model.viewer === "bandsaw-sled-v1"
+      model.viewer === "bandsaw-sled-v1" ||
+      model.viewer === "miter-sled-bracket-v1"
         ? 2
         : 1;
     for (let pass = 0; pass < passes; pass += 1) {
@@ -1249,6 +1269,11 @@ function getExportFileName(model: ModelDefinition, params: ModelParams) {
       value.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
     return `${model.export.filePrefix}-${compact(getParam(params, "tenonThickness"))}x${compact(getParam(params, "tenonWidth"))}x${compact(getParam(params, "tenonLength"))}-cutter-${compact(getParam(params, "routerCutterDiameter"))}-bearing-${compact(getParam(params, "guideBearingDiameter"))}.stl`;
   }
+  if (model.viewer === "miter-sled-bracket-v1") {
+    const compact = (value: number) =>
+      value.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+    return `${model.export.filePrefix}-${getParam(params, "bladeSide") < 0.5 ? "left" : "right"}-leg-${compact(getParam(params, "legLength"))}-flange-${compact(getParam(params, "flangeHeight"))}-fit-${compact(getParam(params, "fitClearance"))}.stl`;
+  }
   if (model.viewer === "bandsaw-sled-v1") {
     const compact = (value: number) =>
       value.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
@@ -1469,6 +1494,10 @@ const HolderViewer = forwardRef<
       camera.position.set(0, -distance, edgeViewZ);
     } else if (preset === "yEdge") {
       camera.position.set(distance, 0, edgeViewZ);
+    } else if (model.viewer === "miter-sled-bracket-v1") {
+      // Look over the plywood corner so the fence does not hide the flange.
+      const handSign = getParam(currentParams, "bladeSide") < 0.5 ? 1 : -1;
+      camera.position.set(handSign * distance * 0.5, -distance * 0.8, distance * 0.85);
     } else if (model.viewer !== "weighted-paper-towel-holder-v1") {
       if (model.viewer === "keyhole-leveling-tabs-v1" && Math.round(currentParams.previewMode) !== 1) {
         camera.position.set(distance * 0.95, distance * 0.65, target.z + distance * 0.48);
@@ -1750,6 +1779,25 @@ const HolderViewer = forwardRef<
         latestParamsRef.current,
         model,
       );
+    } else if (model.viewer === "miter-sled-bracket-v1") {
+      if (!routerMortisePreviewGroup || !jigWoodMaterial || !domeMaterial || !diningMetalMaterial) return;
+      mainMesh.geometry.dispose();
+      mainMesh.geometry = createMiterSledBracketGeometry(latestParamsRef.current, model);
+      routerMortisePreviewGroup.children.forEach((child) => {
+        if (child instanceof THREE.Mesh) child.geometry.dispose();
+      });
+      routerMortisePreviewGroup.clear();
+      for (const part of createMiterSledBracketPreviewParts(latestParamsRef.current, model)) {
+        const material = part.material === "wood"
+          ? jigWoodMaterial
+          : part.material === "printed-accent"
+            ? domeMaterial
+            : diningMetalMaterial;
+        const mesh = new THREE.Mesh(part.geometry, material);
+        mesh.name = `${model.id}-${part.key}`;
+        routerMortisePreviewGroup.add(mesh);
+      }
+      updateMiterSledBracketGuide(guideMesh, latestParamsRef.current, model);
     } else if (model.viewer === "bandsaw-sled-v1") {
       if (!routerMortisePreviewGroup || !jigWoodMaterial || !brassMaterial || !domeMaterial || !diningMetalMaterial) return;
       mainMesh.geometry.dispose();
@@ -2262,7 +2310,9 @@ const HolderViewer = forwardRef<
         ? createRouterTenonJigPartGeometries(current, model)
         : model.viewer === "bandsaw-sled-v1"
           ? createBandsawSledPartGeometries(current, model)
-          : null;
+          : model.viewer === "miter-sled-bracket-v1"
+            ? createMiterSledBracketPartGeometries(current, model)
+            : null;
     if (!parts) {
       const blob = createStlBlob();
       return blob ? [{ blob, fileName: name }] : [];
@@ -2286,7 +2336,8 @@ const HolderViewer = forwardRef<
   const exportStl = useCallback(() => {
     if (model.viewer === "router-mortise-jig-v1" ||
         model.viewer === "router-tenon-jig-v1" ||
-        model.viewer === "bandsaw-sled-v1") {
+        model.viewer === "bandsaw-sled-v1" ||
+        model.viewer === "miter-sled-bracket-v1") {
       const files = printFiles();
       const downloadNext = (index: number) => {
         const file = files[index];
@@ -2508,6 +2559,10 @@ const HolderViewer = forwardRef<
   );
 
   useEffect(() => {
+    // The two hands of the miter sled bracket need mirrored viewpoints.
+    const bladeSideChanged =
+      model.viewer === "miter-sled-bracket-v1" &&
+      latestParamsRef.current.bladeSide !== params.bladeSide;
     const keyholeViewChanged =
       model.viewer === "keyhole-leveling-tabs-v1" &&
       latestParamsRef.current.previewMode !== params.previewMode;
@@ -2517,7 +2572,7 @@ const HolderViewer = forwardRef<
     latestShowOriginalRef.current = showOriginal;
     latestAssemblyModeRef.current = assemblyMode;
     updateMeshes();
-    if (keyholeViewChanged) resetCamera();
+    if (keyholeViewChanged || bladeSideChanged) resetCamera();
   }, [params, coreViewMode, renderMode, showOriginal, assemblyMode, updateMeshes, model.viewer, resetCamera]);
 
   useEffect(() => {
@@ -2585,7 +2640,8 @@ const HolderViewer = forwardRef<
       model.viewer === "miter-runner-wedge-v1" ||
       model.viewer === "router-mortise-jig-v1" ||
       model.viewer === "router-tenon-jig-v1" ||
-      model.viewer === "bandsaw-sled-v1"
+      model.viewer === "bandsaw-sled-v1" ||
+      model.viewer === "miter-sled-bracket-v1"
         ? 18
         : 80;
     controls.maxDistance = 1400;
@@ -2721,7 +2777,9 @@ const HolderViewer = forwardRef<
           model.viewer === "hover-dining-table-v1";
         const mainMaterial = new THREE.MeshStandardMaterial({
           color:
-            model.viewer === "router-mortise-jig-v1"
+            model.viewer === "miter-sled-bracket-v1"
+              ? "#4a628c"
+              : model.viewer === "router-mortise-jig-v1"
               ? "#eee5d2"
               : isWoodFurniture
               ? "#ffffff"
@@ -2742,7 +2800,7 @@ const HolderViewer = forwardRef<
         });
         mainMaterialRef.current = mainMaterial;
         const domeMaterial = new THREE.MeshStandardMaterial({
-          color: "#111318",
+          color: model.viewer === "miter-sled-bracket-v1" ? "#86b6e4" : "#111318",
           roughness: 0.72,
           metalness: 0.06,
           side: THREE.DoubleSide,
@@ -2753,7 +2811,8 @@ const HolderViewer = forwardRef<
           roughness: 0.48,
           metalness: 0.82,
           side: THREE.DoubleSide,
-          polygonOffset: true,
+          // Buried screw shanks would bleed through the plastic with an offset.
+          polygonOffset: model.viewer !== "miter-sled-bracket-v1",
           polygonOffsetFactor: -2,
           polygonOffsetUnits: -2,
         });
@@ -2832,6 +2891,8 @@ const HolderViewer = forwardRef<
               ? createRouterMortiseJigGuideGeometry(latestParamsRef.current, model)
             : model.viewer === "router-tenon-jig-v1"
               ? createRouterTenonJigBaseGeometry(latestParamsRef.current, model)
+            : model.viewer === "miter-sled-bracket-v1"
+              ? createMiterSledBracketGeometry(latestParamsRef.current, model)
             : model.viewer === "bandsaw-sled-v1"
               ? createBandsawSledGeometry(latestParamsRef.current, model)
             : model.viewer === "dining-table-v1"
@@ -2894,6 +2955,7 @@ const HolderViewer = forwardRef<
           model.viewer === "router-mortise-jig-v1" ||
           model.viewer === "router-tenon-jig-v1" ||
           model.viewer === "bandsaw-sled-v1" ||
+          model.viewer === "miter-sled-bracket-v1" ||
           model.viewer === "pipe-clamp-bed-v1" ||
           model.viewer === "keyhole-leveling-tabs-v1"
         ) {
@@ -2970,6 +3032,7 @@ const HolderViewer = forwardRef<
           model.viewer === "miter-runner-wedge-v1" ||
           model.viewer === "router-mortise-jig-v1" ||
           model.viewer === "router-tenon-jig-v1" ||
+          model.viewer === "miter-sled-bracket-v1" ||
           model.viewer === "dining-table-v1" ||
           model.viewer === "hover-dining-table-v1"
         ) {
@@ -3097,6 +3160,14 @@ const HolderViewer = forwardRef<
           <span><i className="printed" aria-hidden="true" />Printed STL parts</span>
           <span><i className="steel" aria-hidden="true" />Steel bolts &amp; washers</span>
           <span><i className="brass" aria-hidden="true" />Threaded inserts</span>
+        </aside>
+      ) : null}
+      {model.viewer === "miter-sled-bracket-v1" ? (
+        <aside aria-label="Miter sled bracket material legend" className="bandsaw-material-legend miter-sled-legend">
+          <span><i className="bracket-blue" aria-hidden="true" />Printed bracket</span>
+          <span><i className="rail-blue" aria-hidden="true" />Printed locating rail</span>
+          <span><i className="wood" aria-hidden="true" />Plywood base &amp; wood fence</span>
+          <span><i className="steel" aria-hidden="true" />Screws, washers &amp; nuts</span>
         </aside>
       ) : null}
       <div className="viewer-status" data-testid="viewer-status">
@@ -3611,6 +3682,38 @@ function RouterTenonGuidePairControl({
         </button>
       </div>
       <small>Install only the selected opposing pair; both screws in each guide must be tight before routing.</small>
+    </div>
+  );
+}
+
+function MiterSledBladeSideControl({
+  onChange,
+  value,
+}: {
+  onChange: (value: number) => void;
+  value: number;
+}) {
+  return (
+    <div className="router-tenon-guide-pair">
+      <span>Sled position</span>
+      <div aria-label="Sled side of the blade" className="preset-marker-grid" role="group">
+        {[
+          { hand: "Left of blade", edge: "Locating edge on the left", option: 0 },
+          { hand: "Right of blade", edge: "Locating edge on the right", option: 1 },
+        ].map(({ hand, edge, option }) => (
+          <button
+            aria-pressed={value === option}
+            className={value === option ? "active" : ""}
+            key={option}
+            onClick={() => onChange(option)}
+            type="button"
+          >
+            <strong>{hand}</strong>
+            <span>{edge}</span>
+          </button>
+        ))}
+      </div>
+      <small>Seen from behind the sled, with the fence behind the work. Print the bracket and rail for the same side.</small>
     </div>
   );
 }
@@ -5936,6 +6039,8 @@ function WorkspaceActionsMenu({
                     ? "Export 10 individual STLs"
                   : model.viewer === "router-tenon-jig-v1"
                     ? "Export 5 individual STLs"
+                  : model.viewer === "miter-sled-bracket-v1"
+                    ? "Export bracket, rail & coupon STLs"
                   : model.viewer === "bandsaw-sled-v1"
                     ? "Export 4 printed-part STLs"
                   : model.viewer === "compact-wall-bracket-v1"
@@ -6227,6 +6332,10 @@ export default function App({
         const nextModel = (await response.json()) as ModelDefinition;
         if (["simple-box-v1", "weighted-paper-towel-holder-v1", "bandsaw-sled-v1"].includes(nextModel.viewer)) {
           await prepareSolidExport(solidWasm);
+        }
+        if (nextModel.viewer === "miter-sled-bracket-v1") {
+          // Its geometry builders call the CSG kernel synchronously.
+          await initCsg({ wasmUrl: csgWasm });
         }
         if (cancelled) {
           return;
@@ -6572,7 +6681,8 @@ export default function App({
             model.viewer === "router-mortise-jig-v1" ||
             model.viewer === "router-tenon-jig-v1" ||
             model.viewer === "compact-wall-bracket-v1" ||
-            model.viewer === "bandsaw-sled-v1"
+            model.viewer === "bandsaw-sled-v1" ||
+            model.viewer === "miter-sled-bracket-v1"
               ? 4
               : CURVE_PARAM_KEYS.has(key)
                 ? 3
@@ -6649,7 +6759,7 @@ export default function App({
           }
         }
       }
-      if (model.viewer === "bandsaw-sled-v1") {
+      if (model.viewer === "bandsaw-sled-v1" || model.viewer === "miter-sled-bracket-v1") {
         for (let pass = 0; pass < 2; pass += 1) {
           for (const parameter of model.parameters) {
             const dependentLimits = getParameterLimits(model, next, parameter.key);
@@ -7416,6 +7526,14 @@ export default function App({
                       />
                     </div>
                   ) : null}
+                  {model.viewer === "miter-sled-bracket-v1" ? (
+                    <div className="router-mortise-preset-section">
+                      <MiterSledBladeSideControl
+                        onChange={(value) => updateParam("bladeSide", value)}
+                        value={getParam(params, "bladeSide")}
+                      />
+                    </div>
+                  ) : null}
                   {model.viewer === "dining-table-v1" ? (
                     <>
                       <ScaleControl
@@ -7682,6 +7800,32 @@ export default function App({
                       depth-stop band, hardware, and sample stock are preview-only.
                       Measure your actual sub-base and screw stack, clamp the
                       setup, and prove it with shallow passes on scrap.
+                    </p>
+                  </section>
+                ) : null}
+
+                {model.viewer === "miter-sled-bracket-v1" ? (
+                  <section className="panel-section router-mortise-print-set">
+                    <h2>Print set, wood &amp; hardware</h2>
+                    <ul>
+                      <li>Print: triangular bracket, base down</li>
+                      <li>Print: locating rail, outer face down with the tongue up</li>
+                      <li>Print first: dovetail fit coupons at 0.25 / 0.30 / 0.35 mm (4 / 5 / 6 notches)</li>
+                      <li>Wood: 19 mm plywood base with a straight edge parallel to the runner; straight hardwood fence</li>
+                      <li>4 #8 × 3/4 in pan-head screws through the flange into the fence</li>
+                      <li>3 #8 × 1 in washer-head screws + washers in the round base holes</li>
+                      <li>2 M3 × 14 mm screws + 2 M3 nuts in the captive slots</li>
+                    </ul>
+                    <ol>
+                      <li>With the saw disconnected, check the plywood edge runs parallel to the runner.</li>
+                      <li>Drop the M3 nuts into their slots, slide the rail in from the open end until it stops, and snug the M3 screws without pulling the lip out of line.</li>
+                      <li>Hold the full lip against the plywood edge, check the flange with a 45° square, then drive the base screws.</li>
+                      <li>Pilot and fasten the fence against the flange; check it is vertical and straight.</li>
+                      <li>Confirm the blade envelope through full travel, then prove accuracy with paired test miters against a 90° square.</li>
+                    </ol>
+                    <p>
+                      Printed parts are blue; wood and hardware are preview only. Values are starting CAD
+                      parameters, not certified tolerances—print the coupons first and inspect the joint regularly.
                     </p>
                   </section>
                 ) : null}

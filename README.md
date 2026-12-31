@@ -66,9 +66,23 @@ Current models:
   - Config: `public/models/router-tenon-jig/model.json`
   - Audit script: `models/router-tenon-jig/audit.mjs`
   - Source generator: `models/router-tenon-jig/generate-source.mjs`
+- `miter-sled-bracket`
+  - STLs: `public/models/miter-sled-bracket/miter-sled-bracket-*.stl`
+  - Config: `public/models/miter-sled-bracket/model.json`
+  - Audit script: `models/miter-sled-bracket/audit.mjs`
+  - Source generator: `models/miter-sled-bracket/generate-source.mjs`
 
 The model JSON owns the display name, STL URL, parameter definitions, audit
 checks, dimension invariants, and associated scripts for that print.
+
+## Solid Modeling
+
+New printable parts should use the shared CSG kernel in `src/models/csg.ts`,
+which wraps [Manifold](https://github.com/elalish/manifold) (npm alias `manifold-3d-v4`).
+Build solids and cutters, combine them with real booleans inside `withCsg`, and
+convert with `manifoldToGeometry`. The kernel is WASM: the app awaits `initCsg`
+when it loads a model that needs it, and Node scripts and tests must await it
+too. `miterSledBracket.ts` is the reference example.
 
 ## Woodworking Models
 
