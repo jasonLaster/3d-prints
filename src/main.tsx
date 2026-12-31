@@ -8,13 +8,14 @@ import {
 } from "convex/react";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
-import App, {
+import App from "./App";
+import {
   type BrochureAsset,
   type BrochureAssetKind,
   getBrochureClientId,
   type BrochurePersistence,
   type SavedBrochure,
-} from "./App";
+} from "./brochure";
 import "./styles.css";
 
 const convexUrl = import.meta.env.VITE_CONVEX_URL;

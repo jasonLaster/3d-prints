@@ -15,6 +15,7 @@ import {
 } from "./library";
 import { COUPON_BASE_URL, COUPON_FAMILIES, COUPON_JOINTS, COUPON_SET_FILE_NAME, getCouponMark, getMarkOptions } from "./marks";
 import { addDraft, removeDraft, setPrintSetup, useFitLibrary } from "./store";
+// Also styles NamedFitControl, which must stay loadable in Node.
 import "./fits.css";
 
 const NEW_ISSUE_URL = "https://github.com/jasonLaster/3d-prints/issues/new";

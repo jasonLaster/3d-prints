@@ -1,12 +1,11 @@
-import type { ModelDefinition, ModelParams } from "../models/types";
+import type { ModelConfig, ModelParams } from "../models/types";
 import { getParameterLimits } from "../models";
 import { FIT_LABELS, FIT_NAMES, formatClearance, JOINTS, resolveFits, type FitName } from "./library";
 import { getClearanceMapping } from "./modelClearances";
 import { useFitLibrary } from "./store";
-import "./fits.css";
 
 type Props = {
-  model: ModelDefinition;
+  model: ModelConfig;
   params: ModelParams;
   paramKey: string;
   onChange: (value: number) => void;

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import measurementLog from "./measurements.json";
+import measurementLog from "./measurements.json" with { type: "json" };
 import { isMeasurement, UNKNOWN_SETUP, type FitMeasurement, type PrintSetup } from "./library";
 
 // The shared record is src/fits/measurements.json. Results logged in the app are
@@ -65,7 +65,8 @@ function update(change: (stored: Stored) => Stored) {
   publish(build(next, saved));
 }
 
-window.addEventListener("storage", (event) => {
+// The model registry, which reaches this file, also runs in Node.
+globalThis.window?.addEventListener("storage", (event) => {
   if (event.key === STORAGE_KEY || event.key === null) publish(build(read(), true));
 });
 

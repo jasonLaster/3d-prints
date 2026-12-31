@@ -2,7 +2,13 @@ import { getMetricNutKnobSpec } from "../models/metricNutKnob";
 import { getMiterRunnerWedgeSpec } from "../models/miterRunnerWedge";
 import { getMiterSledBracketSpec } from "../models/miterSledBracket";
 import { getParam } from "../models/shared";
-import type { ModelDefinition, ModelParams, SimpleBoxModelDefinition } from "../models/types";
+import type {
+  MiterRunnerWedgeModelDefinition,
+  MiterSledBracketModelDefinition,
+  ModelConfig,
+  ModelParams,
+  SimpleBoxModelDefinition,
+} from "../models/types";
 import type { ClearanceMeaning, JointType } from "./library";
 
 // What every raw clearance number in the catalog does to the geometry. Each
@@ -13,9 +19,9 @@ type NamedFitMapping = {
   joint: JointType;
   /** model parameter = joint clearance × factor (0.5 when the joint is a total and the parameter is per side). */
   factor: number;
-  engagedLengthMm: (params: ModelParams, model: ModelDefinition) => number;
+  engagedLengthMm: (params: ModelParams, model: ModelConfig) => number;
   /** Reason named fits do not apply at these settings, or null when they do. */
-  unavailable?: (params: ModelParams, model: ModelDefinition) => string | null;
+  unavailable?: (params: ModelParams, model: ModelConfig) => string | null;
   caveat?: string;
 };
 
@@ -24,9 +30,9 @@ export type ClearanceMapping = {
   detail: string;
 } & ({ fit: NamedFitMapping; noFit?: undefined } | { fit?: undefined; noFit: string });
 
-function narrow<V extends ModelDefinition["viewer"]>(model: ModelDefinition, viewer: V) {
+function narrow<C extends ModelConfig>(model: ModelConfig, viewer: C["viewer"]) {
   if (model.viewer !== viewer) throw new Error(`Expected ${viewer}, got ${model.viewer}`);
-  return model as Extract<ModelDefinition, { viewer: V }>;
+  return model as C;
 }
 
 /**
@@ -53,7 +59,7 @@ function boxFit(key: "lidClearance" | "lipClearance", engaged: NamedFitMapping["
         return "Not used while Gridfinity is on; that foot has fixed dimensions.";
       }
       const clearance = getParam(params, key);
-      const gaps = getSimpleBoxActualGaps(clearance, params, narrow(model, "simple-box-v1"));
+      const gaps = getSimpleBoxActualGaps(clearance, params, narrow<SimpleBoxModelDefinition>(model, "simple-box-v1"));
       if (Math.max(Math.abs(gaps.length - clearance), Math.abs(gaps.width - clearance)) > 0.02) {
         const show = (gap: number) => (gap < 0 ? `${(-gap).toFixed(2)} mm overlap` : `${gap.toFixed(2)} mm gap`);
         return `Box walls stretch with its size, so the real fit per side here is ${show(gaps.length)} (length) and ${show(gaps.width)} (width). Named fits only work at the original size.`;
@@ -96,7 +102,7 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
       fit: {
         joint: "sliding-dovetail",
         factor: 1,
-        engagedLengthMm: (params, model) => getMiterSledBracketSpec(params, narrow(model, "miter-sled-bracket-v1")).tongueEnd,
+        engagedLengthMm: (params, model) => getMiterSledBracketSpec(params, narrow<MiterSledBracketModelDefinition>(model, "miter-sled-bracket-v1")).tongueEnd,
       },
     },
   },
@@ -106,14 +112,14 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
       detail: "gap on every side of the lid skirt",
       fit: boxFit(
         "lidClearance",
-        (params, model) => getParam(params, "lidSkirtHeight") - narrow(model, "simple-box-v1").geometry.stackingLipFloorOverlap,
+        (params, model) => getParam(params, "lidSkirtHeight") - narrow<SimpleBoxModelDefinition>(model, "simple-box-v1").geometry.stackingLipFloorOverlap,
       ),
     },
     lipClearance: {
       meaning: "per side",
       detail: "gap on every side of the stacking foot",
       fit: boxFit("lipClearance", (params, model) => {
-        const { stackingLipFloorOverlap, stackingLipChamferHeight } = narrow(model, "simple-box-v1").geometry;
+        const { stackingLipFloorOverlap, stackingLipChamferHeight } = narrow<SimpleBoxModelDefinition>(model, "simple-box-v1").geometry;
         return getParam(params, "lipHeight") - stackingLipFloorOverlap - stackingLipChamferHeight;
       }),
     },
@@ -139,7 +145,7 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
       fit: {
         joint: "runner-slot",
         factor: 1,
-        engagedLengthMm: (params, model) => getMiterRunnerWedgeSpec(params, narrow(model, "miter-runner-wedge-v1")).length,
+        engagedLengthMm: (params, model) => getMiterRunnerWedgeSpec(params, narrow<MiterRunnerWedgeModelDefinition>(model, "miter-runner-wedge-v1")).length,
       },
     },
   },

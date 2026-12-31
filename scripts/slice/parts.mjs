@@ -51,7 +51,7 @@ export function loadModelCode() {
   })();
 }
 
-// Matches createCleanExportGeometry in App.tsx: drop zero-area triangles.
+// Matches createCleanExportGeometry in src/viewer/exportStl.ts: drop zero-area triangles.
 function cleanMesh(geometry) {
   const source = geometry.index ? geometry.toNonIndexed() : geometry;
   const { array } = source.getAttribute("position");

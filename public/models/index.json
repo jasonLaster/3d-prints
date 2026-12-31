@@ -38,12 +38,12 @@
     },
     {
       "id": "metric-nut-knob-large-grip",
-      "name": "Metric Nut Knob \u2014 Large Grip",
+      "name": "Metric Nut Knob — Large Grip",
       "configUrl": "/models/metric-nut-knob-large-grip/model.json"
     },
     {
       "id": "metric-nut-knob-three-lobe",
-      "name": "Metric Nut Knob \u2014 Three Lobes",
+      "name": "Metric Nut Knob — Three Lobes",
       "configUrl": "/models/metric-nut-knob-three-lobe/model.json"
     },
     {
