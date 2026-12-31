@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import measurementLog from "./measurements.json";
+import measurementLog from "./measurements.json" with { type: "json" };
 import { isMeasurement, UNKNOWN_SETUP, type FitMeasurement, type PrintSetup } from "./library";
 
 // The shared record is src/fits/measurements.json. Results logged in the app are
