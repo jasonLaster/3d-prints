@@ -5,6 +5,7 @@ import { PrintReview } from "./components/PrintReview";
 import { KeyholeTabsControls } from "./components/KeyholeTabsControls";
 import { FitLibrarySection } from "./fits/FitLibrarySection";
 import { NamedFitControl } from "./fits/NamedFitControl";
+import { SliceEstimate } from "./components/SliceEstimate";
 import {
   Box,
   ChevronDown,
@@ -7924,6 +7925,8 @@ export default function App({
                     />
                   </section>
                 ) : null}
+
+                <SliceEstimate modelId={model.id} params={params} />
 
                 {(model.viewer === "dining-table-v1" ||
                   model.viewer === "hover-dining-table-v1") ? (

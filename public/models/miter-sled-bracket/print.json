@@ -1,0 +1,13 @@
+{
+  "parts": [
+    "bracket",
+    "locating-rail"
+  ],
+  "bottomLayers": 5,
+  "supports": true,
+  "notes": [
+    "Print the bracket base down and the rail outer face down with the tongue up.",
+    "Supports are on because the upper lip of the dovetail groove starts in mid-air. Clear the groove fully before fitting the rail.",
+    "The fit coupons are left out of this project. Print them first from their own STL, with supports on: the grooved coupon has the same lip."
+  ]
+}

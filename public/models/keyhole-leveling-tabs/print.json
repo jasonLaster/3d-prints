@@ -1,0 +1,10 @@
+{
+  "process": "0.12mm High Quality @BBL P2S",
+  "filament": "Bambu PLA Tough+",
+  "walls": 4,
+  "infillPercent": 100,
+  "notes": [
+    "Print the smooth outer pad face down with the leg pointing up.",
+    "This project holds the one selected offset, not all eight."
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "modelId": "paper-towel-holder",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "72a4db574be9351cfe1e081ac10c86f62b308146bbfc03e9df2e305bb656e406",
+  "params": {
+    "height": 215.7,
+    "diameter": 123.8,
+    "tubeDiameter": 36
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Basic",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 3,
+    "infillPercent": 15,
+    "supports": false,
+    "notes": [
+      "Print base down. The rounded top closes off the space for the weight, so support placed there would be sealed inside. Leave supports off."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 68207,
+      "grams": 445.21,
+      "parts": [
+        "body"
+      ]
+    }
+  ],
+  "seconds": 68207,
+  "grams": 445.21,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 693,
+    "supportGrams": 6.18
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Basic. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "paper-towel-holder.3mf"
+}

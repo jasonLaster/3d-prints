@@ -1,0 +1,56 @@
+{
+  "modelId": "simple-box",
+  "studioVersion": null,
+  "inputHash": "3fde427be118663a27770c48b00d5f955909dcd1a417cf9b0e327f0a9d00d596",
+  "params": {
+    "length": 330.2,
+    "width": 76.2,
+    "height": 88.9,
+    "floorThickness": 2.6,
+    "rotation": 0,
+    "lipHeight": 3,
+    "lipClearance": 0.35,
+    "lidThickness": 2.4,
+    "lidSkirtHeight": 3,
+    "lidClearance": 0.35,
+    "gridfinityCompatible": 0,
+    "dividerCount": 2,
+    "dividerPosition1": 146.05,
+    "dividerPosition2": 228.6,
+    "dividerPosition3": 254,
+    "dividerPosition4": 279.4
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Basic",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 3,
+    "infillPercent": 15,
+    "supports": false,
+    "notes": [
+      "Print the box foot down and the lid flat side down.",
+      "The default 13 in length is too long for the P2S bed. Shorten the box before printing."
+    ]
+  },
+  "plates": [],
+  "seconds": 0,
+  "grams": 0,
+  "unplaced": [
+    "body",
+    "lid"
+  ],
+  "supportCheck": null,
+  "warnings": [
+    {
+      "level": "problem",
+      "code": "does_not_fit",
+      "message": "Too large for the bed: body, lid."
+    }
+  ],
+  "projectFile": null
+}

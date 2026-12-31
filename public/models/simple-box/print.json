@@ -1,0 +1,9 @@
+{
+  "filament": "Bambu PLA Basic",
+  "walls": 3,
+  "infillPercent": 15,
+  "notes": [
+    "Print the box foot down and the lid flat side down.",
+    "The default 13 in length is too long for the P2S bed. Shorten the box before printing."
+  ]
+}

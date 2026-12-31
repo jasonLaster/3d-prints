@@ -68,3 +68,13 @@ if (requestedIds.length === 0) {
 
 // Run mesh review after model audits so generated STLs are up to date.
 await import("./audit-sculta.mjs");
+
+// Reminder only: updating slice results needs Bambu Studio, which CI does not have.
+const { staleSlices } = await import("./slice.mjs");
+const { loadCatalog } = await import("./slice/parts.mjs");
+const stale = await staleSlices(
+  loadCatalog().filter(({ id }) => entries.some((entry) => entry.id === id)),
+);
+if (stale.length > 0) {
+  console.warn(`Slice results are out of date. Run: npm run slice -- ${stale.join(" ")}`);
+}

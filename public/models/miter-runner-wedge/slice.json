@@ -1,0 +1,50 @@
+{
+  "modelId": "miter-runner-wedge",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "422a823a8543098c24099580e729888e20ccc9f0c8c2bc7ef407f2295ddc7d61",
+  "params": {
+    "miterSlotWidth": 19.05,
+    "runningClearance": 0.25
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PETG HF",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 70
+    },
+    "walls": 5,
+    "infillPercent": 40,
+    "supports": false,
+    "notes": [
+      "Print either broad face down. The part lies diagonally to fit the bed."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 984,
+      "grams": 7.38,
+      "parts": [
+        "body"
+      ]
+    }
+  ],
+  "seconds": 984,
+  "grams": 7.38,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 70 °C bed is at or above the 70 °C softening point of Bambu PETG HF. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "miter-runner-wedge.3mf"
+}

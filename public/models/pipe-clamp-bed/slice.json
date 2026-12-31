@@ -1,0 +1,59 @@
+{
+  "modelId": "pipe-clamp-bed",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "a0c7e1e2bc0a30213b806d21d88e2ce8c025cc8e7574988dc3d201bee07b3ee4",
+  "params": {
+    "bedLength": 177.8,
+    "bedWidth": 38.1,
+    "bedThickness": 6.35,
+    "workpieceThickness": 25.4,
+    "pipeDiameter": 26.67,
+    "pipeClearance": 0.8,
+    "crownCapThickness": 1.2,
+    "hookWidth": 25.4,
+    "hookWallThickness": 3,
+    "hookUndercut": 1.2
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Tough+",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 4,
+    "infillPercent": 40,
+    "supports": false,
+    "notes": [
+      "Print support face down with both clips opening upward.",
+      "Keep the seam away from the clip roots."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 3141,
+      "grams": 31.9,
+      "parts": [
+        "body"
+      ]
+    }
+  ],
+  "seconds": 3141,
+  "grams": 31.9,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Tough+. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "pipe-clamp-bed.3mf"
+}

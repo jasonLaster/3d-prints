@@ -1,0 +1,64 @@
+{
+  "modelId": "metric-nut-knob-three-lobe",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "1249cc186b32a2f5a3024b7b064fad274ce9404309b901455908a4b48fb654f7",
+  "params": {
+    "knobDiameter": 40,
+    "handleHeight": 9.375,
+    "lobeCount": 3,
+    "lobeDepth": 7.5,
+    "lobeRadius": 6.5,
+    "handleRoundover": 2,
+    "guardBaseDiameter": 15,
+    "guardTopDiameter": 15,
+    "guardHeight": 7.625,
+    "boltDiameter": 8,
+    "boltClearance": 0.102,
+    "nutAcrossFlats": 12.8,
+    "nutClearance": 0.106,
+    "nutPocketDepth": 5.705,
+    "nutLeadIn": 0
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PETG HF",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 70
+    },
+    "walls": 5,
+    "infillPercent": 40,
+    "supports": false,
+    "notes": [
+      "Print handle face and nut pocket down.",
+      "The pocket ceiling at 5.4 mm is a short unsupported ring around the bolt bore; clear any sagging strands before fitting the nut."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 1565,
+      "grams": 6.68,
+      "parts": [
+        "body"
+      ]
+    }
+  ],
+  "seconds": 1565,
+  "grams": 6.68,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 39,
+    "supportGrams": 0.2
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 70 °C bed is at or above the 70 °C softening point of Bambu PETG HF. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "metric-nut-knob-three-lobe.3mf"
+}

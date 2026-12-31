@@ -1,0 +1,8 @@
+{
+  "filament": "Bambu PLA Basic",
+  "walls": 3,
+  "infillPercent": 15,
+  "notes": [
+    "Print floor down. No overhangs need support."
+  ]
+}

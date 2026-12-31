@@ -1,0 +1,8 @@
+{
+  "filament": "Bambu PLA Basic",
+  "walls": 3,
+  "infillPercent": 15,
+  "notes": [
+    "Print base down. The rounded top closes off the space for the weight, so support placed there would be sealed inside. Leave supports off."
+  ]
+}
