@@ -1,4 +1,5 @@
 import { useId } from "react";
+import type { InspectorProps } from "../models/definition";
 import {
   getKeyholeTabsParameterLimits,
   getKeyholeTabsSpec,
@@ -7,14 +8,10 @@ import {
 import type { KeyholeTabsModelDefinition, ModelParams } from "../models/types";
 
 export function KeyholeTabsControls({
-  model,
+  config: model,
   params,
   onChange,
-}: {
-  model: KeyholeTabsModelDefinition;
-  params: ModelParams;
-  onChange: (key: string, value: number) => void;
-}) {
+}: Pick<InspectorProps<KeyholeTabsModelDefinition>, "config" | "params" | "onChange">) {
   const spec = getKeyholeTabsSpec(params, model);
   const id = useId();
   return (

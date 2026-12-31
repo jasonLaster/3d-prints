@@ -103,7 +103,9 @@ function instrument() {
   window.setTimeout = (run, delay, ...rest) => setTimeout(run, delay === 100 ? 0 : delay, ...rest);
   window.__takeDownloads = async () => {
     let seen = -1;
-    while (seen !== window.__downloads.length || seen === 0) {
+    // A button that downloads nothing is recorded as an empty list.
+    const giveUp = performance.now() + 10_000;
+    while (seen !== window.__downloads.length || (seen === 0 && performance.now() < giveUp)) {
       seen = window.__downloads.length;
       await new Promise((resolve) => setTimeout(resolve, 60));
     }

@@ -201,7 +201,7 @@ export function WorkspaceActionsMenu({
                   Export two-up STL
                 </button>
               ) : null}
-              {model.viewer === "simple-box-v1" ? (
+              {!definition && model.viewer === "simple-box-v1" ? (
                 <>
                   <button onClick={onExportLid} type="button">
                     <Download aria-hidden="true" />
@@ -213,7 +213,7 @@ export function WorkspaceActionsMenu({
                   </button>
                 </>
               ) : null}
-              {model.viewer === "hover-dining-table-v1" ? (
+              {!definition && model.viewer === "hover-dining-table-v1" ? (
                 <button onClick={onExportHoverTemplates} type="button">
                   <Download aria-hidden="true" />
                   Export routing-template STL set

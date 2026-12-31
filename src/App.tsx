@@ -1590,7 +1590,7 @@ export default function App({
                   ) : null}
                   {model.viewer === "keyhole-leveling-tabs-v1" ? (
                     <KeyholeTabsControls
-                      model={model}
+                      config={model}
                       params={params}
                       onChange={updateParam}
                     />

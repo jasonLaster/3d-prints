@@ -1,10 +1,19 @@
 import type { ModelConfig, PrintDefinition } from "./definition";
+import { bandsawSled } from "./definitions/bandsawSled";
 import { compactWallBracket } from "./definitions/compactWallBracket";
 import { concentricTubeJig } from "./definitions/concentricTubeJig";
 import { doorLockAdapter } from "./definitions/doorLockAdapter";
 import { drillBitHolder } from "./definitions/drillBitHolder";
+import { japandiTray } from "./definitions/japandiTray";
+import { keyholeLevelingTabs } from "./definitions/keyholeLevelingTabs";
 import { metricNutKnob } from "./definitions/metricNutKnob";
 import { miterRunnerWedge } from "./definitions/miterRunnerWedge";
+import { miterSledBracket } from "./definitions/miterSledBracket";
+import { paperTowelHolder } from "./definitions/paperTowelHolder";
+import { pipeClampBed } from "./definitions/pipeClampBed";
+import { routerMortiseJig } from "./definitions/routerMortiseJig";
+import { routerTenonJig } from "./definitions/routerTenonJig";
+import { simpleBox } from "./definitions/simpleBox";
 
 /** A config file path is only needed when it is not `<id>/model.json`. */
 export type RegisteredModel = string | { id: string; configUrl: string };
@@ -18,6 +27,9 @@ export type RegistryEntry = {
 };
 
 export const PRINT_REGISTRY: RegistryEntry[] = [
+  { definition: paperTowelHolder, models: ["paper-towel-holder"] },
+  { definition: japandiTray, models: ["japandi-tray"] },
+  { definition: simpleBox, models: ["simple-box"] },
   { definition: doorLockAdapter, models: ["door-lock-adapter"] },
   { definition: compactWallBracket, models: ["compact-wall-bracket"] },
   { definition: drillBitHolder, models: ["drill-bit-holder"] },
@@ -25,7 +37,18 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
     definition: metricNutKnob,
     models: ["metric-nut-knob", "metric-nut-knob-large-grip", "metric-nut-knob-three-lobe"],
   },
+  { definition: pipeClampBed, models: ["pipe-clamp-bed"] },
   { definition: miterRunnerWedge, models: ["miter-runner-wedge"] },
+  {
+    definition: routerMortiseJig,
+    models: [
+      { id: "router-mortise-jig", configUrl: "/models/router-mortise-jig/photo-model.json" },
+    ],
+  },
+  { definition: routerTenonJig, models: ["router-tenon-jig"] },
+  { definition: bandsawSled, models: ["bandsaw-sled"] },
+  { definition: miterSledBracket, models: ["miter-sled-bracket"] },
+  { definition: keyholeLevelingTabs, models: ["keyhole-leveling-tabs"] },
   { definition: concentricTubeJig, models: [], retired: ["concentric-tube-jig"] },
 ];
 
