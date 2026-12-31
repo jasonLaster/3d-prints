@@ -34,6 +34,7 @@
     {
       "key": "bitClearance",
       "label": "Bit wiggle room (total diameter)",
+      "group": "Holes",
       "statusLabel": "Wiggle room",
       "default": 0.5,
       "limits": { "min": 0.2, "max": 1, "step": 0.1 }
@@ -41,6 +42,7 @@
     {
       "key": "bitSpacing",
       "label": "Horizontal gap between bits",
+      "group": "Holes",
       "statusLabel": "Bit gap",
       "default": 3,
       "limits": { "min": 2.8, "max": 8, "step": 0.2 }
@@ -48,6 +50,7 @@
     {
       "key": "edgeMargin",
       "label": "Bit-to-edge margin",
+      "group": "Holes",
       "statusLabel": "Edge margin",
       "default": 3.2,
       "limits": { "min": 2.8, "max": 12, "step": 0.2 }
@@ -55,6 +58,7 @@
     {
       "key": "holderHeight",
       "label": "Box height",
+      "group": "Box",
       "statusLabel": "Height",
       "default": 24,
       "limits": { "min": 12, "max": 40, "step": 0.5 }
@@ -62,6 +66,7 @@
     {
       "key": "holeDepth",
       "label": "Hole depth",
+      "group": "Holes",
       "statusLabel": "Depth",
       "default": 20,
       "limits": { "min": 8, "max": 30, "step": 0.5 }
@@ -69,6 +74,7 @@
     {
       "key": "cornerRadius",
       "label": "Corner radius",
+      "group": "Box",
       "statusLabel": "Radius",
       "default": 3.2,
       "limits": { "min": 2, "max": 8, "step": 0.2 }
@@ -76,6 +82,7 @@
     {
       "key": "edgeBevel",
       "label": "Edge bevel",
+      "group": "Box",
       "statusLabel": "Bevel",
       "default": 0.8,
       "limits": { "min": 0.2, "max": 0.9, "step": 0.1 }

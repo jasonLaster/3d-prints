@@ -2129,6 +2129,16 @@ html.dark .orientation-cube-face-left {
   border-bottom: 1px solid var(--border);
 }
 
+.inspector-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.inspector-actions button:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
 .inspector-header h1,
 .inspector-header h2 {
   margin: 0;
@@ -2856,6 +2866,16 @@ html.dark .panel-section:nth-child(even) {
 .parameter-groups {
   display: grid;
   gap: 8px;
+}
+
+.parameter-groups .nested-parameter-section:not(.parameter-group) .divider-controls-heading {
+  margin-bottom: 12px;
+}
+
+.panel-section > h2 + .parameter-groups > .nested-parameter-section:first-child:not(.parameter-group) {
+  margin-top: 14px;
+  padding-top: 0;
+  border-top: 0;
 }
 
 .parameter-group {

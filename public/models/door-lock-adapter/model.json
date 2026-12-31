@@ -26,6 +26,7 @@
     {
       "key": "tubeDiameter",
       "label": "Tube diameter",
+      "group": "Tube",
       "statusLabel": "Tube Ø",
       "default": 9.3,
       "limits": {
@@ -37,6 +38,7 @@
     {
       "key": "tubeLength",
       "label": "Tube length",
+      "group": "Tube",
       "statusLabel": "Tube L",
       "default": 23,
       "limits": {
@@ -48,6 +50,7 @@
     {
       "key": "boxWidth",
       "label": "Box width",
+      "group": "Box",
       "statusLabel": "Box W",
       "default": 10.3,
       "limits": {
@@ -59,6 +62,7 @@
     {
       "key": "boxLength",
       "label": "Box length",
+      "group": "Box",
       "statusLabel": "Box L",
       "default": 10.9,
       "limits": {
@@ -70,6 +74,7 @@
     {
       "key": "notchHeight",
       "label": "Triangle notch height",
+      "group": "Triangle notch",
       "statusLabel": "Notch H",
       "default": 1.5,
       "limits": {
@@ -81,6 +86,7 @@
     {
       "key": "notchWidth",
       "label": "Triangle notch width",
+      "group": "Triangle notch",
       "statusLabel": "Notch W",
       "default": 4,
       "limits": {
@@ -92,6 +98,7 @@
     {
       "key": "notchLength",
       "label": "Triangle notch length",
+      "group": "Triangle notch",
       "statusLabel": "Notch L",
       "default": 10.9,
       "limits": {
@@ -103,6 +110,7 @@
     {
       "key": "cutoutWidth",
       "label": "Inner cutout width",
+      "group": "Inner cutout",
       "statusLabel": "Slot W",
       "default": 3,
       "limits": {
@@ -114,6 +122,7 @@
     {
       "key": "cutoutLength",
       "label": "Inner cutout length",
+      "group": "Inner cutout",
       "statusLabel": "Slot L",
       "default": 7.3,
       "limits": {
@@ -125,6 +134,7 @@
     {
       "key": "cutoutRotation",
       "label": "Inner cutout rotation",
+      "group": "Inner cutout",
       "statusLabel": "Slot angle",
       "default": 90,
       "limits": {
