@@ -7,27 +7,27 @@ import * as THREE from "three";
 import {
   createDrillBitHolderGeometry,
   createMiterSledBracketBracketGeometry,
+  createRouterMortiseJigPreviewParts,
   getDefaultParams,
   getMiterSledBracketSpec,
   getParameterLimits,
   type ModelConfig,
 } from "../../src/models";
+import type { DrillBitHolderModelDefinition, MiterSledBracketModelDefinition, RouterMortiseJigModelDefinition } from "../../src/models/types";
 import { initCsg } from "../../src/models/csg";
 import { getDrillBitHolderLayout } from "../../src/models/drillBitHolder";
 import { getHandles, handleMotion, snapToUnit } from "../../src/workbench/handles";
 import { formatMeasured, formatMeasuredAlternate, measureBetween, type MeasureTarget } from "../../src/workbench/measure";
 import { MeshFeatures, type SnapEdge } from "../../src/workbench/meshFeatures";
+import { buildParts } from "../../src/workbench/parts";
 import { insideSlice, sectionPlane, sliceEdges, sliceGeometry } from "../../src/workbench/section";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-function loadModel<Viewer extends ModelConfig["viewer"]>(id: string) {
-  return JSON.parse(fs.readFileSync(path.join(root, `public/models/${id}/model.json`), "utf8")) as Extract<
-    ModelConfig,
-    { viewer: Viewer }
-  >;
+function loadModel<Config extends ModelConfig>(id: string, file = "model.json") {
+  return JSON.parse(fs.readFileSync(path.join(root, `public/models/${id}/${file}`), "utf8")) as Config;
 }
-const bracketModel = loadModel<"miter-sled-bracket-v1">("miter-sled-bracket");
-const holderModel = loadModel<"drill-bit-holder-v1">("drill-bit-holder");
+const bracketModel = loadModel<MiterSledBracketModelDefinition>("miter-sled-bracket");
+const holderModel = loadModel<DrillBitHolderModelDefinition>("drill-bit-holder");
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 test.beforeAll(async () => {
@@ -161,7 +161,7 @@ test.describe("cut plane", () => {
 });
 
 test.describe("drag handles", () => {
-  for (const model of [bracketModel, holderModel] as ModelConfig[]) {
+  for (const model of [bracketModel, holderModel]) {
     test(`${model.id} handles sit on the surface they move`, () => {
       const sides = model.viewer === "miter-sled-bracket-v1" ? [0, 1] : [0];
       for (const bladeSide of sides) {
@@ -320,6 +320,27 @@ test("lists, selects, hides, and isolates parts", async ({ page }) => {
   await panel.getByRole("button", { name: "Show all parts" }).click();
   await expect(panel.getByRole("button", { name: "Hide Plywood base" })).toBeVisible();
 });
+
+for (const [view, name, printed, rest] of [
+  [0, "main jig", ["Deck rails ×2", "Adjustable stops ×2", "Left fence", "Right fence"], ["Washers ×8", "M5 screws ×8", "Clamping knobs ×4"]],
+  [2, "centering fixture", ["Centering base", "Left centering fence", "Right centering fence"], ["Washers ×4", "M5 screws ×4", "Clamping knobs ×4"]],
+] as const) {
+  test(`names and counts the parts of the router ${name}`, () => {
+    const model = loadModel<RouterMortiseJigModelDefinition>("router-mortise-jig", "photo-model.json");
+    const params = { ...getDefaultParams(model), assemblyView: view };
+    const found = ["adjustable-body", ...createRouterMortiseJigPreviewParts(params, model).map((part) => part.key)].map(
+      (key) => ({ key, mesh: new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial()) }),
+    );
+    const parts = buildParts(found, model, params);
+    const labels = (kind: string) =>
+      parts.filter((part) => part.kind === kind).map((part) => part.label + (part.count > 1 ? ` ×${part.count}` : ""));
+    expect(labels("printed").sort()).toEqual([...printed].sort());
+    expect(labels("wood")).toEqual(["Workpiece"]);
+    expect(labels("hardware")).toEqual(expect.arrayContaining([...rest]));
+    // Every mesh is covered by a rule, so no raw mesh name reaches the list.
+    expect(parts.map((part) => part.label).filter((label) => /\d{2}/.test(label))).toEqual([]);
+  });
+}
 
 test("hiding, cutting, and exploding never change the exported STL", async ({ page }) => {
   await open(page, "pipe-clamp-bed");

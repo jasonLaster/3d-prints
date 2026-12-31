@@ -12,6 +12,8 @@ export type PartFinish = "plastic" | "wood" | "steel" | "brass" | "sand";
 export type PartRule = {
   /** Matches mesh keys: the mesh name without the model id prefix. */
   match: RegExp;
+  /** For a mesh that stands for different parts in different views. */
+  when?: (params: ModelParams) => boolean;
   id: string;
   label: string;
   kind: PartKind;
@@ -66,10 +68,22 @@ const RULES: Partial<Record<ModelConfig["viewer"], PartRule[]>> = {
     { match: /^heat-insert-/, id: "heat-inserts", label: "Heat-set inserts", kind: "hardware", finish: "brass", explode: [0, -0.12, 0] },
   ],
   "router-mortise-jig-v1": [
-    { match: /^adjustable-body$/, id: "guide-plate", label: "Guide plate", kind: "printed" },
+    { match: /^adjustable-body$/, when: (params) => params.assemblyView >= 1.5, id: "centering-base", label: "Centering base", kind: "printed" },
+    { match: /deck-rail$|^adjustable-body$/, id: "deck-rails", label: "Deck rails", kind: "printed" },
+    { match: /^(front|rear)-stop$/, id: "stops", label: "Adjustable stops", kind: "printed", explode: [0, 0, 0.1] },
+    { match: /^positioning-bridge$/, id: "positioning-bridge", label: "Positioning bridge", kind: "printed", explode: [0, 0, 0.5] },
+    { match: /^centering-left-fence$/, id: "centering-left-fence", label: "Left centering fence", kind: "printed", explode: [0, -0.2, 0.1] },
+    { match: /^centering-right-fence$/, id: "centering-right-fence", label: "Right centering fence", kind: "printed", explode: [0, 0.2, 0.1] },
     { match: /^left-fence$/, id: "left-fence", label: "Left fence", kind: "printed", explode: [0, -0.3, -0.12] },
     { match: /^right-fence$/, id: "right-fence", label: "Right fence", kind: "printed", explode: [0, 0.3, -0.12] },
     { match: /^workpiece$/, id: "workpiece", label: "Workpiece", kind: "wood", explode: [0, 0, -0.45] },
+    { match: /^vertical-workpiece$/, id: "workpiece", label: "Workpiece", kind: "wood", explode: [0, 0, 0.45] },
+    { match: /^washer-/, id: "washers", label: "Washers", kind: "hardware", finish: "steel", explode: [0, 0, 0.18] },
+    { match: /^knob-/, id: "knobs", label: "Clamping knobs", kind: "hardware", finish: "plastic", explode: [0, 0, 0.26] },
+    { match: /^screw-/, id: "screws", label: "M5 screws", kind: "hardware", finish: "steel", explode: [0, 0, 0.36] },
+    { match: /^clamp-left$/, id: "left-clamp", label: "Left clamp", kind: "reference", finish: "steel", explode: [0, -0.3, 0.1] },
+    { match: /^clamp-right$/, id: "right-clamp", label: "Right clamp", kind: "reference", finish: "steel", explode: [0, 0.3, 0.1] },
+    { match: /^clamp-pad$/, id: "clamp-pad", label: "Clamp pad", kind: "reference", finish: "steel", explode: [0, -0.4, 0.1] },
     { match: /^guide-bushing$/, id: "bushing", label: "Guide bushing", kind: "hardware", finish: "steel", explode: [0, 0, 0.2] },
     { match: /^router-bit$/, id: "bit", label: "Router bit", kind: "hardware", finish: "steel", explode: [0, 0, 0.36] },
     { match: /^router-/, id: "router", label: "Router", kind: "reference", explode: [0, 0, 0.6] },
@@ -141,7 +155,7 @@ export function buildParts(
   const instances = new Map<string, Set<string>>();
   for (const { mesh, key } of found) {
     const material = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.MeshStandardMaterial;
-    const rule = rules.find((entry) => entry.match.test(key)) ?? fallbackRule(key, model, material);
+    const rule = rules.find((entry) => entry.match.test(key) && (entry.when?.(params) ?? true)) ?? fallbackRule(key, model, material);
     let part = parts.get(rule.id);
     if (!part) {
       const explode = new THREE.Vector3(...(rule.explode ?? [0, 0, 0]));
@@ -160,9 +174,10 @@ export function buildParts(
       instances.set(rule.id, new Set());
     }
     part.meshes.push(mesh);
-    // "fence-screw-2" and "fence-screw-head-2" are the same screw.
+    // "fence-screw-2" and "fence-screw-head-2" are the same screw. Some models
+    // number their hardware and others use its position: "washer--90-56.5".
     if (rule.kind === "hardware") {
-      instances.get(rule.id)!.add(key.match(/-(-?\d+(?:-\d+)*)$/)?.[1] ?? "1");
+      instances.get(rule.id)!.add(key.match(/-(-?[\d.]+(?:--?[\d.]+)*)$/)?.[1] ?? "1");
     } else if (/^(left|right|front|rear)-|adjustable-body/.test(key)) {
       instances.get(rule.id)!.add(key);
     }
@@ -174,7 +189,7 @@ export function buildParts(
 
 function fallbackRule(key: string, model: ModelConfig, material: THREE.MeshStandardMaterial): PartRule {
   if (key === "adjustable-body") return { match: /./, id: "body", label: model.name, kind: "printed" };
-  const id = key.replace(/-\d+$/, "");
+  const id = key.replace(/(-+[\d.]+)+$/, "");
   const label = id.replace(/-/g, " ").replace(/^./, (letter) => letter.toUpperCase());
   const metal = (material.metalness ?? 0) > 0.6;
   return { match: /./, id, label, kind: metal ? "hardware" : "printed" };
