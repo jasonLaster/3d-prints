@@ -161,7 +161,8 @@ export function ParameterControls(props: Props) {
   const ungrouped = settings.filter(({ parameter }) => !parameter.group);
   const groups = [...new Set(settings.flatMap(({ parameter }) => parameter.group ?? []))];
   const render = (items: typeof visible) =>
-    items.map((item) => <ParameterControl {...props} {...item} key={item.parameter.key} />);
+    // The key goes first: after a spread, Playwright cannot load this file.
+    items.map((item) => <ParameterControl key={item.parameter.key} {...props} {...item} />);
 
   return (
     <>
