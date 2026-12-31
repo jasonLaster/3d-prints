@@ -84,6 +84,13 @@ convert with `manifoldToGeometry`. The kernel is WASM: the app awaits `initCsg`
 when it loads a model that needs it, and Node scripts and tests must await it
 too. `miterSledBracket.ts` is the reference example.
 
+## Fit Library
+
+Measured fits live in `src/fits/measurements.json` and every model shares them.
+Named fits (snug, sliding, loose) use a measurement when one exists and a labeled
+default otherwise. The standard coupon set is `public/fit-coupons/fit-coupon-set.stl`.
+See `docs/fit-library.md`.
+
 ## Woodworking Models
 
 The Plate Table, Whisperer, X-Hover, The Wave, and Concentric Tube Jig now live

@@ -3,6 +3,8 @@ import solidWasm from "manifold-3d/manifold.wasm?url";
 import csgWasm from "manifold-3d-v4/manifold.wasm?url";
 import { PrintReview } from "./components/PrintReview";
 import { KeyholeTabsControls } from "./components/KeyholeTabsControls";
+import { FitLibrarySection } from "./fits/FitLibrarySection";
+import { NamedFitControl } from "./fits/NamedFitControl";
 import {
   Box,
   ChevronDown,
@@ -3328,7 +3330,9 @@ function NumberControl({
   preferDecimalInches = false,
   preferFineMetric = false,
   preferFineStep = false,
+  footer,
 }: {
+  footer?: ReactNode;
   label: string;
   valueMm: number;
   limits: NumberLimits;
@@ -3452,6 +3456,7 @@ function NumberControl({
           </SelectContent>
         </Select>
       </div>
+      {footer}
     </div>
   );
 }
@@ -4322,6 +4327,7 @@ function MetricNutKnobParameterControls({
                 />
               ) : (
                 <NumberControl
+                  footer={<NamedFitControl model={model} onChange={(value) => onChange(parameter.key, value)} paramKey={parameter.key} params={params} />}
                   key={parameter.key}
                   label={parameter.label}
                   limits={getParameterLimits(model, params, parameter.key)}
@@ -4372,6 +4378,7 @@ function PipeClampBedParameterControls({
             .filter((parameter) => parameter.group === group)
             .map((parameter) => (
               <NumberControl
+                footer={<NamedFitControl model={model} onChange={(value) => onChange(parameter.key, value)} paramKey={parameter.key} params={params} />}
                 key={parameter.key}
                 label={parameter.label}
                 limits={getParameterLimits(model, params, parameter.key)}
@@ -4422,6 +4429,7 @@ function MiterRunnerWedgeParameterControls({
         </div>
         {model.parameters.map((parameter) => (
           <NumberControl
+            footer={<NamedFitControl model={model} onChange={(value) => onChange(parameter.key, value)} paramKey={parameter.key} params={params} />}
             key={parameter.key}
             label={parameter.label}
             limits={getParameterLimits(model, params, parameter.key)}
@@ -6684,7 +6692,7 @@ export default function App({
             model.viewer === "bandsaw-sled-v1" ||
             model.viewer === "miter-sled-bracket-v1"
               ? 4
-              : CURVE_PARAM_KEYS.has(key)
+              : CURVE_PARAM_KEYS.has(key) || key === "lidClearance" || key === "lipClearance"
                 ? 3
                 : 1,
           ),
@@ -7647,6 +7655,7 @@ export default function App({
                     })
                     .map((parameter) => (
                       <NumberControl
+                        footer={<NamedFitControl model={model} onChange={(value) => updateParam(parameter.key, value)} paramKey={parameter.key} params={params} />}
                         key={parameter.key}
                         label={parameter.label}
                         limits={getParameterLimits(model, params, parameter.key)}
@@ -7688,6 +7697,8 @@ export default function App({
                     />
                   ) : null}
                 </section>
+
+                <FitLibrarySection />
 
                 {model.viewer === "drill-bit-holder-v1" ? (
                   <section className="panel-section">
