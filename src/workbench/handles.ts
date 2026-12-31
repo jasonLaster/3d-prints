@@ -1,75 +1,42 @@
 /**
- * Drag handles that edit real parameters. A definition only says where the
- * handle sits for given parameters. The drag direction and how far a
+ * Drag handles that edit real parameters. A model's definition only says where
+ * each handle sits for given parameters. The drag direction and how far a
  * millimeter of drag moves the parameter both follow from that, so a handle
  * cannot drift from the geometry it controls.
  */
 import * as THREE from "three";
-import { getDrillBitHolderLayout } from "../models/drillBitHolder";
-import { getMiterSledBracketSpec } from "../models/miterSledBracket";
+import type { ModelConfig } from "../models/definition";
+import { getPrintDefinition } from "../models/registry";
 import { getParam } from "../models/shared";
-import type {
-  DrillBitHolderModelDefinition,
-  LengthUnit,
-  MiterSledBracketModelDefinition,
-  ModelConfig,
-  ModelParams,
-} from "../models/types";
+import type { LengthUnit, ModelParams } from "../models/types";
 
-export type HandleDefinition = {
+export type Handle = {
   parameter: string;
   label: string;
+  fine: boolean;
   /** Handle anchor in viewer coordinates (mm). */
   position: (params: ModelParams) => THREE.Vector3;
 };
 
-export function getHandles(model: ModelConfig): HandleDefinition[] {
-  if (model.viewer === "miter-sled-bracket-v1") {
-    const bracket = model as MiterSledBracketModelDefinition;
-    // Plan coordinates of the bracket, mirrored for the left-of-blade hand and
-    // centered the way the preview is.
-    const place = (params: ModelParams, plan: (leg: number) => [number, number, number]) => {
-      const { bladeSide, leg } = getMiterSledBracketSpec(params, bracket);
-      const [x, y, z] = plan(leg);
-      return new THREE.Vector3((bladeSide === "left" ? leg - x : x) - leg / 2, y - leg / 2, z);
-    };
-    return [
-      {
-        parameter: "legLength",
-        label: "Leg length",
-        position: (params) => place(params, (leg) => [0, leg, getParam(params, "plateThickness")]),
-      },
-      {
-        parameter: "flangeHeight",
-        label: "Flange height",
-        position: (params) =>
-          place(params, (leg) => [leg / 2, leg / 2, getMiterSledBracketSpec(params, bracket).flangeTop]),
-      },
-    ];
-  }
-  if (model.viewer === "drill-bit-holder-v1") {
-    const holder = model as DrillBitHolderModelDefinition;
-    return [
-      {
-        parameter: "holderHeight",
-        label: "Holder height",
-        position: (params) => new THREE.Vector3(0, 0, getParam(params, "holderHeight")),
-      },
-      {
-        parameter: "edgeMargin",
-        label: "Edge margin",
-        position: (params) => {
-          const { width, height } = getDrillBitHolderLayout(params, holder);
-          return new THREE.Vector3(0, -width / 2, height / 2);
-        },
-      },
-    ];
-  }
-  return [];
+/** The handles that apply at these settings. */
+export function getHandles(model: ModelConfig, params: ModelParams): Handle[] {
+  return (getPrintDefinition(model).handles ?? [])
+    .filter(({ when }) => when?.(params) ?? true)
+    .map(({ at, fine = false, label, parameter }) => ({
+      parameter,
+      label,
+      fine,
+      position: (values) => new THREE.Vector3(...at(values, model)),
+    }));
+}
+
+/** Smallest change that reads well in the current unit. */
+export function dragStep(unit: LengthUnit, fine = false) {
+  return unit === "in" ? 25.4 / (fine ? 64 : 16) : fine ? 0.1 : 0.5;
 }
 
 /** Unit drag direction, and how far the handle travels per mm of parameter. */
-export function handleMotion(handle: HandleDefinition, params: ModelParams) {
+export function handleMotion(handle: Handle, params: ModelParams) {
   const step = 0.01;
   const value = getParam(params, handle.parameter);
   const travel = handle
@@ -82,7 +49,7 @@ export function handleMotion(handle: HandleDefinition, params: ModelParams) {
 
 /** Round to a step that reads well in the current unit. */
 export function snapToUnit(valueMm: number, unit: LengthUnit, fine = false) {
-  const step = unit === "in" ? 25.4 / (fine ? 64 : 16) : fine ? 0.1 : 0.5;
+  const step = dragStep(unit, fine);
   return Math.round(valueMm / step) * step;
 }
 

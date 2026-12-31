@@ -12,8 +12,14 @@ import {
   updateRouterTenonJigGuide,
 } from "../routerTenonJig";
 import { getParam } from "../shared";
-import type { RouterTenonJigModelDefinition } from "../types";
+import type { ModelParams, RouterTenonJigModelDefinition } from "../types";
 import { compactNumber } from "./shared";
+
+const tenonShoulder = (params: ModelParams) =>
+  getParam(params, "baseThickness") - getParam(params, "tenonLength");
+/** Halfway up the tenon. */
+const tenonMiddle = (params: ModelParams) =>
+  getParam(params, "baseThickness") - getParam(params, "tenonLength") / 2;
 
 export const routerTenonJig = definePrint<RouterTenonJigModelDefinition>({
   viewer: "router-tenon-jig-v1",
@@ -81,6 +87,37 @@ export const routerTenonJig = definePrint<RouterTenonJigModelDefinition>({
     partMaterials: { printed: "body", tenon: "workpiece" },
     guide: updateRouterTenonJigGuide,
   },
+  handles: [
+    {
+      parameter: "tenonWidth",
+      label: "Tenon width",
+      at: (params) => [getParam(params, "tenonWidth") / 2, 0, tenonMiddle(params)],
+    },
+    {
+      parameter: "tenonThickness",
+      label: "Tenon thickness",
+      at: (params) => [0, -getParam(params, "tenonThickness") / 2, tenonMiddle(params)],
+    },
+    {
+      parameter: "tenonLength",
+      label: "Tenon length",
+      at: (params) => [
+        -getParam(params, "workpieceWidth") / 2,
+        -getParam(params, "workpieceThickness") / 2,
+        tenonShoulder(params),
+      ],
+    },
+    {
+      parameter: "workpieceWidth",
+      label: "Workpiece width",
+      at: (params) => [getParam(params, "workpieceWidth") / 2, 0, tenonShoulder(params) - 70],
+    },
+    {
+      parameter: "workpieceThickness",
+      label: "Workpiece thickness",
+      at: (params) => [0, -getParam(params, "workpieceThickness") / 2, tenonShoulder(params) - 40],
+    },
+  ],
   export: {
     fileName: (params, config) => {
       const size = (key: string) => compactNumber(getParam(params, key));

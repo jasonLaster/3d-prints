@@ -19,12 +19,13 @@ import {
 import { createPortal } from "react-dom";
 import { Camera, Eye, EyeOff, FlipHorizontal2, Keyboard, ListTree, Move3d, Ruler, Slice, X } from "lucide-react";
 import * as THREE from "three";
-import { getParameterLimits } from "../models";
+import { getEditLimits } from "../models/parameters";
+import { getPrintDefinition } from "../models/registry";
 import { getParam } from "../models/shared";
 import type { LengthUnit, ModelConfig, ModelParams } from "../models/types";
 import { formatLength } from "../units";
 import { WorkbenchEngine, type PhotoPart, type Stage } from "./engine";
-import { getHandles, handleMotion, snapToUnit, type HandleDefinition } from "./handles";
+import { dragStep, getHandles, handleMotion, snapToUnit, type Handle } from "./handles";
 import {
   describeTarget,
   formatMeasured,
@@ -86,7 +87,7 @@ export function Workbench({ stage, frameRef, host, model, params, unit, onParamC
     () => (picks.length === 2 ? measureBetween(picks[0], picks[1]) : null),
     [picks],
   );
-  const handles = useMemo(() => getHandles(model), [model]);
+  const handles = useMemo(() => getHandles(model, params), [model, params]);
   const canExplode = parts.length > 1 && parts.some((part) => part.explode.lengthSq() > 0);
   const options = { params, hidden, selected, explode, section, measuring, snap, picks, measurement };
   const optionsRef = useRef(options);
@@ -158,13 +159,17 @@ export function Workbench({ stage, frameRef, host, model, params, unit, onParamC
 
   const changeExplode = (value: number) => {
     setExplode(value);
-    if (value > 0) toggleMeasuring(false);
+    if (value === 0) return;
+    toggleMeasuring(false);
+    setHandlesOn(false);
   };
 
   const toggleHandles = () => {
     setHandlesOn(!handlesOn);
-    // One set of on-model controls at a time.
-    if (!handlesOn) toggleMeasuring(false);
+    if (handlesOn) return;
+    // One set of on-model controls at a time, and handles sit on assembled parts.
+    toggleMeasuring(false);
+    setExplode(0);
   };
 
   const sectionRange = (axis: SectionAxis): [number, number] => {
@@ -706,17 +711,22 @@ function ParameterHandle({
   unit,
 }: {
   engine: WorkbenchEngine;
-  handle: HandleDefinition;
+  handle: Handle;
   model: ModelConfig;
   onChange: (value: number) => void;
   params: ModelParams;
   unit: LengthUnit;
 }) {
   const value = getParam(params, handle.parameter);
-  const { min, max } = getParameterLimits(model, params, handle.parameter);
+  const { min, max } = getEditLimits(getPrintDefinition(model), model, params, handle.parameter);
+  const position = () => {
+    const at = handle.position(params);
+    at.z += engine.bodyLift();
+    return at;
+  };
   return (
     <DragHandle
-      anchor={() => ({ at: handle.position(params), along: handleMotion(handle, params).direction })}
+      anchor={() => ({ at: position(), along: handleMotion(handle, params).direction })}
       className="wb-handle-parameter"
       engine={engine}
       label={handle.label}
@@ -727,13 +737,13 @@ function ParameterHandle({
         const { direction, gain } = handleMotion(handle, params);
         return engine.dragAlong(
           event,
-          handle.position(params),
+          position(),
           direction,
-          (travel) => onChange(Math.min(max, Math.max(min, snapToUnit(value + travel / gain, unit)))),
+          (travel) => onChange(Math.min(max, Math.max(min, snapToUnit(value + travel / gain, unit, handle.fine)))),
           onEnd,
         );
       }}
-      step={unit === "in" ? 25.4 / 16 : 1}
+      step={unit === "in" || handle.fine ? dragStep(unit, handle.fine) : 1}
       value={value}
       valueText={formatLength(value, unit)}
     />

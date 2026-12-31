@@ -281,6 +281,22 @@ export type InspectorDefinition<C> = {
   notes?: NoteSection<C>;
 };
 
+/** A handle in the 3D view that changes one parameter when dragged. */
+export type HandleDefinition<C> = {
+  /** Key of a `length` parameter. */
+  parameter: string;
+  label: string;
+  /**
+   * A point on the surface that the parameter moves, in viewer mm. The drag
+   * direction and speed follow from how this point moves with the parameter.
+   */
+  at: (params: ModelParams, config: C) => [number, number, number];
+  /** Leave the handle out for some settings. */
+  when?: (params: ModelParams) => boolean;
+  /** Move in 0.1 mm or 1/64 in steps, for small parts. */
+  fine?: true;
+};
+
 export type OverlayProps<C = ModelConfig> = {
   config: C;
   params: ModelParams;
@@ -362,6 +378,8 @@ export type PrintDefinition<C extends ModelConfig = ModelConfig> = {
     className?: string;
     items: { swatch: string; label: string }[];
   };
+  /** Drag handles of the workbench, on faces that the starting view shows. */
+  handles?: HandleDefinition<C>[];
   /** Drawn over the 3D view. */
   Overlay?: ComponentType<OverlayProps<C>>;
   /** Extra buttons in the tool rail next to the 3D view. */

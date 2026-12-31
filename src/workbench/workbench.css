@@ -37,6 +37,8 @@
   .wb-tool span { display: none; }
 }
 
+/* Handles pass under the buttons. */
+.viewer .viewer-nav, .viewer .review-trigger { z-index: 5; }
 .viewer .viewer-nav { top: calc(50% + var(--wb-bar) / 2); }
 .viewer .viewer-status { top: calc(var(--wb-bar) + 10px); }
 /* Material legends sit between the orientation cube and "Review STL", clear of
@@ -108,6 +110,9 @@
 .wb-handle path { stroke: #e58a2c; stroke-width: 2.75; filter: drop-shadow(0 0 1.5px var(--panel)); }
 .wb-handle:hover circle, .wb-handle[data-dragging="true"] circle { fill: var(--foreground); }
 .wb-handle[data-dragging="true"] { cursor: grabbing; }
+.wb-anchor[data-crowded="true"] .wb-handle-label { opacity: 0; }
+.wb-anchor:is(:hover, :focus-within) { z-index: 1; }
+.wb-anchor .wb-handle:is(:hover, :focus-visible, [data-dragging="true"]) + .wb-handle-label { opacity: 1; }
 .wb-handle-section + .wb-handle-label { display: none; }
 
 .wb-crosshair {

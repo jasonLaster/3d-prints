@@ -43,6 +43,41 @@ export const metricNutKnob = definePrint<MetricNutKnobModelDefinition>({
     body: { create: createMetricNutKnobGeometry },
     guide: updateMetricNutKnobGuide,
   },
+  handles: [
+    {
+      parameter: "knobDiameter",
+      label: "Knob diameter",
+      at: (params) => {
+        // The first lobe points along +Y. Use the one nearest the front right.
+        const pitch = (Math.PI * 2) / Math.round(getParam(params, "lobeCount"));
+        const angle = Math.PI / 2 - Math.round((Math.PI * 0.75) / pitch) * pitch;
+        const radius = getParam(params, "knobDiameter") / 2;
+        return [
+          Math.cos(angle) * radius,
+          Math.sin(angle) * radius,
+          getParam(params, "handleHeight") / 2,
+        ];
+      },
+    },
+    {
+      parameter: "handleHeight",
+      label: "Handle height",
+      at: (params) => [
+        0,
+        -getParam(params, "guardBaseDiameter") / 2,
+        getParam(params, "handleHeight"),
+      ],
+    },
+    {
+      parameter: "guardHeight",
+      label: "Guard height",
+      at: (params) => [
+        0,
+        -getParam(params, "guardTopDiameter") / 2,
+        getParam(params, "handleHeight") + getParam(params, "guardHeight"),
+      ],
+    },
+  ],
   export: {
     fileName: (params, config) => {
       const size = (key: string) => compactNumber(getParam(params, key));

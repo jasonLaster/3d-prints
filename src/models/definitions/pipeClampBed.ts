@@ -52,6 +52,41 @@ export const pipeClampBed = definePrint<PipeClampBedModelDefinition>({
     // The menu has always offered the overlay here without drawing it.
     original: { draw: false },
   },
+  handles: [
+    {
+      parameter: "bedLength",
+      label: "Bed length",
+      at: (params) => [
+        getParam(params, "bedLength") / 2,
+        0,
+        getPipeClampBedSpec(params).supportSurfaceZ,
+      ],
+    },
+    {
+      parameter: "bedWidth",
+      label: "Bed width",
+      at: (params) => {
+        const { bedThickness, bedWidth, supportSurfaceZ } = getPipeClampBedSpec(params);
+        return [-getParam(params, "bedLength") / 4, -bedWidth / 2, supportSurfaceZ - bedThickness / 2];
+      },
+    },
+    {
+      parameter: "bedThickness",
+      label: "Bed thickness",
+      at: (params) => {
+        const { bedBottomZ, bedWidth } = getPipeClampBedSpec(params);
+        return [0, -bedWidth / 2, bedBottomZ];
+      },
+    },
+    {
+      parameter: "hookWidth",
+      label: "Clip width",
+      at: (params) => {
+        const { bedLength, hookOuterRadius, hookWidth } = getPipeClampBedSpec(params);
+        return [bedLength / 2 - hookWidth, -hookOuterRadius, 0];
+      },
+    },
+  ],
   export: {
     fileName: (params, config) => {
       const size = (key: string) => compactNumber(getParam(params, key));

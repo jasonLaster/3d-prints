@@ -10,6 +10,7 @@ import {
   updateBandsawSledGuide,
 } from "../bandsawSled";
 import { definePrint, lengths } from "../definition";
+import { getParam } from "../shared";
 import type { BandsawSledModelDefinition } from "../types";
 import { compactNumber } from "./shared";
 
@@ -69,6 +70,66 @@ export const bandsawSled = definePrint<BandsawSledModelDefinition>({
       { swatch: "brass", label: "Threaded inserts" },
     ],
   },
+  // The view starts from the back, where the brackets are.
+  handles: [
+    {
+      parameter: "baseWidth",
+      label: "Base width",
+      at: (params) => [
+        getParam(params, "baseWidth") / 2,
+        getParam(params, "baseDepth") / 4,
+        getParam(params, "baseThickness") / 2,
+      ],
+    },
+    {
+      parameter: "baseDepth",
+      label: "Base depth",
+      at: (params) => [
+        0,
+        getParam(params, "baseDepth") / 2,
+        getParam(params, "baseThickness") / 2,
+      ],
+    },
+    {
+      parameter: "fenceWidth",
+      label: "Fence width",
+      at: (params) => [
+        getParam(params, "fenceWidth") / 2,
+        getParam(params, "fencePosition"),
+        getParam(params, "baseThickness") + getParam(params, "fenceHeight") * 0.6,
+      ],
+    },
+    {
+      parameter: "fenceHeight",
+      label: "Fence height",
+      at: (params) => [
+        0,
+        getParam(params, "fencePosition"),
+        getParam(params, "baseThickness") + getParam(params, "fenceHeight"),
+      ],
+    },
+    {
+      parameter: "fencePosition",
+      label: "Fence position",
+      at: (params) => [
+        -getParam(params, "bracketSpacing") / 6,
+        getParam(params, "fencePosition") + getParam(params, "fenceThickness") / 2,
+        getParam(params, "baseThickness") + getParam(params, "fenceHeight") / 4,
+      ],
+    },
+    {
+      parameter: "bracketDepth",
+      label: "Bracket depth",
+      at: (params, config) => {
+        const spec = getBandsawSledSpec(params, config);
+        return [
+          spec.bracketSpacing / 2,
+          spec.fencePosition + spec.fenceThickness / 2 + spec.bracketDepth,
+          spec.baseThickness + spec.bracketFootThickness / 2,
+        ];
+      },
+    },
+  ],
   export: {
     fileName: (params, config) => {
       const spec = getBandsawSledSpec(params, config);

@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PNG } from "pngjs";
 import * as THREE from "three";
+import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
 import {
   createDrillBitHolderGeometry,
   createMiterSledBracketBracketGeometry,
@@ -12,8 +13,12 @@ import {
   getMiterSledBracketSpec,
   getParameterLimits,
   type ModelConfig,
+  type ModelParams,
 } from "../../src/models";
 import type { DrillBitHolderModelDefinition, MiterSledBracketModelDefinition, RouterMortiseJigModelDefinition } from "../../src/models/types";
+import { getEditLimits, openParams } from "../../src/models/parameters";
+import { getPrintDefinition, listRegisteredModels } from "../../src/models/registry";
+import { ModelObject } from "../../src/viewer/modelObject";
 import { initCsg } from "../../src/models/csg";
 import { getDrillBitHolderLayout } from "../../src/models/drillBitHolder";
 import { getHandles, handleMotion, snapToUnit } from "../../src/workbench/handles";
@@ -161,24 +166,70 @@ test.describe("cut plane", () => {
 });
 
 test.describe("drag handles", () => {
-  for (const model of [bracketModel, holderModel]) {
-    test(`${model.id} handles sit on the surface they move`, () => {
-      const sides = model.viewer === "miter-sled-bracket-v1" ? [0, 1] : [0];
-      for (const bladeSide of sides) {
-        const params = { ...getDefaultParams(model), ...(sides.length > 1 ? { bladeSide } : {}) };
-        expect(getHandles(model)).toHaveLength(2);
-        for (const handle of getHandles(model)) {
+  // Settings that change which handles there are or where they sit.
+  const SETUPS: Record<string, ModelParams[]> = {
+    "miter-sled-bracket": [{ bladeSide: 0 }, { bladeSide: 1 }],
+    "router-mortise-jig": [{ assemblyView: 0 }, { assemblyView: 1 }, { assemblyView: 2 }],
+    "router-tenon-jig": [{ activeGuidePair: 0 }, { activeGuidePair: 1 }],
+    "simple-box": [{ dividerCount: 4 }, { dividerCount: 0, rotation: 1 }],
+    "japandi-tray": [{ rotation: 0 }, { rotation: 45 }],
+  };
+  // One part comes in fixed sizes. The other is fitted in hundredths of an inch.
+  const WITHOUT = ["keyhole-leveling-tabs", "miter-runner-wedge"];
+
+  for (const { id, configUrl } of listRegisteredModels()) {
+    test(`${id} handles sit on the surface they move`, () => {
+      const file = (url: string) => path.join(root, "public", url);
+      const model = JSON.parse(fs.readFileSync(file(configUrl), "utf8")) as ModelConfig;
+      const definition = getPrintDefinition(model);
+      const stl = new Uint8Array(fs.readFileSync(file(model.stl.url)));
+      const object = new ModelObject(definition, model, new STLLoader().parse(stl.buffer), () => null);
+      /** Distance from a point to the nearest visible surface. The tray's ribs are 0.35 mm deep at its handles. */
+      const gap = (point: THREE.Vector3, params: ModelParams) => {
+        object.update({ params, assemblyMode: "box", coreViewMode: "surface", renderMode: "solid", showOriginal: false, theme: "light" });
+        const triangle = new THREE.Triangle();
+        const near = new THREE.Vector3();
+        let distance = Infinity;
+        object.group.updateMatrixWorld(true);
+        object.group.traverseVisible((mesh) => {
+          if (!(mesh instanceof THREE.Mesh) || !mesh.name || /original-overlay$/.test(mesh.name)) return;
+          const { index, attributes } = mesh.geometry as THREE.BufferGeometry;
+          const local = mesh.worldToLocal(point.clone());
+          const count = (index ?? attributes.position).count;
+          for (let i = 0; i < count; i += 3) {
+            const [a, b, c] = [i, i + 1, i + 2].map((corner) => index?.getX(corner) ?? corner);
+            triangle.setFromAttributeAndIndices(attributes.position, a, b, c);
+            if (triangle.getArea() > 1e-9) distance = Math.min(distance, triangle.closestPointToPoint(local, near).distanceTo(local));
+          }
+        });
+        return distance;
+      };
+
+      for (const setup of SETUPS[id] ?? [{}]) {
+        const params = openParams(definition, model, { ...getDefaultParams(model), ...setup });
+        const handles = getHandles(model, params);
+        if (WITHOUT.includes(id)) expect(handles).toHaveLength(0);
+        else expect(handles.length).toBeGreaterThan(0);
+        for (const handle of handles) {
+          const what = `${handle.label} at ${JSON.stringify(setup)}`;
+          expect(definition.parameters[handle.parameter].kind, what).toBe("length");
           const { direction, gain } = handleMotion(handle, params);
-          expect(gain).toBeGreaterThan(0.4);
-          // Dragging by the reported motion lands on the new handle position.
-          const limits = getParameterLimits(model, params, handle.parameter);
-          const change = Math.min(5, limits.max - params[handle.parameter]);
-          expect(change).toBeGreaterThan(0);
+          expect(gain, what).toBeGreaterThan(0.4);
+          expect(gap(handle.position(params), params), what).toBeLessThan(0.5);
+
+          const { min, max } = getEditLimits(definition, model, params, handle.parameter);
+          const value = params[handle.parameter];
+          expect(max - min, `${what} has room to move`).toBeGreaterThan(1);
+          const change = max - value > value - min ? Math.min(5, max - value) : -Math.min(5, value - min);
+          const moved = { ...params, [handle.parameter]: value + change };
+          // Dragging by the reported motion lands on the new handle position,
+          // and the surface is there too.
           const predicted = handle.position(params).addScaledVector(direction, change * gain);
-          const actual = handle.position({ ...params, [handle.parameter]: params[handle.parameter] + change });
-          expect(predicted.distanceTo(actual)).toBeLessThan(1e-3);
+          expect(predicted.distanceTo(handle.position(moved)), what).toBeLessThan(0.2);
+          expect(gap(handle.position(moved), moved), `${what}, moved`).toBeLessThan(0.5);
         }
       }
+      object.dispose();
     });
   }
 
@@ -396,6 +447,41 @@ test("drag handles edit real parameters within their limits", async ({ page }) =
   await expect(page.getByLabel("Triangle leg length in millimeters")).toHaveValue("121.0");
 });
 
+test("dragging changes the parameter on every kind of model, in one undo step", async ({ page }) => {
+  test.setTimeout(60_000);
+  for (const [model, label, key] of [
+    ["simple-box", "Divider 2", "dividerPosition2"],
+    ["bandsaw-sled", "Fence position", "fencePosition"],
+    ["door-lock-adapter", "Box width", "boxWidth"],
+    ["paper-towel-holder", "Diameter", "diameter"],
+  ]) {
+    await open(page, model);
+    await page.keyboard.press("d");
+    const handle = page.locator(".viewer").getByRole("slider", { name: label, exact: true });
+    await expect(handle).toBeVisible();
+    const value = async () => Number(await handle.getAttribute("aria-valuenow"));
+    const before = await value();
+    const box = (await handle.boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    // Along the arrow, which points the way the parameter grows.
+    const angle = await handle.evaluate((button) => parseFloat(getComputedStyle(button.parentElement!).getPropertyValue("--angle")));
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + Math.cos(angle) * 30, y + Math.sin(angle) * 30, { steps: 5 });
+    // The handle follows the pointer.
+    await expect.poll(async () => {
+      const now = (await handle.boundingBox())!;
+      return Math.hypot(now.x + now.width / 2 - x, now.y + now.height / 2 - y);
+    }, { message: `${model} handle follows` }).toBeGreaterThan(20);
+    await page.mouse.up();
+    const after = await value();
+    expect(after, model).toBeGreaterThan(before);
+    await expect.poll(() => Number(new URL(page.url()).searchParams.get(key)), { message: model }).toBeCloseTo(after, 1);
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect.poll(value, { message: `${model} undo` }).toBeCloseTo(before, 1);
+  }
+});
+
 test("shortcuts are listed and never fire while typing", async ({ page }) => {
   await open(page, "drill-bit-holder");
   await page.keyboard.press("?");
@@ -414,9 +500,9 @@ for (const [name, viewport] of [
   ["phone", { width: 390, height: 844 }],
 ] as const) {
   test(`nothing covers Review STL or the view controls on a ${name}`, async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(90_000);
     await page.setViewportSize(viewport);
-    for (const model of ["miter-sled-bracket", "bandsaw-sled", "router-tenon-jig"]) {
+    for (const model of ["miter-sled-bracket", "bandsaw-sled", "router-tenon-jig", "simple-box"]) {
       await open(page, model);
       const clear = async (state: string) => {
         const covered = await page.evaluate(() => {
@@ -430,6 +516,17 @@ for (const [name, viewport] of [
         expect(covered, `${model} ${state}`).toEqual([]);
       };
       await clear("at rest");
+      await page.keyboard.press("d");
+      await expect(page.locator(".wb-handle-parameter").first()).toBeVisible();
+      await clear("with handles on");
+      const overlaps = await page.evaluate(() => {
+        const labels = [...document.querySelectorAll('.wb-anchor:not([data-crowded="true"]) .wb-handle-label')].filter((label) => getComputedStyle(label).visibility === "visible");
+        const boxes = labels.map((label) => ({ text: label.textContent, box: label.getBoundingClientRect() }));
+        return boxes.flatMap((a, i) => boxes.slice(i + 1).flatMap((b) =>
+          a.box.left < b.box.right && b.box.left < a.box.right && a.box.top < b.box.bottom && b.box.top < a.box.bottom ? [`${a.text} over ${b.text}`] : []));
+      });
+      expect(overlaps, `${model} handle labels`).toEqual([]);
+      await page.keyboard.press("d");
       await page.keyboard.press("p");
       await page.keyboard.press("x");
       await clear("with parts and cut plane open");

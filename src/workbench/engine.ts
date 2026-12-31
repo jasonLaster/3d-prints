@@ -91,6 +91,7 @@ export class WorkbenchEngine {
   private hover: MeasureTarget | null = null;
   private pointer: { x: number; y: number; touch: boolean } | null = null;
   private pressed: { id: number; x: number; y: number } | null = null;
+  private readonly labelSizes = new WeakMap<HTMLElement, { text: string; width: number; height: number }>();
   private readonly anchors = new Map<HTMLElement, () => { at: THREE.Vector3; along?: THREE.Vector3 } | null>();
   private readonly canvas: HTMLCanvasElement;
   private handleEdge = 0;
@@ -184,6 +185,11 @@ export class WorkbenchEngine {
     }
     this.drawLines();
     this.placeAnchors();
+  }
+
+  /** Some layouts raise the printed body off the plate. */
+  bodyLift() {
+    return this.stage.scene.getObjectByName(`${this.model.id}-adjustable-body`)?.position.z ?? 0;
   }
 
   private isVisible(part: Part) {
@@ -584,6 +590,7 @@ export class WorkbenchEngine {
   private placeAnchors() {
     const width = this.canvas.clientWidth;
     const height = this.canvas.clientHeight;
+    const shownAt: Array<{ element: HTMLElement; x: number; y: number }> = [];
     for (const [element, locate] of this.anchors) {
       const target = locate();
       const at = target && this.project(target.at);
@@ -591,13 +598,52 @@ export class WorkbenchEngine {
       element.style.visibility = shown ? "visible" : "hidden";
       if (!shown) continue;
       element.style.translate = `${at.x.toFixed(1)}px ${at.y.toFixed(1)}px`;
-      element.dataset.side = at.x > width * 0.55 ? "left" : "right";
+      shownAt.push({ element, x: at.x, y: at.y });
       if (!target.along) continue;
       const scale = this.stage.camera.position.distanceTo(target.at) * 0.05;
       const tip = this.project(target.at.clone().addScaledVector(target.along, scale));
       if (tip) {
         element.style.setProperty("--angle", `${Math.atan2(tip.y - at.y, tip.x - at.x).toFixed(3)}rad`);
       }
+    }
+    this.placeLabels(shownAt, width);
+  }
+
+  /**
+   * Put each handle's label beside it where it covers no other label or handle.
+   * One with no room is hidden until its handle is pointed at or focused.
+   */
+  private placeLabels(handles: Array<{ element: HTMLElement; x: number; y: number }>, width: number) {
+    const taken = handles.map(({ element, x, y }) => ({ element, left: x - 13, right: x + 13, top: y - 13, bottom: y + 13 }));
+    for (const { element, x, y } of handles) {
+      const label = element.querySelector<HTMLElement>(".wb-handle-label");
+      if (!label) continue;
+      // Reading a size forces layout, so only do it when the text changes.
+      const text = label.textContent ?? "";
+      let size = this.labelSizes.get(label);
+      if (size?.text !== text) {
+        size = { text, width: label.offsetWidth, height: label.offsetHeight };
+        this.labelSizes.set(label, size);
+      }
+      const { width: w, height: h } = size;
+      const near = x > width * 0.55 ? ["left", "right"] : ["right", "left"];
+      const spots = near.flatMap((side) => [0, -20, 20].map((shift) => ({ side, shift })));
+      // Stay put while orbiting unless something is in the way.
+      const last = spots.find(({ side, shift }) => element.dataset.side === side && element.dataset.shift === `${shift}`);
+      if (last) spots.unshift(last);
+      const spot = spots.find(({ side, shift }) => {
+        const left = side === "right" ? x + 26 : x - 26 - w;
+        const box = { left, right: left + w, top: y - 12 + shift, bottom: y - 12 + shift + h };
+        if (box.left < 0 || box.right > width) return false;
+        if (taken.some((other) => other.element !== element && box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top)) return false;
+        taken.push({ element: label, ...box });
+        return true;
+      });
+      const { side, shift } = spot ?? spots[0];
+      element.dataset.side = side;
+      element.dataset.shift = `${shift}`;
+      element.dataset.crowded = `${!spot}`;
+      label.style.top = `${shift - 12}px`;
     }
   }
 
