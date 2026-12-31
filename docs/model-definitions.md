@@ -83,6 +83,10 @@ covers parameters only, and starts over when another model or version opens.
   `openParams`, `changeParam`, `applyPreset` and `openSavedParams`.
 - `src/models/index.ts` and the registry also run in Node, for tests and
   scripts. Do not import `?url` files or use `import.meta.glob` there.
+  The same goes for everything a definition imports, including its controls:
+  no stylesheets, no bare `window` when the file loads, and JSON only with
+  `with { type: "json" }`. `npm run catalog` and `npx playwright test --list`
+  both fail quickly when this is broken.
 
 ## Retired models
 
