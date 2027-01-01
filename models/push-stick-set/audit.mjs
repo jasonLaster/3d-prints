@@ -1,0 +1,121 @@
+// Checks the committed push stick STLs against the JSON defaults, measuring
+// the dovetail fit and the slots with rays rather than the code that cut them.
+import fs from "node:fs";
+import path from "node:path";
+import * as THREE from "three";
+import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
+import { buildParts, defaultParams, readJson } from "../../scripts/slice/parts.mjs";
+
+const configPath = path.resolve(
+  process.argv[2] ?? path.join(import.meta.dirname, "../../public/models/push-stick-set/model.json"),
+);
+const model = readJson(configPath);
+const dir = path.dirname(configPath);
+const p = defaultParams(model);
+const g = model.geometry;
+const tol = model.audit.toleranceMm;
+let failed = false;
+const check = (ok, message) => {
+  console.log(`${ok ? "PASS" : "FAIL"} ${message}`);
+  if (!ok) failed = true;
+};
+const near = (a, b, t = tol) => Math.abs(a - b) <= t;
+const IN = 25.4;
+
+check(near(p.thinThickness, IN / 8, 1e-6) && near(p.mediumThickness, IN / 4, 1e-6) && near(p.thickThickness, IN / 2, 1e-6),
+  "default sticks are 1/8, 1/4 and 1/2 in");
+
+function load(key) {
+  const { fileName } = model.parts.find((part) => part.key === key);
+  const bytes = fs.readFileSync(path.join(dir, fileName));
+  const geometry = new STLLoader().parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+  const pos = geometry.getAttribute("position");
+  const edges = new Map();
+  const vkey = (i) => [pos.getX(i), pos.getY(i), pos.getZ(i)].map((v) => v.toFixed(4)).join(",");
+  let volume = 0;
+  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  for (let i = 0; i < pos.count; i += 3) {
+    a.fromBufferAttribute(pos, i);
+    b.fromBufferAttribute(pos, i + 1);
+    c.fromBufferAttribute(pos, i + 2);
+    volume += a.dot(new THREE.Vector3().crossVectors(b, c)) / 6;
+    for (const [s, e] of [[i, i + 1], [i + 1, i + 2], [i + 2, i]]) {
+      const edge = [vkey(s), vkey(e)].sort().join("|");
+      edges.set(edge, (edges.get(edge) ?? 0) + 1);
+    }
+  }
+  geometry.computeBoundingBox();
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+  return { bytes, volume, box: geometry.boundingBox, mesh, manifold: [...edges.values()].every((n) => n === 2) };
+}
+
+/** Lengths of solid material along a ray, in order. */
+function solidRuns(mesh, origin, direction) {
+  const ray = new THREE.Raycaster(new THREE.Vector3(...origin), new THREE.Vector3(...direction).normalize());
+  const hits = ray.intersectObject(mesh).map((hit) => hit.distance);
+  const runs = [];
+  for (let i = 0; i + 1 < hits.length; i += 2) runs.push([hits[i], hits[i + 1]]);
+  return runs;
+}
+
+// Committed files are what the code builds today.
+const built = new Map((await buildParts(model, p)).map(({ key, stl }) => [key, stl]));
+const parts = Object.fromEntries(model.parts.map(({ key }) => [key, load(key)]));
+for (const { key } of model.parts) {
+  check(Buffer.compare(built.get(key), parts[key].bytes) === 0, `${key} STL is up to date`);
+  const part = parts[key];
+  check(part.manifold && part.volume > 0, `${key} is a closed 2-manifold (${(part.volume / 1000).toFixed(1)} cm³)`);
+  check(near(part.box.min.z, 0), `${key} rests on Z=0`);
+  const usable = g.bedSize - 2 * g.bedMargin;
+  const size = part.box.getSize(new THREE.Vector3());
+  check(size.x <= usable && size.y <= usable, `${key} fits the ${g.bedSize} mm bed (${size.x.toFixed(1)} × ${size.y.toFixed(1)} mm)`);
+}
+
+const hook = p.hookDepth;
+for (const [name, param] of [["thin", "thinThickness"], ["medium", "mediumThickness"], ["thick", "thickThickness"]]) {
+  const stick = parts[`stick-${name}`];
+  const foot = parts[`foot-${name}`];
+  const t = p[param];
+  check(near(stick.box.max.z, t) && near(foot.box.max.z, t), `${name} stick and foot are both ${t.toFixed(3)} mm thick`);
+  check(near(stick.box.max.x - stick.box.min.x, p.stickLength), `${name} stick is ${p.stickLength} mm long`);
+  check(near(stick.box.max.y, hook + p.handleHeight), `${name} handle top ${p.handleHeight} mm above the sole`);
+  check(near(foot.box.min.y, 0) && near(foot.box.max.y, hook + p.footHeight + g.tabDepth),
+    `${name} foot: ${hook} mm hook below the sole, tabs ${g.tabDepth} mm above the ${p.footHeight} mm strip`);
+
+  // Tab and socket widths halfway up the tab, measured across X.
+  const y = hook + p.footHeight + g.tabDepth / 2;
+  const flank = Math.atan((g.tabWidth - g.tabNeck) / 2 / g.tabDepth);
+  const expectedGap = (2 * p.footClearance) / Math.cos(flank);
+  const x = g.tabInset;
+  const start = -5;
+  const at = x - start;
+  const tab = solidRuns(foot.mesh, [start, y, t / 2], [1, 0, 0]).find(([s, e]) => s < at && e > at);
+  const stickRuns = solidRuns(stick.mesh, [start, y, t / 2], [1, 0, 0]);
+  const socket = stickRuns.length >= 2 ? stickRuns[1][0] - stickRuns[0][1] : NaN;
+  const tabWidth = tab ? tab[1] - tab[0] : NaN;
+  check(near(socket - tabWidth, expectedGap, 0.02),
+    `${name} socket is ${(socket - tabWidth).toFixed(3)} mm wider than the tab (${p.footClearance} mm per side)`);
+}
+
+// Slots: a ray across the rack below the rim crosses walls and dividers only.
+const caddy = parts.caddy;
+const slotFloor = p.hookDepth + g.caddyFloor;
+const rayZ = slotFloor + p.caddyDepth / 2;
+const walls = solidRuns(caddy.mesh, [0, -200, rayZ], [0, 1, 0]);
+const gaps = walls.slice(1).map(([start], i) => start - walls[i][1]);
+const expected = [p.thinThickness, p.mediumThickness, p.thickThickness].map((t) => t + 2 * p.slotClearance);
+check(gaps.length === 4 && expected.every((w, i) => near(gaps[i], w, 0.02)),
+  `rack slots ${gaps.slice(0, 3).map((w) => w.toFixed(2)).join(" / ")} mm, spare slot ${gaps[3]?.toFixed(2)} mm`);
+check(near(caddy.box.max.z, slotFloor + p.caddyDepth), `rack is ${slotFloor + p.caddyDepth} mm tall`);
+// Slots run out both ends: a ray along a slot meets no plastic.
+const along = solidRuns(caddy.mesh, [-400, caddy.box.min.y + g.baseMargin + g.caddyWall + 1, rayZ], [1, 0, 0]);
+check(along.length === 0, "slots are open at both ends");
+const rackLength = p.stickLength - g.frontOverhang - g.hookLength - g.rearMargin;
+check(near(caddy.box.max.x - caddy.box.min.x, rackLength),
+  `rack is ${rackLength} mm long, so the ${p.hookDepth} mm hook hangs past its end above the ${g.caddyFloor} mm floor`);
+
+const coupon = parts["fit-coupon"];
+check(near(coupon.box.max.x - coupon.box.min.x, g.couponPitch * g.couponClearances.length),
+  `fit coupon has ${g.couponClearances.length} sockets at ${g.couponPitch} mm pitch`);
+
+if (failed) process.exit(1);

@@ -110,6 +110,11 @@
       "id": "sandpaper-box",
       "name": "Sandpaper Disc Box",
       "configUrl": "/models/sandpaper-box/model.json"
+    },
+    {
+      "id": "push-stick-set",
+      "name": "Thin-Rip Push Stick Set",
+      "configUrl": "/models/push-stick-set/model.json"
     }
   ]
 }

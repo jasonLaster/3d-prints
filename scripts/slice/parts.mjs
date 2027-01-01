@@ -93,6 +93,7 @@ const partSets = {
   "bandsaw-sled-v1": "createBandsawSledPartGeometries",
   "miter-sled-bracket-v1": "createMiterSledBracketPartGeometries",
   "sandpaper-box-v1": "createSandpaperBoxPrintSet",
+  "push-stick-set-v1": "createPushStickSetPartGeometries",
 };
 const singleParts = {
   "door-lock-adapter-v1": "createDoorLockAdapterGeometry",

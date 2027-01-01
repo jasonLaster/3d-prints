@@ -1,0 +1,14 @@
+{
+  "parts": [
+    "stick-thin",
+    "stick-medium",
+    "stick-thick",
+    "caddy",
+    "fit-coupon"
+  ],
+  "notes": [
+    "The sticks, rack and fit coupon are PLA. The three feet are TPU 95A and are left out of this project: print them from their own STLs with the TPU profile.",
+    "Print the coupon and the thin foot first and press a tab into each socket to choose the foot fit.",
+    "Sticks lie flat; the rack prints base down. No supports."
+  ]
+}

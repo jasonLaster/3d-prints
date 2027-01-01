@@ -64,6 +64,12 @@ Current models:
   - Config: `public/models/joint-sampler/model.json`
   - Audit script: `models/joint-sampler/audit.mjs`
   - Source generator: `models/joint-sampler/generate-source.mjs`
+- `push-stick-set`
+  - 1/8, 1/4 and 1/2 in push sticks with post handles, press-in TPU feet, a slotted rack and a foot fit coupon.
+  - STLs: `public/models/push-stick-set/push-stick-set-*.stl`
+  - Config: `public/models/push-stick-set/model.json`
+  - Audit script: `models/push-stick-set/audit.mjs`
+  - Source generator: `models/push-stick-set/generate-source.mjs`
 - `drill-bit-holder`
   - STL: `public/models/drill-bit-holder/drill-bit-holder.stl`
   - Config: `public/models/drill-bit-holder/model.json`
