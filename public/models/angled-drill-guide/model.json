@@ -1,0 +1,182 @@
+{
+  "id": "angled-drill-guide",
+  "name": "45° Drill Guide",
+  "subtitle": "One angled bore · 45° entry face · flat top · clamp lands both sides",
+  "description": "A flat slab drill guide with a single bore tilted 45° from the seating face, sized for a 9.75 mm bit by default. Where the bit enters, a round spot-face is recessed square to the bore, so a 12.7 mm (1/2 in) band around the bit sits at the drill angle and a stop collar or drill nose can seat flush. Everywhere else the top is flat and parallel to the base so clamps bear squarely, and flat clamp lands extend on both sides of the bore, out of the drill's approach path. Angled sight grooves on both ends run parallel to the bore and end at the point where the bit meets the work. Printed bores are wear parts: check fit on scrap, drill slowly in short passes and clear chips.",
+  "viewer": "angled-drill-guide-v1",
+  "stl": {
+    "fileName": "angled-drill-guide.stl",
+    "sourceName": "procedural-angled-drill-guide.stl",
+    "units": "mm",
+    "url": "/models/angled-drill-guide/angled-drill-guide.stl"
+  },
+  "export": {
+    "filePrefix": "angled-drill-guide"
+  },
+  "geometry": {
+    "mainAxis": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "radialSegments": 96,
+    "minimumWallThickness": 3,
+    "minimumClampLand": 25
+  },
+  "parameters": [
+    {
+      "key": "bitDiameter",
+      "label": "Bit diameter",
+      "group": "Bit",
+      "statusLabel": "Bit",
+      "default": 9.75,
+      "limits": {
+        "min": 3,
+        "max": 13,
+        "step": 0.25
+      }
+    },
+    {
+      "key": "boreClearance",
+      "label": "Bore clearance (total diameter)",
+      "group": "Bit",
+      "statusLabel": "Clearance",
+      "default": 0.15,
+      "limits": {
+        "min": 0,
+        "max": 0.4,
+        "step": 0.05
+      }
+    },
+    {
+      "key": "drillAngle",
+      "label": "Drill angle from surface",
+      "group": "Bit",
+      "statusLabel": "Angle",
+      "default": 45,
+      "limits": {
+        "min": 30,
+        "max": 75,
+        "step": 1
+      }
+    },
+    {
+      "key": "entryBand",
+      "label": "Flat band around bore entry",
+      "group": "Guide",
+      "statusLabel": "Entry band",
+      "default": 12.7,
+      "limits": {
+        "min": 2,
+        "max": 20,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "guideHeight",
+      "label": "Guide height",
+      "group": "Guide",
+      "statusLabel": "Height",
+      "default": 34,
+      "limits": {
+        "min": 12,
+        "max": 50,
+        "step": 1
+      }
+    },
+    {
+      "key": "boreWall",
+      "label": "Wall around bore",
+      "group": "Guide",
+      "statusLabel": "Wall",
+      "default": 6,
+      "limits": {
+        "min": 3,
+        "max": 15,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "clampLand",
+      "label": "Clamp land each side",
+      "group": "Guide",
+      "statusLabel": "Clamp land",
+      "default": 44.45,
+      "limits": {
+        "min": 15,
+        "max": 60,
+        "step": 0.05
+      }
+    }
+  ],
+  "audit": {
+    "toleranceMm": 0.05,
+    "dimensionTargets": [
+      "One bore for a 9.75 mm bit, 9.90 mm finished with the default 0.15 mm total clearance.",
+      "The bore axis is 45° from the flat seating face, entering toward -X and exiting the base toward +X.",
+      "The bore entry is a 35.3 mm round spot-face square to the bore axis (tilted 45°), leaving a 12.7 mm (1/2 in) flat band around the bit.",
+      "Default guide is 34 mm tall, giving about 29.0 mm of guidance along the bit axis from the spot-face to the exit.",
+      "Default envelope is about 78.0 × 136.2 × 34 mm, with a 44.45 mm (1 3/4 in) flat clamp land on each side of the bore.",
+      "Apart from the spot-face, the top face is flat and parallel to the seating face."
+    ],
+    "invariants": [
+      "The bore remains open from the spot-face through the seating face.",
+      "The bore axis lies in the XZ plane at the configured angle to Z=0; the spot-face is a flat annulus perpendicular to that axis.",
+      "The spot-face's uphill rim sits 1 mm below the flat top and at least the minimum wall above the base; guide height is clamped up when angle, bit or band would break that.",
+      "Clamp lands extend along ±Y, perpendicular to the drill's approach plane, so clamps do not block the drill.",
+      "Angled V sight grooves on both ±Y ends run parallel to the bore axis and meet the seating face at the exit X; vertical V notches on both ±X faces mark Y=0.",
+      "One closed watertight shell, flat on Z=0, with no supports required at angles of 45° or steeper.",
+      "Printed fit, wear and achievable angular accuracy require physical testing."
+    ],
+    "checks": [
+      {
+        "key": "bitSize",
+        "label": "Bit size"
+      },
+      {
+        "key": "bore",
+        "label": "Finished bore"
+      },
+      {
+        "key": "angle",
+        "label": "Drill angle"
+      },
+      {
+        "key": "guidance",
+        "label": "Guided length"
+      },
+      {
+        "key": "clampLands",
+        "label": "Clamp lands"
+      },
+      {
+        "key": "alignment",
+        "label": "Alignment marks"
+      },
+      {
+        "key": "entryFace",
+        "label": "Entry face"
+      },
+      {
+        "key": "walls",
+        "label": "Minimum bore wall"
+      },
+      {
+        "key": "envelope",
+        "label": "Guide size"
+      },
+      {
+        "key": "print",
+        "label": "Print orientation"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "audit",
+      "path": "models/angled-drill-guide/audit.mjs",
+      "command": "npm run audit -- angled-drill-guide",
+      "description": "Checks the bore angle, square spot-face entry, open through-bore, flat parallel top, clamp lands, closed topology and envelope of the generated STL."
+    }
+  ]
+}

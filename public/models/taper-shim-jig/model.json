@@ -1,0 +1,202 @@
+{
+  "id": "taper-shim-jig",
+  "name": "Table Saw Taper Shim Jig",
+  "subtitle": "Glue-on wedge that tapers stock against the fence",
+  "description": "A long printed wedge you glue to rough stock. Its flat face rides the table-saw fence and its sloped face holds the stock at the target taper, so one straight rip leaves the stock tapered. A foot at the heel keeps the stock from creeping back. The angle is set by a taper depth over a reference length (default 1/8 in over 12 in), and the jig is sized to fit a Bambu Lab P2S bed, printing on the diagonal when it is too long to lie straight.",
+  "viewer": "taper-shim-jig-v1",
+  "stl": {
+    "fileName": "taper-shim-jig.stl",
+    "sourceName": "procedural-taper-shim-jig.stl",
+    "units": "mm",
+    "url": "/models/taper-shim-jig/taper-shim-jig.stl"
+  },
+  "export": {
+    "filePrefix": "taper-shim-jig"
+  },
+  "geometry": {
+    "mainAxis": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "bedSize": 256,
+    "bedMargin": 4,
+    "reliefWidthRatio": 1.5,
+    "minimumWallThickness": 2
+  },
+  "parameters": [
+    {
+      "key": "taperDepth",
+      "label": "Taper depth (over reference length)",
+      "group": "Taper",
+      "statusLabel": "Taper depth",
+      "default": 3.175,
+      "limits": {
+        "min": 0.396875,
+        "max": 25.4,
+        "step": 0.396875
+      }
+    },
+    {
+      "key": "taperReferenceLength",
+      "label": "Taper reference length",
+      "group": "Taper",
+      "statusLabel": "Reference length",
+      "default": 304.8,
+      "limits": {
+        "min": 50.8,
+        "max": 609.6,
+        "step": 3.175
+      }
+    },
+    {
+      "key": "stockLength",
+      "label": "Stock length (for taper check)",
+      "group": "Taper",
+      "statusLabel": "Stock length",
+      "default": 254,
+      "limits": {
+        "min": 50.8,
+        "max": 609.6,
+        "step": 3.175
+      }
+    },
+    {
+      "key": "jigLength",
+      "label": "Jig length",
+      "group": "Jig",
+      "statusLabel": "Length",
+      "default": 280,
+      "limits": {
+        "min": 100,
+        "max": 300,
+        "step": 1
+      }
+    },
+    {
+      "key": "jigWidth",
+      "label": "Jig width (match stock width)",
+      "group": "Jig",
+      "statusLabel": "Width",
+      "default": 63.5,
+      "limits": {
+        "min": 25.4,
+        "max": 152.4,
+        "step": 0.79375
+      }
+    },
+    {
+      "key": "toeThickness",
+      "label": "Toe thickness (thin end)",
+      "group": "Jig",
+      "statusLabel": "Toe",
+      "default": 4,
+      "limits": {
+        "min": 2,
+        "max": 12,
+        "step": 0.2
+      }
+    },
+    {
+      "key": "footHeight",
+      "label": "Foot height above glue face",
+      "group": "Foot",
+      "statusLabel": "Foot height",
+      "default": 12.7,
+      "limits": {
+        "min": 3.175,
+        "max": 38.1,
+        "step": 0.79375
+      }
+    },
+    {
+      "key": "footLength",
+      "label": "Foot thickness",
+      "group": "Foot",
+      "statusLabel": "Foot thickness",
+      "default": 8,
+      "limits": {
+        "min": 4,
+        "max": 25,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "cornerRelief",
+      "label": "Inside-corner relief depth",
+      "group": "Foot",
+      "statusLabel": "Relief",
+      "default": 1,
+      "limits": {
+        "min": 0,
+        "max": 2.5,
+        "step": 0.1
+      }
+    }
+  ],
+  "audit": {
+    "toleranceMm": 0.05,
+    "dimensionTargets": [
+      "The default glue face slopes 1/8 in over a 12 in reference length, about 0.597°.",
+      "The default jig is 280 mm long and 2.5 in wide, matching 2.5 in wide stock.",
+      "The default toe is 4 mm thick and the heel under the foot is about 6.9 mm thick.",
+      "The default foot stands 1/2 in above the glue face and is 8 mm thick.",
+      "A 1 mm deep, 1.5 mm wide relief groove sits in the inside corner between the glue face and the foot.",
+      "The default jig fits a 256 mm Bambu Lab P2S bed on the 45° diagonal with a 4 mm margin."
+    ],
+    "invariants": [
+      "Derive the glue-face slope from the taper depth divided by the taper reference length, never from the jig length.",
+      "Keep the fence face flat on Z=0 so it rides the fence and prints on the build plate.",
+      "Place the foot at the heel (thick end) so it trails the cut and pushes the stock.",
+      "Keep the jig a single closed extruded prism with no supports needed.",
+      "Keep at least the minimum wall thickness under the inside-corner relief.",
+      "Limit jig length and width so the part fits the bed straight or on the 45° diagonal, and pre-rotate the export when only the diagonal fits."
+    ],
+    "checks": [
+      {
+        "key": "taperAngle",
+        "label": "Taper angle"
+      },
+      {
+        "key": "glueFaceRise",
+        "label": "Glue-face rise"
+      },
+      {
+        "key": "stockTaper",
+        "label": "Taper over stock"
+      },
+      {
+        "key": "footStop",
+        "label": "Foot stop"
+      },
+      {
+        "key": "cornerRelief",
+        "label": "Inside-corner relief"
+      },
+      {
+        "key": "minimumWall",
+        "label": "Minimum wall"
+      },
+      {
+        "key": "jigEnvelope",
+        "label": "Jig envelope"
+      },
+      {
+        "key": "printFit",
+        "label": "P2S bed fit"
+      },
+      {
+        "key": "printOrientation",
+        "label": "Recommended print orientation"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "audit",
+      "path": "models/taper-shim-jig/audit.mjs",
+      "command": "npm run audit -- taper-shim-jig",
+      "description": "Validates the taper slope against depth over reference length, the foot and relief, the closed STL topology, and the P2S bed fit for the reference and diagonal print STLs."
+    }
+  ]
+}

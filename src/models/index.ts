@@ -164,6 +164,17 @@ export {
   createHoverDiningTableTemplateSegments,
   getHoverDiningTableTemplateSummary,
 } from "./hoverDiningTableTemplates";
+export {
+  createTaperShimJigGeometry,
+  createTaperShimJigPrintGeometry,
+  getTaperShimJigPrintRotation,
+  getTaperShimJigSpec,
+} from "./taperShimJig";
+export type { TaperShimJigModelDefinition } from "./taperShimJig";
+export { createAngledDrillGuideGeometry, getAngledDrillGuideSpec } from "./angledDrillGuide";
+export type { AngledDrillGuideModelDefinition } from "./angledDrillGuide";
+export { createBackgammonCheckerGeometry, getBackgammonCheckerSpec } from "./backgammonChecker";
+export type { BackgammonCheckerModelDefinition } from "./backgammonChecker";
 export { getDefaultParams, getParam, getParameter } from "./shared";
 export type {
   AuditItem,

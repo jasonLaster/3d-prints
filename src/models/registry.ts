@@ -1,4 +1,6 @@
 import type { ModelConfig, PrintDefinition } from "./definition";
+import { angledDrillGuide } from "./definitions/angledDrillGuide";
+import { backgammonChecker } from "./definitions/backgammonChecker";
 import { bandsawSled } from "./definitions/bandsawSled";
 import { compactWallBracket } from "./definitions/compactWallBracket";
 import { concentricTubeJig } from "./definitions/concentricTubeJig";
@@ -16,6 +18,7 @@ import { pipeClampBed } from "./definitions/pipeClampBed";
 import { routerMortiseJig } from "./definitions/routerMortiseJig";
 import { routerTenonJig } from "./definitions/routerTenonJig";
 import { simpleBox } from "./definitions/simpleBox";
+import { taperShimJig } from "./definitions/taperShimJig";
 
 /** A config file path is only needed when it is not `<id>/model.json`. */
 export type RegisteredModel = string | { id: string; configUrl: string };
@@ -51,6 +54,9 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
   { definition: bandsawSled, models: ["bandsaw-sled"] },
   { definition: miterSledBracket, models: ["miter-sled-bracket"] },
   { definition: keyholeLevelingTabs, models: ["keyhole-leveling-tabs"] },
+  { definition: taperShimJig, models: ["taper-shim-jig"] },
+  { definition: angledDrillGuide, models: ["angled-drill-guide"] },
+  { definition: backgammonChecker, models: ["backgammon-checker"] },
   { definition: concentricTubeJig, models: [], retired: ["concentric-tube-jig"] },
   { definition: diningTable, models: [], retired: ["dining-table", "whisperer"] },
   {
