@@ -112,6 +112,12 @@ const RULES: Partial<Record<ModelConfig["viewer"], PartRule[]>> = {
     { match: /^(adjustable-body|stacking-lip|divider-\d+)$/, id: "body", label: "Box", kind: "printed" },
     { match: /^(lid|upper)-/, id: "assembly", label: "Lid or stacked box", kind: "printed", explode: [0, 0, 0.35] },
   ],
+  "sandpaper-box-v1": [
+    { match: /^adjustable-body$/, id: "base", label: "Base", kind: "printed" },
+    { match: /^divider-/, id: "dividers", label: "Dividers", kind: "printed", explode: [0, 0, 0.45] },
+    { match: /^discs-/, id: "discs", label: "Sandpaper", kind: "reference", finish: "sand", explode: [0, 0, 1.1] },
+    { match: /^lid$/, id: "lid", label: "Future lid", kind: "reference", finish: "plastic", explode: [0, 0, 1.7] },
+  ],
   "weighted-paper-towel-holder-v1": [
     { match: /^sand-fill-preview$/, id: "sand", label: "Sand fill", kind: "reference", finish: "sand", explode: [0.6, 0, 0] },
     { match: /./, id: "holder", label: "Holder", kind: "printed" },

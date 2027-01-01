@@ -1,0 +1,84 @@
+{
+  "modelId": "sandpaper-box",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "73f74a47e2568a1ab909f0dc40d3e639e7dfe4323210d58277dabc447c8de31e",
+  "params": {
+    "discDiameter": 152.4,
+    "discGap": 5,
+    "length": 240,
+    "dividerCount": 4,
+    "dividerSlot1": 4,
+    "dividerSlot2": 9,
+    "dividerSlot3": 13,
+    "dividerSlot4": 18,
+    "dividerSlot5": 20,
+    "dividerSlot6": 22,
+    "dividerRise": 36,
+    "slotPitch": 10,
+    "dividerThickness": 2.4,
+    "slotClearance": 0.4,
+    "ribDepth": 3,
+    "wallThickness": 2.4,
+    "hingeMounts": 1
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Tough+",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 3,
+    "infillPercent": 15,
+    "supports": false,
+    "notes": [
+      "Print the base flat side down with the opening up, and the dividers flat.",
+      "Print sandpaper-box-fit-test.3mf first: short slices of the base and lid, and one real divider.",
+      "The long flat base can lift at the corners. Use a clean plate, and add a brim if it does.",
+      "The lid is preview only and is not in this project."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 31071,
+      "grams": 315.82,
+      "parts": [
+        "base"
+      ]
+    },
+    {
+      "seconds": 5362,
+      "grams": 70.17,
+      "parts": [
+        "divider",
+        "divider-2"
+      ]
+    },
+    {
+      "seconds": 5352,
+      "grams": 70.15,
+      "parts": [
+        "divider-3",
+        "divider-4"
+      ]
+    }
+  ],
+  "seconds": 41785,
+  "grams": 456.14,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Tough+. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "sandpaper-box.3mf"
+}

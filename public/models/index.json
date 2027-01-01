@@ -105,6 +105,11 @@
       "id": "joint-sampler",
       "name": "Joint Sampler",
       "configUrl": "/models/joint-sampler/model.json"
+    },
+    {
+      "id": "sandpaper-box",
+      "name": "Sandpaper Disc Box",
+      "configUrl": "/models/sandpaper-box/model.json"
     }
   ]
 }

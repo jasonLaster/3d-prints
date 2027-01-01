@@ -23,7 +23,7 @@ export async function sliceInput({ model, dir }, params) {
   const parts = built
     .filter(part => !settings.parts || settings.parts.includes(part.key))
     .flatMap(part => {
-      const quantity = model.parts?.find(({ key }) => key === part.key)?.quantity ?? 1;
+      const quantity = part.quantity ?? model.parts?.find(({ key }) => key === part.key)?.quantity ?? 1;
       return Array.from({ length: quantity }, (_, i) =>
         ({ ...part, name: `${model.id}-${part.key}${i ? `-${i + 1}` : ""}.stl` }));
     });

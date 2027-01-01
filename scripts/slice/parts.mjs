@@ -92,6 +92,7 @@ const partSets = {
   "router-tenon-jig-v1": "createRouterTenonJigPartGeometries",
   "bandsaw-sled-v1": "createBandsawSledPartGeometries",
   "miter-sled-bracket-v1": "createMiterSledBracketPartGeometries",
+  "sandpaper-box-v1": "createSandpaperBoxPrintSet",
 };
 const singleParts = {
   "door-lock-adapter-v1": "createDoorLockAdapterGeometry",
@@ -112,8 +113,10 @@ const singleParts = {
 export async function buildParts(model, params) {
   const code = await loadModelCode();
   if (partSets[model.viewer]) {
-    return code[partSets[model.viewer]](params, model).map(({ key, geometry }) => ({
+    return code[partSets[model.viewer]](params, model).map(({ key, geometry, quantity }) => ({
       key,
+      // Only set when the number of copies depends on the parameters.
+      ...(quantity === undefined ? {} : { quantity }),
       stl: stl([geometry]),
     }));
   }

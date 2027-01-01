@@ -115,6 +115,7 @@ export type AssemblyMode =
   | "box"
   | "stacked"
   | "lid"
+  | "lid-open"
   | "print-layout"
   | "assembled"
   | "exploded"
