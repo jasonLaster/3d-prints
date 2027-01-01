@@ -175,6 +175,9 @@ export { createAngledDrillGuideGeometry, getAngledDrillGuideSpec } from "./angle
 export type { AngledDrillGuideModelDefinition } from "./angledDrillGuide";
 export { createBackgammonCheckerGeometry, getBackgammonCheckerSpec } from "./backgammonChecker";
 export type { BackgammonCheckerModelDefinition } from "./backgammonChecker";
+export { createHardwareFitGaugeGeometry, getHardwareFitGaugeSpec } from "./hardwareFitGauge";
+export type { HardwareFitGaugeModelDefinition } from "./hardwareFitGauge";
+export { getHardware, HARDWARE } from "../parts/hardware";
 export { getDefaultParams, getParam, getParameter } from "./shared";
 export type {
   AuditItem,

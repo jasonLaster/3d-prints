@@ -39,6 +39,26 @@ Current models:
   - Retained source: `models/compact-wall-bracket/reference/obj_4_Corpo_04_(2).stl`
   - Audit script: `models/compact-wall-bracket/audit.mjs`
   - Source generator: `models/compact-wall-bracket/generate-source.mjs`
+- `taper-shim-jig`
+  - STL: `public/models/taper-shim-jig/taper-shim-jig.stl`
+  - Config: `public/models/taper-shim-jig/model.json`
+  - Audit script: `models/taper-shim-jig/audit.mjs`
+  - Source generator: `models/taper-shim-jig/generate-source.mjs`
+- `angled-drill-guide`
+  - STL: `public/models/angled-drill-guide/angled-drill-guide.stl`
+  - Config: `public/models/angled-drill-guide/model.json`
+  - Audit script: `models/angled-drill-guide/audit.mjs`
+  - Source generator: `models/angled-drill-guide/generate-source.mjs`
+- `backgammon-checker`
+  - STL: `public/models/backgammon-checker/backgammon-checker.stl`
+  - Config: `public/models/backgammon-checker/model.json`
+  - Audit script: `models/backgammon-checker/audit.mjs`
+  - Source generator: `models/backgammon-checker/generate-source.mjs`
+- `hardware-fit-gauge`
+  - STL: `public/models/hardware-fit-gauge/hardware-fit-gauge.stl`
+  - Config: `public/models/hardware-fit-gauge/model.json`
+  - Audit script: `models/hardware-fit-gauge/audit.mjs`
+  - Source generator: `models/hardware-fit-gauge/generate-source.mjs`
 - `drill-bit-holder`
   - STL: `public/models/drill-bit-holder/drill-bit-holder.stl`
   - Config: `public/models/drill-bit-holder/model.json`
@@ -81,7 +101,7 @@ Each catalog model has three print files next to its `model.json`:
 
 - `print.json` holds its material, walls, infill, supports and orientation notes.
   Anything it leaves out comes from `public/models/print-defaults.json`
-  (Bambu Lab P2S, 0.4 mm nozzle, PETG HF, Textured PEI Plate).
+  (Bambu Lab P2S, 0.4 mm nozzle, PLA Tough+, Textured PEI Plate).
 - `<model-id>.3mf` is a Bambu Studio project with the parts arranged and the
   settings applied. Open it, check it, slice it and press Print yourself.
 - `slice.json` is the saved time, filament and warning report the app shows.
@@ -106,6 +126,9 @@ port, set `SLICE_ORIGINS=http://127.0.0.1:<port>`. Its projects go to
 `artifacts/slice/`, which is not committed.
 
 ## Solid Modeling
+
+Pockets for magnets, inserts, nuts, screws and bearings come from the parts kit
+(`docs/parts-kit.md`).
 
 New printable parts should use the shared CSG kernel in `src/models/csg.ts`,
 which wraps [Manifold](https://github.com/elalish/manifold) (npm alias `manifold-3d-v4`).

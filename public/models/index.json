@@ -95,6 +95,11 @@
       "id": "backgammon-checker",
       "name": "Backgammon Checker",
       "configUrl": "/models/backgammon-checker/model.json"
+    },
+    {
+      "id": "hardware-fit-gauge",
+      "name": "Hardware Fit Gauge",
+      "configUrl": "/models/hardware-fit-gauge/model.json"
     }
   ]
 }

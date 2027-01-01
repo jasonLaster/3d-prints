@@ -8,9 +8,9 @@
       "clearanceMm": 0.2,
       "engagedLengthMm": 25,
       "result": "snug",
-      "printer": null,
-      "nozzleMm": null,
-      "material": null,
+      "printer": "Bambu Lab P2S",
+      "nozzleMm": 0.4,
+      "material": "PLA+",
       "note": "\"Just fit, barely fit, pretty snug.\" Miter sled bracket coupon with three notches, 45° flanks."
     }
   ]

@@ -115,6 +115,16 @@ for (const { id } of catalog) {
   });
 }
 
+test("a reloaded link in inches still counts as the default parameters", async ({ page }) => {
+  await page.goto("/?model=door-lock-adapter&unit=in");
+  const panel = page.getByRole("region", { name: estimate });
+  await expect(panel.locator(".slice-total")).toBeVisible();
+  await expect.poll(() => new URL(page.url()).searchParams.has("tubeLength")).toBe(true);
+  await page.reload();
+  await expect(panel.locator(".slice-total")).toBeVisible();
+  await expect(panel.getByRole("status")).toHaveCount(0);
+});
+
 test("explains a model that is too large for the printer", async ({ page }) => {
   await page.goto("/?model=simple-box");
   const panel = page.getByRole("region", { name: estimate });

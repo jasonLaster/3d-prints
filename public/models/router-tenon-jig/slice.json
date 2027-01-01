@@ -1,7 +1,7 @@
 {
   "modelId": "router-tenon-jig",
   "studioVersion": "02.06.00.51",
-  "inputHash": "add9ec6407fe89ccc443706303cb77adf17192ecb5bafc82737ccece4ba20308",
+  "inputHash": "75e66dc49cead56a83dfb25d9a3fd4e23361354d520d1befa6779771a1087a6d",
   "params": {
     "tenonThickness": 10,
     "tenonWidth": 40,
@@ -23,10 +23,10 @@
     "printer": "Bambu Lab P2S 0.4 nozzle",
     "process": "0.20mm Standard @BBL P2S",
     "layerHeight": 0.2,
-    "filament": "Bambu PETG HF",
+    "filament": "Bambu PLA Tough+",
     "bed": {
       "name": "Textured PEI Plate",
-      "temperature": 70
+      "temperature": 55
     },
     "walls": 5,
     "infillPercent": 40,
@@ -37,8 +37,8 @@
   },
   "plates": [
     {
-      "seconds": 25355,
-      "grams": 409.81,
+      "seconds": 25076,
+      "grams": 399.63,
       "parts": [
         "base-bridge",
         "left-cheek-guide",
@@ -46,16 +46,16 @@
       ]
     },
     {
-      "seconds": 5523,
-      "grams": 71.78,
+      "seconds": 5447,
+      "grams": 70,
       "parts": [
         "front-edge-guide",
         "rear-edge-guide"
       ]
     }
   ],
-  "seconds": 30878,
-  "grams": 481.59,
+  "seconds": 30523,
+  "grams": 469.63,
   "unplaced": [],
   "supportCheck": {
     "floating": [],
@@ -66,7 +66,7 @@
     {
       "level": "notice",
       "code": "bed_temperature_too_high_than_filament",
-      "message": "The 70 °C bed is at or above the 70 °C softening point of Bambu PETG HF. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Tough+. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
     }
   ],
   "projectFile": "router-tenon-jig.3mf"

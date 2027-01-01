@@ -1,0 +1,55 @@
+{
+  "modelId": "angled-drill-guide",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "05c3ddee3b110d2263ace09d4ed9c1ffa927bc7839a46bbfde334dfad583c0df",
+  "params": {
+    "bitDiameter": 9.75,
+    "boreClearance": 0.15,
+    "drillAngle": 45,
+    "entryBand": 12.7,
+    "guideHeight": 34,
+    "boreWall": 6,
+    "clampLand": 44.45
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Basic",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 4,
+    "infillPercent": 40,
+    "supports": false,
+    "notes": [
+      "Print seating face down. Drill the bore through with the real bit if it is tight."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 11083,
+      "grams": 202.12,
+      "parts": [
+        "body"
+      ]
+    }
+  ],
+  "seconds": 11083,
+  "grams": 202.12,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Basic. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "angled-drill-guide.3mf"
+}

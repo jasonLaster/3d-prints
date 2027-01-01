@@ -7,6 +7,7 @@ import { concentricTubeJig } from "./definitions/concentricTubeJig";
 import { diningTable } from "./definitions/diningTable";
 import { doorLockAdapter } from "./definitions/doorLockAdapter";
 import { drillBitHolder } from "./definitions/drillBitHolder";
+import { hardwareFitGauge } from "./definitions/hardwareFitGauge";
 import { hoverDiningTable } from "./definitions/hoverDiningTable";
 import { japandiTray } from "./definitions/japandiTray";
 import { keyholeLevelingTabs } from "./definitions/keyholeLevelingTabs";
@@ -57,6 +58,7 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
   { definition: taperShimJig, models: ["taper-shim-jig"] },
   { definition: angledDrillGuide, models: ["angled-drill-guide"] },
   { definition: backgammonChecker, models: ["backgammon-checker"] },
+  { definition: hardwareFitGauge, models: ["hardware-fit-gauge"] },
   { definition: concentricTubeJig, models: [], retired: ["concentric-tube-jig"] },
   { definition: diningTable, models: [], retired: ["dining-table", "whisperer"] },
   {

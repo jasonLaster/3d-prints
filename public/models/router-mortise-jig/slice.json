@@ -1,7 +1,7 @@
 {
   "modelId": "router-mortise-jig",
   "studioVersion": "02.06.00.51",
-  "inputHash": "15b0774ff712408134eae16928ad76d43458bef049964364ada93c1458338d57",
+  "inputHash": "85318b610bff42d9ce321a57a61e685c444dae9dfa871d2ff840595af7c9f76f",
   "params": {
     "assemblyView": 0,
     "mortiseWidth": 8,
@@ -26,10 +26,10 @@
     "printer": "Bambu Lab P2S 0.4 nozzle",
     "process": "0.20mm Standard @BBL P2S",
     "layerHeight": 0.2,
-    "filament": "Bambu PETG HF",
+    "filament": "Bambu PLA Tough+",
     "bed": {
       "name": "Textured PEI Plate",
-      "temperature": 70
+      "temperature": 55
     },
     "walls": 5,
     "infillPercent": 40,
@@ -40,8 +40,8 @@
   },
   "plates": [
     {
-      "seconds": 29987,
-      "grams": 440.43,
+      "seconds": 29584,
+      "grams": 429.49,
       "parts": [
         "left-fence",
         "right-fence",
@@ -52,23 +52,23 @@
       ]
     },
     {
-      "seconds": 11690,
-      "grams": 187.46,
+      "seconds": 11249,
+      "grams": 182.81,
       "parts": [
         "left-deck-rail",
         "positioning-bridge"
       ]
     },
     {
-      "seconds": 10136,
-      "grams": 167.73,
+      "seconds": 9837,
+      "grams": 163.56,
       "parts": [
         "right-deck-rail"
       ]
     }
   ],
-  "seconds": 51813,
-  "grams": 795.62,
+  "seconds": 50670,
+  "grams": 775.86,
   "unplaced": [
     "centering-base"
   ],
@@ -86,7 +86,7 @@
     {
       "level": "notice",
       "code": "bed_temperature_too_high_than_filament",
-      "message": "The 70 °C bed is at or above the 70 °C softening point of Bambu PETG HF. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Tough+. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
     }
   ],
   "projectFile": "router-mortise-jig.3mf"

@@ -69,7 +69,7 @@ const GLYPHS: Record<string, Vec2[][]> = {
 };
 
 /** Cutters that engrave `text`, centered on (x, y), into a top face at z. */
-function engrave(scope: CsgScope, text: string, x: number, y: number, z: number): Manifold[] {
+export function engrave(scope: CsgScope, text: string, x: number, y: number, z: number): Manifold[] {
   const { height, width, gap, stroke, depth } = D.mark;
   const cellWidth = width - stroke;
   const cellHeight = height - stroke;

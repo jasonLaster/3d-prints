@@ -1,7 +1,7 @@
 {
   "printer": "Bambu Lab P2S 0.4 nozzle",
   "process": "0.20mm Standard @BBL P2S",
-  "filament": "Bambu PETG HF",
+  "filament": "Bambu PLA Tough+",
   "bed": "Textured PEI Plate",
   "walls": 5,
   "infillPercent": 40,
