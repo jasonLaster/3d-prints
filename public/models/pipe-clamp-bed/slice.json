@@ -33,14 +33,14 @@
   },
   "plates": [
     {
-      "seconds": 3141,
+      "seconds": 3140,
       "grams": 31.9,
       "parts": [
         "body"
       ]
     }
   ],
-  "seconds": 3141,
+  "seconds": 3140,
   "grams": 31.9,
   "unplaced": [],
   "supportCheck": {

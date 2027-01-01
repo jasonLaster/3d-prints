@@ -1,0 +1,57 @@
+{
+  "modelId": "taper-shim-jig",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "8bf62b7e3f8b0adaa69a639b4a330333ef7cec98fc5a2f59118677deeebc3c60",
+  "params": {
+    "taperDepth": 3.175,
+    "taperReferenceLength": 304.8,
+    "stockLength": 254,
+    "jigLength": 280,
+    "jigWidth": 63.5,
+    "toeThickness": 4,
+    "footHeight": 12.7,
+    "footLength": 8,
+    "cornerRelief": 1
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Basic",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 3,
+    "infillPercent": 40,
+    "supports": false,
+    "notes": [
+      "Print fence face down with the foot up. At full length it only fits diagonally."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 5351,
+      "grams": 78.75,
+      "parts": [
+        "body"
+      ]
+    }
+  ],
+  "seconds": 5351,
+  "grams": 78.75,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Basic. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "taper-shim-jig.3mf"
+}

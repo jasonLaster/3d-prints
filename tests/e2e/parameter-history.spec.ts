@@ -29,6 +29,18 @@ test("a drag is one undo step, and other controls start a new one", () => {
   expect(redo(redo(redo(state))).params).toEqual({ a: 4, b: 6 });
 });
 
+test("a slow or paused drag is still one undo step", () => {
+  const drag = (state: ParamHistory, value: number, time: number, id?: number) =>
+    reduceParamHistory(state, {
+      type: "edit", key: "a", time, drag: id, update: (current) => ({ ...current, a: value }),
+    });
+  const first = drag(drag(start(), 2, 0, 1), 3, 5000, 1);
+  expect(first.past).toHaveLength(1);
+  // A second drag, or a later edit without one, is a new step.
+  expect(drag(first, 4, 9000, 2).past).toHaveLength(2);
+  expect(drag(first, 4, 9000).past).toHaveLength(2);
+});
+
 test("a new edit clears redo, no-op edits are ignored, and opening a model starts over", () => {
   const edited = edit(start(), "a", 2, 0);
   expect(edit(edited, "b", 1, 9000)).toBe(edited);

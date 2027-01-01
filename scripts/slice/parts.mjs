@@ -101,6 +101,10 @@ const singleParts = {
   "pipe-clamp-bed-v1": "createPipeClampBedPrintGeometry",
   "keyhole-leveling-tabs-v1": "createKeyholeTabPrintGeometry",
   "miter-runner-wedge-v1": "createMiterRunnerWedgeGeometry",
+  "taper-shim-jig-v1": "createTaperShimJigPrintGeometry",
+  "angled-drill-guide-v1": "createAngledDrillGuideGeometry",
+  "backgammon-checker-v1": "createBackgammonCheckerGeometry",
+  "hardware-fit-gauge-v1": "createHardwareFitGaugeGeometry",
 };
 
 /** Returns [{ key, stl }] for every printable part, in print orientation. */

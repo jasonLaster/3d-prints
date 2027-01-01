@@ -80,6 +80,26 @@
       "id": "keyhole-leveling-tabs",
       "name": "Keyhole Leveling Tabs",
       "configUrl": "/models/keyhole-leveling-tabs/model.json"
+    },
+    {
+      "id": "taper-shim-jig",
+      "name": "Table Saw Taper Shim Jig",
+      "configUrl": "/models/taper-shim-jig/model.json"
+    },
+    {
+      "id": "angled-drill-guide",
+      "name": "45° Drill Guide",
+      "configUrl": "/models/angled-drill-guide/model.json"
+    },
+    {
+      "id": "backgammon-checker",
+      "name": "Backgammon Checker",
+      "configUrl": "/models/backgammon-checker/model.json"
+    },
+    {
+      "id": "hardware-fit-gauge",
+      "name": "Hardware Fit Gauge",
+      "configUrl": "/models/hardware-fit-gauge/model.json"
     }
   ]
 }

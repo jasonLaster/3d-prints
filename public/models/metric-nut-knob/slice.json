@@ -1,7 +1,7 @@
 {
   "modelId": "metric-nut-knob",
   "studioVersion": "02.06.00.51",
-  "inputHash": "6d778e219a264b257136b5f45c15fc6fbbe6d93af4cf7c0d2c6d8716c0b3b882",
+  "inputHash": "d034bc8f85791a463f6262ffedabd165c6417da5909e2624795cb4415381ae38",
   "params": {
     "knobDiameter": 25.038,
     "handleHeight": 9.375,
@@ -23,10 +23,10 @@
     "printer": "Bambu Lab P2S 0.4 nozzle",
     "process": "0.20mm Standard @BBL P2S",
     "layerHeight": 0.2,
-    "filament": "Bambu PETG HF",
+    "filament": "Bambu PLA Tough+",
     "bed": {
       "name": "Textured PEI Plate",
-      "temperature": 70
+      "temperature": 55
     },
     "walls": 5,
     "infillPercent": 40,
@@ -38,26 +38,26 @@
   },
   "plates": [
     {
-      "seconds": 1516,
-      "grams": 4.14,
+      "seconds": 1336,
+      "grams": 4.04,
       "parts": [
         "body"
       ]
     }
   ],
-  "seconds": 1516,
-  "grams": 4.14,
+  "seconds": 1336,
+  "grams": 4.04,
   "unplaced": [],
   "supportCheck": {
     "floating": [],
-    "supportSeconds": 42,
-    "supportGrams": 0.23
+    "supportSeconds": 43,
+    "supportGrams": 0.2
   },
   "warnings": [
     {
       "level": "notice",
       "code": "bed_temperature_too_high_than_filament",
-      "message": "The 70 °C bed is at or above the 70 °C softening point of Bambu PETG HF. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Tough+. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
     }
   ],
   "projectFile": "metric-nut-knob.3mf"

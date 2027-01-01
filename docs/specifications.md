@@ -109,6 +109,13 @@ Compact Wall Bracket:
 - The fit and strength checks are geometric screens, not load certification; the actual slicer profile, material, layer bonding, attachment, fasteners, and installed proof load govern use.
 - See `docs/compact-wall-bracket-audit-specifications.md` for source custody, selective-scaling, print-layout, and audit details.
 
+Taper Shim Jig, 45° Drill Guide, Backgammon Checker and Hardware Fit Gauge:
+
+- The taper jig's angle comes from taper depth over reference length, never from its own length, and its export is turned onto the bed diagonal when needed.
+- The drill guide has one bore at 30–75° with a square entry face, flat top and clamp lands on both sides.
+- The checker defaults to 1-1/8 in across and 5/16 in thick, with the dish and flutes estimated from photos.
+- The fit gauge repeats one pocket from the parts kit at 3–6 marked gaps. See `docs/parts-kit.md`.
+
 45° Miter Sled Bracket:
 
 - A printed triangular bracket holds a wood fence at 45° to the sled runner; a removable printed rail slides into a stopped dovetail and registers its lip on the plywood edge.

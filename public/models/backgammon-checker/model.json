@@ -1,0 +1,159 @@
+{
+  "id": "backgammon-checker",
+  "name": "Backgammon Checker",
+  "subtitle": "Dished, fluted checker",
+  "description": "A replacement backgammon checker with a round dish in the middle and fine radial flutes around it. The default is 1-1/8 in across and 5/16 in thick; the dish and flutes were estimated from photos.",
+  "viewer": "backgammon-checker-v1",
+  "stl": {
+    "fileName": "backgammon-checker.stl",
+    "sourceName": "procedural-backgammon-checker.stl",
+    "units": "mm",
+    "url": "/models/backgammon-checker/backgammon-checker.stl"
+  },
+  "export": {
+    "filePrefix": "backgammon-checker"
+  },
+  "geometry": {
+    "mainAxis": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "edgeRound": 0.6,
+    "stepsPerFlute": 6,
+    "minimumFloorThickness": 2,
+    "minimumRimWidth": 2
+  },
+  "parameters": [
+    {
+      "key": "diameter",
+      "label": "Diameter",
+      "group": "Checker",
+      "statusLabel": "Diameter",
+      "default": 28.575,
+      "limits": {
+        "min": 20,
+        "max": 50,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "thickness",
+      "label": "Thickness",
+      "group": "Checker",
+      "statusLabel": "Thickness",
+      "default": 7.9375,
+      "limits": {
+        "min": 5,
+        "max": 14,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "dishDiameter",
+      "label": "Dish diameter",
+      "group": "Dish",
+      "statusLabel": "Dish diameter",
+      "default": 15.5,
+      "limits": {
+        "min": 6,
+        "max": 40,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "dishDepth",
+      "label": "Dish depth",
+      "group": "Dish",
+      "statusLabel": "Dish depth",
+      "default": 1.9,
+      "limits": {
+        "min": 0.4,
+        "max": 4,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "rimDrop",
+      "label": "Dish lip below the rim",
+      "group": "Dish",
+      "statusLabel": "Rim drop",
+      "default": 0.9,
+      "limits": {
+        "min": 0,
+        "max": 2,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "fluteCount",
+      "label": "Flute count",
+      "group": "Flutes",
+      "statusLabel": "Flutes",
+      "default": 110,
+      "limits": {
+        "min": 24,
+        "max": 140,
+        "step": 1
+      }
+    },
+    {
+      "key": "fluteDepth",
+      "label": "Flute depth",
+      "group": "Flutes",
+      "statusLabel": "Flute depth",
+      "default": 0.22,
+      "limits": {
+        "min": 0,
+        "max": 0.5,
+        "step": 0.02
+      }
+    }
+  ],
+  "audit": {
+    "toleranceMm": 0.05,
+    "dimensionTargets": [
+      "The default checker is 1-1/8 in (28.575 mm) across.",
+      "The default checker is 5/16 in (7.9375 mm) thick.",
+      "The default dish is 15.5 mm across and 1.9 mm deep, estimated from photos.",
+      "The default face has 110 radial flutes, 0.22 mm deep."
+    ],
+    "invariants": [
+      "Keep the checker one closed shell with a flat bottom on Z = 0.",
+      "Keep the rounded top edge and bottom chamfer at 0.6 mm.",
+      "Keep at least 2 mm of material under the dish.",
+      "Keep at least 2 mm of fluted rim between the dish and the rounded edge.",
+      "Flutes only cut down from the face, so the thickness is always the requested value."
+    ],
+    "checks": [
+      {
+        "key": "checkerSize",
+        "label": "Checker size"
+      },
+      {
+        "key": "checkerDish",
+        "label": "Dish"
+      },
+      {
+        "key": "checkerFloor",
+        "label": "Floor thickness"
+      },
+      {
+        "key": "checkerFlutes",
+        "label": "Flutes"
+      },
+      {
+        "key": "printOrientation",
+        "label": "Print orientation"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "audit",
+      "path": "models/backgammon-checker/audit.mjs",
+      "command": "npm run audit -- backgammon-checker",
+      "description": "Checks the default size and a closed shell at every parameter limit."
+    }
+  ]
+}

@@ -31,8 +31,8 @@ name, so old links and defaults do not change when measurements are added.
 
 ## What the data supports today
 
-One print: a 25 mm dovetail at 0.20 mm per flank was snug, on an unrecorded printer,
-nozzle and material. It does not establish a clearance for the miter sled's 106 mm
+One print: a 25 mm dovetail at 0.20 mm per flank was snug in PLA+, on a Bambu Lab P2S
+with a 0.4 mm nozzle. It does not establish a clearance for the miter sled's 106 mm
 slide, for other materials, or for any other joint. Every other value is a default.
 
 ## What each clearance means
@@ -53,6 +53,7 @@ slide, for other materials, or for any other joint. Every other value is a defau
 | Metric knobs `boltClearance` | Diametral | Bolt or shaft |
 | Metric knobs `nutClearance` | Total across flats | Nut pocket |
 | Drill bit holder `bitClearance` | Diametral | Bolt or shaft |
+| Drill guide `boreClearance` | Diametral | Bolt or shaft |
 | Miter runner `runningClearance` | Total | Runner in slot |
 | Pipe clamp `pipeClearance` | Diametral | None: a snap clip |
 | Router mortise `templateWiggle` | Total, also enlarges the mortise | None |
@@ -66,6 +67,9 @@ a clearance without an entry.
 Simple Box walls stretch with the box, but the lid and stacking foot assume the
 original 2.6 mm wall. Away from 330.2 × 76.2 mm the real gap differs from the number
 shown, and wide boxes overlap. The app reports the real gap there and offers no fit.
+
+For magnets, heat-set inserts, nuts, screws and bearings, print the **Hardware Fit Gauge**
+(`docs/parts-kit.md`).
 
 ## Coupons
 

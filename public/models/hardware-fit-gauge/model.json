@@ -1,0 +1,130 @@
+{
+  "id": "hardware-fit-gauge",
+  "name": "Hardware Fit Gauge",
+  "subtitle": "Find the right pocket for a bought part",
+  "description": "A small bar with the same pocket repeated at growing gaps, each marked with its gap. Pick a magnet, heat-set insert, nut, bolt, screw or bearing, print the bar, and see which pocket fits on your printer.",
+  "viewer": "hardware-fit-gauge-v1",
+  "stl": {
+    "fileName": "hardware-fit-gauge.stl",
+    "sourceName": "procedural-hardware-fit-gauge.stl",
+    "units": "mm",
+    "url": "/models/hardware-fit-gauge/hardware-fit-gauge.stl"
+  },
+  "export": {
+    "filePrefix": "hardware-fit-gauge"
+  },
+  "geometry": {
+    "mainAxis": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "floorThickness": 2,
+    "wallThickness": 3,
+    "minimumPitch": 13,
+    "markRow": 9,
+    "bedSize": 256,
+    "bedMargin": 4
+  },
+  "parameters": [
+    {
+      "key": "hardware",
+      "label": "Hardware",
+      "group": "Part",
+      "statusLabel": "Hardware",
+      "default": 2,
+      "limits": {
+        "min": 1,
+        "max": 63,
+        "step": 1
+      }
+    },
+    {
+      "key": "firstGap",
+      "label": "First gap",
+      "group": "Gaps",
+      "statusLabel": "First gap",
+      "default": 0,
+      "limits": {
+        "min": 0,
+        "max": 0.5,
+        "step": 0.05
+      }
+    },
+    {
+      "key": "gapStep",
+      "label": "Step between pockets",
+      "group": "Gaps",
+      "statusLabel": "Step",
+      "default": 0.1,
+      "limits": {
+        "min": 0.05,
+        "max": 0.2,
+        "step": 0.05
+      }
+    },
+    {
+      "key": "pocketCount",
+      "label": "Number of pockets",
+      "group": "Gaps",
+      "statusLabel": "Pockets",
+      "default": 5,
+      "limits": {
+        "min": 3,
+        "max": 6,
+        "step": 1
+      }
+    }
+  ],
+  "audit": {
+    "toleranceMm": 0.03,
+    "dimensionTargets": [
+      "The default gauge tests a 6 × 2 mm magnet.",
+      "The default gaps are 0.00, 0.10, 0.20, 0.30 and 0.40 mm on the diameter.",
+      "Magnet pockets are 0.2 mm deeper than the magnet so it ends up level.",
+      "Insert pockets are 1 mm deeper than the insert.",
+      "Bearing seats leave a shoulder under the outer ring, clear of the inner ring."
+    ],
+    "invariants": [
+      "Every pocket is the listed hardware size plus the gap marked beside it.",
+      "Marks are hundredths of a millimeter and never change meaning.",
+      "Hardware ids are permanent because links and saved versions store them.",
+      "Keep at least 3 mm of plastic between pockets and 2 mm under them.",
+      "Print flat on Z = 0 with every pocket open at the top and no supports."
+    ],
+    "checks": [
+      {
+        "key": "gaugePocket",
+        "label": "Pocket"
+      },
+      {
+        "key": "gaugeGaps",
+        "label": "Gaps"
+      },
+      {
+        "key": "gaugeThrough",
+        "label": "Through hole"
+      },
+      {
+        "key": "gaugeWalls",
+        "label": "Walls"
+      },
+      {
+        "key": "gaugeBed",
+        "label": "Bed fit"
+      },
+      {
+        "key": "printOrientation",
+        "label": "Print orientation"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "audit",
+      "path": "models/hardware-fit-gauge/audit.mjs",
+      "command": "npm run audit -- hardware-fit-gauge",
+      "description": "Measures every pocket for every item in the parts kit."
+    }
+  ]
+}

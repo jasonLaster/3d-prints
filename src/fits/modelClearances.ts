@@ -1,3 +1,4 @@
+import { getAngledDrillGuideSpec, type AngledDrillGuideModelDefinition } from "../models/angledDrillGuide";
 import { getMetricNutKnobSpec } from "../models/metricNutKnob";
 import { getMiterRunnerWedgeSpec } from "../models/miterRunnerWedge";
 import { getMiterSledBracketSpec } from "../models/miterSledBracket";
@@ -135,6 +136,18 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
         joint: "shaft-hole",
         factor: 1,
         engagedLengthMm: (params) => Math.min(getParam(params, "holeDepth"), getParam(params, "holderHeight")),
+      },
+    },
+  },
+  "angled-drill-guide": {
+    boreClearance: {
+      meaning: "diametral",
+      detail: "added to the bit's diameter",
+      fit: {
+        joint: "shaft-hole",
+        factor: 1,
+        engagedLengthMm: (params, model) => getAngledDrillGuideSpec(params, narrow<AngledDrillGuideModelDefinition>(model, "angled-drill-guide-v1")).guidedLength,
+        caveat: "The coupon hole prints upright; this bore prints at an angle and its bit spins.",
       },
     },
   },

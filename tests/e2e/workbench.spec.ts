@@ -174,8 +174,8 @@ test.describe("drag handles", () => {
     "simple-box": [{ dividerCount: 4 }, { dividerCount: 0, rotation: 1 }],
     "japandi-tray": [{ rotation: 0 }, { rotation: 45 }],
   };
-  // One part comes in fixed sizes. The other is fitted in hundredths of an inch.
-  const WITHOUT = ["keyhole-leveling-tabs", "miter-runner-wedge"];
+  // Fixed sizes, or sizes set in hundredths of an inch or millimeter.
+  const WITHOUT = ["keyhole-leveling-tabs", "miter-runner-wedge", "hardware-fit-gauge"];
 
   for (const { id, configUrl } of listRegisteredModels()) {
     test(`${id} handles sit on the surface they move`, () => {

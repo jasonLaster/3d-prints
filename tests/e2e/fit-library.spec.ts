@@ -46,11 +46,11 @@ test.beforeAll(async () => {
 const print = (change: Partial<FitMeasurement>): FitMeasurement => ({ ...log[0], id: JSON.stringify(change), ...change });
 
 test.describe("fit rules", () => {
-  test("records the first print without guessing what was not recorded", () => {
+  test("records the first print with its setup", () => {
     expect(log).toHaveLength(1);
     expect(log[0]).toMatchObject({
       joint: "sliding-dovetail", clearanceMm: 0.2, engagedLengthMm: 25, result: "snug",
-      date: "2026-12-31", printer: null, nozzleMm: null, material: null,
+      date: "2026-12-31", printer: "Bambu Lab P2S", nozzleMm: 0.4, material: "PLA+",
     });
     expect(getMeasurementProblems(log[0])).toEqual([]);
   });
@@ -60,7 +60,10 @@ test.describe("fit rules", () => {
     expect(fits.snug).toMatchObject({ clearanceMm: 0.2, source: "measured" });
     expect(fits.snug.caveats.join(" ")).toContain("One print only.");
     expect(fits.snug.caveats.join(" ")).toContain("Measured over 25 mm; this joint engages 106 mm.");
-    expect(fits.snug.caveats.join(" ")).toContain("Not recorded: printer, nozzle, material.");
+    expect(fits.snug.caveats.join(" ")).toContain("Measured with Bambu Lab P2S · 0.4 mm nozzle · PLA+. Set your printer, nozzle, material to check it applies.");
+    const unrecorded = print({ printer: null, nozzleMm: null, material: null });
+    const old = resolveFits("sliding-dovetail", { measurements: [unrecorded], setup: UNKNOWN_SETUP });
+    expect(old.snug.caveats.join(" ")).toContain("Not recorded: printer, nozzle, material.");
     expect(fits.sliding).toMatchObject({ clearanceMm: 0.3, source: "default", measurement: null });
     expect(fits.loose).toMatchObject({ clearanceMm: 0.4, source: "default" });
     // Nothing leaks into other joints.

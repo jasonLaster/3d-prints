@@ -32,9 +32,12 @@ function formatTime(seconds: number) {
 // These only change what the viewer shows, not the printed parts.
 const VIEW_ONLY_KEYS = new Set(["previewMode", "assemblyView", "activeGuidePair"]);
 
+// Links keep four decimals of an inch, so a reloaded value can be 0.0013 mm off.
+const LINK_ROUNDING_MM = 0.002;
+
 const sameParams = (a: ModelParams, b: ModelParams) =>
   Object.keys({ ...a, ...b }).every(key =>
-    VIEW_ONLY_KEYS.has(key) || Math.abs(a[key] - b[key]) < 1e-6);
+    VIEW_ONLY_KEYS.has(key) || Math.abs(a[key] - b[key]) < LINK_ROUNDING_MM);
 
 export function SliceEstimate({ modelId, params }: { modelId: string; params: ModelParams }) {
   const [saved, setSaved] = useState<SliceReport | null>(null);
