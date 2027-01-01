@@ -180,6 +180,23 @@ export type { HardwareFitGaugeModelDefinition } from "./hardwareFitGauge";
 export { buildJointPieces, createJointSamplerGeometry, getJointSamplerSpec, JOINT } from "./jointSampler";
 export type { JointSamplerModelDefinition } from "./jointSampler";
 export { withCsg } from "./csg";
+export {
+  createSandpaperBoxDividerGeometry,
+  createSandpaperBoxFitTestGeometry,
+  createSandpaperBoxGeometry,
+  createSandpaperBoxLidGeometry,
+  createSandpaperBoxLidTestGeometry,
+  createSandpaperBoxPartGeometries,
+  createSandpaperBoxPlacedDividers,
+  createSandpaperBoxPrintSet,
+  createSandpaperBoxQuickTestGeometries,
+  sandpaperBoxTestSlots,
+  sandpaperBoxPin,
+  sandpaperBoxPinSizes,
+  createSandpaperBoxPinGeometries,
+  getSandpaperBoxSpec,
+} from "./sandpaperBox";
+export type { SandpaperBoxModelDefinition } from "./sandpaperBox";
 export { getHardware, HARDWARE } from "../parts/hardware";
 export { getDefaultParams, getParam, getParameter } from "./shared";
 export type {

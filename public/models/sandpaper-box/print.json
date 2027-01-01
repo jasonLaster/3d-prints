@@ -1,0 +1,14 @@
+{
+  "parts": [
+    "base",
+    "divider"
+  ],
+  "walls": 3,
+  "infillPercent": 15,
+  "notes": [
+    "Print the base flat side down with the opening up, and the dividers flat.",
+    "Print sandpaper-box-fit-test.3mf first: short slices of the base and lid, and one real divider.",
+    "The long flat base can lift at the corners. Use a clean plate, and add a brim if it does.",
+    "The lid is preview only and is not in this project."
+  ]
+}

@@ -19,6 +19,7 @@ import { paperTowelHolder } from "./definitions/paperTowelHolder";
 import { pipeClampBed } from "./definitions/pipeClampBed";
 import { routerMortiseJig } from "./definitions/routerMortiseJig";
 import { routerTenonJig } from "./definitions/routerTenonJig";
+import { sandpaperBox } from "./definitions/sandpaperBox";
 import { simpleBox } from "./definitions/simpleBox";
 import { taperShimJig } from "./definitions/taperShimJig";
 
@@ -61,6 +62,7 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
   { definition: backgammonChecker, models: ["backgammon-checker"] },
   { definition: hardwareFitGauge, models: ["hardware-fit-gauge"] },
   { definition: jointSampler, models: ["joint-sampler"] },
+  { definition: sandpaperBox, models: ["sandpaper-box"] },
   { definition: concentricTubeJig, models: [], retired: ["concentric-tube-jig"] },
   { definition: diningTable, models: [], retired: ["dining-table", "whisperer"] },
   {

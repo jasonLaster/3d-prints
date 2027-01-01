@@ -1,0 +1,376 @@
+{
+  "id": "sandpaper-box",
+  "name": "Sandpaper Disc Box",
+  "subtitle": "Movable dividers for 6-inch discs",
+  "description": "A half-cylinder trough that holds 6-inch sanding discs on edge like records. Dividers drop into slots between ribs along the sides, so each grit gets as much room as it needs. Open on top for now, with hinge knuckles ready for a matching lid.",
+  "viewer": "sandpaper-box-v1",
+  "stl": {
+    "fileName": "sandpaper-box-base.stl",
+    "sourceName": "procedural-sandpaper-box.stl",
+    "units": "mm",
+    "url": "/models/sandpaper-box/sandpaper-box-base.stl"
+  },
+  "export": {
+    "filePrefix": "sandpaper-box"
+  },
+  "parts": [
+    {
+      "key": "base",
+      "label": "Base",
+      "quantity": 1,
+      "fileName": "sandpaper-box-base.stl",
+      "url": "/models/sandpaper-box/sandpaper-box-base.stl"
+    },
+    {
+      "key": "divider",
+      "label": "Divider",
+      "quantity": 4,
+      "fileName": "sandpaper-box-divider.stl",
+      "url": "/models/sandpaper-box/sandpaper-box-divider.stl"
+    },
+    {
+      "key": "fit-test",
+      "label": "Fit test slice",
+      "quantity": 1,
+      "fileName": "sandpaper-box-fit-test.stl",
+      "url": "/models/sandpaper-box/sandpaper-box-fit-test.stl"
+    },
+    {
+      "key": "lid-test",
+      "label": "Lid test slice",
+      "quantity": 1,
+      "fileName": "sandpaper-box-lid-test.stl",
+      "url": "/models/sandpaper-box/sandpaper-box-lid-test.stl"
+    },
+    {
+      "key": "quick-base",
+      "label": "Quick test: base rim",
+      "quantity": 1,
+      "fileName": "sandpaper-box-quick-base.stl",
+      "url": "/models/sandpaper-box/sandpaper-box-quick-base.stl"
+    },
+    {
+      "key": "quick-lid",
+      "label": "Quick test: lid rim",
+      "quantity": 1,
+      "fileName": "sandpaper-box-quick-lid.stl",
+      "url": "/models/sandpaper-box/sandpaper-box-quick-lid.stl"
+    },
+    {
+      "key": "quick-divider",
+      "label": "Quick test: divider piece",
+      "quantity": 1,
+      "fileName": "sandpaper-box-quick-divider.stl",
+      "url": "/models/sandpaper-box/sandpaper-box-quick-divider.stl"
+    },
+    {
+      "key": "pin-1",
+      "label": "Snap pin test: 2.8 mm",
+      "quantity": 1,
+      "fileName": "sandpaper-box-pin-1.stl",
+      "url": "/models/sandpaper-box/sandpaper-box-pin-1.stl"
+    },
+    {
+      "key": "pin-2",
+      "label": "Snap pin test: 3.0 mm",
+      "quantity": 1,
+      "fileName": "sandpaper-box-pin-2.stl",
+      "url": "/models/sandpaper-box/sandpaper-box-pin-2.stl"
+    },
+    {
+      "key": "pin-3",
+      "label": "Snap pin test: 3.2 mm",
+      "quantity": 1,
+      "fileName": "sandpaper-box-pin-3.stl",
+      "url": "/models/sandpaper-box/sandpaper-box-pin-3.stl"
+    }
+  ],
+  "geometry": {
+    "mainAxis": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "smoothFloorDegrees": 35,
+    "dividerEdgeGap": 1,
+    "earGap": 0.6,
+    "earRestGap": 0.25,
+    "earTopGap": 0.5,
+    "dividerCornerRadius": 8,
+    "leadInWidth": 1,
+    "leadInDepth": 2.5,
+    "minimumRib": 1.6,
+    "hingePinDiameter": 3.4,
+    "hingeKnuckleDiameter": 9,
+    "hingeKnuckleWidth": 12,
+    "hingeGap": 0.4,
+    "hingeInset": 28,
+    "bedSize": 256,
+    "bedMargin": 4
+  },
+  "parameters": [
+    {
+      "key": "discDiameter",
+      "label": "Sandpaper diameter",
+      "group": "Size",
+      "statusLabel": "Disc",
+      "default": 152.4,
+      "limits": {
+        "min": 100,
+        "max": 165,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "discGap",
+      "label": "Room around the disc",
+      "group": "Size",
+      "statusLabel": "Room",
+      "default": 5,
+      "limits": {
+        "min": 3,
+        "max": 12,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "length",
+      "label": "Box length",
+      "group": "Size",
+      "statusLabel": "Length",
+      "default": 240,
+      "limits": {
+        "min": 120,
+        "max": 248,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerCount",
+      "label": "Number of dividers",
+      "group": "Dividers",
+      "statusLabel": "Dividers",
+      "default": 4,
+      "limits": {
+        "min": 1,
+        "max": 6,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerSlot1",
+      "label": "Divider 1 in slot",
+      "group": "Dividers",
+      "statusLabel": "Divider 1",
+      "default": 4,
+      "limits": {
+        "min": 1,
+        "max": 40,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerSlot2",
+      "label": "Divider 2 in slot",
+      "group": "Dividers",
+      "statusLabel": "Divider 2",
+      "default": 9,
+      "limits": {
+        "min": 1,
+        "max": 40,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerSlot3",
+      "label": "Divider 3 in slot",
+      "group": "Dividers",
+      "statusLabel": "Divider 3",
+      "default": 13,
+      "limits": {
+        "min": 1,
+        "max": 40,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerSlot4",
+      "label": "Divider 4 in slot",
+      "group": "Dividers",
+      "statusLabel": "Divider 4",
+      "default": 18,
+      "limits": {
+        "min": 1,
+        "max": 40,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerSlot5",
+      "label": "Divider 5 in slot",
+      "group": "Dividers",
+      "statusLabel": "Divider 5",
+      "default": 20,
+      "limits": {
+        "min": 1,
+        "max": 40,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerSlot6",
+      "label": "Divider 6 in slot",
+      "group": "Dividers",
+      "statusLabel": "Divider 6",
+      "default": 22,
+      "limits": {
+        "min": 1,
+        "max": 40,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerRise",
+      "label": "Divider height above the rim",
+      "group": "Dividers",
+      "statusLabel": "Divider rise",
+      "default": 36,
+      "limits": {
+        "min": 10,
+        "max": 90,
+        "step": 1
+      }
+    },
+    {
+      "key": "slotPitch",
+      "label": "Slot spacing",
+      "group": "Ribs & walls",
+      "statusLabel": "Slot spacing",
+      "default": 10,
+      "limits": {
+        "min": 6,
+        "max": 30,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "dividerThickness",
+      "label": "Divider thickness",
+      "group": "Ribs & walls",
+      "statusLabel": "Divider",
+      "default": 2.4,
+      "limits": {
+        "min": 1.6,
+        "max": 4,
+        "step": 0.2
+      }
+    },
+    {
+      "key": "slotClearance",
+      "label": "Divider slot clearance",
+      "group": "Ribs & walls",
+      "statusLabel": "Slot clearance",
+      "default": 0.4,
+      "limits": {
+        "min": 0.2,
+        "max": 1.2,
+        "step": 0.05
+      }
+    },
+    {
+      "key": "ribDepth",
+      "label": "Rib depth",
+      "group": "Ribs & walls",
+      "statusLabel": "Ribs",
+      "default": 3,
+      "limits": {
+        "min": 2,
+        "max": 5,
+        "step": 0.25
+      }
+    },
+    {
+      "key": "wallThickness",
+      "label": "Wall behind the ribs",
+      "group": "Ribs & walls",
+      "statusLabel": "Wall",
+      "default": 2.4,
+      "limits": {
+        "min": 2,
+        "max": 4,
+        "step": 0.2
+      }
+    },
+    {
+      "key": "hingeMounts",
+      "label": "Hinge knuckles",
+      "group": "Lid",
+      "statusLabel": "Hinge",
+      "default": 1,
+      "limits": {
+        "min": 0,
+        "max": 1,
+        "step": 1
+      }
+    }
+  ],
+  "audit": {
+    "toleranceMm": 0.05,
+    "dimensionTargets": [
+      "Discs are 152.4 mm (6 in) and the opening between the ribs is 10 mm wider.",
+      "The base is 240 mm long and fits a 256 mm P2S bed with 4 mm to spare on each side.",
+      "Slots are 3.0 mm wide for a 2.4 mm divider, every 10 mm.",
+      "Two default dividers fit on one plate."
+    ],
+    "invariants": [
+      "The bottom 70° of the trough has no slots, so a disc at rest cannot drop into one.",
+      "Every divider drops straight in from above and rests on the ends of its two slots.",
+      "No two dividers share a slot.",
+      "The base and dividers print without supports.",
+      "The closed lid clears the base, dividers and discs, and swings open to lie on the bench.",
+      "The full lid is never part of an export; only a short test slice of it is."
+    ],
+    "checks": [
+      {
+        "key": "discRoom",
+        "label": "Disc room"
+      },
+      {
+        "key": "smoothFloor",
+        "label": "Smooth floor"
+      },
+      {
+        "key": "slotGrid",
+        "label": "Divider slots"
+      },
+      {
+        "key": "dividerFit",
+        "label": "Divider fit"
+      },
+      {
+        "key": "sections",
+        "label": "Section widths"
+      },
+      {
+        "key": "lidReady",
+        "label": "Ready for a lid"
+      },
+      {
+        "key": "bedFit",
+        "label": "Bed fit"
+      },
+      {
+        "key": "printOrientation",
+        "label": "Print orientation"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "audit",
+      "path": "models/sandpaper-box/audit.mjs",
+      "command": "npm run audit -- sandpaper-box",
+      "description": "Checks disc room, divider fit in every slot, the lid's swing, bed fit, overhangs and that the committed STLs are closed and current."
+    }
+  ]
+}

@@ -96,6 +96,11 @@ Current models:
   - Config: `public/models/miter-sled-bracket/model.json`
   - Audit script: `models/miter-sled-bracket/audit.mjs`
   - Source generator: `models/miter-sled-bracket/generate-source.mjs`
+- `sandpaper-box`
+  - STLs: `public/models/sandpaper-box/sandpaper-box-*.stl`
+  - Config: `public/models/sandpaper-box/model.json`
+  - Audit script: `models/sandpaper-box/audit.mjs`
+  - Source generator: `models/sandpaper-box/generate-source.mjs`
 
 The model JSON owns the display name, STL URL, parameter definitions, audit
 checks, dimension invariants, and associated scripts for that print.
