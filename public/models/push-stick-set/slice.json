@@ -1,0 +1,72 @@
+{
+  "modelId": "push-stick-set",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "254d283447789c3ba2e315933ad5cc6863bb58cbc414a887ef826178bbe2a45d",
+  "params": {
+    "thinThickness": 3.175,
+    "mediumThickness": 6.35,
+    "thickThickness": 12.7,
+    "stickLength": 240,
+    "bodyHeight": 30,
+    "handleHeight": 135,
+    "handleLean": 12,
+    "footHeight": 8,
+    "hookDepth": 6,
+    "footClearance": 0.05,
+    "caddyDepth": 18,
+    "slotClearance": 0.75
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Tough+",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 5,
+    "infillPercent": 40,
+    "supports": false,
+    "notes": [
+      "The sticks, rack and fit coupon are PLA. The three feet are TPU 95A and are left out of this project: print them from their own STLs with the TPU profile.",
+      "Print the coupon and the thin foot first and press a tab into each socket to choose the foot fit.",
+      "Sticks lie flat; the rack prints base down. No supports."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 11286,
+      "grams": 177.51,
+      "parts": [
+        "caddy",
+        "stick-thin",
+        "fit-coupon"
+      ]
+    },
+    {
+      "seconds": 8135,
+      "grams": 113.48,
+      "parts": [
+        "stick-medium",
+        "stick-thick"
+      ]
+    }
+  ],
+  "seconds": 19421,
+  "grams": 290.99,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Tough+. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "push-stick-set.3mf"
+}

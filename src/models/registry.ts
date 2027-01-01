@@ -11,6 +11,7 @@ import { hardwareFitGauge } from "./definitions/hardwareFitGauge";
 import { hoverDiningTable } from "./definitions/hoverDiningTable";
 import { japandiTray } from "./definitions/japandiTray";
 import { jointSampler } from "./definitions/jointSampler";
+import { pushStickSet } from "./definitions/pushStickSet";
 import { keyholeLevelingTabs } from "./definitions/keyholeLevelingTabs";
 import { metricNutKnob } from "./definitions/metricNutKnob";
 import { miterRunnerWedge } from "./definitions/miterRunnerWedge";
@@ -63,6 +64,7 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
   { definition: hardwareFitGauge, models: ["hardware-fit-gauge"] },
   { definition: jointSampler, models: ["joint-sampler"] },
   { definition: sandpaperBox, models: ["sandpaper-box"] },
+  { definition: pushStickSet, models: ["push-stick-set"] },
   { definition: concentricTubeJig, models: [], retired: ["concentric-tube-jig"] },
   { definition: diningTable, models: [], retired: ["dining-table", "whisperer"] },
   {

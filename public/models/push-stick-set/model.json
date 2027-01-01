@@ -1,0 +1,337 @@
+{
+  "id": "push-stick-set",
+  "name": "Thin-Rip Push Stick Set",
+  "subtitle": "1/8, 1/4 and 1/2 in push sticks with post handles, press-in TPU feet and a rack",
+  "description": "Three flat table-saw push sticks, 1/8, 1/4 and 1/2 in thick all the way up, so each one passes between the blade and the fence on a rip that narrow. Each has a long, low body that rides the stock and tapers to a point at the toe, and a solid post handle at the heel that leans toward the toe and flares into a flat-topped pommel, with a hole for hanging. The size is engraved on the body. The sole is a separate TPU foot with a heel hook that presses into the stick sideways through puzzle dovetails, so a foot the blade has chewed is replaced in seconds. A low slotted rack holds the sticks standing on their soles, long side horizontal, with a wider slot for a spare foot of each size, and a fit coupon sets the press fit for your printer.",
+  "viewer": "push-stick-set-v1",
+  "stl": {
+    "fileName": "push-stick-set-caddy.stl",
+    "sourceName": "procedural-push-stick-set.stl",
+    "units": "mm",
+    "url": "/models/push-stick-set/push-stick-set-caddy.stl"
+  },
+  "export": {
+    "filePrefix": "push-stick-set"
+  },
+  "parts": [
+    {
+      "key": "stick-thin",
+      "label": "1/8 in push stick (PLA)",
+      "quantity": 1,
+      "fileName": "push-stick-set-stick-thin.stl",
+      "url": "/models/push-stick-set/push-stick-set-stick-thin.stl"
+    },
+    {
+      "key": "stick-medium",
+      "label": "1/4 in push stick (PLA)",
+      "quantity": 1,
+      "fileName": "push-stick-set-stick-medium.stl",
+      "url": "/models/push-stick-set/push-stick-set-stick-medium.stl"
+    },
+    {
+      "key": "stick-thick",
+      "label": "1/2 in push stick (PLA)",
+      "quantity": 1,
+      "fileName": "push-stick-set-stick-thick.stl",
+      "url": "/models/push-stick-set/push-stick-set-stick-thick.stl"
+    },
+    {
+      "key": "foot-thin",
+      "label": "1/8 in replaceable foot (TPU)",
+      "quantity": 1,
+      "fileName": "push-stick-set-foot-thin.stl",
+      "url": "/models/push-stick-set/push-stick-set-foot-thin.stl"
+    },
+    {
+      "key": "foot-medium",
+      "label": "1/4 in replaceable foot (TPU)",
+      "quantity": 1,
+      "fileName": "push-stick-set-foot-medium.stl",
+      "url": "/models/push-stick-set/push-stick-set-foot-medium.stl"
+    },
+    {
+      "key": "foot-thick",
+      "label": "1/2 in replaceable foot (TPU)",
+      "quantity": 1,
+      "fileName": "push-stick-set-foot-thick.stl",
+      "url": "/models/push-stick-set/push-stick-set-foot-thick.stl"
+    },
+    {
+      "key": "caddy",
+      "label": "Slotted rack (PLA)",
+      "quantity": 1,
+      "fileName": "push-stick-set-caddy.stl",
+      "url": "/models/push-stick-set/push-stick-set-caddy.stl"
+    },
+    {
+      "key": "fit-coupon",
+      "label": "Foot fit coupon (PLA)",
+      "quantity": 1,
+      "fileName": "push-stick-set-fit-coupon.stl",
+      "url": "/models/push-stick-set/push-stick-set-fit-coupon.stl"
+    }
+  ],
+  "geometry": {
+    "mainAxis": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "bedSize": 256,
+    "bedMargin": 4,
+    "handleWidth": 32,
+    "pommelFlare": 10,
+    "waistSag": 3,
+    "toeTaper": 90,
+    "crotchRadius": 20,
+    "hangHoleDiameter": 8,
+    "minimumGrip": 80,
+    "cornerRadius": 3,
+    "toeChamfer": 3,
+    "hookLength": 14,
+    "tabNeck": 8,
+    "tabWidth": 14,
+    "tabDepth": 7,
+    "tabInset": 30,
+    "tabSpacing": 90,
+    "minimumWall": 5,
+    "frontOverhang": 30,
+    "rearMargin": 10,
+    "caddyWall": 3,
+    "caddyFloor": 3,
+    "caddyDivider": 3,
+    "caddyCorner": 3,
+    "slotLeadIn": 1.2,
+    "baseMargin": 15,
+    "baseThickness": 4,
+    "baseCorner": 6,
+    "mountHoleDiameter": 4.5,
+    "couponClearances": [
+      0,
+      0.05,
+      0.1,
+      0.15
+    ],
+    "couponPitch": 22
+  },
+  "parameters": [
+    {
+      "key": "thinThickness",
+      "label": "Thin stick thickness",
+      "group": "Sticks",
+      "statusLabel": "Thin",
+      "default": 3.175,
+      "limits": {
+        "min": 2.4,
+        "max": 19.05,
+        "step": 0.79375
+      }
+    },
+    {
+      "key": "mediumThickness",
+      "label": "Medium stick thickness",
+      "group": "Sticks",
+      "statusLabel": "Medium",
+      "default": 6.35,
+      "limits": {
+        "min": 2.4,
+        "max": 19.05,
+        "step": 0.79375
+      }
+    },
+    {
+      "key": "thickThickness",
+      "label": "Thick stick thickness",
+      "group": "Sticks",
+      "statusLabel": "Thick",
+      "default": 12.7,
+      "limits": {
+        "min": 2.4,
+        "max": 19.05,
+        "step": 0.79375
+      }
+    },
+    {
+      "key": "stickLength",
+      "label": "Stick length",
+      "group": "Sticks",
+      "statusLabel": "Length",
+      "default": 240,
+      "limits": {
+        "min": 180,
+        "max": 248,
+        "step": 1
+      }
+    },
+    {
+      "key": "bodyHeight",
+      "label": "Body height above the sole",
+      "group": "Sticks",
+      "statusLabel": "Body",
+      "default": 30,
+      "limits": {
+        "min": 24,
+        "max": 50,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "handleHeight",
+      "label": "Handle top above the sole",
+      "group": "Sticks",
+      "statusLabel": "Handle",
+      "default": 135,
+      "limits": {
+        "min": 100,
+        "max": 160,
+        "step": 1
+      }
+    },
+    {
+      "key": "handleLean",
+      "label": "Handle lean toward the toe",
+      "group": "Sticks",
+      "statusLabel": "Lean",
+      "default": 12,
+      "limits": {
+        "min": 0,
+        "max": 25,
+        "step": 1
+      }
+    },
+    {
+      "key": "footHeight",
+      "label": "Foot height (TPU strip)",
+      "group": "Foot",
+      "statusLabel": "Foot",
+      "default": 8,
+      "limits": {
+        "min": 6,
+        "max": 12,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "hookDepth",
+      "label": "Heel hook depth",
+      "group": "Foot",
+      "statusLabel": "Hook",
+      "default": 6,
+      "limits": {
+        "min": 3,
+        "max": 12.7,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "footClearance",
+      "label": "Foot fit (per side)",
+      "group": "Foot",
+      "statusLabel": "Foot fit",
+      "default": 0.05,
+      "limits": {
+        "min": 0,
+        "max": 0.3,
+        "step": 0.05
+      }
+    },
+    {
+      "key": "caddyDepth",
+      "label": "Rack slot depth",
+      "group": "Rack",
+      "statusLabel": "Depth",
+      "default": 18,
+      "limits": {
+        "min": 8,
+        "max": 40,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "slotClearance",
+      "label": "Slot play (per side)",
+      "group": "Rack",
+      "statusLabel": "Slot play",
+      "default": 0.75,
+      "limits": {
+        "min": 0.25,
+        "max": 2,
+        "step": 0.05
+      }
+    }
+  ],
+  "audit": {
+    "toleranceMm": 0.05,
+    "dimensionTargets": [
+      "The default sticks are 1/8 in, 1/4 in and 1/2 in thick, and each foot matches its stick.",
+      "Each default stick is 240 mm long with a 30 mm body that tapers over 90 mm to a 20 mm toe, and a post handle rising from the heel to a flat top 135 mm above the sole, leaning 12° toward the toe.",
+      "The post is 32 mm across the waist and flares to a 46 mm pommel; a 20 mm fillet joins it to the body, the grip above the fillet is at least 80 mm, and an 8 mm hang hole sits in the pommel.",
+      "The TPU foot is 8 mm tall with a 6 mm deep, 14 mm long heel hook and a 3 mm toe chamfer.",
+      "Three dovetail tabs at 30, 120 and 210 mm have an 8 mm neck widening to 14 mm over 7 mm; the sockets are 0.05 mm larger per side.",
+      "The rack is 186 mm long with open-ended slots 18 mm deep and 0.75 mm play per side; the toe overhangs 30 mm and the hook hangs past the back end.",
+      "The fit coupon has sockets at 0.00, 0.05, 0.10 and 0.15 mm per side, marked 00, 05, 10 and 15."
+    ],
+    "invariants": [
+      "Keep each stick and its foot the same thickness from sole to handle so the whole stick passes between blade and fence.",
+      "Join the foot edge to edge with dovetail tabs that press in through the thickness; never wrap the foot around the stick.",
+      "Put the heel hook at the handle end, below the sole, and keep the post's back edge within the heel.",
+      "Keep the clearance in the PLA socket only, so the TPU tab is the same on every foot and the coupon marks mean the same on every print.",
+      "Store the sticks standing on their soles with the long side horizontal; keep the rack's slot floor above the hook so the hook hangs free past its end.",
+      "Print every part without supports: sticks, feet and coupon flat, rack base down."
+    ],
+    "checks": [
+      {
+        "key": "stickThickness",
+        "label": "Stick thickness"
+      },
+      {
+        "key": "stickProfile",
+        "label": "Stick profile"
+      },
+      {
+        "key": "handle",
+        "label": "Handle"
+      },
+      {
+        "key": "heelHook",
+        "label": "Heel hook"
+      },
+      {
+        "key": "footJoint",
+        "label": "Foot dovetails"
+      },
+      {
+        "key": "socketWall",
+        "label": "Body above sockets"
+      },
+      {
+        "key": "caddySlots",
+        "label": "Rack slots"
+      },
+      {
+        "key": "caddyEnvelope",
+        "label": "Rack envelope"
+      },
+      {
+        "key": "bedFit",
+        "label": "P2S bed fit"
+      },
+      {
+        "key": "fitCoupon",
+        "label": "Fit coupon"
+      },
+      {
+        "key": "printOrientation",
+        "label": "Recommended print orientation"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "audit",
+      "path": "models/push-stick-set/audit.mjs",
+      "command": "npm run audit -- push-stick-set",
+      "description": "Checks stick and foot thickness, the dovetail fit, the handle, the rack slots, closed STL topology and the P2S bed fit for every part."
+    }
+  ]
+}
