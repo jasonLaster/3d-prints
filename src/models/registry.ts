@@ -10,6 +10,7 @@ import { drillBitHolder } from "./definitions/drillBitHolder";
 import { hardwareFitGauge } from "./definitions/hardwareFitGauge";
 import { hoverDiningTable } from "./definitions/hoverDiningTable";
 import { japandiTray } from "./definitions/japandiTray";
+import { jointSampler } from "./definitions/jointSampler";
 import { keyholeLevelingTabs } from "./definitions/keyholeLevelingTabs";
 import { metricNutKnob } from "./definitions/metricNutKnob";
 import { miterRunnerWedge } from "./definitions/miterRunnerWedge";
@@ -59,6 +60,7 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
   { definition: angledDrillGuide, models: ["angled-drill-guide"] },
   { definition: backgammonChecker, models: ["backgammon-checker"] },
   { definition: hardwareFitGauge, models: ["hardware-fit-gauge"] },
+  { definition: jointSampler, models: ["joint-sampler"] },
   { definition: concentricTubeJig, models: [], retired: ["concentric-tube-jig"] },
   { definition: diningTable, models: [], retired: ["dining-table", "whisperer"] },
   {

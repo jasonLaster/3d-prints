@@ -16,7 +16,7 @@ import { compactNumber } from "./shared";
 
 export const bandsawSled = definePrint<BandsawSledModelDefinition>({
   viewer: "bandsaw-sled-v1",
-  kernels: ["solid-export"],
+  kernels: ["csg"],
   parameters: lengths(
     "baseWidth",
     "baseDepth",
@@ -136,12 +136,7 @@ export const bandsawSled = definePrint<BandsawSledModelDefinition>({
       const size = (value: number) => compactNumber(value);
       return `${config.export.filePrefix}-base-${size(spec.baseWidth)}x${size(spec.baseDepth)}-fence-${size(spec.fenceWidth)}x${size(spec.fenceHeight)}-setback-${size(spec.fencePosition)}-bracket-${size(spec.bracketDepth)}-gusset-${size(spec.bracketGussetDepth)}.stl`;
     },
-    // Each bracket is built from overlapping shells.
-    parts: (params, config) =>
-      createBandsawSledPartGeometries(params, config).map((part) => ({
-        ...part,
-        solid: part.key.endsWith("-bracket"),
-      })),
+    parts: createBandsawSledPartGeometries,
     label: "Export 4 printed-part STLs",
   },
   inspector: {

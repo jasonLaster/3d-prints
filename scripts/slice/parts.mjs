@@ -105,6 +105,7 @@ const singleParts = {
   "angled-drill-guide-v1": "createAngledDrillGuideGeometry",
   "backgammon-checker-v1": "createBackgammonCheckerGeometry",
   "hardware-fit-gauge-v1": "createHardwareFitGaugeGeometry",
+  "joint-sampler-v1": "createJointSamplerGeometry",
 };
 
 /** Returns [{ key, stl }] for every printable part, in print orientation. */
@@ -113,7 +114,7 @@ export async function buildParts(model, params) {
   if (partSets[model.viewer]) {
     return code[partSets[model.viewer]](params, model).map(({ key, geometry }) => ({
       key,
-      stl: stl([geometry], model.viewer === "bandsaw-sled-v1" && key.endsWith("-bracket")),
+      stl: stl([geometry]),
     }));
   }
   if (singleParts[model.viewer]) {

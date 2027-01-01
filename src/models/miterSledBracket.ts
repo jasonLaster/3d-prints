@@ -1,5 +1,7 @@
 import type { Manifold, Vec2, Vec3 } from "manifold-3d-v4";
 import * as THREE from "three";
+import { dovetailGroove, dovetailTongue, getDovetailRoot } from "../parts/dovetail";
+import { gusset, nutSlot } from "../parts/features";
 import { formatLength } from "../units";
 import {
   extrudeInFrame,
@@ -85,7 +87,7 @@ export type MiterSledBracketSpec = {
   leadIn: number;
   fitClearance: number;
   rootGap: number;
-  tongueDepth: number;
+  flankDegrees: number;
   tongueEnd: number;
   tongueEngagedLength: number;
   lipProjection: number;
@@ -236,7 +238,7 @@ export function getMiterSledBracketSpec(
   const ribHeight = flangeHeight - g.ribTopDrop;
   const grooveDepth = g.grooveDepth;
   const grooveMouth = g.grooveMouth;
-  const grooveRoot = grooveMouth + 2 * grooveDepth * Math.tan((g.dovetailFlankDegrees * Math.PI) / 180);
+  const grooveRoot = getDovetailRoot({ mouth: grooveMouth, depth: grooveDepth, flankDegrees: g.dovetailFlankDegrees });
   const bossHeight = g.bossHeight;
   const bossWidth = g.bossWidth;
   const grooveCenterZ = bossHeight / 2;
@@ -358,7 +360,7 @@ export function getMiterSledBracketSpec(
     leadIn: g.leadIn,
     fitClearance,
     rootGap: g.tongueRootGap,
-    tongueDepth: grooveDepth - g.tongueRootGap,
+    flankDegrees: g.dovetailFlankDegrees,
     tongueEnd,
     tongueEngagedLength,
     lipProjection: g.lipProjection,
@@ -446,29 +448,18 @@ function teardrop(a: number, b: number, radius: number, segments = 28): P2[] {
   return points;
 }
 
-/** Dovetail profile in (Y, Z); `open` widens the flanks for lead-ins. */
-function dovetailProfile(spec: MiterSledBracketSpec, depth: number, open: number, front = -CUT): P2[] {
-  const zc = spec.grooveCenterZ;
-  const half = (y: number) => spec.grooveMouth / 2 + y + open;
-  return [
-    [front, zc - half(front)],
-    [depth, zc - half(depth)],
-    [depth, zc + half(depth)],
-    [front, zc + half(front)],
-  ];
-}
-
-function grooveCutter(scope: CsgScope, spec: MiterSledBracketSpec, length: number) {
-  const nominal = dovetailProfile(spec, spec.grooveDepth, 0);
-  const open = dovetailProfile(spec, spec.grooveDepth, spec.leadIn);
-  return unionAll(scope, [
-    extrudeInFrame(scope, ALONG_X, nominal, -CUT, length),
-    hullInFrame(scope, ALONG_X, [
-      { outline: open, w: -CUT },
-      { outline: open, w: 0 },
-      { outline: nominal, w: spec.leadIn * 3 },
-    ]),
-  ]);
+/** The bracket's groove and the rail's tongue share this frame and size. */
+function dovetailJoint(spec: MiterSledBracketSpec) {
+  return {
+    frame: frame([0, 0, spec.grooveCenterZ], AXIS_X, AXIS_Z, AXIS_NEG_Y),
+    size: {
+      mouth: spec.grooveMouth,
+      depth: spec.grooveDepth,
+      flankDegrees: spec.flankDegrees,
+      rootGap: spec.rootGap,
+      leadIn: spec.leadIn,
+    },
+  };
 }
 
 /** Removes the bottom outside edge along the reference face (elephant foot). */
@@ -519,50 +510,27 @@ function buildBracket(scope: CsgScope, spec: MiterSledBracketSpec, model: MiterS
   spec.ribStations.forEach((station, index) => {
     const protrusion = spec.ribProtrusions[index];
     if (protrusion < 4) return;
-    const [x, y] = hypotenusePoint(leg, station, 0);
-    const toe = 2;
-    const topFlat = Math.min(3, protrusion / 3);
+    const [x, y] = hypotenusePoint(leg, station, t);
     solids.push(
-      extrudeInFrame(
-        scope,
-        frame([x, y, 0], INWARD, AXIS_Z, ALONG),
-        [
-          [t - 0.01, plate - 0.01],
-          [t + protrusion, plate - 0.01],
-          [t + protrusion, plate + toe],
-          [t + topFlat, plate + spec.ribHeight],
-          [t - 0.01, plate + spec.ribHeight],
-        ],
-        -spec.ribThickness / 2,
-        spec.ribThickness / 2,
-      ),
+      ...gusset(scope, frame([x, y, plate], INWARD, AXIS_Z, ALONG), {
+        run: protrusion,
+        rise: spec.ribHeight,
+        thickness: spec.ribThickness,
+        toe: 2,
+        topFlat: Math.min(3, protrusion / 3),
+        fillet: spec.ribFillet,
+      }),
     );
-    const h = spec.ribThickness / 2;
-    const f = spec.ribFillet;
-    for (const side of [1, -1]) {
-      solids.push(
-        extrudeInFrame(
-          scope,
-          frame([x, y, 0], ALONG, AXIS_Z, OUTWARD),
-          [
-            [side * (h - 0.01), plate - 0.01],
-            [side * (h + f), plate - 0.01],
-            [side * (h - 0.01), plate + f],
-          ],
-          -(t + protrusion - 0.5),
-          -(t - 0.01),
-        ),
-      );
-    }
   });
 
   // Clip everything to the triangle so flange ends and fillets are mitred.
   const clip = extrudeInFrame(scope, PLAN, [[0, 0], [leg, 0], [0, leg]], -CUT, flangeTop + CUT);
   const body = scope.track(unionAll(scope, solids).intersect(clip));
 
+  const dovetail = dovetailJoint(spec);
   const reliefLine = leg - spec.reliefStep * SQRT2;
   const cutters: Manifold[] = [
-    grooveCutter(scope, spec, spec.grooveEnd),
+    ...dovetailGroove(scope, dovetail.frame, dovetail.size, { length: spec.grooveEnd, end: "stopped" }),
     frontChamferCutter(scope, spec, leg),
     // Inside-corner relief where the fence meets the plywood: the bottom of the
     // fence face steps back so a fence or plywood arris cannot hold it off.
@@ -600,12 +568,15 @@ function buildBracket(scope: CsgScope, spec: MiterSledBracketSpec, model: MiterS
         CUT,
       ),
       // Captive nut slot, open from the top of the boss.
-      extrudeInFrame(
+      nutSlot(
         scope,
-        PLAN,
-        rectangle(x - spec.nutSlotWidth / 2, spec.nutSlotY, x + spec.nutSlotWidth / 2, spec.nutSlotY + spec.nutSlotThickness),
-        spec.nutSlotBottom,
-        spec.bossHeight + CUT,
+        frame([x, 0, spec.grooveCenterZ], AXIS_X, AXIS_Z, AXIS_NEG_Y),
+        {
+          width: spec.nutSlotWidth,
+          thickness: spec.nutSlotThickness,
+          belowAxis: spec.grooveCenterZ - spec.nutSlotBottom,
+        },
+        { setback: spec.nutSlotY, opening: spec.bossHeight - spec.grooveCenterZ },
       ),
     ]),
   ];
@@ -640,33 +611,6 @@ function applyHand(geometry: THREE.BufferGeometry, spec: MiterSledBracketSpec) {
   return mirrored;
 }
 
-function tongueProfile(spec: MiterSledBracketSpec, clearance: number, shrink: number): P2[] {
-  const zc = spec.grooveCenterZ;
-  const depth = spec.tongueDepth - shrink;
-  const half = (y: number) => spec.grooveMouth / 2 + y - clearance * SQRT2 - shrink;
-  const back = -0.5;
-  return [
-    [back, zc - half(back)],
-    [depth, zc - half(depth)],
-    [depth, zc + half(depth)],
-    [back, zc + half(back)],
-  ];
-}
-
-/** Male dovetail along X with a lead-in chamfer on its leading (+X) end. */
-function tongue(scope: CsgScope, spec: MiterSledBracketSpec, clearance: number, x0: number, x1: number) {
-  const nominal = tongueProfile(spec, clearance, 0);
-  const lead = tongueProfile(spec, clearance, spec.leadIn);
-  const chamfer = spec.leadIn * 3;
-  return unionAll(scope, [
-    extrudeInFrame(scope, ALONG_X, nominal, x0, x1 - chamfer + 0.01),
-    hullInFrame(scope, ALONG_X, [
-      { outline: nominal, w: x1 - chamfer },
-      { outline: lead, w: x1 },
-    ]),
-  ]);
-}
-
 function buildRail(scope: CsgScope, spec: MiterSledBracketSpec, clearance: number): Manifold {
   const length = spec.railLength;
   const bottom = -spec.lipProjection;
@@ -686,7 +630,8 @@ function buildRail(scope: CsgScope, spec: MiterSledBracketSpec, clearance: numbe
     0,
     spec.lipThickness,
   );
-  const solid = unionAll(scope, [body, tongue(scope, spec, clearance, 0, spec.tongueEnd)]);
+  const { frame: slide, size } = dovetailJoint(spec);
+  const solid = unionAll(scope, [body, dovetailTongue(scope, slide, size, { length: spec.tongueEnd, clearance })]);
   // Retaining-screw holes print vertically when the rail lies on its face.
   const holes = spec.retainerXs.map((x) =>
     extrudeInFrame(scope, ALONG_NEG_Y, circle(x, spec.grooveCenterZ, spec.retainerHoleDiameter / 2), -spec.grooveDepth - CUT, spec.lipThickness + CUT),
@@ -718,6 +663,7 @@ export function createMiterSledBracketCouponGeometry(
 ) {
   const spec = getMiterSledBracketSpec(params, model);
   const length = spec.couponLength;
+  const { frame: slide, size } = dovetailJoint(spec);
   return withCsg((_, scope) => {
     // Female coupon: a straight, open-ended section of the grooved boss with a
     // base tab, printed the same way as the bracket.
@@ -727,13 +673,13 @@ export function createMiterSledBracketCouponGeometry(
         extrudeInFrame(scope, PLAN, rectangle(0, 0, length, spec.bossWidth), 0, spec.bossHeight),
         extrudeInFrame(scope, PLAN, rectangle(0, 0, length, spec.bossWidth + 10), 0, spec.plateThickness),
       ]),
-      [grooveCutter(scope, spec, length + CUT), frontChamferCutter(scope, spec, length)],
+      [...dovetailGroove(scope, slide, size, { length, end: "open" }), frontChamferCutter(scope, spec, length)],
     );
     const pieces = [manifoldToGeometry(female)];
     spec.couponClearances.forEach((clearance, index) => {
       const body = unionAll(scope, [
         extrudeInFrame(scope, ALONG_NEG_Y, rectangle(0, 0, length, spec.bossHeight), 0, spec.lipThickness),
-        tongue(scope, spec, clearance, 0, length),
+        dovetailTongue(scope, slide, size, { length, clearance }),
       ]);
       // Notch count on the back edge identifies the clearance.
       const notches = Array.from({ length: spec.couponNotches[index] }, (_, notch) => {

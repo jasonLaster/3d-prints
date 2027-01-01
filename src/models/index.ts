@@ -177,6 +177,9 @@ export { createBackgammonCheckerGeometry, getBackgammonCheckerSpec } from "./bac
 export type { BackgammonCheckerModelDefinition } from "./backgammonChecker";
 export { createHardwareFitGaugeGeometry, getHardwareFitGaugeSpec } from "./hardwareFitGauge";
 export type { HardwareFitGaugeModelDefinition } from "./hardwareFitGauge";
+export { buildJointPieces, createJointSamplerGeometry, getJointSamplerSpec, JOINT } from "./jointSampler";
+export type { JointSamplerModelDefinition } from "./jointSampler";
+export { withCsg } from "./csg";
 export { getHardware, HARDWARE } from "../parts/hardware";
 export { getDefaultParams, getParam, getParameter } from "./shared";
 export type {

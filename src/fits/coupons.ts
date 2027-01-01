@@ -10,21 +10,18 @@ import {
   type CsgScope,
   type Frame,
 } from "../models/csg";
+import { dovetailGroove, dovetailTongue } from "../parts/dovetail";
 import { COUPON_FAMILIES, COUPON_JOINTS, getCouponMark, type CouponJoint } from "./marks";
 
 // The standard fit coupon set. Its dimensions are fixed on purpose: a mark has
 // to mean the same thing on every print, so nothing here is a parameter.
 
 const CUT = 1;
-const SQRT2 = Math.SQRT2;
 const PLAN: Frame = { origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] };
-/** (Y, Z) outlines extruded along +X. */
-const ALONG_X: Frame = { origin: [0, 0, 0], u: [0, 1, 0], v: [0, 0, 1], w: [1, 0, 0] };
-
 export const COUPON_DIMENSIONS = {
   // Same groove section and print orientation as the miter sled bracket, so old
   // and new dovetail results can be compared.
-  dovetail: { length: 25, mouth: 5, depth: 3, rootGap: 0.3, bossHeight: 14, bossWidth: 12, lead: 0.5, handle: 17, keyThickness: 5 },
+  dovetail: { length: 25, mouth: 5, depth: 3, flankDegrees: 45, rootGap: 0.3, leadIn: 0.5, bossHeight: 14, bossWidth: 12, handle: 17, keyThickness: 5 },
   peg: { diameter: 8, segments: 96 },
   tongue: { thickness: 4, width: 20, sideGap: 1 },
   bolt: { diameter: 5, segments: 96 },
@@ -113,14 +110,7 @@ function plug(scope: CsgScope, handle: Vec2[], outline: (grow: number) => Vec2[]
 }
 
 function dovetailBlock(scope: CsgScope) {
-  const { length, mouth, depth, bossHeight, bossWidth, lead } = D.dovetail;
-  const center = bossHeight / 2;
-  const profile = (open: number): Vec2[] => [
-    [-CUT, center - (mouth / 2 - CUT + open)],
-    [depth, center - (mouth / 2 + depth + open)],
-    [depth, center + (mouth / 2 + depth + open)],
-    [-CUT, center + (mouth / 2 - CUT + open)],
-  ];
+  const { length, bossHeight, bossWidth } = D.dovetail;
   return subtractAll(
     scope,
     unionAll(scope, [
@@ -128,12 +118,12 @@ function dovetailBlock(scope: CsgScope) {
       extrudeInFrame(scope, PLAN, rectangle(0, 0, length, bossWidth + 10), 0, 8),
     ]),
     [
-      extrudeInFrame(scope, ALONG_X, profile(0), -CUT, length + CUT),
-      hullInFrame(scope, ALONG_X, [
-        { outline: profile(lead), w: -CUT },
-        { outline: profile(lead), w: 0 },
-        { outline: profile(0), w: lead * 3 },
-      ]),
+      ...dovetailGroove(
+        scope,
+        { origin: [0, 0, bossHeight / 2], u: [1, 0, 0], v: [0, 0, 1], w: [0, -1, 0] },
+        D.dovetail,
+        { length, end: "open" },
+      ),
       ...engrave(scope, COUPON_FAMILIES["sliding-dovetail"].letter, length / 2, bossWidth + 5, 8),
     ],
   );
@@ -141,24 +131,18 @@ function dovetailBlock(scope: CsgScope) {
 
 /** Key lying on its back: tongue up, marked handle at -X. */
 function dovetailKey(scope: CsgScope, clearance: number) {
-  const { length, mouth, depth, rootGap, bossHeight, lead, handle, keyThickness: face } = D.dovetail;
+  const { length, bossHeight, handle, keyThickness: face } = D.dovetail;
   const center = bossHeight / 2;
-  const profile = (shrink: number): Vec2[] => {
-    const tip = depth - rootGap - shrink;
-    const half = (h: number) => mouth / 2 + h - clearance * SQRT2 - shrink;
-    return [
-      [center - half(-0.5), face - 0.5],
-      [center + half(-0.5), face - 0.5],
-      [center + half(tip), face + tip],
-      [center - half(tip), face + tip],
-    ];
-  };
   return subtractAll(
     scope,
     unionAll(scope, [
       extrudeInFrame(scope, PLAN, rectangle(-handle, 0, length, bossHeight), 0, face),
-      extrudeInFrame(scope, ALONG_X, profile(0), 0, length - lead * 3 + 0.01),
-      hullInFrame(scope, ALONG_X, [{ outline: profile(0), w: length - lead * 3 }, { outline: profile(lead), w: length }]),
+      dovetailTongue(
+        scope,
+        { origin: [0, center, face], u: [1, 0, 0], v: [0, -1, 0], w: [0, 0, -1] },
+        D.dovetail,
+        { length, clearance },
+      ),
     ]),
     engrave(scope, getCouponMark("sliding-dovetail", clearance), -handle / 2, center, face),
   );
