@@ -1,7 +1,7 @@
 {
   "modelId": "bandsaw-sled",
   "studioVersion": "02.06.00.51",
-  "inputHash": "fc531ec5a87ead8128d30011ddf39c2bb22f5a22ec1ec3bdb244f620f6f45c00",
+  "inputHash": "abb8406e8e8da8a210e2a6425b850e0f2fe57f8399d563891328794228ab786e",
   "params": {
     "baseWidth": 420,
     "baseDepth": 320,
@@ -42,7 +42,7 @@
   },
   "plates": [
     {
-      "seconds": 16109,
+      "seconds": 16095,
       "grams": 210.35,
       "parts": [
         "left-bracket",
@@ -52,12 +52,12 @@
       ]
     }
   ],
-  "seconds": 16109,
+  "seconds": 16095,
   "grams": 210.35,
   "unplaced": [],
   "supportCheck": {
     "floating": [],
-    "supportSeconds": 165,
+    "supportSeconds": 166,
     "supportGrams": 1.04
   },
   "warnings": [

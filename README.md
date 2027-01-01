@@ -59,6 +59,11 @@ Current models:
   - Config: `public/models/hardware-fit-gauge/model.json`
   - Audit script: `models/hardware-fit-gauge/audit.mjs`
   - Source generator: `models/hardware-fit-gauge/generate-source.mjs`
+- `joint-sampler`
+  - STL: `public/models/joint-sampler/joint-sampler.stl`
+  - Config: `public/models/joint-sampler/model.json`
+  - Audit script: `models/joint-sampler/audit.mjs`
+  - Source generator: `models/joint-sampler/generate-source.mjs`
 - `drill-bit-holder`
   - STL: `public/models/drill-bit-holder/drill-bit-holder.stl`
   - Config: `public/models/drill-bit-holder/model.json`
@@ -127,8 +132,8 @@ port, set `SLICE_ORIGINS=http://127.0.0.1:<port>`. Its projects go to
 
 ## Solid Modeling
 
-Pockets for magnets, inserts, nuts, screws and bearings come from the parts kit
-(`docs/parts-kit.md`).
+Pockets for magnets, inserts, nuts, screws and bearings, and printed joints such as
+the sliding dovetail, come from the parts kit (`docs/parts-kit.md`).
 
 New printable parts should use the shared CSG kernel in `src/models/csg.ts`,
 which wraps [Manifold](https://github.com/elalish/manifold) (npm alias `manifold-3d-v4`).

@@ -1,6 +1,8 @@
+import type { Vec2 } from "manifold-3d-v4";
 import * as THREE from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { boltSlot, gusset } from "../parts/features";
 import { formatLength } from "../units";
+import { extrudeInFrame, manifoldToGeometry, subtractAll, unionAll, withCsg, type Frame } from "./csg";
 import { getParam, getParameter } from "./shared";
 import type {
   AuditCheckDefinition,
@@ -157,6 +159,8 @@ function capsuleRing(
   );
 }
 
+const toOutline = (ring: Point[]) => ring.map(({ x, y }): Vec2 => [x, y]);
+
 function starRing(
   outerRadius: number,
   innerRadius: number,
@@ -281,45 +285,6 @@ function createPlateGeometry({
   return buildGeometry(positions);
 }
 
-function cleanMergeGeometry(geometry: THREE.BufferGeometry) {
-  const source = geometry.index ? geometry.toNonIndexed() : geometry.clone();
-  for (const name of Object.keys(source.attributes)) {
-    if (name !== "position" && name !== "normal") source.deleteAttribute(name);
-  }
-  if (!source.getAttribute("normal")) source.computeVertexNormals();
-  return source;
-}
-
-function createGussetGeometry(
-  width: number,
-  depth: number,
-  height: number,
-  x: number,
-  y: number,
-  z: number,
-) {
-  const shape = new THREE.Shape();
-  shape.moveTo(0, 0);
-  shape.lineTo(depth, 0);
-  shape.lineTo(0, height);
-  shape.closePath();
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: width,
-    bevelEnabled: false,
-    steps: 1,
-  });
-  geometry.applyMatrix4(
-    new THREE.Matrix4().set(
-      0, 0, 1, 0,
-      1, 0, 0, 0,
-      0, 1, 0, 0,
-      0, 0, 0, 1,
-    ),
-  );
-  geometry.translate(x, y, z);
-  return cleanMergeGeometry(geometry);
-}
-
 function orientCylinderAlongZ(geometry: THREE.BufferGeometry) {
   geometry.rotateX(Math.PI / 2);
   return geometry;
@@ -426,78 +391,49 @@ export function createBandsawSledBracketGeometry(
   model: BandsawSledModelDefinition,
 ) {
   const spec = getBandsawSledSpec(params, model);
-  const foot = createPlateGeometry({
-    outer: roundedRectangleRing(
-      spec.bracketWidth,
-      spec.bracketDepth,
-      3,
-      model.geometry.cornerSegments,
-      0,
-      spec.bracketDepth / 2,
-    ),
-    thickness: spec.bracketFootThickness,
-    throughHoles: [
-      capsuleRing(
-        spec.lockSlotLength,
-        spec.lockSlotWidth,
-        "y",
-        model.geometry.slotArcSegments,
-        0,
-        spec.bracketDepth / 2,
-      ),
-    ],
+  const { bracketFootThickness: foot, bracketBackThickness: back } = spec;
+  const { geometry: g } = model;
+  // The foot lies in X and Y. The back stands in X and Z, with its pockets on
+  // the far side. It sits 0.02 mm back, where it was when these were first printed.
+  const floor: Frame = { origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] };
+  const wall: Frame = { origin: [0, back + 0.02, 0], u: [-1, 0, 0], v: [0, 0, 1], w: [0, 1, 0] };
+  const outline = (length: number) =>
+    toOutline(roundedRectangleRing(spec.bracketWidth, length, 3, g.cornerSegments, 0, length / 2));
+  return withCsg((_csg, scope) => {
+    const slot = boltSlot(
+      scope,
+      { origin: [0, spec.bracketDepth / 2, foot], u: [0, 1, 0], v: [-1, 0, 0], w: [0, 0, 1] },
+      {
+        width: spec.lockSlotWidth,
+        travel: spec.lockSlotLength - spec.lockSlotWidth,
+        through: foot + 1,
+        arcSegments: g.slotArcSegments,
+      },
+    );
+    // Insert pockets open at the back, with a bolt hole through to the fence.
+    // Like the fence's own holes, their heights are measured from the top edge.
+    const pockets = [g.bracketBoltLowerHeight, g.bracketBoltUpperHeight].flatMap((height) => {
+      const hole = (radius: number) => toOutline(circleRing(radius, g.radialSegments, 0, spec.fenceHeight - height));
+      return [
+        extrudeInFrame(scope, wall, hole(g.boardBoltClearance / 2), -back - 1, 1),
+        extrudeInFrame(scope, wall, hole(spec.insertPocketDiameter / 2), -spec.insertDepth, 1),
+      ];
+    });
+    const ribCenter = spec.bracketWidth / 2 - g.bracketGussetThickness * 1.5;
+    return manifoldToGeometry(
+      unionAll(scope, [
+        subtractAll(scope, extrudeInFrame(scope, floor, outline(spec.bracketDepth), 0, foot), [slot]),
+        subtractAll(scope, extrudeInFrame(scope, wall, outline(spec.fenceHeight), -back, 0), pockets),
+        ...[-ribCenter, ribCenter].flatMap((x) =>
+          gusset(
+            scope,
+            { origin: [x, back, foot], u: [0, 1, 0], v: [0, 0, 1], w: [1, 0, 0] },
+            { run: spec.bracketGussetDepth, rise: g.bracketGussetHeight, thickness: g.bracketGussetThickness },
+          ),
+        ),
+      ]),
+    );
   });
-
-  const smallRadius = model.geometry.boardBoltClearance / 2;
-  const largeRadius = spec.insertPocketDiameter / 2;
-  const back = createPlateGeometry({
-    outer: roundedRectangleRing(
-      spec.bracketWidth,
-      spec.fenceHeight,
-      3,
-      model.geometry.cornerSegments,
-      0,
-      spec.fenceHeight / 2,
-    ),
-    thickness: spec.bracketBackThickness,
-    steppedPockets: [
-      model.geometry.bracketBoltLowerHeight,
-      model.geometry.bracketBoltUpperHeight,
-    ].map((height) => ({
-      small: circleRing(smallRadius, model.geometry.radialSegments, 0, height),
-      large: circleRing(largeRadius, model.geometry.radialSegments, 0, height),
-      depth: spec.insertDepth,
-    })),
-  });
-  back.rotateX(-Math.PI / 2);
-  // Keep the back plate fused through the foot volume without duplicating the
-  // foot's exact front-bottom edge in the exported triangle soup.
-  back.translate(0, 0.02, spec.fenceHeight);
-
-  const gussetInset = spec.bracketWidth / 2 - model.geometry.bracketGussetThickness;
-  const gussets = [-gussetInset, gussetInset - model.geometry.bracketGussetThickness].map(
-    (x) =>
-      createGussetGeometry(
-        model.geometry.bracketGussetThickness,
-        spec.bracketGussetDepth,
-        model.geometry.bracketGussetHeight,
-        x,
-        spec.bracketBackThickness,
-        spec.bracketFootThickness,
-      ),
-  );
-  const merged = mergeGeometries(
-    [cleanMergeGeometry(foot), cleanMergeGeometry(back), ...gussets],
-    false,
-  );
-  foot.dispose();
-  back.dispose();
-  gussets.forEach((geometry) => geometry.dispose());
-  if (!merged) throw new Error("Unable to merge bandsaw sled bracket geometry");
-  merged.computeVertexNormals();
-  merged.computeBoundingBox();
-  merged.computeBoundingSphere();
-  return merged;
 }
 
 export function createBandsawSledLockKnobGeometry(

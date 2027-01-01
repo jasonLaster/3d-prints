@@ -1,0 +1,64 @@
+{
+  "modelId": "joint-sampler",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "73613ec3a6a2ac64921ea631e9dd956cd56bed0067f0f869b275e4075e6619e5",
+  "params": {
+    "joint": 1,
+    "tSlotBolt": 32,
+    "nut": 22,
+    "length": 50,
+    "stopped": 0,
+    "mouth": 5,
+    "dovetailDepth": 3,
+    "flankAngle": 45,
+    "tSlotLip": 4,
+    "slotTravel": 30,
+    "gussetRun": 25,
+    "gussetRise": 25,
+    "gussetThickness": 4,
+    "dovetailClearance": 0.3,
+    "hardwareClearance": 0.3
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Tough+",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 5,
+    "infillPercent": 40,
+    "supports": false,
+    "notes": [
+      "Print with the filament and settings you will use for the real part.",
+      "The dovetail key lies on its back with the tongue up. The block has its groove up."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 1313,
+      "grams": 9.91,
+      "parts": [
+        "body"
+      ]
+    }
+  ],
+  "seconds": 1313,
+  "grams": 9.91,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Tough+. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "joint-sampler.3mf"
+}

@@ -12,6 +12,7 @@ import {
   getBandsawSledSpec,
   getDefaultParams,
   getParameterLimits,
+  initCsg,
   type ModelDefinition,
 } from "../../src/models";
 
@@ -19,6 +20,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const model = JSON.parse(
   fs.readFileSync(path.join(root, "public/models/bandsaw-sled/model.json"), "utf8"),
 ) as Extract<ModelDefinition, { viewer: "bandsaw-sled-v1" }>;
+
+test.beforeAll(async () => {
+  await initCsg();
+});
 
 function analyzeGeometry(geometry: THREE.BufferGeometry) {
   const source = geometry.index ? geometry.toNonIndexed() : geometry.clone();

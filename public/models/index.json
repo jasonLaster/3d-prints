@@ -100,6 +100,11 @@
       "id": "hardware-fit-gauge",
       "name": "Hardware Fit Gauge",
       "configUrl": "/models/hardware-fit-gauge/model.json"
+    },
+    {
+      "id": "joint-sampler",
+      "name": "Joint Sampler",
+      "configUrl": "/models/joint-sampler/model.json"
     }
   ]
 }

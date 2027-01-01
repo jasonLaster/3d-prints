@@ -171,6 +171,8 @@ test.describe("drag handles", () => {
     "miter-sled-bracket": [{ bladeSide: 0 }, { bladeSide: 1 }],
     "router-mortise-jig": [{ assemblyView: 0 }, { assemblyView: 1 }, { assemblyView: 2 }],
     "router-tenon-jig": [{ activeGuidePair: 0 }, { activeGuidePair: 1 }],
+    // The side nut slot, 4, has no handle: the nut sets its size.
+    "joint-sampler": [{ joint: 1 }, { joint: 1, stopped: 1 }, { joint: 2 }, { joint: 3 }, { joint: 5 }],
     "simple-box": [{ dividerCount: 4 }, { dividerCount: 0, rotation: 1 }],
     "japandi-tray": [{ rotation: 0 }, { rotation: 45 }],
   };

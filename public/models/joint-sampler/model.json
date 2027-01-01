@@ -1,0 +1,259 @@
+{
+  "id": "joint-sampler",
+  "name": "Joint Sampler",
+  "subtitle": "Try a printed joint before you design with it",
+  "description": "Small test prints of the joints in the parts kit: a sliding dovetail, a T-slot for a hex bolt head, a bolt slot, a side slot for a nut, and a gusset. Pick one, set its size, print it and see how it fits.",
+  "viewer": "joint-sampler-v1",
+  "stl": {
+    "fileName": "joint-sampler.stl",
+    "sourceName": "procedural-joint-sampler.stl",
+    "units": "mm",
+    "url": "/models/joint-sampler/joint-sampler.stl"
+  },
+  "export": {
+    "filePrefix": "joint-sampler"
+  },
+  "geometry": {
+    "mainAxis": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "wall": 4,
+    "plateThickness": 6,
+    "slotMargin": 8,
+    "keyHandle": 14,
+    "pieceGap": 6,
+    "rootGap": 0.3,
+    "leadIn": 0.5,
+    "stopGap": 0.3,
+    "gussetFillet": 1.5,
+    "bedSize": 256,
+    "bedMargin": 4
+  },
+  "parameters": [
+    {
+      "key": "joint",
+      "label": "Joint",
+      "statusLabel": "Joint",
+      "default": 1,
+      "limits": {
+        "min": 1,
+        "max": 5,
+        "step": 1
+      }
+    },
+    {
+      "key": "tSlotBolt",
+      "label": "T-slot bolt",
+      "statusLabel": "T-slot bolt",
+      "default": 32,
+      "limits": {
+        "min": 30,
+        "max": 33,
+        "step": 1
+      }
+    },
+    {
+      "key": "nut",
+      "label": "Nut",
+      "statusLabel": "Nut",
+      "default": 22,
+      "limits": {
+        "min": 20,
+        "max": 26,
+        "step": 1
+      }
+    },
+    {
+      "key": "length",
+      "label": "Joint length",
+      "group": "Size",
+      "statusLabel": "Joint length",
+      "default": 50,
+      "limits": {
+        "min": 20,
+        "max": 150,
+        "step": 1
+      }
+    },
+    {
+      "key": "stopped",
+      "label": "Close the far end",
+      "group": "Size",
+      "statusLabel": "Close the far end",
+      "default": 0,
+      "limits": {
+        "min": 0,
+        "max": 1,
+        "step": 1
+      }
+    },
+    {
+      "key": "mouth",
+      "label": "Groove opening",
+      "group": "Size",
+      "statusLabel": "Groove opening",
+      "default": 5,
+      "limits": {
+        "min": 4,
+        "max": 20,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "dovetailDepth",
+      "label": "Groove depth",
+      "group": "Size",
+      "statusLabel": "Groove depth",
+      "default": 3,
+      "limits": {
+        "min": 2,
+        "max": 10,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "flankAngle",
+      "label": "Flank angle",
+      "group": "Size",
+      "statusLabel": "Flank angle",
+      "default": 45,
+      "limits": {
+        "min": 10,
+        "max": 45,
+        "step": 1
+      }
+    },
+    {
+      "key": "tSlotLip",
+      "label": "Lip thickness",
+      "group": "Size",
+      "statusLabel": "Lip thickness",
+      "default": 4,
+      "limits": {
+        "min": 2,
+        "max": 10,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "slotTravel",
+      "label": "Travel",
+      "group": "Size",
+      "statusLabel": "Travel",
+      "default": 30,
+      "limits": {
+        "min": 5,
+        "max": 150,
+        "step": 1
+      }
+    },
+    {
+      "key": "gussetRun",
+      "label": "Distance out",
+      "group": "Size",
+      "statusLabel": "Distance out",
+      "default": 25,
+      "limits": {
+        "min": 10,
+        "max": 80,
+        "step": 1
+      }
+    },
+    {
+      "key": "gussetRise",
+      "label": "Height up the wall",
+      "group": "Size",
+      "statusLabel": "Height up the wall",
+      "default": 25,
+      "limits": {
+        "min": 10,
+        "max": 80,
+        "step": 1
+      }
+    },
+    {
+      "key": "gussetThickness",
+      "label": "Rib thickness",
+      "group": "Size",
+      "statusLabel": "Rib thickness",
+      "default": 4,
+      "limits": {
+        "min": 2,
+        "max": 10,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "dovetailClearance",
+      "label": "Dovetail clearance per flank",
+      "group": "Fit",
+      "statusLabel": "Dovetail clearance per flank",
+      "default": 0.3,
+      "limits": {
+        "min": 0.05,
+        "max": 0.6,
+        "step": 0.05
+      }
+    },
+    {
+      "key": "hardwareClearance",
+      "label": "Gap across the flats",
+      "group": "Fit",
+      "statusLabel": "Gap across the flats",
+      "default": 0.3,
+      "limits": {
+        "min": 0,
+        "max": 0.8,
+        "step": 0.05
+      }
+    }
+  ],
+  "audit": {
+    "toleranceMm": 0.03,
+    "dimensionTargets": [
+      "The default is a 50 mm sliding dovetail with the miter sled's groove: 5 mm mouth, 3 mm deep, 45° flanks.",
+      "The default dovetail clearance is the fit library's starting value for a sliding fit, 0.30 mm per flank.",
+      "T-slot, bolt slot and nut slot sizes come from the hardware table in the parts kit.",
+      "The gap around bolt heads and nuts starts at 0.30 mm across the flats, which has not been test printed."
+    ],
+    "invariants": [
+      "Every joint is cut with the same parts kit code that real models use.",
+      "Joint and hardware ids are permanent because links and saved versions store them.",
+      "Each joint prints on Z = 0 without supports.",
+      "The number on a dovetail key is its clearance per flank in hundredths of a millimeter.",
+      "No joint uses a wall thinner than 4 mm beside its opening."
+    ],
+    "checks": [
+      {
+        "key": "samplerOpening",
+        "label": "Opening"
+      },
+      {
+        "key": "samplerGap",
+        "label": "Gap"
+      },
+      {
+        "key": "samplerWalls",
+        "label": "Walls"
+      },
+      {
+        "key": "samplerBed",
+        "label": "Size"
+      },
+      {
+        "key": "printOrientation",
+        "label": "Print orientation"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "audit",
+      "path": "models/joint-sampler/audit.mjs",
+      "command": "npm run audit -- joint-sampler",
+      "description": "Builds every joint and measures how its halves and hardware fit."
+    }
+  ]
+}

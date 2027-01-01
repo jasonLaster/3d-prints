@@ -50,6 +50,8 @@ slide, for other materials, or for any other joint. Every other value is a defau
 | --- | --- | --- |
 | Miter sled `fitClearance` | Per flank | Sliding dovetail |
 | Simple Box `lidClearance`, `lipClearance` | Per side | Flat tongue ÷ 2, original box size only |
+| Joint sampler `dovetailClearance` | Per flank | Sliding dovetail |
+| Joint sampler `hardwareClearance` | Total across flats | None: not test printed |
 | Metric knobs `boltClearance` | Diametral | Bolt or shaft |
 | Metric knobs `nutClearance` | Total across flats | Nut pocket |
 | Drill bit holder `bitClearance` | Diametral | Bolt or shaft |

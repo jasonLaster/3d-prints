@@ -33,7 +33,7 @@ Source: design brief Revision A, December 30, 2026.
 ## Print
 
 - Print the coupons first: one female and three males at 0.25, 0.30, and 0.35 mm, marked with four, five, and six notches.
-- The first set (0.10, 0.15, and 0.20 mm; one to three notches) was printed on December 31, 2026. It was PLA+ on a Bambu Lab P2S with a 0.4 mm nozzle. The 0.20 mm coupon only just fit, so the rail default is now 0.30 mm per flank instead of the brief's 0.15 mm. A looser rail was printed and used after that, but whether it was the 0.30 or the 0.40 mm one is not recorded.
+- The first set (0.10, 0.15, and 0.20 mm; one to three notches) was printed on December 31, 2026. It was PLA+ on a Bambu Lab P2S with a 0.4 mm nozzle. The 0.20 mm coupon only just fit, so the rail default is now 0.30 mm per flank instead of the brief's 0.15 mm. A looser rail was printed and used after that, most likely the 0.30 mm one, going by memory. How it felt is not recorded, so it is not in the fit library.
 - Print the bracket base down, and the rail on its outer face with the tongue up. The blind groove roofs are 45° slopes.
 - The Bambu project uses PLA Tough+, because PLA+ is what the user prints. The brief's starting profile is PETG, 0.4 mm nozzle, 0.20 mm layers, 5 walls, 5–6 top and bottom layers, 40% infill.
 

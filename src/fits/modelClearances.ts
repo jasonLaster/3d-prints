@@ -162,6 +162,23 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
       },
     },
   },
+  "joint-sampler": {
+    dovetailClearance: {
+      meaning: "per flank",
+      detail: "gap square to each flank",
+      fit: {
+        joint: "sliding-dovetail",
+        factor: 1,
+        engagedLengthMm: (params) => getParam(params, "length"),
+        caveat: "The coupon groove prints on its side; this one prints facing up.",
+      },
+    },
+    hardwareClearance: {
+      meaning: "total",
+      detail: "added to the bolt head's or nut's width across flats",
+      noFit: "Starting value: nobody has test printed this slot yet.",
+    },
+  },
   "pipe-clamp-bed": {
     pipeClearance: {
       meaning: "diametral",

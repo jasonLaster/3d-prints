@@ -18,9 +18,7 @@ function HardwarePicker({ onChange, params }: InspectorProps<HardwareFitGaugeMod
   const item = getHardware(getParam(params, "hardware"));
   return (
     <div className="named-fit">
-      <label className="parameter-derived-note" htmlFor="gauge-hardware">
-        Hardware
-      </label>
+      <label htmlFor="gauge-hardware">Hardware</label>
       <div className="named-fit-row">
         <select id="gauge-hardware" onChange={(event) => onChange("hardware", Number(event.target.value))} value={item.id}>
           {HARDWARE_GROUPS.map(({ title, kinds }) => (
