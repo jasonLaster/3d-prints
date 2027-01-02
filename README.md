@@ -102,6 +102,12 @@ Current models:
   - Config: `public/models/miter-sled-bracket/model.json`
   - Audit script: `models/miter-sled-bracket/audit.mjs`
   - Source generator: `models/miter-sled-bracket/generate-source.mjs`
+- `slab-jig-leg`
+  - Router sled leg for SBR20 rails, remixed from ndom91's CC BY-SA design. Two per sled.
+  - STL: `public/models/slab-jig-leg/slab-jig-leg.stl`, plus rail fit coupons
+  - Config: `public/models/slab-jig-leg/model.json`
+  - Retained source and license: `models/slab-jig-leg/reference/`
+  - Audit script: `models/slab-jig-leg/audit.mjs`
 - `sandpaper-box`
   - STLs: `public/models/sandpaper-box/sandpaper-box-*.stl`
   - Config: `public/models/sandpaper-box/model.json`
