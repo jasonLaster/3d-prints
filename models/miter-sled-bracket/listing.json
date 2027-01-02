@@ -1,0 +1,31 @@
+{
+  "purpose": "saws",
+  "tagline": "Sets a wood fence at 45° to the runner and registers itself.",
+  "filament": {
+    "*": "#e8762d",
+    "rail": "#26282b"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "On the sled",
+      "alt": "Orange 45 degree bracket holding a wood fence on a plywood sled",
+      "scene": "The assembly as it is: printed bracket holding the wood fence on the plywood sled base, sitting on a cast-iron table saw top in a bright shop."
+    },
+    {
+      "key": "in-use",
+      "caption": "Ready to cut",
+      "alt": "45 degree miter sled with printed bracket on a workbench",
+      "scene": "The same assembly on a maple workbench with two mitered picture-frame corners in walnut lying beside it, a combination square in the blurred background."
+    }
+  ],
+  "renders": [
+    {
+      "key": "exploded",
+      "caption": "Exploded view",
+      "azimuth": 35,
+      "elevation": 24,
+      "explode": 0.35
+    }
+  ]
+}

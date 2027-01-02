@@ -11,6 +11,7 @@ import {
   PRINT_REGISTRY,
 } from "../../src/models/registry";
 import { getDefaultParams } from "../../src/models/shared";
+import { describeListing, findStaleImages } from "../../scripts/images/listing.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const readJson = (file: string) => JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
@@ -29,8 +30,20 @@ test("the catalog matches the registry (run npm run catalog)", () => {
     id,
     name: readConfig(configUrl).name,
     configUrl,
+    ...describeListing({ id, name: readConfig(configUrl).name, configUrl }),
   }));
   expect(readJson("public/models/index.json")).toEqual({ version: 1, models: expected });
+});
+
+test("every library model has a purpose, a tagline and current images", () => {
+  for (const entry of listRegisteredModels()) {
+    // `npm run images -- <id>` makes these. Photos need a person to look at them.
+    expect(findStaleImages(entry), `${entry.id} images to make again`).toEqual([]);
+    const { images, tagline } = describeListing({ ...entry, name: entry.id });
+    expect(tagline, entry.id).toMatch(/^.{10,70}\.$/);
+    expect(images.filter(({ kind }) => kind === "photo").length, entry.id).toBeGreaterThanOrEqual(2);
+    expect(images.filter(({ kind }) => kind === "render").length, entry.id).toBeGreaterThanOrEqual(3);
+  }
 });
 
 test("every config belongs to its registered definition", () => {
@@ -107,7 +120,7 @@ test("a new model needs only its own files and one registry entry", async ({ pag
   await expect(inspector.getByRole("heading", { name: "Size" })).toBeVisible();
   await expect(page.getByTestId("viewer-status")).toContainText("Height 6.0 mm");
   await expect(inspector.getByText("Wall thickness")).toBeVisible();
-  await expect(page.getByTestId("model-preview-spacer")).toHaveAttribute("data-load-state", "ready");
+  await expect(page.getByRole("button", { name: "Open Spacer" })).toHaveAttribute("aria-current", "page");
 
   await inspector.getByRole("button", { name: "Hexagon" }).click();
   await inspector.getByRole("textbox", { name: "Bore diameter in millimeters" }).fill("8");

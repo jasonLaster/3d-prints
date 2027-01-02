@@ -11,6 +11,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "audit": "node scripts/audit-model.mjs",
     "catalog": "node scripts/catalog.mjs",
+    "images": "node scripts/images.mjs",
     "slice": "node scripts/slice.mjs",
     "eval": "node scripts/eval.mjs",
     "slice:server": "node scripts/slice/server.mjs",
@@ -20,6 +21,7 @@
     "audit:sculta": "node scripts/audit-sculta.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.3",
     "@radix-ui/react-select": "^2.3.2",
     "@vitejs/plugin-react": "^5.0.0",
     "ai": "^7.0.58",

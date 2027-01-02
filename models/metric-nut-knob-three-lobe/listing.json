@@ -1,0 +1,33 @@
+{
+  "purpose": "drilling",
+  "tagline": "Three deep lobes for a firmer turn on M8.",
+  "filament": {
+    "*": "#c56b4a"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "On the bench",
+      "alt": "Terracotta three-lobe knob on a maple workbench",
+      "scene": "On a maple workbench beside one steel M8 hex nut, close-up, soft daylight from the left."
+    },
+    {
+      "key": "in-use",
+      "caption": "With hardware",
+      "alt": "Terracotta three-lobe knob with steel bolts and washers",
+      "scene": "On dark slate-gray bench matting with three M8 bolts and washers arranged neatly beside it."
+    }
+  ],
+  "renders": [
+    {
+      "key": "back",
+      "skip": true
+    },
+    {
+      "key": "below",
+      "caption": "From below",
+      "azimuth": 35,
+      "elevation": -32
+    }
+  ]
+}

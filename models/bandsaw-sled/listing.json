@@ -1,0 +1,31 @@
+{
+  "purpose": "saws",
+  "tagline": "Wood sled with printed brackets that lock the fence square.",
+  "filament": {
+    "*": "#e8762d",
+    "lock-knobs": "#26282b"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "In the shop",
+      "alt": "Plywood sled with a wood fence held by two orange printed brackets on a shop bench",
+      "scene": "The sled on a wooden outfeed bench in a bright woodworking shop, with a few resawn oak boards stacked beside it and a plain wall of hand tools far behind. No machines in the picture."
+    },
+    {
+      "key": "in-use",
+      "caption": "At the bench",
+      "alt": "Plywood sled with a wood fence held by two orange printed brackets",
+      "scene": "The sled on a maple workbench with a small walnut log slice and freshly cut thin veneers lying beside it, not on it."
+    }
+  ],
+  "renders": [
+    {
+      "key": "exploded",
+      "caption": "Exploded view",
+      "azimuth": -145,
+      "elevation": 24,
+      "explode": 0.6
+    }
+  ]
+}

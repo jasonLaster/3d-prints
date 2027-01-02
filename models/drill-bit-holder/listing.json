@@ -1,0 +1,22 @@
+{
+  "purpose": "storage",
+  "featured": true,
+  "tagline": "One row for seven bits, or any list you type in.",
+  "filament": {
+    "*": "#3f6f5a"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "Full of bits",
+      "alt": "Green printed holder with seven drill bits in a sunlit shop",
+      "scene": "On a maple workbench in a sunlit shop, one brad-point drill bit standing in each of the seven holes, smallest to largest, each bit close to the diameter of its hole, a few shavings nearby."
+    },
+    {
+      "key": "in-use",
+      "caption": "On the shelf",
+      "alt": "Green drill bit holder with seven bits on a shop shelf",
+      "scene": "On an oak wall shelf with one twist drill bit in each of the seven holes, smallest to largest, each bit close to the diameter of its hole, a pegboard with hand tools blurred behind."
+    }
+  ]
+}

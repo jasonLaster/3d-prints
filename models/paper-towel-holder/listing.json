@@ -1,0 +1,21 @@
+{
+  "purpose": "home",
+  "tagline": "A weighted, ribbed holder that keeps the roll covered.",
+  "filament": {
+    "*": "#26282b"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "On the counter",
+      "alt": "Ribbed black paper towel holder on a kitchen counter",
+      "scene": "Standing empty on a pale stone kitchen counter beside a wooden cutting board and a small bowl of lemons, soft morning light, a tiled wall behind."
+    },
+    {
+      "key": "in-use",
+      "caption": "By the sink",
+      "alt": "Ribbed black paper towel holder holding a roll beside a sink",
+      "scene": "On a light oak kitchen counter by a window with a white paper towel roll standing inside it around the center post, the roll's top showing at the sloped opening."
+    }
+  ]
+}

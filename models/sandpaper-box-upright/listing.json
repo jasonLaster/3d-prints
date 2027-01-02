@@ -1,0 +1,32 @@
+{
+  "purpose": "storage",
+  "tagline": "The disc box redesigned to print standing on end.",
+  "filament": {
+    "*": "#3f6f5a",
+    "dividers": "#ece8df",
+    "hinge-pins": "#ece8df"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "Sorted by grit",
+      "alt": "Open green zigzag-walled box of sanding discs on a workbench",
+      "scene": "The open box with its discs as shown, on a maple workbench, a freshly sanded walnut board leaning in the blurred background."
+    },
+    {
+      "key": "in-use",
+      "caption": "Beside the sander",
+      "alt": "Green sanding disc box next to a sander",
+      "scene": "The open box with its discs as shown, on a workbench with an unbranded random orbit sander beside it."
+    }
+  ],
+  "renders": [
+    {
+      "key": "exploded",
+      "caption": "Exploded view",
+      "azimuth": 35,
+      "elevation": 24,
+      "explode": 0.3
+    }
+  ]
+}

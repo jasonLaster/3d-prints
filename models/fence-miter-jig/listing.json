@@ -1,0 +1,30 @@
+{
+  "purpose": "saws",
+  "tagline": "Holds a board on end to cut points sharper than 45°.",
+  "filament": {
+    "*": "#e8762d"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "In the shop",
+      "alt": "Orange printed fence jig standing on a workbench",
+      "scene": "The assembly as shown on a maple workbench in a bright workshop, plain wood shelves softly blurred behind. No machines in the picture."
+    },
+    {
+      "key": "in-use",
+      "caption": "Close up",
+      "alt": "Orange fence jig beside boards with sharp pointed ends",
+      "scene": "Close-up on a wooden workbench, with two walnut strips whose ends are cut to a sharp point lying in front of it. No machines in the picture."
+    }
+  ],
+  "renders": [
+    {
+      "key": "exploded",
+      "caption": "Exploded view",
+      "azimuth": -145,
+      "elevation": 30,
+      "explode": 0.6
+    }
+  ]
+}

@@ -7,13 +7,8 @@ import { loadSculta } from "sculta-3d";
 import { inspectStl } from "../../src/sculta.mjs";
 import { expect, test } from "@playwright/test";
 
-test("WASM previews hand off to orbit and print review follows edits", async ({ page }) => {
+test("print review follows edits", async ({ page }) => {
   await page.goto("/?model=metric-nut-knob-large-grip&unit=mm");
-  const preview = page.getByTestId("model-preview-simple-box");
-  await preview.scrollIntoViewIfNeeded();
-  await expect(preview).toHaveAttribute("data-renderer", "sculta");
-  await preview.press("ArrowRight");
-  await expect(preview).toHaveAttribute("data-renderer", "interactive");
   await page.getByRole("button", { name: "Review STL" }).click();
   const review = page.getByRole("region", { name: "Sculta print review" });
   await expect(review).toContainText("40.00");

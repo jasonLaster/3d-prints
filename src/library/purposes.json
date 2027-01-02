@@ -1,0 +1,8 @@
+[
+  { "key": "saws", "name": "Table saw & bandsaw" },
+  { "key": "router", "name": "Router" },
+  { "key": "drilling", "name": "Drilling & clamping" },
+  { "key": "storage", "name": "Shop storage" },
+  { "key": "home", "name": "Around the house" },
+  { "key": "calibration", "name": "Fit & calibration" }
+]

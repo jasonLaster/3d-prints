@@ -1,0 +1,128 @@
+// A model's listing: models/<id>/listing.json plus the images made from it.
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const root = fileURLToPath(new URL("../../", import.meta.url));
+export const publicDir = path.join(root, "public");
+export const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
+
+/** Width and height of every published image, and of the small copy for cards. */
+export const IMAGE_SIZE = { width: 1280, height: 960 };
+export const THUMB_WIDTH = 640;
+
+/** Sections of the library, in page order. */
+export const PURPOSES = readJson(path.join(root, "src/library/purposes.json"));
+
+export const listingFile = (id) => path.join(root, "models", id, "listing.json");
+export const imagesDir = (id) => path.join(publicDir, "models", id, "images");
+const stampFile = (id) => path.join(imagesDir(id), "stamps.json");
+
+export function readListing(id) {
+  if (!fs.existsSync(listingFile(id))) {
+    throw new Error(`${id} has no models/${id}/listing.json. See docs/model-images.md.`);
+  }
+  const listing = readJson(listingFile(id));
+  if (!PURPOSES.some(({ key }) => key === listing.purpose)) {
+    throw new Error(`models/${id}/listing.json has the unknown purpose "${listing.purpose}"`);
+  }
+  return listing;
+}
+
+const DEFAULT_RENDERS = [
+  { key: "studio", caption: "Studio render", azimuth: 35, elevation: 28 },
+  { key: "back", caption: "From the back", azimuth: -145, elevation: 24 },
+  { key: "above", caption: "From above", azimuth: 20, elevation: 62 },
+];
+
+/** Blender shots. `renders` in the listing changes or adds to the defaults by key. */
+export function getRenders(listing) {
+  const shots = new Map(DEFAULT_RENDERS.map((shot) => [shot.key, shot]));
+  for (const shot of listing.renders ?? []) shots.set(shot.key, { ...shots.get(shot.key), ...shot });
+  return [...shots.values()].filter((shot) => !shot.skip);
+}
+
+/** All images in gallery order: the lead photo, the renders, then other photos. */
+export function getImages(listing) {
+  const [lead, ...photos] = listing.photos.map((photo) => ({ ...photo, kind: "photo" }));
+  return [lead, ...photos, ...getRenders(listing).map((shot) => ({ ...shot, kind: "render" }))];
+}
+
+/** What the model looks like: its printed files and default sizes. */
+function geometryHash(configUrl) {
+  const config = readJson(path.join(publicDir, configUrl));
+  const hash = createHash("sha256");
+  hash.update(JSON.stringify(config.parameters.map(({ key, default: value }) => [key, value])));
+  for (const url of [config.stl.url, ...(config.parts ?? []).map((part) => part.url)]) {
+    hash.update(fs.readFileSync(path.join(publicDir, url)));
+  }
+  return hash.digest("hex");
+}
+
+/** Expected stamp of each image. A different stored stamp means it is out of date. */
+export function expectedStamps({ id, configUrl }) {
+  const listing = readListing(id);
+  const geometry = geometryHash(configUrl);
+  return Object.fromEntries(
+    getImages(listing).map((image) => {
+      const { caption: _caption, alt: _alt, ...look } = image;
+      const input = JSON.stringify([geometry, listing.filament, look]);
+      return [image.key, createHash("sha256").update(input).digest("hex").slice(0, 16)];
+    }),
+  );
+}
+
+export const readStamps = (id) => (fs.existsSync(stampFile(id)) ? readJson(stampFile(id)) : {});
+
+export function writeStamps(id, stamps) {
+  fs.mkdirSync(imagesDir(id), { recursive: true });
+  fs.writeFileSync(stampFile(id), `${JSON.stringify(stamps, null, 2)}\n`);
+}
+
+/** Keys of images that are missing or were made from another shape or brief. */
+export function findStaleImages(entry) {
+  const stored = readStamps(entry.id);
+  return Object.entries(expectedStamps(entry))
+    .filter(
+      ([key, stamp]) =>
+        stored[key] !== stamp || !fs.existsSync(path.join(imagesDir(entry.id), `${key}.webp`)),
+    )
+    .map(([key]) => key);
+}
+
+/** Delete published images that the listing no longer names. */
+export function removeUnlistedImages(id) {
+  if (!fs.existsSync(imagesDir(id))) return;
+  const keys = new Set(getImages(readListing(id)).map(({ key }) => key));
+  for (const file of fs.readdirSync(imagesDir(id))) {
+    if (file.endsWith(".webp") && !keys.has(file.replace(/(-small)?\.webp$/, ""))) {
+      fs.rmSync(path.join(imagesDir(id), file));
+    }
+  }
+  const kept = Object.entries(readStamps(id)).filter(([key]) => keys.has(key));
+  writeStamps(id, Object.fromEntries(kept));
+}
+
+/** The catalog's view of a listing. The content hash in the URL gets past browser caches. */
+export function describeListing(entry) {
+  const listing = readListing(entry.id);
+  const urlOf = (file) => {
+    const hash = createHash("sha256").update(fs.readFileSync(path.join(imagesDir(entry.id), file)));
+    return `/models/${entry.id}/images/${file}?v=${hash.digest("hex").slice(0, 8)}`;
+  };
+  return {
+    purpose: listing.purpose,
+    ...(listing.featured && { featured: true }),
+    tagline: listing.tagline,
+    images: getImages(listing)
+      .filter(({ key }) => fs.existsSync(path.join(imagesDir(entry.id), `${key}.webp`)))
+      .map(({ key, kind, caption, alt }) => ({
+        url: urlOf(`${key}.webp`),
+        thumbUrl: urlOf(`${key}-small.webp`),
+        kind,
+        caption,
+        alt: alt ?? `${entry.name}, ${caption[0].toLowerCase()}${caption.slice(1)}`,
+      })),
+  };
+}

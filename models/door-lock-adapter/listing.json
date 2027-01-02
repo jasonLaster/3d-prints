@@ -1,0 +1,21 @@
+{
+  "purpose": "home",
+  "tagline": "A replacement sleeve that gets an old lock turning again.",
+  "filament": {
+    "*": "#ece8df"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "With the lock",
+      "alt": "Small white adapter beside an antique brass door lock",
+      "scene": "On an oak table beside a disassembled antique brass door lock and a small screwdriver, soft window light."
+    },
+    {
+      "key": "in-use",
+      "caption": "Close up",
+      "alt": "Small white tubular adapter with a square collar",
+      "scene": "Close-up on a folded gray cloth beside an old brass door knob, shallow depth of field."
+    }
+  ]
+}

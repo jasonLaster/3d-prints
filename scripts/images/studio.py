@@ -1,0 +1,245 @@
+"""Studio renders of exported model parts.
+
+Run by scripts/images/blender.mjs:
+  blender --background --factory-startup --python studio.py -- jobs.json
+
+Every triangle comes from the app. This file only adds light, a floor and a
+camera. One unit is one millimetre.
+"""
+import json
+import math
+import os
+import sys
+import time
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+WIDTH, HEIGHT = 1280, 960
+FLOOR = "#e7e5e1"
+
+
+def linear(value):
+    channels = [int(value[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels] + [1]
+
+
+def reset():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    preferences = bpy.context.preferences.addons["cycles"].preferences
+    for kind in ("METAL", "OPTIX", "CUDA", "HIP"):
+        try:
+            preferences.compute_device_type = kind
+        except TypeError:
+            continue
+        preferences.get_devices()
+        if any(device.type == kind for device in preferences.devices):
+            for device in preferences.devices:
+                device.use = device.type == kind
+            scene.cycles.device = "GPU"
+            break
+    scene.cycles.samples = 64
+    scene.cycles.use_adaptive_sampling = True
+    scene.cycles.adaptive_threshold = 0.05
+    scene.cycles.max_bounces = 6
+    # Keep the geometry on the device between shots of the same model.
+    scene.render.use_persistent_data = True
+    scene.cycles.use_denoising = True
+    scene.render.resolution_x, scene.render.resolution_y = WIDTH, HEIGHT
+    scene.render.image_settings.file_format = "PNG"
+    scene.view_settings.view_transform = "AgX"
+    scene.view_settings.look = "AgX - Medium High Contrast"
+    world = bpy.data.worlds.new("Studio")
+    scene.world = world
+    world.use_nodes = True
+    background = world.node_tree.nodes["Background"]
+    background.inputs["Color"].default_value = (0.93, 0.95, 1, 1)
+    background.inputs["Strength"].default_value = 0.55
+    return scene
+
+
+def surface(name, color, **inputs):
+    material = bpy.data.materials.new(name)
+    material.use_nodes = True
+    shader = material.node_tree.nodes["Principled BSDF"]
+    shader.inputs["Base Color"].default_value = color
+    for key, value in inputs.items():
+        shader.inputs[key.replace("_", " ")].default_value = value
+    return material
+
+
+def wood(name, points):
+    material = surface(name, linear("#c99a62"), Roughness=0.55)
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    shader = nodes["Principled BSDF"]
+    coordinates = nodes.new("ShaderNodeTexCoord")
+    mapping = nodes.new("ShaderNodeMapping")
+    # Grain runs along the longest edge, whichever way the board points.
+    edges = points[1::3] - points[::3]
+    edges = np.concatenate([edges, points[2::3] - points[1::3]])
+    grain = Vector(edges[np.linalg.norm(edges, axis=1).argmax()].tolist())
+    mapping.vector_type = "TEXTURE"
+    mapping.inputs["Rotation"].default_value = grain.to_track_quat("X", "Z").to_euler()
+    mapping.inputs["Scale"].default_value = (170, 9, 9)
+    noise = nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 1
+    noise.inputs["Detail"].default_value = 6
+    noise.inputs["Distortion"].default_value = 0.4
+    ramp = nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.3, linear("#a8743f")
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.7, linear("#dcb683")
+    links.new(coordinates.outputs["Object"], mapping.inputs["Vector"])
+    links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
+    links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], shader.inputs["Base Color"])
+    return material
+
+
+def finish(part, points, filament):
+    kind = part["finish"]
+    if kind == "wood":
+        return wood(part["id"], points)
+    if kind == "steel":
+        return surface(part["id"], linear("#b9bdc2"), Metallic=1, Roughness=0.28)
+    if kind == "brass":
+        return surface(part["id"], linear("#d9ad5b"), Metallic=1, Roughness=0.28)
+    if kind == "sand":
+        return surface(part["id"], linear("#9c4a2f"), Roughness=0.95)
+    color = filament.get(part["id"], filament.get("*", part["color"]))
+    return surface(part["id"], linear(color), Roughness=0.42, IOR=1.46)
+
+
+def load(directory, filament):
+    with open(os.path.join(directory, "parts.json")) as file:
+        parts = json.load(file)
+    objects = []
+    for part in parts:
+        points = np.fromfile(os.path.join(directory, part["file"]), dtype="<f4").reshape(-1, 3)
+        if not len(points):
+            continue
+        mesh = bpy.data.meshes.new(part["id"])
+        mesh.from_pydata(points.tolist(), [], np.arange(len(points)).reshape(-1, 3).tolist())
+        item = bpy.data.objects.new(part["id"], mesh)
+        bpy.context.collection.objects.link(item)
+        bpy.context.view_layer.objects.active = item
+        bpy.ops.object.select_all(action="DESELECT")
+        item.select_set(True)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.mesh.remove_doubles(threshold=1e-4)
+        bpy.ops.mesh.normals_make_consistent(inside=False)
+        bpy.ops.object.mode_set(mode="OBJECT")
+        # Smooth across facets, sharp at real edges.
+        bpy.ops.object.shade_auto_smooth(angle=math.radians(30))
+        item.data.materials.append(finish(part, points, filament))
+        objects.append((item, Vector(part["explode"])))
+    return objects
+
+
+def corners(objects):
+    points = []
+    for item, _ in objects:
+        vertices = np.empty(len(item.data.vertices) * 3, dtype="f4")
+        item.data.vertices.foreach_get("co", vertices)
+        vertices = vertices.reshape(-1, 3)
+        # The hull would do, but extremes along many directions are enough to frame by.
+        directions = np.random.default_rng(1).normal(size=(200, 3))
+        keep = np.unique((vertices @ directions.T).argmax(0))
+        points.append(vertices[keep] + np.array(item.matrix_world.translation))
+    return np.concatenate(points)
+
+
+def frame(scene, points, azimuth, elevation, fill):
+    """Point the camera from a direction and move back until everything fits."""
+    data = bpy.data.cameras.new("Camera")
+    data.lens, data.sensor_width = 70, 36
+    data.clip_start, data.clip_end = 1, 1e6
+    camera = bpy.data.objects.new("Camera", data)
+    bpy.context.collection.objects.link(camera)
+    scene.camera = camera
+    a, e = math.radians(azimuth), math.radians(elevation)
+    back = Vector((math.cos(e) * math.sin(a), -math.cos(e) * math.cos(a), math.sin(e)))
+    rotation = back.to_track_quat("Z", "Y").to_matrix()
+    local = points @ np.array(rotation)
+    tangent = np.array([18 / 70, 18 / 70 * HEIGHT / WIDTH]) * fill
+    # Solve for the camera position that touches the frame on both sides.
+    position = np.zeros(3)
+    distances = []
+    for axis in (0, 1):
+        high = (local[:, axis] + local[:, 2] * tangent[axis]).max()
+        low = (local[:, axis] - local[:, 2] * tangent[axis]).min()
+        distances.append((high - low) / (2 * tangent[axis]))
+        position[axis] = (high + low) / 2
+    position[2] = max(distances)
+    world = rotation @ Vector(position)
+    camera.matrix_world = Matrix.Translation(world) @ rotation.to_4x4()
+    return back
+
+
+def light(name, target, offset, size, power, color):
+    data = bpy.data.lights.new(name, "AREA")
+    data.size, data.energy, data.color = size, power, color
+    item = bpy.data.objects.new(name, data)
+    item.location = target + offset
+    item.rotation_euler = offset.to_track_quat("Z", "Y").to_euler()
+    bpy.context.collection.objects.link(item)
+
+
+def set_stage(scene, points, azimuth, floor):
+    low, high = points.min(0), points.max(0)
+    size = float(np.linalg.norm(high - low))
+    center = Vector(((low + high) / 2).tolist())
+    if floor:
+        bpy.ops.mesh.primitive_plane_add(size=size * 200, location=(center.x, center.y, low[2] - size * 1e-4))
+        bpy.context.object.data.materials.append(surface("Floor", linear(FLOOR), Roughness=0.9))
+    a = math.radians(azimuth)
+    front = Vector((math.sin(a), -math.cos(a), 0))
+    right = Vector((math.cos(a), math.sin(a), 0))
+    # Light follows the camera under the part when it looks up from below.
+    up = Vector((0, 0, 1 if floor else -1))
+    power = size * size * 0.000001 * 1e6
+    light("Key", center, (-right * 1.1 + front * 0.5 + up * 1.5) * size, size * 0.9, power * 30, (1, 0.95, 0.88))
+    light("Rim", center, (right * 1.2 - front * 1.0 + up * 0.9) * size, size * 0.8, power * 16, (0.88, 0.93, 1))
+    return size
+
+
+def render(scene, output):
+    scene.render.filepath = output
+    bpy.ops.render.render(write_still=True)
+
+
+def clear_stage(objects):
+    keep = {item for item, _ in objects}
+    for item in list(bpy.data.objects):
+        if item not in keep:
+            bpy.data.objects.remove(item)
+
+
+def main():
+    with open(sys.argv[sys.argv.index("--") + 1]) as file:
+        jobs = json.load(file)
+    for job in jobs:
+        started = time.time()
+        scene = reset()
+        objects = load(job["parts"], job["filament"])
+        print(f"LOADED {job['id']} {time.time() - started:.1f}s", flush=True)
+        points = corners(objects)
+        size = float(np.linalg.norm(points.max(0) - points.min(0)))
+        for shot in job["shots"]:
+            started = time.time()
+            clear_stage(objects)
+            for item, direction in objects:
+                item.location = direction * size * shot.get("explode", 0)
+            bpy.context.view_layer.update()
+            points = corners(objects)
+            azimuth, elevation = shot["azimuth"], shot["elevation"]
+            set_stage(scene, points, azimuth, elevation > 0)
+            frame(scene, points, azimuth, elevation, shot.get("fill", 0.74))
+            render(scene, shot["output"])
+            print(f"RENDERED {job['id']} {shot['name']} {time.time() - started:.1f}s", flush=True)
+
+
+main()

@@ -1,0 +1,21 @@
+{
+  "purpose": "home",
+  "tagline": "A triangular bracket that prints two to a plate.",
+  "filament": {
+    "*": "#ece8df"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "Before mounting",
+      "alt": "Warm white triangular bracket on an oak shelf board",
+      "scene": "Lying on an oak shelf board on a workbench with two wood screws and a pencil beside it, soft daylight."
+    },
+    {
+      "key": "in-use",
+      "caption": "In the room",
+      "alt": "Warm white triangular bracket standing on an oak table",
+      "scene": "Standing upright on its edge on an oak table in front of a pale plaster wall, a small potted plant blurred behind."
+    }
+  ]
+}

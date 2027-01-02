@@ -5,7 +5,7 @@ let worker: Worker | undefined;
 let nextId = 0;
 const pending = new Map<number, { resolve: (value: Review) => void; reject: (reason: Error) => void }>();
 
-export function renderStl(blob: Blob, preview = false) {
+export function renderStl(blob: Blob) {
   return new Promise<Review>((resolve, reject) => {
     if (!worker) {
       worker = new Worker(new URL("./sculta.worker.ts", import.meta.url), { type: "module" });
@@ -23,7 +23,7 @@ export function renderStl(blob: Blob, preview = false) {
       };
     }
     const id = ++nextId;
-    worker.postMessage({ id, blob, preview });
+    worker.postMessage({ id, blob });
     pending.set(id, { resolve, reject });
   });
 }

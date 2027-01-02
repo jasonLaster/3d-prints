@@ -1,0 +1,26 @@
+{
+  "purpose": "saws",
+  "featured": true,
+  "tagline": "Push sticks from 1/8 to 1 in thick, with TPU feet and a rack.",
+  "filament": {
+    "*": "#e8762d",
+    "foot-thin": "#26282b",
+    "foot-medium": "#26282b",
+    "foot-thick": "#26282b",
+    "foot-extra": "#26282b"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "In the rack",
+      "alt": "Four orange push sticks of growing thickness standing in their rack by a table saw",
+      "scene": "The rack with all four push sticks standing in it, on the wing of a cabinet table saw in a bright woodworking shop, the rip fence blurred behind."
+    },
+    {
+      "key": "in-use",
+      "caption": "At the bench",
+      "alt": "Push stick set in its rack beside freshly ripped thin walnut strips",
+      "scene": "The rack with all four push sticks on a maple workbench next to a neat bundle of freshly ripped thin walnut strips, fine sawdust, warm window light."
+    }
+  ]
+}

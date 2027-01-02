@@ -1,0 +1,21 @@
+{
+  "purpose": "router",
+  "tagline": "Printed leg that carries SBR20 rails for flattening slabs.",
+  "filament": {
+    "*": "#2f5f93"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "At the bench",
+      "alt": "Blue printed rail leg on a workbench",
+      "scene": "Standing on a large walnut live-edge slab in a woodworking shop, close three-quarter view, router chips scattered on the slab."
+    },
+    {
+      "key": "in-use",
+      "caption": "With the rails",
+      "alt": "Blue printed leg beside two supported steel linear rails",
+      "scene": "On a maple workbench beside two polished supported linear rails and a few socket-head bolts, not assembled, cool window light."
+    }
+  ]
+}
