@@ -122,7 +122,7 @@ try {
     copy(path.join(published, fileName), `stl/${fileName}`);
   }
   copy(path.join(here, "README.md"), "README.md");
-  copy(path.join(here, "push-stick-set.scad"), "customizer-UNTESTED/push-stick-set.scad");
+  copy(path.join(here, "push-stick-set.scad"), "customizer/push-stick-set.scad");
   const time = (seconds) => `${Math.floor(Math.round(seconds / 60) / 60)} h ${Math.round(seconds / 60) % 60} min`;
   const rows = plates.map((plate) => `| ${plate.name.replace(/ - .*/, "")} | ${plate.filaments[0].filament.replace(/ @.*/, "")} | ${time(plate.seconds)} | ${plate.filaments[0].grams.toFixed(1)} g |`);
   const grams = (name) => plates.flatMap((plate) => plate.filaments).filter((f) => f.filament === name).reduce((sum, f) => sum + f.grams, 0).toFixed(0);

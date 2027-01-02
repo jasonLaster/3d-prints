@@ -50,7 +50,11 @@ Each stick is 240 mm long and 135 mm tall. The heel hook reaches 6 mm below the 
 1. Print plate 1 (coupon, PLA) and plate 2 (1/8 in foot, TPU).
 2. Press one of the foot's tabs sideways into each socket. The marks 00, 05, 10 and 15 are the gap per side in hundredths of a millimeter.
 3. Pick the tightest socket that goes in by thumb and doesn't fall out.
-4. The sticks in this file are made for 05. If 05 suits your printer, print the rest. If another one fits better, don't print these sticks: they need a different foot fit.
+4. The sticks in this file are made for 05. If 05 suits your printer, print the rest. If another one fits better, don't print these sticks. Use Customize, set the foot gap to that number (10 means 0.10) and print the sticks it makes.
+
+**Customize**
+
+You can change the stick thicknesses, length, handle height and lean, edge rounding, cutout style, foot fit, hook depth and rack slots. Settings that would collide are moved to the nearest size that works. Customize makes eight plates: coupon, thin foot, four sticks, rack, and the other three feet. **Set the filament for the two plates of feet to TPU yourself.** Print settings may differ from the ones above, so check walls and infill too.
 
 **Assembly**
 
