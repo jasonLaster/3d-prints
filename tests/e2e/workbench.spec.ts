@@ -390,7 +390,7 @@ test("names and counts the parts of the router mortise jig", () => {
   expect(labels("printed")).toEqual(["Deck", "Left jaw", "Right jaw", "Template"]);
   expect(labels("wood")).toEqual(["Workpiece"]);
   expect(labels("hardware")).toEqual(["Jaw washers ×4", "M4 template screws ×4", "M5 jaw screws ×4"]);
-  expect(labels("reference")).toEqual(["Guide bushing", "Router ×4", "Router bit"]);
+  expect(labels("reference")).toEqual(["Guide bushing", "Router", "Router bit"]);
 });
 
 test("hiding, cutting, and exploding never change the exported STL", async ({ page }) => {
