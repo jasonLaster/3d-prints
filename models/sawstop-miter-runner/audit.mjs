@@ -134,4 +134,27 @@ for (const { key, limits } of model.parameters) {
 }
 report(`the same holds at every limit (${cases.length} setups)`, cases);
 
+// Each test piece must go into a slot of its labelled size and no smaller.
+const boxOf = (geometry) => {
+  geometry.computeBoundingBox();
+  return geometry.boundingBox;
+};
+const sizes = code.createSawStopMiterRunnerTestGeometries(defaults, model).map(({ key, geometry }) => {
+  const [kind, label] = key.split("-");
+  const { min, max } = boxOf(geometry);
+  const position = geometry.getAttribute("position");
+  let footTop = 0;
+  for (let i = 0; i < position.count; i += 1) {
+    if (position.getY(i) < -12) footTop = Math.max(footTop, position.getZ(i));
+  }
+  const width = max.y - min.y;
+  const ok = near(max.z, defaults.slotDepth - g.floorGap) && near(min.z, 0) && (
+    kind === "width" ? near(width, Number(label))
+      : kind === "foot" ? near(footTop, Number(label)) && near(width, defaults.tSlotWidth - g.footPlay)
+        : near(width, defaults.slotWidth - defaults.runningClearance));
+  return [key, ok];
+});
+const wrong = sizes.filter(([, ok]) => !ok).map(([key]) => key);
+check(wrong.length === 0, `all ${sizes.length} test pieces match their labels${wrong.length ? `: ${wrong.join(", ")}` : ""}`);
+
 if (failed) process.exit(1);

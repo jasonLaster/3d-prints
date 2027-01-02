@@ -131,6 +131,7 @@ Current models:
   - Config: `public/models/sawstop-miter-runner/model.json`
   - Audit script: `models/sawstop-miter-runner/audit.mjs`
   - Source generator: `models/sawstop-miter-runner/generate-source.mjs`
+  - Test prints: `models/sawstop-miter-runner/generate-tests.mjs`
 - `sandpaper-box`
   - STLs: `public/models/sandpaper-box/sandpaper-box-*.stl`
   - Config: `public/models/sandpaper-box/model.json`

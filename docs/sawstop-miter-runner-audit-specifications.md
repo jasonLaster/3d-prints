@@ -32,6 +32,19 @@
 - 0.25 mm total side play before adjusting, 0.5 mm under the bar, 0.4 mm above the T foot, and 1 mm total beside it. The foot only stops lifting; it never guides.
 - Mounting screw heads sit 1 mm below the face. Adjusting heads start 1.2 mm below it and only go deeper.
 
+## Test prints
+
+`generate-tests.mjs` writes three Bambu Studio projects. Print them before the runners.
+
+| Project | Holds | What it answers |
+| --- | --- | --- |
+| `sawstop-miter-runner-fit-coupon.3mf` | One spring at the default sizes | Does the default fit? |
+| `sawstop-miter-runner-slot-gauges.3mf` | Bars 18.6 to 19.0 mm wide, and T feet 2.2 to 3.8 mm tall | Slot width at the top, and height of the wide part |
+| `sawstop-miter-runner-spring-tests.3mf` | 2.0 and 2.8 mm springs, without a T foot | Which spring stiffness feels best against the default 2.4 mm |
+
+- Width gauges have no T foot and foot gauges have an 18.6 mm bar, so each tries one size only. Foot gauges are marked with a T.
+- Set "Play before adjusting" so the bar is as wide as the widest gauge that slides freely. Set "Height of the wide part" to the tallest T that slides in; the model takes its own 0.9 mm of clearance off that.
+
 ## Not verified
 
 - Nothing has been printed or tried on a saw. Fit, wear and how long the springs hold their shape are unknown.

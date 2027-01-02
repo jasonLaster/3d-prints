@@ -62,7 +62,7 @@ function cleanMesh(geometry) {
   return new THREE.Mesh(clean);
 }
 
-function stl(geometries, fuse) {
+export function stl(geometries, fuse) {
   const group = new THREE.Group();
   for (const geometry of geometries) group.add(cleanMesh(geometry));
   group.updateMatrixWorld(true);
