@@ -1,0 +1,8 @@
+{
+  "walls": 3,
+  "infillPercent": 15,
+  "notes": [
+    "Print the box upright and the lid flat, as placed.",
+    "Print the lid fit test first. It is in the editor's export menu."
+  ]
+}

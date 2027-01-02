@@ -97,6 +97,7 @@ const partSets = {
   "sconce-keyhole-rail-v1": "createSconceKeyholeRailPartGeometries",
   "sconce-bracket-v1": "createSconceBracketPartGeometries",
   "compact-wall-bracket-v1": "createCompactWallBracketPartGeometries",
+  "fluted-cable-box-v1": "createFlutedCableBoxPartGeometries",
   "push-stick-set-v1": "createPushStickSetPartGeometries",
 };
 const singleParts = {

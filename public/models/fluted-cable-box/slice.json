@@ -1,0 +1,61 @@
+{
+  "modelId": "fluted-cable-box",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "9754e36a7cdea2c93b5cdb3cb3aaef8bef1918805621d902299369ecb061f887",
+  "params": {
+    "length": 209.55,
+    "width": 50.8,
+    "height": 76.2,
+    "wallThickness": 1.6,
+    "fluteDepth": 1.2,
+    "fluteSpacing": 5.6,
+    "lidClearance": 0.4,
+    "wideSlotWidth": 9.525,
+    "wideSlotBottom": 18.3,
+    "narrowSlotWidth": 4.7625,
+    "narrowSlotBottom": 18.3
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Tough+",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 3,
+    "infillPercent": 15,
+    "supports": false,
+    "notes": [
+      "Print the box upright and the lid flat, as placed.",
+      "Print the lid fit test first. It is in the editor's export menu."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 13543,
+      "grams": 111.74,
+      "parts": [
+        "box",
+        "lid"
+      ]
+    }
+  ],
+  "seconds": 13543,
+  "grams": 111.74,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Tough+. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "fluted-cable-box.3mf"
+}

@@ -1,0 +1,42 @@
+{
+  "purpose": "home",
+  "tagline": "Hides spare cable under a lift-off lid, with a slot at each end.",
+  "filament": {
+    "*": "#8fa08a"
+  },
+  "renders": [
+    {
+      "key": "exploded",
+      "caption": "Lid off",
+      "azimuth": 35,
+      "elevation": 32,
+      "explode": 0.5
+    }
+  ],
+  "motion": {
+    "kind": "travel",
+    "from": [
+      28,
+      42
+    ],
+    "to": [
+      74,
+      58
+    ],
+    "zoom": 1.7
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "On the desk",
+      "alt": "Sage green fluted cable box on an oak desk with a cable leaving one end",
+      "scene": "On an oak desk against a plain wall, lid closed. One slim pale grey cable comes out of the slot in the round end and runs along the desk. A small plant behind. No chargers, adapters or power strips in the picture."
+    },
+    {
+      "key": "in-use",
+      "caption": "On the shelf",
+      "alt": "Sage green fluted cable box on a shelf beside books",
+      "scene": "On a white oak shelf beside a short stack of plain linen books, lid closed, one thin white cable leaving the slot in the round end, soft daylight. No chargers, adapters or power strips in the picture."
+    }
+  ]
+}

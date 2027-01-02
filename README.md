@@ -28,6 +28,12 @@ Current models:
   - Config: `public/models/simple-box/model.json`
   - Audit script: `models/simple-box/audit.mjs`
   - Source generator: `models/simple-box/generate-source.mjs`
+- `fluted-cable-box`
+  - STLs: `public/models/fluted-cable-box/fluted-cable-box-*.stl`
+  - Config: `public/models/fluted-cable-box/model.json`
+  - Audit script: `models/fluted-cable-box/audit.mjs`
+  - Source generator: `models/fluted-cable-box/generate-source.mjs`
+  - Test print: `models/fluted-cable-box/generate-tests.mjs`
 - `door-lock-adapter`
   - STL: `public/models/door-lock-adapter/door-lock-adapter.stl`
   - Config: `public/models/door-lock-adapter/model.json`

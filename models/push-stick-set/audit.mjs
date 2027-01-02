@@ -163,4 +163,21 @@ const coupon = parts["fit-coupon"];
 check(near(coupon.box.max.x - coupon.box.min.x, g.couponPitch * g.couponClearances.length),
   `fit coupon has ${g.couponClearances.length} sockets at ${g.couponPitch} mm pitch`);
 
+// The MakerWorld source repeats the defaults and fixed sizes; keep them the same.
+const scad = fs.readFileSync(path.join(import.meta.dirname, "makerworld/push-stick-set.scad"), "utf8");
+const scadValue = (name) => Number(scad.match(new RegExp(`^${name} = ([\\d.]+);`, "m"))?.[1]);
+const scadNames = {
+  thin_thickness: p.thinThickness, medium_thickness: p.mediumThickness, thick_thickness: p.thickThickness, extra_thickness: p.extraThickness,
+  stick_length: p.stickLength, body_height: p.bodyHeight, handle_height: p.handleHeight, handle_lean: p.handleLean, edge_round: p.edgeRound,
+  cutout_size: p.cutoutSize, foot_fit: p.footClearance, foot_height: p.footHeight, hook_depth: p.hookDepth, slot_depth: p.caddyDepth, slot_play: p.slotClearance,
+  bed: g.bedSize - 2 * g.bedMargin, handle_width: g.handleWidth, pommel_flare: g.pommelFlare, waist_sag: g.waistSag, toe_taper: g.toeTaper,
+  crotch_radius: g.crotchRadius, hang_hole: g.hangHoleDiameter, corner_radius: g.cornerRadius, toe_chamfer: g.toeChamfer, hook_length: g.hookLength,
+  tab_neck: g.tabNeck, tab_width: g.tabWidth, tab_depth: g.tabDepth, tab_inset: g.tabInset, tab_spacing: g.tabSpacing, min_wall: g.minimumWall,
+  rim: g.cutoutRim, web: g.cutoutWeb, window_frame: g.windowFrame, window_corner: g.windowCorner, front_overhang: g.frontOverhang, rear_margin: g.rearMargin,
+  rack_wall: g.caddyWall, rack_floor: g.caddyFloor, rack_divider: g.caddyDivider, rack_corner: g.caddyCorner, lead_in: g.slotLeadIn,
+  base_margin: g.baseMargin, base_thickness: g.baseThickness, base_corner: g.baseCorner, mount_hole: g.mountHoleDiameter, coupon_pitch: g.couponPitch,
+};
+const drifted = Object.entries(scadNames).filter(([name, value]) => scadValue(name) !== value).map(([name]) => name);
+check(drifted.length === 0, drifted.length ? `MakerWorld source differs from the model: ${drifted.join(", ")}` : `MakerWorld source has the model's ${Object.keys(scadNames).length} sizes (not rendered here)`);
+
 if (failed) process.exit(1);
