@@ -1,0 +1,235 @@
+{
+  "id": "sawstop-miter-runner",
+  "name": "SawStop Miter Slot Runner",
+  "subtitle": "Adjustable T-slot sled runner for the Industrial Cabinet Saw",
+  "description": "Sled runner for the 3/4 × 3/8 in T-shaped miter slots of a SawStop Industrial Cabinet Saw. One edge is solid and straight. Leaf springs in the other edge take out the side play, each set by its own screw, so adjusting the fit never loosens the sled. A T foot hooks under the slot's lips to keep the sled flat on the table.",
+  "viewer": "sawstop-miter-runner-v1",
+  "stl": {
+    "fileName": "sawstop-miter-runner-runner.stl",
+    "sourceName": "procedural-sawstop-miter-runner.stl",
+    "units": "mm",
+    "url": "/models/sawstop-miter-runner/sawstop-miter-runner-runner.stl"
+  },
+  "export": {
+    "filePrefix": "sawstop-miter-runner"
+  },
+  "parts": [
+    {
+      "key": "runner",
+      "label": "Runner",
+      "quantity": 2,
+      "fileName": "sawstop-miter-runner-runner.stl",
+      "url": "/models/sawstop-miter-runner/sawstop-miter-runner-runner.stl"
+    },
+    {
+      "key": "fit-coupon",
+      "label": "Fit coupon",
+      "quantity": 1,
+      "fileName": "sawstop-miter-runner-fit-coupon.stl",
+      "url": "/models/sawstop-miter-runner/sawstop-miter-runner-fit-coupon.stl"
+    }
+  ],
+  "geometry": {
+    "mainAxis": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "floorGap": 0.5,
+    "lipGap": 0.4,
+    "footPlay": 1,
+    "endMargin": 12,
+    "minimumPitch": 68,
+    "endChamfer": 2,
+    "edgeChamfer": 0.5,
+    "spring": {
+      "thickness": 2.4,
+      "halfLength": 26,
+      "slit": 1,
+      "reliefRadius": 0.9,
+      "bossHalf": 3.5,
+      "bossGap": 1,
+      "bossReach": 2.6,
+      "rampDegrees": 14,
+      "contactDepth": 1.2,
+      "stopDepth": 3.8
+    },
+    "screw": {
+      "shaft": 4.2,
+      "hole": 4.6,
+      "headDegrees": 82,
+      "headRoom": 0.2,
+      "headRecess": 1
+    },
+    "screwThreadPitch": 2.8,
+    "boltHardwareId": 32,
+    "boltHeadRecess": 0.5,
+    "layerHeight": 0.2,
+    "couponEnd": 6,
+    "saw": {
+      "slotSpacing": 282.575,
+      "arborFlangeToRightSlot": 139.7
+    },
+    "bedSize": 256,
+    "bedMargin": 4
+  },
+  "parameters": [
+    {
+      "key": "slotWidth",
+      "label": "Slot width at the top",
+      "group": "Your slot",
+      "statusLabel": "Slot",
+      "default": 19.05,
+      "limits": {
+        "min": 18.5,
+        "max": 20,
+        "step": 0.05
+      }
+    },
+    {
+      "key": "slotDepth",
+      "label": "Slot depth",
+      "group": "Your slot",
+      "default": 9.525,
+      "limits": {
+        "min": 8.5,
+        "max": 12.7,
+        "step": 0.05
+      }
+    },
+    {
+      "key": "tFoot",
+      "label": "T foot",
+      "group": "Your slot",
+      "default": 1,
+      "limits": {
+        "min": 0,
+        "max": 1,
+        "step": 1
+      }
+    },
+    {
+      "key": "tSlotWidth",
+      "label": "Slot width at the bottom",
+      "group": "Your slot",
+      "default": 25.4,
+      "limits": {
+        "min": 22,
+        "max": 30,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "undercutHeight",
+      "label": "Height of the wide part",
+      "group": "Your slot",
+      "default": 3.175,
+      "limits": {
+        "min": 2.2,
+        "max": 5,
+        "step": 0.05
+      }
+    },
+    {
+      "key": "length",
+      "label": "Runner length",
+      "group": "Runner",
+      "statusLabel": "Runner",
+      "default": 240,
+      "limits": {
+        "min": 100,
+        "max": 320,
+        "step": 1
+      }
+    },
+    {
+      "key": "fastener",
+      "label": "Mounting",
+      "group": "Runner",
+      "default": 0,
+      "limits": {
+        "min": 0,
+        "max": 1,
+        "step": 1
+      }
+    },
+    {
+      "key": "runningClearance",
+      "label": "Play before adjusting",
+      "group": "Fit",
+      "default": 0.25,
+      "limits": {
+        "min": 0.1,
+        "max": 0.5,
+        "step": 0.05
+      }
+    },
+    {
+      "key": "screwHead",
+      "label": "#8 screw head diameter",
+      "group": "Fit",
+      "default": 8.2,
+      "limits": {
+        "min": 7.4,
+        "max": 8.8,
+        "step": 0.1
+      }
+    }
+  ],
+  "audit": {
+    "toleranceMm": 0.05,
+    "dimensionTargets": [
+      "The default slot is SawStop's published size: 19.05 mm wide at the top, 25.4 mm at the bottom and 9.525 mm deep.",
+      "The default bar is 18.80 mm wide and 9.03 mm tall, which leaves 0.25 mm of side play and 0.5 mm under it.",
+      "The T foot is 24.4 mm wide and ends 0.4 mm below the slot's lips.",
+      "Each spring moves out 0 to 0.65 mm as its screw goes in 2.6 mm.",
+      "Two 240 mm runners make a 480 mm guide and fit the P2S bed together."
+    ],
+    "invariants": [
+      "Keep one edge solid and straight; springs are only on the other edge.",
+      "Keep mounting and adjusting on separate screws.",
+      "Keep the T foot clear of the slot at any spring setting; it stops lifting and never guides.",
+      "Keep every screw and bolt head below the face next to the slot floor.",
+      "Stop each adjusting screw on solid plastic before its spring bends too far.",
+      "Print without supports, with the springs' bending along the layers."
+    ],
+    "checks": [
+      {
+        "key": "slotFit",
+        "label": "Fit in the slot"
+      },
+      {
+        "key": "adjustRange",
+        "label": "Spring travel"
+      },
+      {
+        "key": "springStrain",
+        "label": "Spring bending"
+      },
+      {
+        "key": "tFoot",
+        "label": "T foot"
+      },
+      {
+        "key": "fastenerSeat",
+        "label": "Fastener seat"
+      },
+      {
+        "key": "bedFit",
+        "label": "P2S bed fit"
+      },
+      {
+        "key": "printOrientation",
+        "label": "Print orientation"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "audit",
+      "path": "models/sawstop-miter-runner/audit.mjs",
+      "command": "npm run audit -- sawstop-miter-runner",
+      "description": "Slides the runner through a solid model of the slot, drives the adjusting screws, and checks travel, seats, clearances and overhangs."
+    }
+  ]
+}

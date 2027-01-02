@@ -1,0 +1,61 @@
+{
+  "modelId": "sawstop-miter-runner",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "3a010ff6da2201bcc263117ab0a440d0ec8ca638a32343d6ef6d1be8ebc3ad47",
+  "params": {
+    "slotWidth": 19.05,
+    "slotDepth": 9.525,
+    "tFoot": 1,
+    "tSlotWidth": 25.4,
+    "undercutHeight": 3.175,
+    "length": 240,
+    "fastener": 0,
+    "runningClearance": 0.25,
+    "screwHead": 8.2
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Tough+",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 5,
+    "infillPercent": 25,
+    "supports": false,
+    "notes": [
+      "Print the fit coupon STL on its own first. It is not in this project.",
+      "T foot down, as placed. No supports.",
+      "5 walls make the springs solid. Do not go below 4.",
+      "Scrape any first-layer lip off the edges before you try it in the slot."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 6412,
+      "grams": 63.7,
+      "parts": [
+        "runner",
+        "runner-2"
+      ]
+    }
+  ],
+  "seconds": 6412,
+  "grams": 63.7,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Tough+. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "sawstop-miter-runner.3mf"
+}

@@ -114,6 +114,12 @@ Current models:
   - Config: `public/models/router-sled-riser-leg/model.json`
   - Audit script: `models/router-sled-riser-leg/audit.mjs`
   - Source generator: `models/router-sled-riser-leg/generate-source.mjs`
+- `sawstop-miter-runner`
+  - Sled runner for a SawStop Industrial Cabinet Saw's T-shaped miter slots, with screw-set side springs.
+  - STLs: `public/models/sawstop-miter-runner/sawstop-miter-runner-*.stl`
+  - Config: `public/models/sawstop-miter-runner/model.json`
+  - Audit script: `models/sawstop-miter-runner/audit.mjs`
+  - Source generator: `models/sawstop-miter-runner/generate-source.mjs`
 - `sandpaper-box`
   - STLs: `public/models/sandpaper-box/sandpaper-box-*.stl`
   - Config: `public/models/sandpaper-box/model.json`

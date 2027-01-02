@@ -183,6 +183,8 @@ export { createPushStickSetPartGeometries, CUTOUT, cutoutCenters, getPushStickSe
 export type { PushStickSetModelDefinition } from "./pushStickSet";
 export { buildFootPiece, buildRiserLeg, createRouterSledRiserLegPartGeometries, getRouterSledRiserLegSpec, getSpacerStack } from "./routerSledRiserLeg";
 export type { RouterSledRiserLegModelDefinition } from "./routerSledRiserLeg";
+export { buildRunner, createSawStopMiterRunnerPartGeometries, getCouponLayout, getSawStopMiterRunnerSpec } from "./sawStopMiterRunner";
+export type { SawStopMiterRunnerModelDefinition } from "./sawStopMiterRunner";
 export { applySlabJigLegMorph, getSlabJigLegBedFit } from "./slabJigLeg";
 export type { SlabJigLegModelDefinition } from "./slabJigLeg";
 export { withCsg } from "./csg";

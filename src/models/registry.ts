@@ -23,6 +23,7 @@ import { routerSledRiserLeg } from "./definitions/routerSledRiserLeg";
 import { routerTenonJig } from "./definitions/routerTenonJig";
 import { sandpaperBox, sandpaperBoxMesh } from "./definitions/sandpaperBox";
 import { sandpaperBoxUpright } from "./definitions/sandpaperBoxUpright";
+import { sawStopMiterRunner } from "./definitions/sawStopMiterRunner";
 import { simpleBox } from "./definitions/simpleBox";
 import { slabJigLeg } from "./definitions/slabJigLeg";
 import { taperShimJig } from "./definitions/taperShimJig";
@@ -72,6 +73,7 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
   { definition: pushStickSet, models: ["push-stick-set"] },
   { definition: slabJigLeg, models: ["slab-jig-leg"] },
   { definition: routerSledRiserLeg, models: ["router-sled-riser-leg"] },
+  { definition: sawStopMiterRunner, models: ["sawstop-miter-runner"] },
   { definition: concentricTubeJig, models: [], retired: ["concentric-tube-jig"] },
   { definition: diningTable, models: [], retired: ["dining-table", "whisperer"] },
   {
