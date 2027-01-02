@@ -12,6 +12,9 @@ export const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 export const IMAGE_SIZE = { width: 1280, height: 960 };
 export const THUMB_WIDTH = 640;
 
+/** A card's moving picture: one pass of light, in a loop. */
+export const CLIP = { width: 960, height: 720, frames: 96, fps: 20 };
+
 /** Sections of the library, in page order. */
 export const PURPOSES = readJson(path.join(root, "src/library/purposes.json"));
 
@@ -42,6 +45,9 @@ export function getRenders(listing) {
   for (const shot of listing.renders ?? []) shots.set(shot.key, { ...shots.get(shot.key), ...shot });
   return [...shots.values()].filter((shot) => !shot.skip);
 }
+
+/** The clip that the listing asks for, as a shot for Blender. */
+export const getClip = ({ clip }) => clip && { key: "clip", azimuth: 30, elevation: 24, ...clip, clip: CLIP };
 
 /** All images in gallery order: the lead photo, the renders, then other photos. */
 export function getImages(listing) {
@@ -90,8 +96,9 @@ export function getReferences(listing, photo) {
 export function expectedStamps({ id, configUrl }) {
   const listing = readListing(id);
   const geometry = geometryHash(configUrl);
+  const clip = getClip(listing);
   return Object.fromEntries(
-    getImages(listing).map((image) => {
+    [...getImages(listing), ...(clip ? [clip] : [])].map((image) => {
       const { caption: _caption, alt: _alt, ...look } = image;
       const copied = image.from ? getReferences(listing, image) : [];
       const input = JSON.stringify([
@@ -111,13 +118,16 @@ export function writeStamps(id, stamps) {
   fs.writeFileSync(stampFile(id), `${JSON.stringify(stamps, null, 2)}\n`);
 }
 
+const filesOf = (key) => [`${key}.webp`, `${key}-small.webp`, ...(key === "clip" ? ["clip.mp4"] : [])];
+
 /** Keys of images that are missing or were made from another shape or brief. */
 export function findStaleImages(entry) {
   const stored = readStamps(entry.id);
   return Object.entries(expectedStamps(entry))
     .filter(
       ([key, stamp]) =>
-        stored[key] !== stamp || !fs.existsSync(path.join(imagesDir(entry.id), `${key}.webp`)),
+        stored[key] !== stamp ||
+        filesOf(key).some((file) => !fs.existsSync(path.join(imagesDir(entry.id), file))),
     )
     .map(([key]) => key);
 }
@@ -125,9 +135,11 @@ export function findStaleImages(entry) {
 /** Delete published images that the listing no longer names. */
 export function removeUnlistedImages(id) {
   if (!fs.existsSync(imagesDir(id))) return;
-  const keys = new Set(getImages(readListing(id)).map(({ key }) => key));
+  const listing = readListing(id);
+  const keys = new Set(getImages(listing).map(({ key }) => key));
+  if (listing.clip) keys.add("clip");
   for (const file of fs.readdirSync(imagesDir(id))) {
-    if (file.endsWith(".webp") && !keys.has(file.replace(/(-small)?\.webp$/, ""))) {
+    if (/\.(webp|mp4)$/.test(file) && !keys.has(file.replace(/(-small)?\.(webp|mp4)$/, ""))) {
       fs.rmSync(path.join(imagesDir(id), file));
     }
   }
@@ -146,6 +158,14 @@ export function describeListing(entry) {
     purpose: listing.purpose,
     ...(listing.featured && { featured: true }),
     tagline: listing.tagline,
+    ...(listing.clip && fs.existsSync(path.join(imagesDir(entry.id), "clip.mp4")) && {
+      clip: {
+        url: urlOf("clip.mp4"),
+        posterUrl: urlOf("clip.webp"),
+        posterThumbUrl: urlOf("clip-small.webp"),
+        alt: `${entry.name} under a moving light`,
+      },
+    }),
     images: getImages(listing)
       .filter(({ key }) => fs.existsSync(path.join(imagesDir(entry.id), `${key}.webp`)))
       .map(({ key, kind, caption, alt }) => ({

@@ -224,6 +224,55 @@ def set_stage(scene, points, azimuth, floor, ground):
     return size
 
 
+def set_sweep(scene, objects, points, azimuth, ground):
+    """A dark room with a strip of light that moves across the front.
+
+    Returns a function that puts the strip at 0 (off the left side) to 1 (off the right).
+    Both ends are dark, so the last frame of a clip runs into the first.
+    """
+    low, high = points.min(0), points.max(0)
+    size = float(np.linalg.norm(high - low))
+    center = Vector(((low + high) / 2).tolist())
+    scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.2
+    bpy.ops.mesh.primitive_plane_add(size=size * 200, location=(center.x, center.y, ground - size * 1e-4))
+    bpy.context.object.data.materials.append(surface("Floor", linear("#6b665d"), Roughness=0.87))
+    a = math.radians(azimuth)
+    front = Vector((math.sin(a), -math.cos(a), 0))
+    right = Vector((math.cos(a), math.sin(a), 0))
+    up = Vector((0, 0, 1))
+    power = size * size
+    light("Window", center, (-right * 0.45 - front * 0.55 + up * 0.75) * size, size * 0.55, power * 11, (1, 0.94, 0.82))
+    light("Fill", center, (right * 0.8 + front * 0.2 + up * 0.7) * size, size * 0.6, power * 2.4, (0.85, 0.94, 1))
+    aim = front * 0.55 + up * 0.35
+    light("Strip", center, aim * size, size * 0.08, power * 1.7, (1, 0.9, 0.72))
+    strip = bpy.data.objects["Strip"]
+    strip.data.shape, strip.data.size_y = "RECTANGLE", size * 0.5
+    strip.data.spread = math.radians(50)
+    # Its pool on the floor would draw the eye away from the part.
+    lit = bpy.data.collections.new("Lit by the strip")
+    for item, _ in objects:
+        lit.objects.link(item)
+    strip.light_linking.receiver_collection = lit
+
+    def place(progress):
+        strip.location = center + (aim + right * (progress - 0.5) * 1.55) * size
+
+    return place
+
+
+def render_clip(scene, place, clip, output):
+    """`output`.png as the poster, and numbered frames in the directory `output`."""
+    # The poster is the first frame: the light is in the middle there.
+    place(0.5)
+    render(scene, f"{output}.png")
+    scene.render.resolution_x, scene.render.resolution_y = clip["width"], clip["height"]
+    scene.cycles.samples = 24
+    scene.cycles.max_bounces = 3
+    for index in range(clip["frames"]):
+        place((index / clip["frames"] + 0.5) % 1)
+        render(scene, os.path.join(output, f"{index:03}.png"))
+
+
 def render(scene, output):
     scene.render.filepath = output
     bpy.ops.render.render(write_still=True)
@@ -258,6 +307,12 @@ def main():
             focus = shot.get("focus")
             points = corners([pair for pair in objects if pair[0].name in focus] if focus else model)
             azimuth, elevation = shot["azimuth"], shot["elevation"]
+            if "clip" in shot:
+                place = set_sweep(scene, objects, points, azimuth, corners(objects)[:, 2].min())
+                frame(scene, points, azimuth, elevation, shot.get("fill", 0.74))
+                render_clip(scene, place, shot["clip"], shot["output"])
+                print(f"RENDERED {job['id']} {shot['name']} {time.time() - started:.1f}s", flush=True)
+                continue
             set_stage(scene, points, azimuth, elevation > 0, corners(objects)[:, 2].min())
             frame(scene, points, azimuth, elevation, shot.get("fill", 0.74))
             render(scene, shot["output"])

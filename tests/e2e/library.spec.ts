@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { unzipSync } from "three/examples/jsm/libs/fflate.module.js";
 import { expect, test } from "@playwright/test";
 
-type Entry = { id: string; name: string; purpose: string; images: { kind: string; caption: string }[] };
+type Entry = { id: string; name: string; purpose: string; clip?: { url: string }; images: { kind: string; caption: string }[] };
 const readJson = (file: string) => JSON.parse(readFileSync(new URL(`../../${file}`, import.meta.url), "utf8"));
 const models: Entry[] = readJson("public/models/index.json").models;
 const purposes: { key: string; name: string }[] = readJson("src/library/purposes.json");
@@ -20,11 +20,41 @@ test("the landing page shows every model once, with its picture, under its purpo
     expect(shown.sort(), name).toEqual(expected);
   }
   for (const image of await main.getByRole("img").all()) {
-    await image.scrollIntoViewIfNeeded();
+    // Playwright's own scrolling waits for an element to hold still, and photos drift.
+    await image.evaluate((element) => element.scrollIntoView());
     await expect(image).not.toHaveJSProperty("naturalWidth", 0);
   }
   await expect(main.getByRole("img")).toHaveCount(models.length);
   expect(scripts.filter((url) => /\/App\.tsx|three\.module|manifold/.test(url)), "editor code").toEqual([]);
+});
+
+test("cards move only on screen, and never for people who ask for less motion", async ({ page }) => {
+  const clips: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes(".mp4")) clips.push(request.url());
+  });
+  const card = (name: string) => page.getByRole("main").getByRole("link", { name: new RegExp(`^.*${name}`) });
+  const tray = card("Japandi Tray").locator("video");
+  const transform = () => card("Simple Box").getByRole("img").evaluate((image) => getComputedStyle(image).transform);
+  const paused = () => tray.evaluate((video: HTMLVideoElement) => video.paused);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await tray.scrollIntoViewIfNeeded();
+  await card("Simple Box").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  expect(await paused()).toBe(true);
+  expect(await transform()).toBe("none");
+  expect(clips).toEqual([]);
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect.poll(paused).toBe(false);
+  const before = await transform();
+  await expect.poll(transform).not.toBe(before);
+  // Only what is on screen loads and plays.
+  expect(new Set(clips).size).toBeLessThan(models.filter(({ clip }) => clip).length);
+  await card("Joint Sampler").scrollIntoViewIfNeeded();
+  await expect.poll(paused).toBe(true);
 });
 
 test("search narrows the sidebar and the cards together", async ({ page }) => {

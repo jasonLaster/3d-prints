@@ -52,6 +52,12 @@
       "purpose": "home",
       "featured": true,
       "tagline": "A rounded, ribbed tray for keys, rings or a teapot.",
+      "clip": {
+        "url": "/models/japandi-tray/images/clip.mp4?v=7c5b4f93",
+        "posterUrl": "/models/japandi-tray/images/clip.webp?v=ba8cda37",
+        "posterThumbUrl": "/models/japandi-tray/images/clip-small.webp?v=c8652fd3",
+        "alt": "Japandi Tray under a moving light"
+      },
       "images": [
         {
           "url": "/models/japandi-tray/images/scene.webp?v=90257c25",
@@ -324,6 +330,12 @@
       "configUrl": "/models/metric-nut-knob-large-grip/model.json",
       "purpose": "drilling",
       "tagline": "The same M8 knob with a 40 mm grip.",
+      "clip": {
+        "url": "/models/metric-nut-knob-large-grip/images/clip.mp4?v=2f904069",
+        "posterUrl": "/models/metric-nut-knob-large-grip/images/clip.webp?v=56e5a440",
+        "posterThumbUrl": "/models/metric-nut-knob-large-grip/images/clip-small.webp?v=4934fb97",
+        "alt": "Metric Nut Knob — Large Grip under a moving light"
+      },
       "images": [
         {
           "url": "/models/metric-nut-knob-large-grip/images/scene.webp?v=25df9573",
@@ -901,6 +913,12 @@
       "configUrl": "/models/backgammon-checker/model.json",
       "purpose": "home",
       "tagline": "A dished, fluted stand-in for a lost checker.",
+      "clip": {
+        "url": "/models/backgammon-checker/images/clip.mp4?v=4bd364f5",
+        "posterUrl": "/models/backgammon-checker/images/clip.webp?v=2d23a50b",
+        "posterThumbUrl": "/models/backgammon-checker/images/clip-small.webp?v=0a8b9273",
+        "alt": "Backgammon Checker under a moving light"
+      },
       "images": [
         {
           "url": "/models/backgammon-checker/images/scene.webp?v=dfd3cf67",
@@ -946,6 +964,12 @@
       "purpose": "calibration",
       "featured": true,
       "tagline": "One pocket at five gaps, to see which fits your printer.",
+      "clip": {
+        "url": "/models/hardware-fit-gauge/images/clip.mp4?v=96315157",
+        "posterUrl": "/models/hardware-fit-gauge/images/clip.webp?v=a0d4c7d9",
+        "posterThumbUrl": "/models/hardware-fit-gauge/images/clip-small.webp?v=eec91a9f",
+        "alt": "Hardware Fit Gauge under a moving light"
+      },
       "images": [
         {
           "url": "/models/hardware-fit-gauge/images/scene.webp?v=631465bf",
@@ -1034,6 +1058,12 @@
       "configUrl": "/models/sandpaper-box-upright/model.json",
       "purpose": "storage",
       "tagline": "Sanding discs on edge, sorted by grit, under a hinged lid.",
+      "clip": {
+        "url": "/models/sandpaper-box-upright/images/clip.mp4?v=c0c1bcfa",
+        "posterUrl": "/models/sandpaper-box-upright/images/clip.webp?v=359216cf",
+        "posterThumbUrl": "/models/sandpaper-box-upright/images/clip-small.webp?v=9c4e275e",
+        "alt": "Sandpaper Disc Box under a moving light"
+      },
       "images": [
         {
           "url": "/models/sandpaper-box-upright/images/scene.webp?v=a6e43d15",

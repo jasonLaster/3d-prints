@@ -22,6 +22,9 @@ The library and the model pages load no Three.js or model code until someone ope
 - `renders`: optional. Changes a Blender shot by `key` (`azimuth`, `elevation`, `fill`),
   adds one, or drops one with `"skip": true`. `"explode": 0.5` pulls the parts apart.
 
+- `clip`: optional, such as `{ "azimuth": 31, "elevation": 20, "fill": 0.8 }`. The card
+  then plays a short loop instead of showing the lead photo. See "Motion on the cards".
+
 ### Showing a part where it is used
 
 A render can also name a `"set"`: to-scale surroundings from `scripts/images/sets/`, such
@@ -58,6 +61,22 @@ the PATH, and the Codex CLI signed in. Photos use that account's image allowance
 `public/models/<id>/images/stamps.json` records what each image was made from: the STLs,
 default sizes, colours and brief. `model-registry.spec.ts` fails when one is out of date,
 so a changed shape cannot ship with an old picture.
+
+## Motion on the cards
+
+Cards move only while they are on screen, and not at all when the device asks for reduced
+motion. There are two kinds, both without labels, because cards are small:
+
+- **Photos** drift slowly (a pan or a zoom), and a soft light crosses them once when they
+  appear and again on hover. This is CSS in `src/library/library.css` and needs no files.
+- **Clips** are rendered: the part stands still in a dark room while a strip of light runs
+  over it. Add `clip` to the listing and run `npm run images -- <id> --only clip`. It makes
+  `clip.mp4` (about 5 seconds, 100 to 200 KB) and its poster, which is also the first frame.
+  It needs `ffmpeg` and takes 2 to 3 minutes of Blender.
+
+Use a clip where the light shows something: ribs, grooves, engraving or rounded lobes. Flat
+parts only wash out. A jig that makes sense only on its machine keeps its photo. One or two
+per group is enough, or the dark cards stop standing out.
 
 ## Checking photos
 

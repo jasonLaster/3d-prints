@@ -18,5 +18,6 @@
       "alt": "Blue fit gauge with five numbered pockets",
       "scene": "Close-up on a dark gray cutting mat with one small round magnet beside it. The engraved numbers read 00, 10, 20, 30 and 40, with no decimal points."
     }
-  ]
+  ],
+  "clip": {"azimuth": 25, "elevation": 34, "fill": 0.8}
 }

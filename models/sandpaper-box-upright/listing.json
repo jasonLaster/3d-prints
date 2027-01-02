@@ -28,5 +28,6 @@
       "elevation": 24,
       "explode": 0.3
     }
-  ]
+  ],
+  "clip": {"azimuth": 35, "elevation": 24, "fill": 0.76}
 }
