@@ -137,12 +137,14 @@ test("model JSON files satisfy the stricter catalog schema contract", () => {
       "adapterCentering",
     ],
     "compact-wall-bracket-v1": [
-      "compactEnvelope",
-      "sourceScale",
-      "memberSections",
-      "boltInterface",
-      "twoUpFootprint",
-      "plateMargin",
+      "shelfSupport",
+      "wallLever",
+      "trussSections",
+      "screwSeats",
+      "shelfScrews",
+      "pairFit",
+      "printOrientation",
+      "loadTest",
     ],
     "concentric-tube-jig-v1": [
       "tubeRange",
@@ -965,13 +967,10 @@ test("model-specific audit docs mention their JSON-owned runtime checks", () => 
   }
 
   for (const phrase of [
-    "190.9188 × 25.6 × 99.9285 mm",
-    "contains no bolt bores",
-    "115 × 60.2 × 25.6 mm",
-    "structural sections are not scaled",
-    "235 × 60.2 × 25.6 mm",
-    "two disconnected, individually manifold shells",
-    "verify the final plate in the actual slicer profile",
+    "none of their mesh was used",
+    "Lying on the truss",
+    "a straight driver path to every screw",
+    "There is no load rating",
   ]) {
     expect(compactWallBracketDoc).toContain(phrase);
   }

@@ -1,29 +1,44 @@
-# Compact Wall Bracket Audit Specifications
+# Shelf Bracket Audit Specifications
 
-## Source custody and measurements
+The model id is still `compact-wall-bracket`, so old links and saved versions open. Their sizes do not carry over: the earlier bracket had no wall or shelf flange and no screw holes, so they open at the default size. Only the edge chamfer and the gap between brackets are kept.
 
-The retained source is `obj_4_Corpo_04_(2).stl` with SHA-256 `0918436addeaa74ceaf597297ec8b0deef42806d7fd019e7ff0498d7de1234ec`. Its measured envelope is 190.9188 × 25.6 × 99.9285 mm in source XYZ order. A section through the middle of the 25.6 mm depth contains one outer triangular loop and two open-cell loops. It has a 10 mm base rail and 6.4 mm diagonal rails. The supplied body contains no bolt bores, countersinks, or cylindrical mounting pockets, so the reconstruction does not invent or resize a bolt interface.
+## Reference and credit
 
-## Selective scaling contract
+- The form follows [Heavy Duty Structural Shelf Brackets, set of 3](https://makerworld.com/en/models/2941210-heavy-duty-structural-shelf-brackets-set-of-3) on MakerWorld. Its page could not be read automatically, so its license is unconfirmed and is treated as one that bars remixes.
+- The three supplied reference files are not in this repository and none of their mesh was used. The geometry here is drawn from scratch. The files were only measured:
 
-The default compact envelope is 115 × 60.2 × 25.6 mm in print XYZ order. The 115 mm span and 60.2 mm rise preserve the source aspect ratio at approximately 60.2%. The structural sections are not scaled: body depth stays at least 25.6 mm, the base rail stays at least 10 mm, and both diagonal rails and the center web stay at least 6.4 mm. The two open cells, continuous outer triangle, center web, and chamfered source character remain visible and editable.
+| | Reference | This bracket |
+| --- | --- | --- |
+| Sizes | 132, 176 and 220 mm legs, one shape scaled by 0.6, 0.8 and 1 | 127, 177.8 and 215.9 mm legs, each with its own thicknesses |
+| Flanges | Two equal, 48 mm wide on the large size | 30, 36 and 42 mm wide |
+| Truss | Brace and corner strut, centered on the flanges | Brace and corner strut, flush with one side |
+| Screws | Three per flange, two of them side by side | Three in the wall, two in the shelf, in one line |
+| Print orientation | Standing on a flange | Lying on the truss |
 
-The shorter envelope is a geometric reconstruction, not a load certification. Actual capacity depends on polymer, moisture, temperature, layer bonding, perimeter count, infill, print defects, wall material, attachment method, fasteners, shelf projection, impact, creep, and installation quality. Proof-load the installed pair gradually before relying on it.
+`models/compact-wall-bracket/reference/` still holds the source STL of the earlier bracket. Nothing uses it now.
 
-## Two-up plate contract
+## Geometry contract
 
-The default single STL is 115 × 60.2 × 25.6 mm. The default two-up STL contains two disconnected, individually manifold shells with a 5 mm gap, for a 235 × 60.2 × 25.6 mm combined envelope. Both broad chamfered faces rest at Z = 0. A 250 mm square usable plate with 5 mm requested edge margins leaves 240 mm of usable width, so the default pair has 5 mm spare inside those requested margins.
+- Two flanges meet at the shelf's back corner. A brace joins their ends, and a strut runs from the corner to the middle of the brace.
+- The truss is flush with the bed side and the flanges stand up past it. That leaves an open lane where every screw can be driven straight in.
+- All three wall screws of a bracket sit on one vertical line, so they reach the same stud. Two are near the shelf, where the load pulls hardest.
+- Flanges are 5 mm thicker where they meet the truss and slope down to their own thickness.
+- Screw seats are flat. A countersunk head would wedge the layers apart.
+- Left and right are mirror images. Their slopes nest, so a pair of any preset fits one 256 mm bed with 4 mm margins.
 
-Plate size, edge margin, and pair gap are parameters. The app must clamp dependent limits and show a warning whenever either two-up planar dimension exceeds the usable plate span. This envelope check does not account for brim, skirt, purge objects, printer exclusion zones, first-layer compensation, or slicer-specific spacing; verify the final plate in the actual slicer profile.
+## Print orientation
 
-## Executable checks
+The bracket lies on its truss side. Each layer is a whole triangle, so the brace, strut and flanges carry the shelf's load along the layers. Only the round roofs of the screw holes and seats hang in the air.
 
-`npm run audit -- compact-wall-bracket` must verify:
+The weak direction is across the layers: a wall screw bends its flange away from the truss that way. The thicker root and the two upper screws are there for that.
 
-- the retained source SHA-256 and measured source bounds;
-- parameter presence, default ranges, and unscaled strength-section minimums;
-- finite coordinates, zero degenerate triangles, and exactly two triangles per mesh edge;
-- one connected shell in the single STL and two disconnected shells in the two-up STL;
-- exact single and two-up bounds, requested pair gap, Z = 0 placement, and default plate fit.
+## Not tested
 
-Focused Playwright coverage must verify all ten controls, the source/section and bolt-interface audit language, reloadable URL state, a nonblank canvas, the single export, and the two-up export with two manifold components and the current parameter envelope.
+- **There is no load rating.** Nothing has been printed or load tested, and no strength was calculated.
+- PLA creeps under constant load and softens in heat. Load the shelf a little at a time and check it now and then.
+
+## Checks
+
+`npm run audit -- compact-wall-bracket` measures the committed STLs. It checks for closed meshes, overhangs, clear screw holes, flat seats at the full flange thickness, a straight driver path to every screw, brace width, mirror symmetry and the nested pair. Then it rebuilds the bracket for each preset and with each parameter at each limit and repeats the left bracket's checks.
+
+`tests/e2e/compact-wall-bracket.spec.ts` covers the presets, coupled limits, warnings, old links and saved versions, and the exported files.
