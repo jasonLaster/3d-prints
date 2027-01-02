@@ -1,5 +1,11 @@
 # Adjustable Miter Runner audit specifications
 
+## Attribution
+
+- Based on [Adjustable Width Miter Track Runner](https://makerworld.com/en/models/1619057) by Claymuh, published on MakerWorld under its Standard Digital File License.
+- The supplied STEP files match that listing. The runner is redrawn from `Main Part.step`, and the wedge keeps `Wedge.step`'s profile with its outside face moved to fit the slot.
+- Keep this credit in the description and on the model's page. Claymuh was not involved and has not endorsed this version.
+
 ## Intent and evidence boundary
 
 This model is a parametric replacement for the supplied `Wedge.step` used with the supplied `Main Part.step`. Both AP242 STEP files declare metre units. Their B-rep vertices therefore scale by 1000 for millimetres, and both files are retained byte-for-byte under `models/miter-runner-wedge/reference/`.

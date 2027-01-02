@@ -231,6 +231,11 @@ test("keeps precision and layout usable on mobile", async ({ page }) => {
     "0.010",
   );
   await expect(page.getByText("Finished runner: 0.740 in · source width")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Adjustable Width Miter Track Runner" })).toHaveAttribute(
+    "href",
+    "https://makerworld.com/en/models/1619057",
+  );
+  expect(model.description).toContain("by Claymuh");
 
   const scene = await page
     .getByLabel("Adjustable Miter Runner model viewer")

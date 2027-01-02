@@ -2,7 +2,7 @@
   "id": "miter-runner-wedge",
   "name": "Adjustable Miter Runner",
   "subtitle": "A two-part runner, glued up to the exact width of your slot",
-  "description": "A sled runner in two parts. The runner is 18.8 mm wide with four countersunk screw holes. A wedge sits on a shelf along its edge, against a 1° slope. Enter your slot's width, print the wedge that brings the pair up to it, try them in the slot dry, and glue them together.",
+  "description": "A sled runner in two parts. The runner is 18.8 mm wide with four countersunk screw holes. A wedge sits on a shelf along its edge, against a 1° slope. Enter your slot's width, print the wedge that brings the pair up to it, try them in the slot dry, and glue them together. Attribution: based on “Adjustable Width Miter Track Runner” by Claymuh on MakerWorld. The runner is redrawn from that design, and the wedge is resized to fit your slot. Claymuh was not involved and has not endorsed it.",
   "viewer": "miter-runner-wedge-v1",
   "stl": {
     "fileName": "miter-runner-wedge.stl",
@@ -88,6 +88,7 @@
       "Do not allow the finished runner width below the Main Part's fixed 18.8 mm outside edge.",
       "Preserve the source 1 degree working taper, both 40 degree end bevels, and the 5.5 mm part thickness at every setting.",
       "Show the wedge in place on its runner, and export both as separate STLs, each flat at Z = 0.",
+      "Credit “Adjustable Width Miter Track Runner” by Claymuh (https://makerworld.com/en/models/1619057) as the source design.",
       "Retain Wedge.step and Main Part.step byte-for-byte as immutable dimensional evidence.",
       "Treat 0.10 to 0.35 mm total clearance as a printable starting range, not a guaranteed machine fit; measure the slot at several locations and test the actual print before attaching a sled."
     ],

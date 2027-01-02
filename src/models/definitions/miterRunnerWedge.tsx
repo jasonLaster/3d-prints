@@ -32,6 +32,19 @@ function FinishedRunner({
   );
 }
 
+function Attribution() {
+  return (
+    <p>
+      Based on{" "}
+      <a href="https://makerworld.com/en/models/1619057" style={{ color: "var(--accent)" }} target="_blank" rel="noreferrer">
+        Adjustable Width Miter Track Runner
+      </a>{" "}
+      by Claymuh on MakerWorld. The runner is redrawn from that design, and the wedge is resized to fit your slot.
+      Claymuh was not involved and has not endorsed it.
+    </p>
+  );
+}
+
 export const miterRunnerWedge = definePrint<MiterRunnerWedgeModelDefinition>({
   viewer: "miter-runner-wedge-v1",
   kernels: ["csg"],
@@ -81,6 +94,7 @@ export const miterRunnerWedge = definePrint<MiterRunnerWedgeModelDefinition>({
   },
   inspector: {
     AfterControls: FinishedRunner,
+    sections: [{ title: "Attribution", Content: Attribution }],
     notes: {
       title: "Fit & print notes",
       items: [
