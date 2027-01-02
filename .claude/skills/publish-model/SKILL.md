@@ -34,6 +34,8 @@ The reference is `docs/model-images.md`. Run everything from the repository root
    Then choose how the card moves on hover: `motion` for the photo, or a rendered `clip`.
    See "Motion on the cards" in `docs/model-images.md`. Pick it for what the picture shows,
    make it differ from the cards next to it, and hover it in a browser before shipping.
+   Compare a clip's still with the other cards: if the part blocks the light behind it, as an
+   open lid does, add `"frontLight": true`.
 6. **Slice.** `npm run slice -- <id>` when the geometry or print settings changed.
 7. **Check.** `npm run images -- --check`, `npm run build`, and
    `npx playwright test model-registry library`.
