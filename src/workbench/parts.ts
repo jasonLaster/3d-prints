@@ -72,6 +72,11 @@ const RULES: Partial<Record<ModelConfig["viewer"], PartRule[]>> = {
     { match: /^rip-fence$/, id: "fence", label: "Rip fence", kind: "reference", finish: "steel", explode: [0, 0, -0.4] },
     { match: /^saw-table$/, id: "table", label: "Saw table", kind: "reference", finish: "steel", explode: [0, 0, -0.5] },
   ],
+  "miter-box-v1": [
+    { match: /^adjustable-body$/, id: "box", label: "Miter box", kind: "printed" },
+    { match: /^workpiece$/, id: "work", label: "Workpiece", kind: "wood", explode: [0, 0, 0.4] },
+    { match: /^saw-blade$/, id: "saw", label: "Saw blade", kind: "reference", finish: "steel", explode: [0, 0, 0.8] },
+  ],
   "bandsaw-sled-v1": [
     { match: /^(adjustable-body|right-bracket)$/, id: "brackets", label: "Fence brackets", kind: "printed" },
     { match: /lock-knob$/, id: "lock-knobs", label: "Lock knobs", kind: "printed", explode: [0, 0, 0.32] },

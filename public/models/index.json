@@ -77,6 +77,11 @@
       "configUrl": "/models/miter-sled-bracket/model.json"
     },
     {
+      "id": "miter-box",
+      "name": "Parametric Miter Box",
+      "configUrl": "/models/miter-box/model.json"
+    },
+    {
       "id": "keyhole-leveling-tabs",
       "name": "Keyhole Leveling Tabs",
       "configUrl": "/models/keyhole-leveling-tabs/model.json"

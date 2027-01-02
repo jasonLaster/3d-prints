@@ -61,7 +61,7 @@ export const fenceMiterJig = definePrint<FenceMiterJigModelDefinition>({
     items: [
       { swatch: "brass", label: "Printed jig" },
       { swatch: "wood", label: "Board and wood backer" },
-      { swatch: "steel", label: "Fence, blade and screws" },
+      { swatch: "blade", label: "Fence, blade and screws" },
     ],
   },
   handles: [
