@@ -23,6 +23,8 @@ To say whether a change helped, use `print-hill-climb`, which compares against a
 
 Strength, and how printed parts fit. Never claim either from a score. For strength, `models/router-sled-riser-leg/strength.mjs` measures the plastic really printed per section. For fit, print a coupon and check `docs/fit-library.md`. For clearance between parts on screen, use `blender-check`.
 
+For an assembly, have the model's audit fail on parts that share volume: `overlap` in `scripts/audit-solids.mjs`, used at the smallest, default and largest setting. `models/router-tenon-jig/audit.mjs` is the example. Shift one part by 0.4 mm once to see the check fail.
+
 ## Changing the eval
 
 The rules are in `scripts/eval/judge.mjs` and the measuring in `scripts/eval/scorecard.mjs`. Add a case to `tests/e2e/eval.spec.ts` that fools the old version first. Never change either during a climb: the harness refuses to compare scores across versions.

@@ -251,10 +251,10 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
       detail: "added to the length and width of the template opening",
       noFit: "No named fit: this also makes the cut mortise bigger by the same amount.",
     },
-    workpieceWiggle: {
+    templateClearance: {
       meaning: "total",
-      detail: "shared between the two fence jaws",
-      noFit: "No named fit: the jaws slide, so you set this gap by hand. It only moves the printed markers and preview.",
+      detail: "added to the length and width of the pocket in the deck",
+      noFit: "No named fit: four screws hold the template, so this is a drop-in gap and not a slide.",
     },
   },
   "router-tenon-jig": {

@@ -1,148 +1,330 @@
 {
   "id": "router-tenon-jig",
   "name": "Handheld Router Tenon Jig",
-  "subtitle": "Adjustable bearing-bit guide with M5 heat-set inserts",
-  "description": "A printable recessed-platform jig for shaping centered tenons with a handheld trim router. Install the cheek-guide pair for the width pass or the edge-guide pair for the thickness pass; both setups seat flush with the router-support surface.",
+  "subtitle": "Window jig for square-shouldered tenons, centered by turning the stock over",
+  "description": "Clamps onto the end of a board that lies flat. A trim router with a guide bushing runs in the window: the window's near edge sets the shoulder, and the bit's depth sets the thickness of the tenon. Turn the board over and cut again, and the tenon is centered by itself. The same jaws then hold the board on edge for the short shoulders.",
   "viewer": "router-tenon-jig-v1",
   "stl": {
-    "fileName": "router-tenon-jig-base-bridge.stl",
-    "sourceName": "procedural-router-tenon-jig-base-bridge.stl",
+    "fileName": "router-tenon-jig-deck.stl",
+    "sourceName": "procedural-router-tenon-jig.stl",
     "units": "mm",
-    "url": "/models/router-tenon-jig/router-tenon-jig-base-bridge.stl"
+    "url": "/models/router-tenon-jig/router-tenon-jig-deck.stl"
   },
   "export": {
     "filePrefix": "router-tenon-jig"
   },
+  "parts": [
+    {
+      "key": "deck",
+      "label": "Deck",
+      "quantity": 1,
+      "fileName": "router-tenon-jig-deck.stl",
+      "url": "/models/router-tenon-jig/router-tenon-jig-deck.stl"
+    },
+    {
+      "key": "jaw",
+      "label": "Jaw",
+      "quantity": 2,
+      "fileName": "router-tenon-jig-jaw.stl",
+      "url": "/models/router-tenon-jig/router-tenon-jig-jaw.stl"
+    },
+    {
+      "key": "length-stop",
+      "label": "Length stop",
+      "quantity": 1,
+      "fileName": "router-tenon-jig-length-stop.stl",
+      "url": "/models/router-tenon-jig/router-tenon-jig-length-stop.stl"
+    },
+    {
+      "key": "depth-gauge",
+      "label": "Depth gauge",
+      "quantity": 1,
+      "fileName": "router-tenon-jig-depth-gauge.stl",
+      "url": "/models/router-tenon-jig/router-tenon-jig-depth-gauge.stl"
+    }
+  ],
   "geometry": {
-    "mainAxis": { "x": 0, "y": 0, "z": 0 },
-    "radialSegments": 48,
-    "cornerSegments": 10,
-    "slotArcSegments": 24,
-    "markerArcSegments": 6,
-    "baseLength": 210,
-    "baseWidth": 170,
-    "baseCornerRadius": 8,
-    "throatWidth": 96,
-    "throatThickness": 64,
-    "throatCornerRadius": 4,
-    "horizontalRecessLength": 204,
-    "horizontalRecessWidth": 110,
-    "verticalRecessLength": 126,
-    "verticalRecessWidth": 100,
-    "cheekPlateLength": 70,
-    "cheekPlateWidth": 110,
-    "edgePlateLength": 100,
-    "edgePlateWidth": 52,
-    "plateCornerRadius": 5,
-    "cheekInsertX": 65,
-    "cheekInsertY": 43,
-    "edgeInsertX": 40,
-    "edgeInsertY": 46,
-    "cheekSlotCenterLocalX": 13.25,
-    "edgeSlotCenterLocalY": 14.25,
-    "adjustmentSlotLength": 36,
-    "edgeAdjustmentSlotLength": 15,
-    "boltSlotWidth": 6.6,
-    "insertLeadIn": 0.4,
-    "minimumInsertSideWall": 3,
-    "minimumInsertFloor": 3,
-    "minimumInsertEngagement": 4.5,
-    "minimumPocketTipClearance": 0.5,
-    "washerThickness": 1.5,
-    "washerDiameter": 16,
-    "minimumGuideOpening": 5,
-    "maximumGuideOpeningWidth": 62,
-    "maximumGuideOpeningThickness": 18,
-    "minimumRouterSupportOverlap": 3,
-    "screenLoadN": 75,
-    "screenModulusMpa": 1200,
-    "screenAllowableStressMpa": 12,
-    "maximumScreenDeflection": 0.3,
-    "minimumScreenSafetyFactor": 4,
-    "minimumClampLedge": 22,
-    "presetTenonWidthsMm": [30, 40, 50, 60],
-    "presetTenonThicknessesMm": [6, 8, 10, 12],
-    "markerLength": 3.6,
-    "markerWidth": 0.9,
-    "workpiecePreviewHeight": 105,
-    "routerBaseThickness": 7,
-    "routerMotorDiameter": 65,
-    "routerMotorHeight": 68,
-    "bearingHeight": 8,
-    "cutterPreviewLength": 34,
-    "hoseBandHeight": 5
+    "mainAxis": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "deckWidth": 168,
+    "rearLength": 120,
+    "windowLength": 60,
+    "windowWidth": 112,
+    "windowRadius": 5,
+    "bridgeLength": 34,
+    "stations": [
+      -95,
+      -31
+    ],
+    "minimumStock": 18,
+    "maximumStock": 92,
+    "minimumCheek": 1,
+    "minimumOverrun": 1,
+    "minimumStop": 8,
+    "stopWidth": 40,
+    "stopDrop": 10,
+    "stopLip": 4,
+    "stopReach": 16,
+    "minimumBushingWall": 1.5,
+    "longestBit": 45,
+    "minimumViseGrip": 15
   },
   "presets": [
-    { "label": "6 × 30 × 25 mm", "tenonThickness": 6, "tenonWidth": 30, "tenonLength": 25 },
-    { "label": "8 × 40 × 30 mm", "tenonThickness": 8, "tenonWidth": 40, "tenonLength": 30 },
-    { "label": "10 × 40 × 30 mm", "tenonThickness": 10, "tenonWidth": 40, "tenonLength": 30 },
-    { "label": "12 × 50 × 35 mm", "tenonThickness": 12, "tenonWidth": 50, "tenonLength": 35 }
-  ],
-  "parts": [
-    { "key": "base-bridge", "label": "Base bridge", "quantity": 1, "fileName": "router-tenon-jig-base-bridge.stl", "url": "/models/router-tenon-jig/router-tenon-jig-base-bridge.stl" },
-    { "key": "left-cheek-guide", "label": "Left cheek guide", "quantity": 1, "fileName": "router-tenon-jig-left-cheek-guide.stl", "url": "/models/router-tenon-jig/router-tenon-jig-left-cheek-guide.stl" },
-    { "key": "right-cheek-guide", "label": "Right cheek guide", "quantity": 1, "fileName": "router-tenon-jig-right-cheek-guide.stl", "url": "/models/router-tenon-jig/router-tenon-jig-right-cheek-guide.stl" },
-    { "key": "front-edge-guide", "label": "Front edge guide", "quantity": 1, "fileName": "router-tenon-jig-front-edge-guide.stl", "url": "/models/router-tenon-jig/router-tenon-jig-front-edge-guide.stl" },
-    { "key": "rear-edge-guide", "label": "Rear edge guide", "quantity": 1, "fileName": "router-tenon-jig-rear-edge-guide.stl", "url": "/models/router-tenon-jig/router-tenon-jig-rear-edge-guide.stl" }
+    {
+      "label": "6 × 30 × 25 mm",
+      "tenonThickness": 6,
+      "tenonWidth": 30,
+      "tenonLength": 25
+    },
+    {
+      "label": "8 × 40 × 30 mm",
+      "tenonThickness": 8,
+      "tenonWidth": 40,
+      "tenonLength": 30
+    },
+    {
+      "label": "10 × 40 × 30 mm",
+      "tenonThickness": 10,
+      "tenonWidth": 40,
+      "tenonLength": 30
+    },
+    {
+      "label": "12 × 50 × 35 mm",
+      "tenonThickness": 12,
+      "tenonWidth": 50,
+      "tenonLength": 35
+    }
   ],
   "parameters": [
-    { "key": "tenonThickness", "label": "Tenon thickness", "group": "Tenon", "statusLabel": "Tenon T", "default": 10, "limits": { "min": 6, "max": 16, "step": 0.5 } },
-    { "key": "tenonWidth", "label": "Tenon width", "group": "Tenon", "statusLabel": "Tenon W", "default": 40, "limits": { "min": 24, "max": 60, "step": 1 } },
-    { "key": "tenonLength", "label": "Tenon length / cut depth", "group": "Tenon", "statusLabel": "Tenon L", "default": 30, "limits": { "min": 15, "max": 45, "step": 1 } },
-    { "key": "routerCutterDiameter", "label": "Bearing-bit cutter diameter", "group": "Router", "statusLabel": "Cutter Ø", "default": 12.7, "limits": { "min": 6, "max": 19.05, "step": 0.05 } },
-    { "key": "guideBearingDiameter", "label": "Guide bearing outside diameter", "group": "Router", "statusLabel": "Bearing Ø", "default": 12.7, "limits": { "min": 6, "max": 19.05, "step": 0.05 } },
-    { "key": "tenonAllowance", "label": "Tenon fit allowance (total)", "group": "Tenon", "statusLabel": "Extra material", "default": 0.2, "limits": { "min": 0, "max": 0.8, "step": 0.05 } },
-    { "key": "workpieceWidth", "label": "Workpiece width", "group": "Workpiece", "statusLabel": "Stock W", "default": 64, "limits": { "min": 30, "max": 92, "step": 1 } },
-    { "key": "workpieceThickness", "label": "Workpiece thickness", "group": "Workpiece", "statusLabel": "Stock T", "default": 38, "limits": { "min": 18, "max": 60, "step": 1 } },
-    { "key": "activeGuidePair", "label": "Active guide pair", "statusLabel": "Pass", "default": 0, "limits": { "min": 0, "max": 1, "step": 1 } },
-    { "key": "baseThickness", "label": "Base floor thickness beneath guides", "group": "Jig", "statusLabel": "Base floor", "default": 12, "limits": { "min": 11, "max": 18, "step": 1 } },
-    { "key": "guidePlateThickness", "label": "Sliding guide thickness", "group": "Jig", "statusLabel": "Guide T", "default": 10, "limits": { "min": 10, "max": 12, "step": 1 } },
-    { "key": "insertPocketDiameter", "label": "M5 heat-set insert pocket diameter", "group": "Hardware", "statusLabel": "Insert Ø", "default": 7.2, "limits": { "min": 6.5, "max": 8.5, "step": 0.1 } },
-    { "key": "insertDepth", "label": "M5 heat-set insert pocket depth", "group": "Hardware", "statusLabel": "Insert D", "default": 7, "limits": { "min": 5, "max": 9, "step": 0.1 } },
-    { "key": "knobScrewLength", "label": "M5 knob screw length", "group": "Hardware", "statusLabel": "Screw L", "default": 16, "limits": { "min": 12, "max": 25, "step": 1 } },
-    { "key": "routerBaseDiameter", "label": "Router auxiliary sub-base stand-in diameter", "group": "Router", "statusLabel": "Router sub-base", "default": 150, "limits": { "min": 90, "max": 180, "step": 1 } }
+    {
+      "key": "assemblyView",
+      "label": "View",
+      "default": 0,
+      "limits": {
+        "min": 0,
+        "max": 1,
+        "step": 1
+      }
+    },
+    {
+      "key": "activeGuidePair",
+      "label": "Pass",
+      "default": 0,
+      "limits": {
+        "min": 0,
+        "max": 1,
+        "step": 1
+      }
+    },
+    {
+      "key": "tenonThickness",
+      "label": "Tenon thickness",
+      "group": "Tenon",
+      "default": 10,
+      "limits": {
+        "min": 4,
+        "max": 40,
+        "step": 0.5
+      },
+      "statusLabel": "Thickness"
+    },
+    {
+      "key": "tenonWidth",
+      "label": "Tenon width",
+      "group": "Tenon",
+      "default": 40,
+      "limits": {
+        "min": 10,
+        "max": 90,
+        "step": 1
+      }
+    },
+    {
+      "key": "tenonLength",
+      "label": "Tenon length",
+      "group": "Tenon",
+      "default": 30,
+      "limits": {
+        "min": 10,
+        "max": 48,
+        "step": 1
+      }
+    },
+    {
+      "key": "tenonAllowance",
+      "label": "Extra thickness to trim",
+      "group": "Tenon",
+      "default": 0.2,
+      "limits": {
+        "min": 0,
+        "max": 0.8,
+        "step": 0.05
+      }
+    },
+    {
+      "key": "routerCutterDiameter",
+      "label": "Bit diameter",
+      "group": "Router",
+      "default": 12,
+      "limits": {
+        "min": 6,
+        "max": 19.05,
+        "step": 0.05
+      }
+    },
+    {
+      "key": "guideBushingDiameter",
+      "label": "Guide bushing diameter",
+      "group": "Router",
+      "default": 16,
+      "limits": {
+        "min": 9,
+        "max": 25.4,
+        "step": 0.05
+      }
+    },
+    {
+      "key": "routerBaseDiameter",
+      "label": "Router base diameter",
+      "group": "Router",
+      "default": 100,
+      "limits": {
+        "min": 80,
+        "max": 160,
+        "step": 1
+      }
+    },
+    {
+      "key": "workpieceWidth",
+      "label": "Stock width",
+      "group": "Stock",
+      "default": 64,
+      "limits": {
+        "min": 18,
+        "max": 92,
+        "step": 1
+      }
+    },
+    {
+      "key": "workpieceThickness",
+      "label": "Stock thickness",
+      "group": "Stock",
+      "default": 38,
+      "limits": {
+        "min": 18,
+        "max": 92,
+        "step": 1
+      }
+    },
+    {
+      "key": "deckThickness",
+      "label": "Deck thickness",
+      "group": "Jig",
+      "default": 16,
+      "limits": {
+        "min": 14,
+        "max": 18,
+        "step": 1
+      }
+    },
+    {
+      "key": "jawDepth",
+      "label": "Jaw depth",
+      "group": "Jig",
+      "default": 45,
+      "limits": {
+        "min": 28,
+        "max": 70,
+        "step": 1
+      }
+    }
   ],
   "audit": {
-    "toleranceMm": 0.2,
+    "toleranceMm": 0.05,
     "dimensionTargets": [
-      "The default centered tenon is 10 mm thick × 40 mm wide × 30 mm long on 64 × 38 mm stock.",
-      "A 12.7 mm cutter and equal 12.7 mm guide bearing make the default guide openings 10.2 × 40.2 mm after adding 0.2 mm of total extra material.",
-      "The 210 × 170 mm bridge has a 12 mm recessed floor, 22 mm flush support surface, 96 × 64 mm stock throat, and eight blind M5 insert pockets.",
-      "Two 70 × 110 × 10 mm cheek guides or two 100 × 52 × 10 mm edge guides seat in the matching recess one opposing pair at a time.",
-      "Four one-click preset markers cover 6 × 30 × 25 through 12 × 50 × 35 mm tenons."
+      "A 12 mm bit in a 16 mm bushing cuts the shoulder 2 mm past the window's edge.",
+      "A 10 mm tenon in 38 mm stock, with 0.2 mm to trim, is 13.9 mm deep on each face: the bit sticks out 29.9 mm.",
+      "Its 40 mm width in 64 mm stock is 12 mm deep on each edge: the bit sticks out 28 mm.",
+      "The length stop is 28 mm long for a 30 mm tenon.",
+      "The deck is 214 × 168 × 16 mm around a 60 × 112 mm window."
     ],
     "invariants": [
-      "Derive each external bearing-guide opening as target tenon + total extra material − guide-bearing diameter + cutter diameter.",
-      "Keep at least 3 mm of shoulder on every side of the selected tenon.",
-      "Keep eight M5 heat-set insert pockets blind with at least 3 mm of floor and 3 mm of side web.",
-      "Use two fasteners per guide plate so no guide can pivot around a single screw.",
-      "Keep thickness witness marks at 6, 8, 10, and 12 mm and width witness marks at 30, 40, 50, and 60 mm.",
-      "Export the bridge and four sliding guides as five individual, support-free STL files.",
-      "Treat the router auxiliary sub-base, bearing bit, hose-band depth stop, inserts, and workpiece as preview-only stand-ins.",
-      "Install only the selected opposing guide pair; its top must remain flush with the raised router-support surface.",
-      "Keep the modeled auxiliary router sub-base engaged with the active guide and at least one raised corner support region.",
-      "Keep the geometry-only base and guide deflection screens below 0.3 mm with a safety factor above 4 under the configured 75 N comparison load.",
-      "Clamp the jig and stock, check rotation direction and clearance, take shallow conventional passes, and follow the router and bit manufacturers' instructions."
+      "Nothing stands above the deck while routing: screw heads and washers sit in recesses, and the length stop lifts out.",
+      "The jaws end at the window, before the bit.",
+      "Enough jaw is left below the cut for a vise that the bit cannot reach.",
+      "The bit can pass the end and both sides of any stock that the settings allow.",
+      "The router rests on both sides of the window.",
+      "Both jaws are the same part.",
+      "Every part prints without supports."
     ],
     "checks": [
-      { "key": "tenonTarget", "label": "Tenon target" },
-      { "key": "guideOpenings", "label": "Calculated bearing-guide openings" },
-      { "key": "routerInterface", "label": "Router interface" },
-      { "key": "shoulderMargins", "label": "Centered shoulder margins" },
-      { "key": "assemblyClearance", "label": "Sequential assembly clearance" },
-      { "key": "fastenerEngagement", "label": "Fastener stack-up" },
-      { "key": "heatSetInserts", "label": "Heat-set inserts" },
-      { "key": "adjustmentRange", "label": "Slot travel and witness marks" },
-      { "key": "routerSupport", "label": "Router support overlap" },
-      { "key": "baseStrength", "label": "Base strength screen" },
-      { "key": "guideStrength", "label": "Guide-plate strength screen" },
-      { "key": "minimumBaseWeb", "label": "Minimum bridge web" },
-      { "key": "printSet", "label": "Printable part set" },
-      { "key": "previewStandIn", "label": "Preview stand-ins" },
-      { "key": "printOrientation", "label": "Recommended print orientation" }
+      {
+        "key": "tenonTarget",
+        "label": "Tenon"
+      },
+      {
+        "key": "shoulder",
+        "label": "Shoulder line"
+      },
+      {
+        "key": "bitDepths",
+        "label": "Cut depth"
+      },
+      {
+        "key": "bitReach",
+        "label": "Bit reach"
+      },
+      {
+        "key": "windowReach",
+        "label": "Past the stock"
+      },
+      {
+        "key": "stockGrip",
+        "label": "Stock between the jaws"
+      },
+      {
+        "key": "jawClear",
+        "label": "Jaws clear of the bit"
+      },
+      {
+        "key": "viseGrip",
+        "label": "Vise below the bit"
+      },
+      {
+        "key": "screwGrip",
+        "label": "Jaw screws"
+      },
+      {
+        "key": "flushTop",
+        "label": "Flat top"
+      },
+      {
+        "key": "deckWalls",
+        "label": "Deck walls"
+      },
+      {
+        "key": "routerSupport",
+        "label": "Router support"
+      },
+      {
+        "key": "bedFit",
+        "label": "P2S bed fit"
+      },
+      {
+        "key": "printOrientation",
+        "label": "Print orientation"
+      }
     ]
   },
   "scripts": [
-    { "name": "audit", "path": "models/router-tenon-jig/audit.mjs", "command": "npm run audit -- router-tenon-jig", "description": "Validates both sequential assemblies, external bearing-guide math, fastener engagement, router support, base and guide strength screens, and all five printable STLs." }
+    {
+      "name": "audit",
+      "path": "models/router-tenon-jig/audit.mjs",
+      "command": "npm run audit -- router-tenon-jig",
+      "description": "Measures the window, the flat top, the length stop and the depth gauge in the committed STLs, checks that the tenon they add up to is the one asked for, and checks every part at its limits."
+    }
   ]
 }

@@ -1,42 +1,100 @@
 {
   "purpose": "router",
   "featured": true,
-  "tagline": "Two rails and sliding stops that center a mortise.",
+  "tagline": "Flat deck and swap-in templates for centered mortises.",
   "filament": {
     "*": "#2f5f93",
-    "knobs": "#26282b"
+    "template": "#e0a030",
+    "left-jaw": "#3a3f45",
+    "right-jaw": "#3a3f45"
   },
   "photos": [
     {
       "key": "scene",
-      "caption": "On the workpiece",
-      "alt": "Blue router mortise jig with black knobs fitted over a board",
-      "scene": "The jig as shown, clamped in a bench vise by its workpiece on a maple workbench, a few oak chips around it."
+      "caption": "In the vise, routing a rail",
+      "alt": "Trim router on a blue jig clamped over an oak rail in a bench vise",
+      "from": [
+        "routing",
+        "in-vise"
+      ],
+      "scene": "A compact trim router stands on the flat blue deck of the jig. The jig's two charcoal jaws grip an oak rail, and the jaws are held in the face vise of a maple workbench. A few oak chips lie on the deck. A bright small workshop, soft window light from the left, shelves out of focus behind."
     },
     {
       "key": "in-use",
-      "caption": "At the bench",
-      "alt": "Blue mortise jig on a bench with a compact trim router behind it",
-      "scene": "The jig on a maple workbench, an unbranded compact trim router standing behind it out of focus, an oak rail with one clean mortise lying alongside."
+      "caption": "The mortise",
+      "alt": "Blue router jig with an amber template over a finished mortise in an oak rail",
+      "from": [
+        "in-vise",
+        "above"
+      ],
+      "scene": "The jig without the router: a flat blue deck with an amber template in the middle. Through the template's slot you see a clean mortise in the oak rail below. Keep the engraved numbers exactly as in the render. The jaws are held in the face vise of a maple workbench. A bright small workshop, soft window light from the left, shelves out of focus behind."
     }
   ],
   "renders": [
+    {
+      "key": "studio",
+      "params": {
+        "assemblyView": 1
+      }
+    },
     {
       "key": "back",
       "skip": true
     },
     {
+      "key": "above",
+      "params": {
+        "assemblyView": 1
+      },
+      "azimuth": 15,
+      "elevation": 60
+    },
+    {
       "key": "below",
       "caption": "From below",
+      "params": {
+        "assemblyView": 1
+      },
       "azimuth": 35,
-      "elevation": -32
+      "elevation": -32,
+      "hide": [
+        "workpiece"
+      ]
     },
     {
       "key": "exploded",
       "caption": "Exploded view",
+      "params": {
+        "assemblyView": 1
+      },
       "azimuth": 35,
       "elevation": 24,
-      "explode": 0.6
+      "explode": 0.9
+    },
+    {
+      "key": "in-vise",
+      "caption": "In the bench vise",
+      "set": "in-vise",
+      "azimuth": 28,
+      "elevation": 40,
+      "focus": [
+        "deck",
+        "left-jaw"
+      ],
+      "fill": 0.72
+    },
+    {
+      "key": "routing",
+      "caption": "Routing a mortise",
+      "set": "routing",
+      "azimuth": 30,
+      "elevation": 26,
+      "focus": [
+        "deck",
+        "router-cap",
+        "left-jaw"
+      ],
+      "fill": 0.78
     }
   ]
 }

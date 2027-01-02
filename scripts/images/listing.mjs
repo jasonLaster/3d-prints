@@ -63,12 +63,17 @@ function geometryHash(configUrl) {
 /** What a shot shows besides the model's own parts at default sizes. */
 export const getVariant = ({ set, params, hide, show }) => ({ set, params, hide, show });
 
-const setsHash = () => {
-  const directory = fileURLToPath(new URL("sets/", import.meta.url));
+/** A model's sets and the props they use. Other models' sets do not count. */
+function setsHash(id) {
   const hash = createHash("sha256");
-  for (const file of fs.readdirSync(directory).sort()) hash.update(fs.readFileSync(path.join(directory, file)));
+  const files = new Set([`./${id}`]);
+  for (const file of files) {
+    const source = fs.readFileSync(fileURLToPath(new URL(`sets/${file}.ts`, import.meta.url)), "utf8");
+    hash.update(source);
+    for (const [, next] of source.matchAll(/from "(\.\/[^"]+)"/g)) files.add(next);
+  }
   return hash.digest("hex");
-};
+}
 
 /** The renders a photo copies: those it names in `from`, or the first two. */
 export function getReferences(listing, photo) {
@@ -92,7 +97,7 @@ export function expectedStamps({ id, configUrl }) {
       const input = JSON.stringify([
         geometry, listing.filament, look,
         ...copied.map(({ caption: _, ...shot }) => shot),
-        ...([image, ...copied].some(({ set }) => set) ? [setsHash()] : []),
+        ...([image, ...copied].some(({ set }) => set) ? [setsHash(id)] : []),
       ]);
       return [image.key, createHash("sha256").update(input).digest("hex").slice(0, 16)];
     }),

@@ -1,5 +1,8 @@
 {
+  "walls": 4,
+  "infillPercent": 20,
   "notes": [
-    "Print broad faces down. The deck rails only fit diagonally, one per plate."
+    "Nothing needs supports. The template prints upside down.",
+    "A 0.2 mm skin covers each of the four nut pockets under the deck. Push the screw through it."
   ]
 }

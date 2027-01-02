@@ -511,53 +511,67 @@
     },
     {
       "id": "router-mortise-jig",
-      "name": "Photo-Matched Handheld Router Mortise Jig",
-      "configUrl": "/models/router-mortise-jig/photo-model.json",
+      "name": "Handheld Router Mortise Jig",
+      "configUrl": "/models/router-mortise-jig/model.json",
       "purpose": "router",
       "featured": true,
-      "tagline": "Two rails and sliding stops that center a mortise.",
+      "tagline": "Flat deck and swap-in templates for centered mortises.",
       "images": [
         {
-          "url": "/models/router-mortise-jig/images/scene.webp?v=6e7fa522",
-          "thumbUrl": "/models/router-mortise-jig/images/scene-small.webp?v=4d24dbf2",
+          "url": "/models/router-mortise-jig/images/scene.webp?v=eac333ed",
+          "thumbUrl": "/models/router-mortise-jig/images/scene-small.webp?v=515bd43c",
           "kind": "photo",
-          "caption": "On the workpiece",
-          "alt": "Blue router mortise jig with black knobs fitted over a board"
+          "caption": "In the vise, routing a rail",
+          "alt": "Trim router on a blue jig clamped over an oak rail in a bench vise"
         },
         {
-          "url": "/models/router-mortise-jig/images/in-use.webp?v=7b05fcb1",
-          "thumbUrl": "/models/router-mortise-jig/images/in-use-small.webp?v=fa1d4742",
+          "url": "/models/router-mortise-jig/images/in-use.webp?v=b1067fe2",
+          "thumbUrl": "/models/router-mortise-jig/images/in-use-small.webp?v=f57cf6b5",
           "kind": "photo",
-          "caption": "At the bench",
-          "alt": "Blue mortise jig on a bench with a compact trim router behind it"
+          "caption": "The mortise",
+          "alt": "Blue router jig with an amber template over a finished mortise in an oak rail"
         },
         {
-          "url": "/models/router-mortise-jig/images/studio.webp?v=cd969ce4",
-          "thumbUrl": "/models/router-mortise-jig/images/studio-small.webp?v=ac587f90",
+          "url": "/models/router-mortise-jig/images/studio.webp?v=8668f4f7",
+          "thumbUrl": "/models/router-mortise-jig/images/studio-small.webp?v=db2277c7",
           "kind": "render",
           "caption": "Studio render",
-          "alt": "Photo-Matched Handheld Router Mortise Jig, studio render"
+          "alt": "Handheld Router Mortise Jig, studio render"
         },
         {
-          "url": "/models/router-mortise-jig/images/above.webp?v=3bf77521",
-          "thumbUrl": "/models/router-mortise-jig/images/above-small.webp?v=c75fbf3d",
+          "url": "/models/router-mortise-jig/images/above.webp?v=f409f9a3",
+          "thumbUrl": "/models/router-mortise-jig/images/above-small.webp?v=87ec51c0",
           "kind": "render",
           "caption": "From above",
-          "alt": "Photo-Matched Handheld Router Mortise Jig, from above"
+          "alt": "Handheld Router Mortise Jig, from above"
         },
         {
-          "url": "/models/router-mortise-jig/images/below.webp?v=7c770fce",
-          "thumbUrl": "/models/router-mortise-jig/images/below-small.webp?v=a09c315a",
+          "url": "/models/router-mortise-jig/images/below.webp?v=d20f7f28",
+          "thumbUrl": "/models/router-mortise-jig/images/below-small.webp?v=17319228",
           "kind": "render",
           "caption": "From below",
-          "alt": "Photo-Matched Handheld Router Mortise Jig, from below"
+          "alt": "Handheld Router Mortise Jig, from below"
         },
         {
-          "url": "/models/router-mortise-jig/images/exploded.webp?v=d005c74a",
-          "thumbUrl": "/models/router-mortise-jig/images/exploded-small.webp?v=e0463b90",
+          "url": "/models/router-mortise-jig/images/exploded.webp?v=a4031fe1",
+          "thumbUrl": "/models/router-mortise-jig/images/exploded-small.webp?v=b8ee7b73",
           "kind": "render",
           "caption": "Exploded view",
-          "alt": "Photo-Matched Handheld Router Mortise Jig, exploded view"
+          "alt": "Handheld Router Mortise Jig, exploded view"
+        },
+        {
+          "url": "/models/router-mortise-jig/images/in-vise.webp?v=7fb30123",
+          "thumbUrl": "/models/router-mortise-jig/images/in-vise-small.webp?v=01a82707",
+          "kind": "render",
+          "caption": "In the bench vise",
+          "alt": "Handheld Router Mortise Jig, in the bench vise"
+        },
+        {
+          "url": "/models/router-mortise-jig/images/routing.webp?v=3b1f96a4",
+          "thumbUrl": "/models/router-mortise-jig/images/routing-small.webp?v=094b6665",
+          "kind": "render",
+          "caption": "Routing a mortise",
+          "alt": "Handheld Router Mortise Jig, routing a mortise"
         }
       ]
     },
@@ -566,49 +580,70 @@
       "name": "Handheld Router Tenon Jig",
       "configUrl": "/models/router-tenon-jig/model.json",
       "purpose": "router",
-      "tagline": "Shapes centered tenons with a handheld trim router.",
+      "tagline": "Square-shouldered tenons, centered by turning the board.",
       "images": [
         {
-          "url": "/models/router-tenon-jig/images/scene.webp?v=105c7be8",
-          "thumbUrl": "/models/router-tenon-jig/images/scene-small.webp?v=cf6b72d5",
+          "url": "/models/router-tenon-jig/images/scene.webp?v=f180b448",
+          "thumbUrl": "/models/router-tenon-jig/images/scene-small.webp?v=b25c56fc",
           "kind": "photo",
-          "caption": "On the stock",
-          "alt": "Blue tenon jig sitting on top of an upright oak rail"
+          "caption": "Routing a tenon",
+          "alt": "Trim router on a blue window jig cutting a tenon on the end of a board in a bench vise"
         },
         {
-          "url": "/models/router-tenon-jig/images/in-use.webp?v=f38a6307",
-          "thumbUrl": "/models/router-tenon-jig/images/in-use-small.webp?v=094ed353",
+          "url": "/models/router-tenon-jig/images/in-use.webp?v=6868b54b",
+          "thumbUrl": "/models/router-tenon-jig/images/in-use-small.webp?v=992160f8",
           "kind": "photo",
-          "caption": "At the bench",
-          "alt": "Blue tenon jig with finished oak tenons beside it"
+          "caption": "The finished tenon",
+          "alt": "Finished oak tenon in the window of a blue router jig"
         },
         {
-          "url": "/models/router-tenon-jig/images/studio.webp?v=5a3abe51",
-          "thumbUrl": "/models/router-tenon-jig/images/studio-small.webp?v=859cc2cb",
+          "url": "/models/router-tenon-jig/images/studio.webp?v=3a795fbd",
+          "thumbUrl": "/models/router-tenon-jig/images/studio-small.webp?v=0c9bd146",
           "kind": "render",
           "caption": "Studio render",
           "alt": "Handheld Router Tenon Jig, studio render"
         },
         {
-          "url": "/models/router-tenon-jig/images/above.webp?v=49287a56",
-          "thumbUrl": "/models/router-tenon-jig/images/above-small.webp?v=163473f9",
+          "url": "/models/router-tenon-jig/images/above.webp?v=848a7dab",
+          "thumbUrl": "/models/router-tenon-jig/images/above-small.webp?v=f1b4e286",
           "kind": "render",
           "caption": "From above",
           "alt": "Handheld Router Tenon Jig, from above"
         },
         {
-          "url": "/models/router-tenon-jig/images/below.webp?v=1426ed71",
-          "thumbUrl": "/models/router-tenon-jig/images/below-small.webp?v=b298080a",
+          "url": "/models/router-tenon-jig/images/length.webp?v=c11dd79d",
+          "thumbUrl": "/models/router-tenon-jig/images/length-small.webp?v=f7b5bde1",
           "kind": "render",
-          "caption": "From below",
-          "alt": "Handheld Router Tenon Jig, from below"
+          "caption": "Setting the tenon's length",
+          "alt": "Handheld Router Tenon Jig, setting the tenon's length"
         },
         {
-          "url": "/models/router-tenon-jig/images/exploded.webp?v=80d4235f",
-          "thumbUrl": "/models/router-tenon-jig/images/exploded-small.webp?v=cfdd7b88",
+          "url": "/models/router-tenon-jig/images/edges.webp?v=f5034935",
+          "thumbUrl": "/models/router-tenon-jig/images/edges-small.webp?v=332f30e5",
+          "kind": "render",
+          "caption": "Second pass, on edge",
+          "alt": "Handheld Router Tenon Jig, second pass, on edge"
+        },
+        {
+          "url": "/models/router-tenon-jig/images/exploded.webp?v=311db68e",
+          "thumbUrl": "/models/router-tenon-jig/images/exploded-small.webp?v=7a962b9a",
           "kind": "render",
           "caption": "Exploded view",
           "alt": "Handheld Router Tenon Jig, exploded view"
+        },
+        {
+          "url": "/models/router-tenon-jig/images/in-vise.webp?v=df7c187e",
+          "thumbUrl": "/models/router-tenon-jig/images/in-vise-small.webp?v=69f42c7b",
+          "kind": "render",
+          "caption": "In the bench vise",
+          "alt": "Handheld Router Tenon Jig, in the bench vise"
+        },
+        {
+          "url": "/models/router-tenon-jig/images/routing.webp?v=5fa8ba42",
+          "thumbUrl": "/models/router-tenon-jig/images/routing-small.webp?v=64bc3ea9",
+          "kind": "render",
+          "caption": "Routing a face",
+          "alt": "Handheld Router Tenon Jig, routing a face"
         }
       ]
     },

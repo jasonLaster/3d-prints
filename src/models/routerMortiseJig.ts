@@ -1,677 +1,227 @@
+import type { Manifold } from "manifold-3d-v4";
 import * as THREE from "three";
+import { engrave } from "../fits/coupons";
+import { getHardware } from "../parts/hardware";
+import { hardwarePocket, hexagon, circle } from "../parts/pockets";
 import { formatLength } from "../units";
+import { extrudeInFrame, subtractAll, unionAll, type CsgScope } from "./csg";
+import type { ScenePart } from "./definition";
+import {
+  buildDepthGauge, clampHardware, createJawPrintGeometry, deckCutters, jawCenter, JIG, nutHeight, placedJaws, plan, PLASTIC_ACCENT,
+  recessReach, rectangle, roundedRectangle, routerParts, screwGrip, slab, solid, type JawSize, type JawTravel,
+} from "./routerJigParts";
 import { getParam, getParameter } from "./shared";
-import type {
-  AuditCheckDefinition,
-  AuditItem,
-  LengthUnit,
-  ModelDimensions,
-  ModelParams,
-  NumberLimits,
-  RouterMortiseJigModelDefinition,
-} from "./types";
+import type { AuditCheckDefinition, AuditItem, LengthUnit, ModelDimensions, ModelParams, NumberLimits, RouterMortiseJigModelDefinition as Model } from "./types";
 
-const EPSILON = 1e-6;
+// One flat deck with a template that lifts out, and two jaws that grip the
+// stock. A new mortise size needs a new template only. See routerJigParts.ts for
+// the deck's slots, the jaws and the coordinates.
 
-type Point = THREE.Vector2;
+const M4_NUT = getHardware(21) as Extract<ReturnType<typeof getHardware>, { acrossFlats: number }>;
+const M4_FLAT = getHardware(51);
+const GAP = 0.2;
 
-export type RouterMortiseJigSpec = {
-  plateLength: number;
-  plateWidth: number;
-  plateThickness: number;
-  plateCornerRadius: number;
-  openingLength: number;
-  openingWidth: number;
-  workpieceWidth: number;
-  stockThickness: number;
-  workpieceWiggle: number;
-  jawLength: number;
-  jawThickness: number;
-  jawDepth: number;
-  jawCenterY: number;
-  boltStationX: number;
-  boltSlotWidth: number;
-  insertPocketDiameter: number;
-  insertDepth: number;
-  insertFloor: number;
-  insertSideWall: number;
-  routerBitDiameter: number;
-  guideBushingDiameter: number;
-  routerBaseDiameter: number;
-  templateWiggle: number;
-  minimumPlateWeb: number;
-};
+export type RouterMortiseJigSpec = ReturnType<typeof getRouterMortiseJigSpec>;
 
-export type RouterMortiseJigPart = {
-  key: "guide-plate" | "left-fence" | "right-fence";
-  label: string;
-  quantity: number;
-  geometry: THREE.BufferGeometry;
-};
-
-export type RouterMortiseJigPreviewPart = {
-  key: "left-fence" | "right-fence" | "workpiece" | "router-base" | "router-motor" | "guide-bushing" | "router-bit";
-  material: "printed" | "workpiece" | "router" | "metal" | "bit";
-  geometry: THREE.BufferGeometry;
-};
-
-function roundedRectangleRing(
-  length: number,
-  width: number,
-  radius: number,
-  cornerSegments: number,
-  centerX = 0,
-  centerY = 0,
-) {
-  const halfLength = length / 2;
-  const halfWidth = width / 2;
-  const safeRadius = Math.max(
-    EPSILON,
-    Math.min(radius, halfLength - EPSILON, halfWidth - EPSILON),
-  );
-  const corners = [
-    { x: halfLength - safeRadius, y: -halfWidth + safeRadius, start: -Math.PI / 2 },
-    { x: halfLength - safeRadius, y: halfWidth - safeRadius, start: 0 },
-    { x: -halfLength + safeRadius, y: halfWidth - safeRadius, start: Math.PI / 2 },
-    { x: -halfLength + safeRadius, y: -halfWidth + safeRadius, start: Math.PI },
-  ];
-  return corners.flatMap((corner) =>
-    Array.from({ length: cornerSegments }, (_, index) => {
-      const angle = corner.start + (index / (cornerSegments - 1)) * Math.PI / 2;
-      return new THREE.Vector2(
-        centerX + corner.x + Math.cos(angle) * safeRadius,
-        centerY + corner.y + Math.sin(angle) * safeRadius,
-      );
-    }),
-  );
-}
-
-function circleRing(
-  radius: number,
-  segments: number,
-  centerX = 0,
-  centerY = 0,
-) {
-  return Array.from({ length: segments }, (_, index) => {
-    const angle = (index / segments) * Math.PI * 2;
-    return new THREE.Vector2(
-      centerX + Math.cos(angle) * radius,
-      centerY + Math.sin(angle) * radius,
-    );
-  });
-}
-
-function capsuleRing(
-  length: number,
-  width: number,
-  axis: "x" | "y",
-  arcSegments: number,
-  centerX = 0,
-  centerY = 0,
-) {
-  const radius = width / 2;
-  const straight = Math.max(0, length - width);
-  const points: Point[] = [];
-  for (let index = 0; index <= arcSegments; index += 1) {
-    const angle = -Math.PI / 2 + (index / arcSegments) * Math.PI;
-    points.push(
-      new THREE.Vector2(
-        straight / 2 + Math.cos(angle) * radius,
-        Math.sin(angle) * radius,
-      ),
-    );
-  }
-  for (let index = 0; index <= arcSegments; index += 1) {
-    const angle = Math.PI / 2 + (index / arcSegments) * Math.PI;
-    points.push(
-      new THREE.Vector2(
-        -straight / 2 + Math.cos(angle) * radius,
-        Math.sin(angle) * radius,
-      ),
-    );
-  }
-  return points.map((point) =>
-    axis === "x"
-      ? new THREE.Vector2(centerX + point.x, centerY + point.y)
-      : new THREE.Vector2(centerX - point.y, centerY + point.x),
-  );
-}
-
-function addTriangle(
-  positions: number[],
-  a: THREE.Vector3,
-  b: THREE.Vector3,
-  c: THREE.Vector3,
-) {
-  positions.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
-}
-
-function addRingBridge(
-  positions: number[],
-  lower: Point[],
-  upper: Point[],
-  lowerZ: number,
-  upperZ: number,
-  inward = false,
-) {
-  for (let index = 0; index < lower.length; index += 1) {
-    const next = (index + 1) % lower.length;
-    const a = new THREE.Vector3(lower[index].x, lower[index].y, lowerZ);
-    const b = new THREE.Vector3(lower[next].x, lower[next].y, lowerZ);
-    const c = new THREE.Vector3(upper[next].x, upper[next].y, upperZ);
-    const d = new THREE.Vector3(upper[index].x, upper[index].y, upperZ);
-    if (inward) {
-      addTriangle(positions, a, c, b);
-      addTriangle(positions, a, d, c);
-    } else {
-      addTriangle(positions, a, b, c);
-      addTriangle(positions, a, c, d);
-    }
-  }
-}
-
-function addHorizontalFace(
-  positions: number[],
-  contour: Point[],
-  holes: Point[][],
-  z: number,
-  upward: boolean,
-) {
-  // ShapeUtils expects a clockwise contour and counter-clockwise holes.
-  const outer = contour.slice().reverse().map((point) => point.clone());
-  const inner = holes.map((hole) => hole.map((point) => point.clone()));
-  const triangles = THREE.ShapeUtils.triangulateShape(outer, inner);
-  const points = [...outer, ...inner.flat()];
-  for (const [aIndex, bIndex, cIndex] of triangles) {
-    const a = new THREE.Vector3(points[aIndex].x, points[aIndex].y, z);
-    const b = new THREE.Vector3(points[bIndex].x, points[bIndex].y, z);
-    const c = new THREE.Vector3(points[cIndex].x, points[cIndex].y, z);
-    const cross = new THREE.Vector3()
-      .subVectors(b, a)
-      .cross(new THREE.Vector3().subVectors(c, a)).z;
-    if ((cross > 0) === upward) addTriangle(positions, a, b, c);
-    else addTriangle(positions, a, c, b);
-  }
-}
-
-function buildGeometry(positions: number[]) {
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute(
-    "position",
-    new THREE.Float32BufferAttribute(positions, 3),
-  );
-  geometry.computeVertexNormals();
-  geometry.computeBoundingBox();
-  geometry.computeBoundingSphere();
-  return geometry;
-}
-
-export function getRouterMortiseJigSpec(
-  params: ModelParams,
-  model: RouterMortiseJigModelDefinition,
-): RouterMortiseJigSpec {
-  const mortiseLength = getParam(params, "mortiseLength");
-  const mortiseWidth = getParam(params, "mortiseWidth");
-  const routerBitDiameter = getParam(params, "routerBitDiameter");
-  const guideBushingDiameter = getParam(params, "guideBushingDiameter");
-  const templateWiggle = getParam(params, "templateWiggle");
-  const workpieceWidth = getParam(params, "workpieceWidth");
-  const workpieceWiggle = getParam(params, "workpieceWiggle");
-  const jawThickness = model.geometry.jawThickness;
-  const jawDepth = getParam(params, "jawDepth");
-  const insertPocketDiameter = getParam(params, "insertPocketDiameter");
-  const insertDepth = getParam(params, "insertDepth");
-  const openingLength =
-    mortiseLength + guideBushingDiameter - routerBitDiameter + templateWiggle;
-  const openingWidth =
-    mortiseWidth + guideBushingDiameter - routerBitDiameter + templateWiggle;
-  const jawCenterY = workpieceWidth / 2 + workpieceWiggle / 2 + jawThickness / 2;
-  const slotInnerEdge = model.geometry.boltStationX - model.geometry.boltSlotWidth / 2;
-  const openingEnd = openingLength / 2;
-  const maximumAdjustmentCenter =
-    model.geometry.maximumWorkpieceWidth / 2 +
-    model.geometry.maximumWorkpieceWiggle / 2 +
-    jawThickness / 2;
-  const plateEdgeWeb =
-    model.geometry.plateWidth / 2 -
-    (maximumAdjustmentCenter + model.geometry.boltSlotWidth / 2);
-  const bridgeWeb = slotInnerEdge - openingEnd;
-
+export function getRouterMortiseJigSpec(params: ModelParams, { geometry: g }: Model) {
+  const value = (key: string) => getParam(params, key);
+  const [bit, bushing, wiggle] = [value("routerBitDiameter"), value("guideBushingDiameter"), value("templateWiggle")];
+  const offset = bushing - bit + wiggle;
+  const thickness = value("deckThickness");
+  const travel: JawTravel = { stations: [-g.stationX, g.stationX], minStock: g.minimumStock, maxStock: g.maximumStock };
+  const jaw: JawSize = {
+    x0: -g.deckLength / 2 - JIG.jawReveal, x1: g.deckLength / 2 + JIG.jawReveal,
+    depth: value("jawDepth"), stations: travel.stations, deckThickness: thickness,
+  };
+  const [length, width, depth] = [value("mortiseLength"), value("mortiseWidth"), value("mortiseDepth")];
+  const [openingLength, openingWidth] = [length + offset, width + offset];
   return {
-    plateLength: model.geometry.plateLength,
-    plateWidth: model.geometry.plateWidth,
-    plateThickness: getParam(params, "plateThickness"),
-    plateCornerRadius: model.geometry.plateCornerRadius,
-    openingLength,
-    openingWidth,
-    workpieceWidth,
-    stockThickness: getParam(params, "stockThickness"),
-    workpieceWiggle,
-    jawLength: model.geometry.jawLength,
-    jawThickness,
-    jawDepth,
-    jawCenterY,
-    boltStationX: model.geometry.boltStationX,
-    boltSlotWidth: model.geometry.boltSlotWidth,
-    insertPocketDiameter,
-    insertDepth,
-    insertFloor: jawDepth - insertDepth,
-    insertSideWall: (jawThickness - insertPocketDiameter) / 2,
-    routerBitDiameter,
-    guideBushingDiameter,
-    routerBaseDiameter: getParam(params, "routerBaseDiameter"),
-    templateWiggle,
-    minimumPlateWeb: Math.min(plateEdgeWeb, bridgeWeb),
+    length, width, depth, bit, bushing, wiggle, offset, thickness, travel, jaw,
+    openingLength, openingWidth,
+    stock: value("workpieceWidth"), stockHeight: value("stockThickness"), base: value("routerBaseDiameter"),
+    /** How far the bit sticks out of the router's base at full depth. */
+    projection: thickness + depth,
+    endWeb: (g.bossLength - openingLength) / 2,
+    sideWeb: (g.bossWidth - openingWidth) / 2,
+    /** Plastic left beside the mortise in the stock. */
+    stockWall: (value("workpieceWidth") - width) / 2,
   };
 }
 
-function getAdjustmentSlotRings(model: RouterMortiseJigModelDefinition) {
-  const { boltStationX, boltSlotWidth, jawThickness } = model.geometry;
-  const minCenter =
-    model.geometry.minimumWorkpieceWidth / 2 + jawThickness / 2;
-  const maxCenter =
-    model.geometry.maximumWorkpieceWidth / 2 +
-    model.geometry.maximumWorkpieceWiggle / 2 +
-    jawThickness / 2;
-  const totalLength = maxCenter - minCenter + boltSlotWidth;
-  const center = (minCenter + maxCenter) / 2;
-  return [-1, 1].flatMap((xSign) =>
-    [-1, 1].map((ySign) =>
-      capsuleRing(
-        totalLength,
-        boltSlotWidth,
-        "y",
-        model.geometry.slotArcSegments,
-        xSign * boltStationX,
-        ySign * center,
-      ),
-    ),
-  );
-}
+// --------------------------------------------------------------------- Solids
 
-function getPresetMarkerRings(
-  model: RouterMortiseJigModelDefinition,
-  workpieceWiggle: number,
-) {
-  const markerX = model.geometry.boltStationX - model.geometry.markerOffsetX;
-  return [-1, 1].flatMap((xSign) =>
-    model.geometry.presetWorkpieceWidthsMm.flatMap((width) => {
-      const center =
-        width / 2 + workpieceWiggle / 2 + model.geometry.jawThickness / 2;
-      return [-1, 1].map((ySign) =>
-        capsuleRing(
-          model.geometry.markerLength,
-          model.geometry.markerWidth,
-          "x",
-          model.geometry.markerArcSegments,
-          xSign * markerX,
-          ySign * center,
-        ),
-      );
-    }),
-  );
-}
-
-export function createRouterMortiseJigGuideGeometry(
-  params: ModelParams,
-  model: RouterMortiseJigModelDefinition,
-) {
+function buildDeck(scope: CsgScope, params: ModelParams, model: Model): Manifold {
+  const g = model.geometry;
   const spec = getRouterMortiseJigSpec(params, model);
-  const outer = roundedRectangleRing(
-    spec.plateLength,
-    spec.plateWidth,
-    spec.plateCornerRadius,
-    model.geometry.cornerSegments,
-  );
-  const holes = [
-    capsuleRing(
-      spec.openingLength,
-      spec.openingWidth,
-      "x",
-      model.geometry.slotArcSegments,
-    ),
-    ...getAdjustmentSlotRings(model),
-    ...getPresetMarkerRings(model, spec.workpieceWiggle),
-  ];
-  const positions: number[] = [];
-  addHorizontalFace(positions, outer, holes, 0, false);
-  addRingBridge(positions, outer, outer, 0, spec.plateThickness);
-  holes.forEach((hole) =>
-    addRingBridge(positions, hole, hole, 0, spec.plateThickness, true),
-  );
-  addHorizontalFace(positions, outer, holes, spec.plateThickness, true);
-  return buildGeometry(positions);
+  const t = spec.thickness;
+  const [x, y] = [g.deckLength / 2, g.deckWidth / 2];
+  const pocket = (length: number, width: number, gap: number, radius: number) =>
+    roundedRectangle(-(length + gap) / 2, -(width + gap) / 2, (length + gap) / 2, (width + gap) / 2, radius);
+  const gap = getParam(params, "templateClearance");
+  return subtractAll(scope, slab(scope, [-x, -y, x, y], 0, t, JIG.cornerRadius), [
+    extrudeInFrame(scope, plan(), pocket(g.flangeLength, g.flangeWidth, gap, g.flangeRadius), t - g.flangeThickness, t + 1),
+    extrudeInFrame(scope, plan(), pocket(g.bossLength, g.bossWidth, gap + 0.4, g.bossRadius), -1, t),
+    ...deckCutters(scope, spec.travel, t, [{ x, direction: 1 }, { x: -x, direction: -1 }]),
+    ...templateScrews(g).flatMap(([sx, sy]) => [
+      // A skin one layer thick bridges the nut pocket. The screw breaks through it.
+      extrudeInFrame(scope, plan(sx, sy), circle(M4_NUT.shaft), t - g.flangeThickness - g.nutWeb + 0.2, t),
+      extrudeInFrame(scope, plan(sx, sy), hexagon(M4_NUT.acrossFlats + GAP), -1, t - g.flangeThickness - g.nutWeb),
+    ]),
+  ]);
 }
 
-export function createRouterMortiseJigFenceGeometry(
-  params: ModelParams,
-  model: RouterMortiseJigModelDefinition,
-) {
+const templateScrews = (g: Model["geometry"]): [number, number][] =>
+  [1, -1].flatMap((a) => [1, -1].map((b): [number, number] => [a * g.templateScrewX, b * g.templateScrewY]));
+
+/** The template in place, top face level with the deck. */
+function buildTemplate(scope: CsgScope, params: ModelParams, model: Model): Manifold {
+  const g = model.geometry;
   const spec = getRouterMortiseJigSpec(params, model);
-  const outer = roundedRectangleRing(
-    spec.jawLength,
-    spec.jawThickness,
-    model.geometry.jawCornerRadius,
-    model.geometry.cornerSegments,
-  );
-  const nominalHoles = [-1, 1].map((sign) =>
-    circleRing(
-      spec.insertPocketDiameter / 2,
-      model.geometry.radialSegments,
-      sign * spec.boltStationX,
-    ),
-  );
-  const entryHoles = [-1, 1].map((sign) =>
-    circleRing(
-      spec.insertPocketDiameter / 2 + model.geometry.insertLeadIn,
-      model.geometry.radialSegments,
-      sign * spec.boltStationX,
-    ),
-  );
-  const leadInHeight = Math.min(
-    model.geometry.insertLeadIn,
-    spec.insertDepth / 2,
-  );
-  const positions: number[] = [];
-  addHorizontalFace(positions, outer, [], 0, false);
-  addRingBridge(positions, outer, outer, 0, spec.jawDepth);
-  addHorizontalFace(positions, outer, entryHoles, spec.jawDepth, true);
-  nominalHoles.forEach((hole, index) => {
-    addHorizontalFace(positions, hole, [], spec.insertFloor, true);
-    addRingBridge(
-      positions,
-      hole,
-      hole,
-      spec.insertFloor,
-      spec.jawDepth - leadInHeight,
-      true,
-    );
-    addRingBridge(
-      positions,
-      hole,
-      entryHoles[index],
-      spec.jawDepth - leadInHeight,
-      spec.jawDepth,
-      true,
-    );
-  });
-  return buildGeometry(positions);
+  const t = spec.thickness;
+  const centered = (length: number, width: number, radius: number) => roundedRectangle(-length / 2, -width / 2, length / 2, width / 2, radius);
+  const body = unionAll(scope, [
+    extrudeInFrame(scope, plan(), centered(g.flangeLength, g.flangeWidth, g.flangeRadius), t - g.flangeThickness, t),
+    // Stops just short of the stock, so that the deck alone sits on it.
+    extrudeInFrame(scope, plan(), centered(g.bossLength, g.bossWidth, g.bossRadius), 0.2, t - 1),
+  ]);
+  const [ol, ow] = [spec.openingLength, spec.openingWidth];
+  const line = (x0: number, y0: number, x1: number, y1: number, z0: number) => extrudeInFrame(scope, plan(), rectangle(x0, y0, x1, y1), z0, t + 1);
+  const number = (value: number) => String(Math.round(value * 10) / 10);
+  const half = 0.4;
+  return subtractAll(scope, body, [
+    extrudeInFrame(scope, plan(), centered(ol, ow, spec.bushing / 2), -1, t + 1),
+    ...templateScrews(g).flatMap(([x, y]) => hardwarePocket(scope, plan(x, y, t), M4_FLAT, { through: t + 1 })),
+    // Center marks run down the walls, so they can be read against a line on the stock.
+    line(-half, -ow / 2 - half, half, ow / 2 + half, -1),
+    line(-ol / 2 - half, -half, ol / 2 + half, half, -1),
+    ...engrave(scope, number(spec.length), 0, ow / 2 + 5, t),
+    ...engrave(scope, number(spec.width), -ol / 2 - 5.5, 0, t),
+    ...engrave(scope, `B${number(spec.bushing)}/${number(spec.bit)}`, 0, -ow / 2 - 5, t),
+  ]);
 }
 
-export function createRouterMortiseJigPartGeometries(
-  params: ModelParams,
-  model: RouterMortiseJigModelDefinition,
-): RouterMortiseJigPart[] {
+export const createRouterMortiseJigDeckGeometry = (params: ModelParams, model: Model) => solid((scope) => buildDeck(scope, params, model));
+
+/** Every printed part, flat on Z = 0 the way it prints. */
+export function createRouterMortiseJigPartGeometries(params: ModelParams, model: Model) {
+  const spec = getRouterMortiseJigSpec(params, model);
   return [
-    {
-      key: "guide-plate",
-      label: "Guide plate",
-      quantity: 1,
-      geometry: createRouterMortiseJigGuideGeometry(params, model),
-    },
-    {
-      key: "left-fence",
-      label: "Left fence jaw",
-      quantity: 1,
-      geometry: createRouterMortiseJigFenceGeometry(params, model),
-    },
-    {
-      key: "right-fence",
-      label: "Right fence jaw",
-      quantity: 1,
-      geometry: createRouterMortiseJigFenceGeometry(params, model),
-    },
+    { key: "deck", label: "Deck", quantity: 1, geometry: createRouterMortiseJigDeckGeometry(params, model) },
+    // Top face down: the flange is the widest part, so nothing overhangs.
+    { key: "template", label: "Template", quantity: 1, geometry: solid((scope) => buildTemplate(scope, params, model).rotate([180, 0, 0]).translate([0, 0, spec.thickness])) },
+    { key: "jaw", label: "Jaw", quantity: 2, geometry: createJawPrintGeometry(spec.jaw) },
+    { key: "depth-gauge", label: "Depth gauge", quantity: 1, geometry: solid((scope) => buildDepthGauge(scope, [{ letter: "T", height: spec.projection }])) },
   ];
 }
 
-function orientCylinderAlongZ(geometry: THREE.BufferGeometry) {
-  geometry.rotateX(Math.PI / 2);
-  return geometry;
-}
+// ------------------------------------------------------------------- Preview
 
-export function createRouterMortiseJigPreviewParts(
-  params: ModelParams,
-  model: RouterMortiseJigModelDefinition,
-): RouterMortiseJigPreviewPart[] {
+export function createRouterMortiseJigPreviewParts(params: ModelParams, model: Model): ScenePart[] {
+  const g = model.geometry;
   const spec = getRouterMortiseJigSpec(params, model);
-  const leftFence = createRouterMortiseJigFenceGeometry(params, model);
-  leftFence.translate(0, -spec.jawCenterY, -spec.jawDepth);
-  const rightFence = createRouterMortiseJigFenceGeometry(params, model);
-  rightFence.translate(0, spec.jawCenterY, -spec.jawDepth);
-
-  const workpiece = new THREE.BoxGeometry(
-    model.geometry.workpiecePreviewLength,
-    spec.workpieceWidth,
-    spec.stockThickness,
-  );
-  workpiece.translate(0, 0, -spec.stockThickness / 2);
-
-  const baseThickness = model.geometry.routerBaseThickness;
-  const routerBase = orientCylinderAlongZ(
-    new THREE.CylinderGeometry(
-      spec.routerBaseDiameter / 2,
-      spec.routerBaseDiameter / 2,
-      baseThickness,
-      model.geometry.radialSegments,
-    ),
-  );
-  routerBase.translate(0, 0, spec.plateThickness + baseThickness / 2);
-
-  const motorHeight = model.geometry.routerMotorHeight;
-  const routerMotor = orientCylinderAlongZ(
-    new THREE.CylinderGeometry(
-      model.geometry.routerMotorDiameter / 2,
-      model.geometry.routerMotorDiameter / 2,
-      motorHeight,
-      model.geometry.radialSegments,
-    ),
-  );
-  routerMotor.translate(
-    0,
-    0,
-    spec.plateThickness + baseThickness + motorHeight / 2,
-  );
-
-  const bushingHeight = model.geometry.bushingProjection;
-  const guideBushing = orientCylinderAlongZ(
-    new THREE.CylinderGeometry(
-      spec.guideBushingDiameter / 2,
-      spec.guideBushingDiameter / 2,
-      bushingHeight,
-      model.geometry.radialSegments,
-    ),
-  );
-  guideBushing.translate(
-    0,
-    0,
-    spec.plateThickness - bushingHeight / 2,
-  );
-
-  const bitHeight =
-    spec.plateThickness + Math.min(spec.stockThickness, model.geometry.bitPreviewDepth);
-  const routerBit = orientCylinderAlongZ(
-    new THREE.CylinderGeometry(
-      spec.routerBitDiameter / 2,
-      spec.routerBitDiameter / 2,
-      bitHeight,
-      model.geometry.radialSegments,
-    ),
-  );
-  routerBit.translate(
-    0,
-    0,
-    spec.plateThickness - bitHeight / 2,
-  );
-
+  const t = spec.thickness;
+  const jaws = placedJaws(spec.jaw, spec.stock);
+  const stockEnd = g.deckLength / 2 + 45;
+  const stock = solid((scope) => subtractAll(scope,
+    extrudeInFrame(scope, plan(), rectangle(-stockEnd, -spec.stock / 2, stockEnd, spec.stock / 2), -spec.stockHeight, -0.05),
+    [extrudeInFrame(scope, plan(), roundedRectangle(-spec.length / 2, -spec.width / 2, spec.length / 2, spec.width / 2, spec.bit / 2), -spec.depth, 1)]));
   return [
-    { key: "left-fence", material: "printed", geometry: leftFence },
-    { key: "right-fence", material: "printed", geometry: rightFence },
-    { key: "workpiece", material: "workpiece", geometry: workpiece },
-    { key: "router-base", material: "router", geometry: routerBase },
-    { key: "router-motor", material: "router", geometry: routerMotor },
-    { key: "guide-bushing", material: "metal", geometry: guideBushing },
-    { key: "router-bit", material: "bit", geometry: routerBit },
+    { key: "template", material: PLASTIC_ACCENT, geometry: solid((scope) => buildTemplate(scope, params, model)) },
+    { key: "left-jaw", material: PLASTIC_ACCENT, geometry: jaws.left },
+    { key: "right-jaw", material: PLASTIC_ACCENT, geometry: jaws.right },
+    { key: "workpiece", material: "workpiece", geometry: stock },
+    ...clampHardware(spec.travel.stations, spec.stock, t),
+    ...templateScrews(g).map(([x, y], i): ScenePart => ({
+      key: `template-screw-${i}`, material: "metal",
+      geometry: solid((scope) => unionAll(scope, [
+        extrudeInFrame(scope, plan(x, y), circle(7.6), t - 0.8, t - 0.3),
+        extrudeInFrame(scope, plan(x, y), circle(4), t - 12, t - 0.5),
+      ])),
+    })),
+    ...(getParam(params, "assemblyView") < 0.5 ? routerParts({
+      x: 0, y: 0, deck: t, base: spec.base, bushing: spec.bushing, bit: spec.bit, projection: spec.projection,
+    }) : []),
   ];
 }
 
-export function getRouterMortiseJigDimensions(
-  params: ModelParams,
-  model: RouterMortiseJigModelDefinition,
-): ModelDimensions {
+export function getRouterMortiseJigDimensions(params: ModelParams, model: Model): ModelDimensions {
   const spec = getRouterMortiseJigSpec(params, model);
-  return {
-    length: spec.plateLength,
-    width: Math.max(spec.plateWidth, spec.routerBaseDiameter),
-    height:
-      spec.stockThickness +
-      spec.plateThickness +
-      model.geometry.routerBaseThickness +
-      model.geometry.routerMotorHeight,
-  };
+  return { length: spec.jaw.x1 - spec.jaw.x0, width: model.geometry.deckWidth, height: spec.thickness + spec.jaw.depth };
 }
 
-export function updateRouterMortiseJigGuide(
-  mesh: THREE.Mesh,
-  params: ModelParams,
-  model: RouterMortiseJigModelDefinition,
-) {
-  const spec = getRouterMortiseJigSpec(params, model);
+export function updateRouterMortiseJigGuide(mesh: THREE.Mesh, params: ModelParams, model: Model) {
+  const { length, width, height } = getRouterMortiseJigDimensions(params, model);
   mesh.geometry.dispose();
-  mesh.geometry = new THREE.BoxGeometry(
-    spec.plateLength,
-    spec.plateWidth,
-    spec.plateThickness,
-  );
-  mesh.position.z = spec.plateThickness / 2;
+  mesh.geometry = new THREE.BoxGeometry(length, width, height);
+  mesh.position.set(0, 0, getParam(params, "deckThickness") - height / 2);
 }
 
-export function getRouterMortiseJigParameterLimits(
-  model: RouterMortiseJigModelDefinition,
-  params: ModelParams,
-  key: string,
-): NumberLimits {
+// -------------------------------------------------------------------- Limits
+
+export function getRouterMortiseJigParameterLimits(model: Model, params: ModelParams, key: string): NumberLimits {
   const limits = { ...getParameter(model, key).limits };
-  if (key === "mortiseWidth") {
-    limits.min = Math.max(limits.min, getParam(params, "routerBitDiameter"));
-    limits.max = Math.min(limits.max, getParam(params, "mortiseLength"));
-  } else if (key === "mortiseLength") {
-    limits.min = Math.max(limits.min, getParam(params, "mortiseWidth"));
-    const maximumOpening =
-      model.geometry.boltStationX * 2 -
-      model.geometry.boltSlotWidth -
-      model.geometry.minimumPlateWeb * 2;
-    limits.max = Math.min(
-      limits.max,
-      maximumOpening -
-        getParam(params, "guideBushingDiameter") +
-        getParam(params, "routerBitDiameter") -
-        getParam(params, "templateWiggle"),
-    );
-  } else if (key === "routerBitDiameter") {
-    limits.max = Math.min(
-      limits.max,
-      getParam(params, "mortiseWidth"),
-      getParam(params, "guideBushingDiameter") -
-        model.geometry.minimumBushingRadialClearance * 2,
-    );
-  } else if (key === "guideBushingDiameter") {
-    limits.min = Math.max(
-      limits.min,
-      getParam(params, "routerBitDiameter") +
-        model.geometry.minimumBushingRadialClearance * 2,
-    );
-  } else if (key === "workpieceWidth") {
-    limits.min = Math.max(limits.min, model.geometry.minimumWorkpieceWidth);
-    limits.max = Math.min(limits.max, model.geometry.maximumWorkpieceWidth);
-  } else if (key === "workpieceWiggle") {
-    limits.max = Math.min(
-      limits.max,
-      model.geometry.maximumWorkpieceWiggle,
-    );
-  } else if (key === "insertPocketDiameter") {
-    limits.max = Math.min(
-      limits.max,
-      model.geometry.jawThickness - model.geometry.minimumInsertSideWall * 2,
-    );
-  } else if (key === "insertDepth") {
-    limits.max = Math.min(
-      limits.max,
-      getParam(params, "jawDepth") - model.geometry.minimumInsertFloor,
-    );
-  } else if (key === "jawDepth") {
-    limits.min = Math.max(
-      limits.min,
-      getParam(params, "insertDepth") + model.geometry.minimumInsertFloor,
-    );
-  }
+  const g = model.geometry;
+  const spec = getRouterMortiseJigSpec(params, model);
+  const cap = (max: number) => { limits.max = Math.min(limits.max, max); };
+  const floor = (min: number) => { limits.min = Math.max(limits.min, min); };
+  const spare = Math.min(g.bossWidth - 2 * g.minimumWeb - spec.width, g.bossLength - 2 * g.minimumWeb - spec.length) - spec.wiggle;
+  if (key === "mortiseWidth") { floor(spec.bit); cap(g.bossWidth - 2 * g.minimumWeb - spec.offset); }
+  if (key === "mortiseLength") { floor(spec.width); cap(g.bossLength - 2 * g.minimumWeb - spec.offset); }
+  if (key === "routerBitDiameter") { cap(Math.min(spec.width, spec.bushing - 2 * g.minimumBushingWall)); }
+  if (key === "guideBushingDiameter") { floor(spec.bit + 2 * g.minimumBushingWall); cap(spec.bit + spare); }
+  if (key === "workpieceWidth") floor(spec.width + 2);
+  if (key === "stockThickness") floor(spec.depth);
+  if (key === "mortiseDepth") cap(spec.stockHeight);
   limits.max = Math.max(limits.min, limits.max);
   return limits;
 }
 
-export function getRouterMortiseJigAuditValue(
-  check: AuditCheckDefinition,
-  params: ModelParams,
-  unit: LengthUnit,
-  model: RouterMortiseJigModelDefinition,
-): AuditItem {
-  const spec = getRouterMortiseJigSpec(params, model);
-  const mortiseLength = getParam(params, "mortiseLength");
-  const mortiseWidth = getParam(params, "mortiseWidth");
-  const pass = (value: string): AuditItem => ({
-    label: check.label,
-    value,
-    status: "pass",
-  });
-  const warn = (value: string): AuditItem => ({
-    label: check.label,
-    value,
-    status: "warn",
-  });
+// --------------------------------------------------------------------- Audit
 
+export function getRouterMortiseJigAuditValue(check: AuditCheckDefinition, params: ModelParams, unit: LengthUnit, model: Model): AuditItem {
+  const g = model.geometry;
+  const spec = getRouterMortiseJigSpec(params, model);
+  const f = (value: number) => formatLength(value, unit);
+  const item = (ok: boolean, value: string): AuditItem => ({ label: check.label, value, status: ok ? "pass" : "warn" });
+  const limit = spec.travel;
   switch (check.key) {
     case "mortiseTarget":
-      return pass(
-        `${formatLength(mortiseWidth, unit)} × ${formatLength(mortiseLength, unit)} target`,
-      );
+      return item(true, `${f(spec.width)} × ${f(spec.length)}, ${f(spec.depth)} deep`);
     case "templateOpening":
-      return pass(
-        `${formatLength(spec.openingWidth, unit)} × ${formatLength(spec.openingLength, unit)} · includes ${formatLength(spec.templateWiggle, unit)} total wiggle room`,
-      );
-    case "routerInterface":
-      return spec.guideBushingDiameter - spec.routerBitDiameter >=
-        model.geometry.minimumBushingRadialClearance * 2
-        ? pass(
-            `${formatLength(spec.routerBitDiameter, unit)} cutter · ${formatLength(spec.guideBushingDiameter, unit)} guide bushing · ${formatLength(spec.routerBaseDiameter, unit)} base`,
-          )
-        : warn("Guide bushing does not safely clear the cutter");
-    case "workpieceFit":
-      return pass(
-        `${formatLength(spec.workpieceWidth, unit)} stock · ${formatLength(spec.workpieceWiggle, unit)} total jaw wiggle room`,
-      );
-    case "heatSetInserts":
-      return spec.insertSideWall >= model.geometry.minimumInsertSideWall &&
-        spec.insertFloor >= model.geometry.minimumInsertFloor
-        ? pass(
-            `4 × M5 · ${formatLength(spec.insertPocketDiameter, unit)} Ø × ${formatLength(spec.insertDepth, unit)} deep pockets`,
-          )
-        : warn(
-            `${formatLength(spec.insertSideWall, unit)} side wall · ${formatLength(spec.insertFloor, unit)} floor`,
-          );
-    case "adjustmentRange":
-      return pass(
-        `${formatLength(model.geometry.minimumWorkpieceWidth, unit)}–${formatLength(model.geometry.maximumWorkpieceWidth, unit)} · ${model.geometry.presetWorkpieceWidthsMm.map((value) => formatLength(value, unit)).join(" · ")} witness marks`,
-      );
-    case "minimumPlateWeb":
-      return spec.minimumPlateWeb >= model.geometry.minimumPlateWeb
-        ? pass(formatLength(spec.minimumPlateWeb, unit))
-        : warn(`${formatLength(spec.minimumPlateWeb, unit)} around openings`);
-    case "printSet":
-      return pass("3 individual STLs · 1 guide plate + 2 fence jaws");
-    case "previewStandIn":
-      return pass("Router base, guide bushing, cutter, and sample stock · preview only");
+      return item(true, `${f(spec.openingWidth)} × ${f(spec.openingLength)} · mortise + bushing − bit + ${f(spec.wiggle)} play`);
+    case "templateWeb":
+      return item(Math.min(spec.endWeb, spec.sideWeb) >= g.minimumWeb - 1e-6, `${f(spec.sideWeb)} at the sides · ${f(spec.endWeb)} at the ends`);
+    case "bitReach":
+      return item(spec.projection <= g.longestBit, spec.projection <= g.longestBit
+        ? `Bit sticks out ${f(spec.projection)}: ${f(spec.thickness)} deck + ${f(spec.depth)} mortise`
+        : `Bit must stick out ${f(spec.projection)}, more than most trim routers hold safely · use a thinner deck or a shallower mortise`);
+    case "stockGrip":
+      return item(spec.stock >= limit.minStock && spec.stock <= limit.maxStock, `Jaws take ${f(limit.minStock)}–${f(limit.maxStock)} · set to ${f(spec.stock)}`);
+    case "stockWall":
+      return item(spec.stockWall >= 5, spec.stockWall >= 5
+        ? `${f(spec.stockWall)} of wood on each side`
+        : `Only ${f(spec.stockWall)} of wood on each side · use wider stock or a narrower mortise`);
+    case "screwGrip":
+      return item(screwGrip(spec.thickness) >= nutHeight, `M5 × ${JIG.screwLength} reaches ${f(screwGrip(spec.thickness))} into a ${f(nutHeight)} nut`);
+    case "flushTop":
+      return item(true, `Screw heads sit ${f(JIG.recess - JIG.washer.thickness - 5)} below the router's base`);
+    case "deckWalls":
+      return item(true, `${f(g.deckWidth / 2 - recessReach(spec.travel))} beside the slots · ${f(g.stationX - 8 - g.flangeLength / 2)} next to the template`);
+    case "routerSupport":
+      return item(spec.base >= g.flangeWidth, `${f(spec.base)} base on a ${f(g.deckLength)} × ${f(g.deckWidth)} deck`);
+    case "bedFit":
+      return item(spec.jaw.x1 - spec.jaw.x0 <= 248, `Longest part is ${f(spec.jaw.x1 - spec.jaw.x0)}`);
     case "printOrientation":
-      return pass("Plate flat · jaws flat with insert pockets facing up · no supports");
+      return item(true, "Deck and jaws as used · template upside down · no supports");
     default:
-      return warn("Unsupported audit check");
+      return item(false, "Unsupported audit check");
   }
+}
+
+/** Where the drag handles sit. */
+export function getRouterMortiseJigHandle(key: string, params: ModelParams, model: Model): [number, number, number] {
+  const spec = getRouterMortiseJigSpec(params, model);
+  if (key === "jawDepth") return [spec.jaw.x1 - 3, -jawCenter(spec.stock), -spec.jaw.depth];
+  if (key === "deckThickness") return [0, -model.geometry.deckWidth / 2, spec.thickness];
+  return [model.geometry.deckLength / 2 + 45, -spec.stock / 2, -spec.stockHeight / 2];
 }

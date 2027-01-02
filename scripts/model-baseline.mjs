@@ -25,8 +25,8 @@ const RETIRED = [
 const EXTRA_SETTINGS = {
   "simple-box": ["gridfinityCompatible=1&dividerCount=4&unit=in"],
   "drill-bit-holder": ["bits=1/4,3/8,1/2&unit=in", "bits=3,4,5,6,7,8,9,10,11,12&unit=mm"],
-  "router-mortise-jig": ["assemblyView=1&unit=in", "assemblyView=2&unit=mm", "assemblyView=0.0394&unit=in"],
-  "router-tenon-jig": ["activeGuidePair=1&unit=in", "activeGuidePair=1&unit=mm"],
+  "router-mortise-jig": ["assemblyView=1&unit=mm", "assemblyView=0.0394&unit=in"],
+  "router-tenon-jig": ["activeGuidePair=1&unit=in", "activeGuidePair=1&unit=mm", "assemblyView=1&unit=mm"],
   "miter-sled-bracket": ["bladeSide=1&unit=in", "bladeSide=1&fitClearance=0.2&unit=mm"],
   "keyhole-leveling-tabs": ["variant=1&previewMode=1&unit=in", "variant=8&previewMode=2&unit=mm"],
   "japandi-tray": ["length=200&unit=in", "rotation=30&length=250&unit=mm"],

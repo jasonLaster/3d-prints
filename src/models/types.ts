@@ -254,98 +254,57 @@ export type MiterRunnerWedgeGeometry = {
   sourceMainPartDimensionsMm: { x: number; y: number; z: number };
 };
 
-export type RouterMortiseJigGeometry = {
+type RouterJigGeometry = {
   mainAxis: { x: number; y: number; z: number };
-  radialSegments: number;
-  cornerSegments: number;
-  slotArcSegments: number;
-  markerArcSegments: number;
-  plateLength: number;
-  plateWidth: number;
-  plateCornerRadius: number;
-  jawLength: number;
-  jawThickness: number;
-  jawCornerRadius: number;
-  boltStationX: number;
-  boltSlotWidth: number;
-  insertLeadIn: number;
-  minimumInsertSideWall: number;
-  minimumInsertFloor: number;
-  minimumBushingRadialClearance: number;
-  minimumPlateWeb: number;
-  minimumWorkpieceWidth: number;
-  maximumWorkpieceWidth: number;
-  maximumWorkpieceWiggle: number;
-  presetWorkpieceWidthsMm: number[];
-  markerOffsetX: number;
-  markerLength: number;
-  markerWidth: number;
-  workpiecePreviewLength: number;
-  routerBaseThickness: number;
-  routerMotorDiameter: number;
-  routerMotorHeight: number;
-  bushingProjection: number;
-  bitPreviewDepth: number;
+  deckWidth: number;
+  /** Stock that the jaws can grip. */
+  minimumStock: number;
+  maximumStock: number;
+  /** Guide bushing diameter minus bit diameter, divided by two, is never less than this. */
+  minimumBushingWall: number;
+  /** Most a trim router's bit should stick out of its base. */
+  longestBit: number;
 };
 
-export type RouterTenonJigGeometry = {
-  mainAxis: { x: number; y: number; z: number };
-  radialSegments: number;
-  cornerSegments: number;
-  slotArcSegments: number;
-  markerArcSegments: number;
-  baseLength: number;
-  baseWidth: number;
-  baseCornerRadius: number;
-  throatWidth: number;
-  throatThickness: number;
-  throatCornerRadius: number;
-  horizontalRecessLength: number;
-  horizontalRecessWidth: number;
-  verticalRecessLength: number;
-  verticalRecessWidth: number;
-  cheekPlateLength: number;
-  cheekPlateWidth: number;
-  edgePlateLength: number;
-  edgePlateWidth: number;
-  plateCornerRadius: number;
-  cheekInsertX: number;
-  cheekInsertY: number;
-  edgeInsertX: number;
-  edgeInsertY: number;
-  cheekSlotCenterLocalX: number;
-  edgeSlotCenterLocalY: number;
-  adjustmentSlotLength: number;
-  edgeAdjustmentSlotLength: number;
-  boltSlotWidth: number;
-  insertLeadIn: number;
-  minimumInsertSideWall: number;
-  minimumInsertFloor: number;
-  minimumInsertEngagement: number;
-  minimumPocketTipClearance: number;
-  washerThickness: number;
-  washerDiameter: number;
-  minimumGuideOpening: number;
-  maximumGuideOpeningWidth: number;
-  maximumGuideOpeningThickness: number;
-  minimumRouterSupportOverlap: number;
-  screenLoadN: number;
-  screenModulusMpa: number;
-  screenAllowableStressMpa: number;
-  maximumScreenDeflection: number;
-  minimumScreenSafetyFactor: number;
-  minimumClampLedge: number;
-  presetTenonWidthsMm: number[];
-  presetTenonThicknessesMm: number[];
-  markerLength: number;
-  markerWidth: number;
-  workpiecePreviewHeight: number;
-  routerBaseThickness: number;
-  routerMotorDiameter: number;
-  routerMotorHeight: number;
-  bearingHeight: number;
-  cutterPreviewLength: number;
-  hoseBandHeight: number;
+export type RouterMortiseJigGeometry = RouterJigGeometry & {
+  deckLength: number;
+  /** Where along the deck the jaws are screwed on. */
+  stationX: number;
+  /** The template's wide top part, which sits on a ledge in the deck. */
+  flangeLength: number;
+  flangeWidth: number;
+  flangeThickness: number;
+  flangeRadius: number;
+  /** The template's lower part, which fills the opening down to the stock. */
+  bossLength: number;
+  bossWidth: number;
+  bossRadius: number;
+  templateScrewX: number;
+  templateScrewY: number;
+  /** Plastic between the template's flange and its nuts. */
+  nutWeb: number;
+  minimumWeb: number;
+};
+
+export type RouterTenonJigGeometry = RouterJigGeometry & {
+  /** Deck behind the window, over the stock. */
+  rearLength: number;
+  windowLength: number;
+  windowWidth: number;
+  windowRadius: number;
+  /** Deck past the window, which keeps the router from tipping. */
+  bridgeLength: number;
+  stations: number[];
+  minimumCheek: number;
+  /** How far the bit must get past the stock. */
+  minimumOverrun: number;
+  minimumStop: number;
+  /** Jaw that must be left for the vise, below the deepest cut. */
+  minimumViseGrip: number;
+  stopWidth: number;
+  stopDrop: number;
+  stopLip: number;
+  stopReach: number;
 };
 
 export type BandsawSledGeometry = {
@@ -522,7 +481,7 @@ export type RouterMortisePreset = {
 };
 
 export type RouterMortiseJigPartDefinition = {
-  key: "left-deck-rail" | "right-deck-rail" | "front-stop" | "rear-stop" | "left-fence" | "right-fence" | "positioning-bridge" | "centering-base" | "centering-left-fence" | "centering-right-fence";
+  key: "deck" | "template" | "jaw" | "depth-gauge";
   label: string;
   quantity: number;
   fileName: string;
@@ -544,7 +503,7 @@ export type RouterTenonPreset = {
 };
 
 export type RouterTenonJigPartDefinition = {
-  key: "base-bridge" | "left-cheek-guide" | "right-cheek-guide" | "front-edge-guide" | "rear-edge-guide";
+  key: "deck" | "jaw" | "length-stop" | "depth-gauge";
   label: string;
   quantity: number;
   fileName: string;

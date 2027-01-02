@@ -1,26 +1,21 @@
 {
   "modelId": "router-mortise-jig",
   "studioVersion": "02.06.00.51",
-  "inputHash": "85318b610bff42d9ce321a57a61e685c444dae9dfa871d2ff840595af7c9f76f",
+  "inputHash": "2c833c0f7cd19c4393e6c1adb3df2634f99049d6c30f1ce0c2d0b335899baec7",
   "params": {
     "assemblyView": 0,
-    "mortiseWidth": 8,
-    "mortiseLength": 30,
-    "routerBitDiameter": 6,
+    "mortiseWidth": 10,
+    "mortiseLength": 40,
+    "mortiseDepth": 25,
+    "routerBitDiameter": 8,
     "guideBushingDiameter": 16,
-    "templateWiggle": 0.25,
-    "workpieceWidth": 50,
-    "stockThickness": 30,
-    "workpieceWiggle": 0.5,
-    "railGap": 20,
-    "plateThickness": 10,
-    "stopThickness": 8,
-    "jawDepth": 30,
-    "insertPocketDiameter": 7.2,
-    "insertDepth": 6,
-    "railScrewLength": 18,
-    "stopScrewLength": 16,
-    "routerBaseDiameter": 100
+    "templateWiggle": 0.2,
+    "routerBaseDiameter": 100,
+    "workpieceWidth": 38,
+    "stockThickness": 64,
+    "deckThickness": 14,
+    "jawDepth": 40,
+    "templateClearance": 0.3
   },
   "settings": {
     "printer": "Bambu Lab P2S 0.4 nozzle",
@@ -31,58 +26,42 @@
       "name": "Textured PEI Plate",
       "temperature": 55
     },
-    "walls": 5,
-    "infillPercent": 40,
+    "walls": 4,
+    "infillPercent": 20,
     "supports": false,
     "notes": [
-      "Print broad faces down. The deck rails only fit diagonally, one per plate."
+      "Nothing needs supports. The template prints upside down.",
+      "A 0.2 mm skin covers each of the four nut pockets under the deck. Push the screw through it."
     ]
   },
   "plates": [
     {
-      "seconds": 29584,
-      "grams": 429.49,
+      "seconds": 21747,
+      "grams": 307.58,
       "parts": [
-        "left-fence",
-        "right-fence",
-        "centering-left-fence",
-        "centering-right-fence",
-        "front-stop",
-        "rear-stop"
+        "jaw",
+        "jaw-2",
+        "deck"
       ]
     },
     {
-      "seconds": 11249,
-      "grams": 182.81,
+      "seconds": 4358,
+      "grams": 54.41,
       "parts": [
-        "left-deck-rail",
-        "positioning-bridge"
-      ]
-    },
-    {
-      "seconds": 9837,
-      "grams": 163.56,
-      "parts": [
-        "right-deck-rail"
+        "template",
+        "depth-gauge"
       ]
     }
   ],
-  "seconds": 50670,
-  "grams": 775.86,
-  "unplaced": [
-    "centering-base"
-  ],
+  "seconds": 26105,
+  "grams": 361.99,
+  "unplaced": [],
   "supportCheck": {
     "floating": [],
-    "supportSeconds": 0,
-    "supportGrams": 0
+    "supportSeconds": 272,
+    "supportGrams": 1.31
   },
   "warnings": [
-    {
-      "level": "problem",
-      "code": "does_not_fit",
-      "message": "Too large for the bed: centering-base."
-    },
     {
       "level": "notice",
       "code": "bed_temperature_too_high_than_filament",

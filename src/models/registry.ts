@@ -56,12 +56,7 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
   },
   { definition: pipeClampBed, models: ["pipe-clamp-bed"] },
   { definition: miterRunnerWedge, models: ["miter-runner-wedge"] },
-  {
-    definition: routerMortiseJig,
-    models: [
-      { id: "router-mortise-jig", configUrl: "/models/router-mortise-jig/photo-model.json" },
-    ],
-  },
+  { definition: routerMortiseJig, models: ["router-mortise-jig"] },
   { definition: routerTenonJig, models: ["router-tenon-jig"] },
   { definition: bandsawSled, models: ["bandsaw-sled"] },
   { definition: miterSledBracket, models: ["miter-sled-bracket"] },

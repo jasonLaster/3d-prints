@@ -1,21 +1,32 @@
 {
   "purpose": "router",
-  "tagline": "Shapes centered tenons with a handheld trim router.",
+  "tagline": "Square-shouldered tenons, centered by turning the board.",
   "filament": {
-    "*": "#2f5f93"
+    "*": "#2f5f93",
+    "left-jaw": "#3a3f45",
+    "right-jaw": "#3a3f45",
+    "length-stop": "#e0a030"
   },
   "photos": [
     {
       "key": "scene",
-      "caption": "On the stock",
-      "alt": "Blue tenon jig sitting on top of an upright oak rail",
-      "scene": "The jig as shown, its upright wood rail held in the front vise of a maple workbench, a few router chips on the jig, bright shop behind."
+      "caption": "Routing a tenon",
+      "alt": "Trim router on a blue window jig cutting a tenon on the end of a board in a bench vise",
+      "from": [
+        "routing",
+        "in-vise"
+      ],
+      "scene": "A compact trim router stands on the flat blue deck of the jig, over its window. The jig's two charcoal jaws grip an oak board that lies flat, and the jaws are held in the face vise of a maple workbench. A few oak chips lie on the deck. A bright small workshop, soft window light from the left, shelves out of focus behind."
     },
     {
       "key": "in-use",
-      "caption": "At the bench",
-      "alt": "Blue tenon jig with finished oak tenons beside it",
-      "scene": "The jig as shown at a maple workbench with two finished oak rails with crisp square tenons leaning in the blurred background."
+      "caption": "The finished tenon",
+      "alt": "Finished oak tenon in the window of a blue router jig",
+      "from": [
+        "in-vise",
+        "above"
+      ],
+      "scene": "The jig without the router: a flat blue deck with a window. In the window you see the finished tenon on the end of the oak board. Keep the engraved numbers exactly as in the render. The jaws are held in the face vise of a maple workbench. A bright small workshop, soft window light from the left, shelves out of focus behind."
     }
   ],
   "renders": [
@@ -24,17 +35,62 @@
       "skip": true
     },
     {
-      "key": "below",
-      "caption": "From below",
+      "key": "above",
+      "azimuth": 30,
+      "elevation": 58
+    },
+    {
+      "key": "length",
+      "caption": "Setting the tenon's length",
+      "params": {
+        "assemblyView": 1
+      },
       "azimuth": 35,
-      "elevation": -32
+      "elevation": 36
+    },
+    {
+      "key": "edges",
+      "caption": "Second pass, on edge",
+      "params": {
+        "activeGuidePair": 1
+      },
+      "azimuth": 35,
+      "elevation": 28
     },
     {
       "key": "exploded",
       "caption": "Exploded view",
+      "params": {
+        "assemblyView": 1
+      },
       "azimuth": 35,
       "elevation": 24,
-      "explode": 0.4
+      "explode": 0.8
+    },
+    {
+      "key": "in-vise",
+      "caption": "In the bench vise",
+      "set": "in-vise",
+      "azimuth": 38,
+      "elevation": 38,
+      "focus": [
+        "deck",
+        "left-jaw"
+      ],
+      "fill": 0.72
+    },
+    {
+      "key": "routing",
+      "caption": "Routing a face",
+      "set": "routing",
+      "azimuth": 38,
+      "elevation": 24,
+      "focus": [
+        "deck",
+        "router-cap",
+        "left-jaw"
+      ],
+      "fill": 0.78
     }
   ]
 }
