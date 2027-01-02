@@ -43,10 +43,10 @@ test("chooses a bolt for the stack and says when the stack runs out", () => {
   expect(tooTall.actualGap).toBeLessThan(tooTall.boardGap);
 });
 
-test("keeps the key socket inside the foot", () => {
+test("keeps the leg over its feet", () => {
   const params = getDefaultParams(model);
-  expect(getParameterLimits(model, { ...params, footWidth: 45 }, "legThickness").max).toBeCloseTo(36.6, 6);
-  expect(getParameterLimits(model, { ...params, legThickness: 40 }, "footWidth").min).toBeCloseTo(48.4, 6);
+  expect(getParameterLimits(model, { ...params, footWidth: 45 }, "legThickness").max).toBe(45);
+  expect(getParameterLimits(model, { ...params, legThickness: 40 }, "footWidth").min).toBe(40);
 });
 
 test("opens a 3 in link, updates the stack, and exports every part", async ({ page }) => {

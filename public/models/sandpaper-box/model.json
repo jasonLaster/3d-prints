@@ -130,7 +130,7 @@
     "leadInWidth": 0.6,
     "leadInDepth": 2.5,
     "minimumRib": 1.6,
-    "finThickness": 1.6,
+    "finThickness": 0.84,
     "lidRimBand": 1.2,
     "hingePinDiameter": 3.4,
     "hingeKnuckleDiameter": 9,
@@ -141,7 +141,18 @@
     "latchFloor": 1.2,
     "latchThumb": 3,
     "bedSize": 256,
-    "bedMargin": 4
+    "bedMargin": 4,
+    "shape": {
+      "flankDegrees": 64,
+      "floorStrip": 2,
+      "edge": 4,
+      "baseRimBand": 18,
+      "lidRimBand": 6,
+      "endRimBand": 6,
+      "rimFinHeight": 13,
+      "floorFinDegrees": 46,
+      "floorFinFlare": 2
+    }
   },
   "parameters": [
     {
@@ -329,11 +340,11 @@
       "label": "Rib depth",
       "group": "Ribs & walls",
       "statusLabel": "Ribs",
-      "default": 3,
+      "default": 3.3,
       "limits": {
         "min": 2,
         "max": 5,
-        "step": 0.25
+        "step": 0.1
       }
     },
     {
@@ -341,11 +352,11 @@
       "label": "Wall behind the ribs",
       "group": "Ribs & walls",
       "statusLabel": "Wall",
-      "default": 1.6,
+      "default": 1.3,
       "limits": {
         "min": 1.2,
         "max": 4,
-        "step": 0.2
+        "step": 0.1
       }
     },
     {
@@ -419,7 +430,7 @@
     ],
     "invariants": [
       "The bottom 70° of the trough has no slots, so a disc at rest cannot drop into one.",
-      "Every divider drops straight in from above and rests on the rail under its two slots.",
+      "Every divider drops straight in from above and stands on the floor, held by two pairs of short fins on each side.",
       "No two dividers share a slot.",
       "The base and dividers print without supports.",
       "The closed lid clears the base, dividers and discs, and swings open to lie on the bench.",

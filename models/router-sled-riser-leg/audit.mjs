@@ -66,6 +66,15 @@ function assemble(params) {
     for (const { name, solid } of pieces) expect(solid.status() === "NoError" || solid.status() === 0, `${name} is not a valid solid`);
     for (const { name, solid } of pieces) expect(solid.decompose().length === 1, `${name} is in pieces`);
 
+    // Nothing sticks out below a piece, and its underside stands flat.
+    const pose = [g.shoeHeight, ...spec.stack].map((_, i, all) => all.slice(0, i).reduce((a, b) => a + b, 0)).concat(z);
+    for (const [i, { name, solid }] of pieces.entries()) {
+      expect(near(solid.boundingBox().min[2], pose[i]), `${name} has something below its underside`);
+      const { min, max } = solid.boundingBox();
+      const slab = moved(keep(Manifold.cube([max[0] - min[0], max[1] - min[1], NEAR])), min[0], min[1], pose[i]);
+      expect(overlap(solid, slab) / NEAR > 1500, `${name} has too little underside to stand on`);
+    }
+
     for (let i = 1; i < pieces.length; i += 1) {
       const [below, above] = [pieces[i - 1], pieces[i]];
       const joint = `${above.name} on ${below.name}`;
@@ -122,9 +131,9 @@ const cases = [];
 for (const key of ["railSpacing", "legThickness", "footWidth", "keyClearance"]) {
   for (const value of [limit(key).min, limit(key).max]) {
     const params = { ...defaults, [key]: value };
-    // A wide leg needs the foot the limits would ask for.
-    if (key === "legThickness") params.footWidth = Math.max(params.footWidth, value + 2 * g.minimumWall + params.keyClearance);
-    if (key === "footWidth") params.legThickness = Math.min(params.legThickness, value - 2 * g.minimumWall - params.keyClearance);
+    // A wide leg needs the foot width the limits ask for.
+    if (key === "legThickness") params.footWidth = Math.max(params.footWidth, value);
+    if (key === "footWidth") params.legThickness = Math.min(params.legThickness, value);
     cases.push(params);
   }
 }

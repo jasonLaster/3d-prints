@@ -1,0 +1,446 @@
+{
+  "id": "sandpaper-box-mesh",
+  "name": "Mesh Sandpaper Disc Box",
+  "subtitle": "Open hexagon box for 6-inch discs",
+  "description": "An open version of the Sandpaper Disc Box that uses about a third less filament. Hexagon windows open up the floor, sides, ends and lid, and short fins at the rim and floor hold the dividers. Discs stand on a solid strip. It keeps discs sorted but does not keep dust out.",
+  "viewer": "sandpaper-box-mesh-v1",
+  "stl": {
+    "fileName": "sandpaper-box-mesh-base.stl",
+    "sourceName": "procedural-sandpaper-box-mesh.stl",
+    "units": "mm",
+    "url": "/models/sandpaper-box-mesh/sandpaper-box-mesh-base.stl"
+  },
+  "export": {
+    "filePrefix": "sandpaper-box-mesh"
+  },
+  "parts": [
+    {
+      "key": "base",
+      "label": "Base",
+      "quantity": 1,
+      "fileName": "sandpaper-box-mesh-base.stl",
+      "url": "/models/sandpaper-box-mesh/sandpaper-box-mesh-base.stl"
+    },
+    {
+      "key": "divider",
+      "label": "Divider",
+      "quantity": 4,
+      "fileName": "sandpaper-box-mesh-divider.stl",
+      "url": "/models/sandpaper-box-mesh/sandpaper-box-mesh-divider.stl"
+    },
+    {
+      "key": "lid",
+      "label": "Lid",
+      "quantity": 1,
+      "fileName": "sandpaper-box-mesh-lid.stl",
+      "url": "/models/sandpaper-box-mesh/sandpaper-box-mesh-lid.stl"
+    },
+    {
+      "key": "hinge-pin",
+      "label": "Hinge pin",
+      "quantity": 2,
+      "fileName": "sandpaper-box-mesh-hinge-pin.stl",
+      "url": "/models/sandpaper-box-mesh/sandpaper-box-mesh-hinge-pin.stl"
+    }
+  ],
+  "geometry": {
+    "mainAxis": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "smoothFloorDegrees": 35,
+    "dividerEdgeGap": 1,
+    "earGap": 0.6,
+    "earRestGap": 0.25,
+    "earTopGap": 0.5,
+    "dividerCornerRadius": 8,
+    "dividerFrame": 14,
+    "dividerBar": 10,
+    "leadInWidth": 0.6,
+    "leadInDepth": 2.5,
+    "minimumRib": 1.6,
+    "finThickness": 0.84,
+    "lidRimBand": 1.2,
+    "hingePinDiameter": 3.4,
+    "hingeKnuckleDiameter": 9,
+    "hingeKnuckleWidth": 12,
+    "hingeGap": 0.4,
+    "hingeInset": 28,
+    "latchWall": 2,
+    "latchFloor": 1.2,
+    "latchThumb": 3,
+    "bedSize": 256,
+    "bedMargin": 4,
+    "shape": {
+      "flankDegrees": 64,
+      "floorStrip": 2,
+      "edge": 4,
+      "baseRimBand": 18,
+      "lidRimBand": 6,
+      "endRimBand": 6,
+      "rimFinHeight": 13,
+      "floorFinDegrees": 46,
+      "floorFinFlare": 2
+    }
+  },
+  "parameters": [
+    {
+      "key": "discDiameter",
+      "label": "Sandpaper diameter",
+      "group": "Size",
+      "statusLabel": "Disc",
+      "default": 152.4,
+      "limits": {
+        "min": 100,
+        "max": 165,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "discGap",
+      "label": "Room around the disc",
+      "group": "Size",
+      "statusLabel": "Room",
+      "default": 5,
+      "limits": {
+        "min": 3,
+        "max": 12,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "length",
+      "label": "Box length",
+      "group": "Size",
+      "statusLabel": "Length",
+      "default": 240,
+      "limits": {
+        "min": 120,
+        "max": 248,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerCount",
+      "label": "Number of dividers",
+      "group": "Dividers",
+      "statusLabel": "Dividers",
+      "default": 4,
+      "limits": {
+        "min": 1,
+        "max": 6,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerSlot1",
+      "label": "Divider 1 in slot",
+      "group": "Dividers",
+      "statusLabel": "Divider 1",
+      "default": 4,
+      "limits": {
+        "min": 1,
+        "max": 40,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerSlot2",
+      "label": "Divider 2 in slot",
+      "group": "Dividers",
+      "statusLabel": "Divider 2",
+      "default": 9,
+      "limits": {
+        "min": 1,
+        "max": 40,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerSlot3",
+      "label": "Divider 3 in slot",
+      "group": "Dividers",
+      "statusLabel": "Divider 3",
+      "default": 13,
+      "limits": {
+        "min": 1,
+        "max": 40,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerSlot4",
+      "label": "Divider 4 in slot",
+      "group": "Dividers",
+      "statusLabel": "Divider 4",
+      "default": 18,
+      "limits": {
+        "min": 1,
+        "max": 40,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerSlot5",
+      "label": "Divider 5 in slot",
+      "group": "Dividers",
+      "statusLabel": "Divider 5",
+      "default": 20,
+      "limits": {
+        "min": 1,
+        "max": 40,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerSlot6",
+      "label": "Divider 6 in slot",
+      "group": "Dividers",
+      "statusLabel": "Divider 6",
+      "default": 22,
+      "limits": {
+        "min": 1,
+        "max": 40,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerRise",
+      "label": "Divider height above the rim",
+      "group": "Dividers",
+      "statusLabel": "Divider rise",
+      "default": 36,
+      "limits": {
+        "min": 10,
+        "max": 90,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerOpenings",
+      "label": "Divider openings",
+      "group": "Dividers",
+      "statusLabel": "Openings",
+      "default": 1,
+      "limits": {
+        "min": 0,
+        "max": 1,
+        "step": 1
+      }
+    },
+    {
+      "key": "slotPitch",
+      "label": "Slot spacing",
+      "group": "Ribs & walls",
+      "statusLabel": "Slot spacing",
+      "default": 10,
+      "limits": {
+        "min": 6,
+        "max": 30,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "dividerThickness",
+      "label": "Divider thickness",
+      "group": "Ribs & walls",
+      "statusLabel": "Divider",
+      "default": 2.4,
+      "limits": {
+        "min": 1.6,
+        "max": 4,
+        "step": 0.2
+      }
+    },
+    {
+      "key": "slotClearance",
+      "label": "Divider slot clearance",
+      "group": "Ribs & walls",
+      "statusLabel": "Slot clearance",
+      "default": 0.4,
+      "limits": {
+        "min": 0.2,
+        "max": 1.2,
+        "step": 0.05
+      }
+    },
+    {
+      "key": "ribDepth",
+      "label": "Rib depth",
+      "group": "Ribs & walls",
+      "statusLabel": "Ribs",
+      "default": 3.3,
+      "limits": {
+        "min": 2,
+        "max": 5,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "wallThickness",
+      "label": "Wall thickness",
+      "group": "Ribs & walls",
+      "statusLabel": "Wall",
+      "default": 1.3,
+      "limits": {
+        "min": 1.2,
+        "max": 4,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "meshCell",
+      "label": "Window size",
+      "group": "Mesh",
+      "statusLabel": "Window",
+      "default": 36,
+      "limits": {
+        "min": 16,
+        "max": 60,
+        "step": 1
+      }
+    },
+    {
+      "key": "meshWeb",
+      "label": "Web between windows",
+      "group": "Mesh",
+      "statusLabel": "Web",
+      "default": 3,
+      "limits": {
+        "min": 2,
+        "max": 8,
+        "step": 0.2
+      }
+    },
+    {
+      "key": "hingeMounts",
+      "label": "Hinge knuckles",
+      "group": "Lid",
+      "statusLabel": "Hinge",
+      "default": 1,
+      "limits": {
+        "min": 0,
+        "max": 1,
+        "step": 1
+      }
+    },
+    {
+      "key": "snapPinDiameter",
+      "label": "Snap pin diameter",
+      "group": "Lid",
+      "statusLabel": "Snap pin",
+      "default": 3,
+      "limits": {
+        "min": 2.6,
+        "max": 3.2,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "magnetLatch",
+      "label": "Magnet latch",
+      "group": "Lid",
+      "statusLabel": "Latch",
+      "default": 1,
+      "limits": {
+        "min": 0,
+        "max": 1,
+        "step": 1
+      }
+    },
+    {
+      "key": "magnetDiameter",
+      "label": "Magnet diameter",
+      "group": "Lid",
+      "statusLabel": "Magnet",
+      "default": 8,
+      "limits": {
+        "min": 5,
+        "max": 12,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "magnetThickness",
+      "label": "Magnet thickness",
+      "group": "Lid",
+      "statusLabel": "Magnet thickness",
+      "default": 3,
+      "limits": {
+        "min": 1,
+        "max": 5,
+        "step": 0.5
+      }
+    }
+  ],
+  "audit": {
+    "toleranceMm": 0.05,
+    "dimensionTargets": [
+      "Discs are 152.4 mm (6 in) and the opening between the ribs is 10 mm wider.",
+      "The base is 240 mm long and fits a 256 mm P2S bed with 4 mm to spare on each side.",
+      "Slots are 2.8 mm wide for a 2.4 mm divider, every 10 mm.",
+      "Two default dividers fit on one plate."
+    ],
+    "invariants": [
+      "A solid strip along the middle of the floor carries the discs, so a 1 mm disc cannot fall through a window.",
+      "The bottom 70° of the trough has no slots, so a disc at rest cannot drop into one.",
+      "Every divider drops straight in from above and stands on the floor strip, held by two pairs of short fins on each side.",
+      "No two dividers share a slot.",
+      "The points of the windows have 45° sides, so everything prints without supports.",
+      "The walls around the hinges and the magnet lip are solid.",
+      "The closed lid clears the base, dividers and discs, and swings open to lie on the bench.",
+      "At the default sizes the dividers, lid and pins swap with the solid Sandpaper Disc Box."
+    ],
+    "checks": [
+      {
+        "key": "discRoom",
+        "label": "Disc room"
+      },
+      {
+        "key": "smoothFloor",
+        "label": "Smooth floor"
+      },
+      {
+        "key": "slotGrid",
+        "label": "Divider slots"
+      },
+      {
+        "key": "windows",
+        "label": "Windows"
+      },
+      {
+        "key": "dividerFit",
+        "label": "Divider fit"
+      },
+      {
+        "key": "sections",
+        "label": "Section widths"
+      },
+      {
+        "key": "lidReady",
+        "label": "Lid hinge"
+      },
+      {
+        "key": "latch",
+        "label": "Lid latch"
+      },
+      {
+        "key": "bedFit",
+        "label": "Bed fit"
+      },
+      {
+        "key": "printOrientation",
+        "label": "Print orientation"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "audit",
+      "path": "models/sandpaper-box-mesh/audit.mjs",
+      "command": "npm run audit -- sandpaper-box-mesh",
+      "description": "Checks disc support, divider fit in every slot, solid walls around the hinges and lip, the lid's swing, fit with the solid box, overhangs, and that the committed STLs are closed and current."
+    }
+  ]
+}

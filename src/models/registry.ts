@@ -21,7 +21,7 @@ import { pipeClampBed } from "./definitions/pipeClampBed";
 import { routerMortiseJig } from "./definitions/routerMortiseJig";
 import { routerSledRiserLeg } from "./definitions/routerSledRiserLeg";
 import { routerTenonJig } from "./definitions/routerTenonJig";
-import { sandpaperBox } from "./definitions/sandpaperBox";
+import { sandpaperBox, sandpaperBoxMesh } from "./definitions/sandpaperBox";
 import { simpleBox } from "./definitions/simpleBox";
 import { slabJigLeg } from "./definitions/slabJigLeg";
 import { taperShimJig } from "./definitions/taperShimJig";
@@ -66,6 +66,7 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
   { definition: hardwareFitGauge, models: ["hardware-fit-gauge"] },
   { definition: jointSampler, models: ["joint-sampler"] },
   { definition: sandpaperBox, models: ["sandpaper-box"] },
+  { definition: sandpaperBoxMesh, models: ["sandpaper-box-mesh"] },
   { definition: pushStickSet, models: ["push-stick-set"] },
   { definition: slabJigLeg, models: ["slab-jig-leg"] },
   { definition: routerSledRiserLeg, models: ["router-sled-riser-leg"] },
