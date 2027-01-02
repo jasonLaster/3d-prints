@@ -24,7 +24,8 @@ test("more room to miss needs a taller opening", () => {
   const spec = getSconceKeyholeRailSpec(defaults, rail);
   // 5 flange + 0.5 gap + 21 button, 10.8 of lift and 0.5 to spare.
   expect(spec.neededGap).toBeCloseTo(37.8, 6);
-  expect(getParameterLimits(rail, defaults, "wiggle").max).toBeCloseTo(3.7, 6);
+  // 0.1 mm more each way makes the button 0.2 mm wider and the lift 0.1 mm higher.
+  expect(getParameterLimits(rail, defaults, "wiggle").max).toBeCloseTo(3.6, 6);
   expect(getParameterLimits(rail, { ...defaults, gapHeight: 60 }, "wiggle").max).toBe(8);
 });
 
