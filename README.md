@@ -124,6 +124,11 @@ Current models:
   - Config: `public/models/sandpaper-box-mesh/model.json`
   - Audit script: `models/sandpaper-box-mesh/audit.mjs`
   - Source generator: `node models/sandpaper-box/generate-source.mjs sandpaper-box-mesh`
+- `sandpaper-box-upright`, the same box printed standing on end
+  - STLs: `public/models/sandpaper-box-upright/sandpaper-box-upright-*.stl`
+  - Config: `public/models/sandpaper-box-upright/model.json`
+  - Audit script: `models/sandpaper-box-upright/audit.mjs`
+  - Source generator: `models/sandpaper-box-upright/generate-source.mjs`
 
 The model JSON owns the display name, STL URL, parameter definitions, audit
 checks, dimension invariants, and associated scripts for that print.

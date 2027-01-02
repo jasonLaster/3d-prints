@@ -208,6 +208,17 @@ export {
   getSandpaperBoxSpec,
 } from "./sandpaperBox";
 export type { SandpaperBoxModelDefinition } from "./sandpaperBox";
+export {
+  createSandpaperBoxUprightGeometry,
+  createSandpaperBoxUprightMagnetTestGeometries,
+  createSandpaperBoxUprightPartGeometries,
+  createSandpaperBoxUprightPlacedParts,
+  createSandpaperBoxUprightPrintSet,
+  createSandpaperBoxUprightTestGeometries,
+  getSandpaperBoxUprightSpec,
+  getSandpaperBoxUprightTestSpec,
+} from "./sandpaperBoxUpright";
+export type { SandpaperBoxUprightModelDefinition } from "./sandpaperBoxUpright";
 export { getHardware, HARDWARE } from "../parts/hardware";
 export { getDefaultParams, getParam, getParameter } from "./shared";
 export type {

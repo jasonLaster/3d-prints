@@ -161,6 +161,13 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
       },
     },
   },
+  "sandpaper-box-upright": {
+    slotClearance: {
+      meaning: "total",
+      detail: "slot width where the tips of the divider's ears sit, minus the divider's thickness",
+      noFit: "The slot is a V with sloping sides, not a flat tongue. Use the quick test print.",
+    },
+  },
   "push-stick-set": {
     footClearance: {
       meaning: "per side",

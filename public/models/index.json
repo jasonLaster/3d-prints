@@ -117,6 +117,11 @@
       "configUrl": "/models/sandpaper-box-mesh/model.json"
     },
     {
+      "id": "sandpaper-box-upright",
+      "name": "Sandpaper Disc Box (Prints Upright)",
+      "configUrl": "/models/sandpaper-box-upright/model.json"
+    },
+    {
       "id": "push-stick-set",
       "name": "Thin-Rip Push Stick Set",
       "configUrl": "/models/push-stick-set/model.json"

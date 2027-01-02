@@ -123,6 +123,12 @@ const RULES: Partial<Record<ModelConfig["viewer"], PartRule[]>> = {
   ],
   "sandpaper-box-v1": SANDPAPER_BOX_RULES,
   "sandpaper-box-mesh-v1": SANDPAPER_BOX_RULES,
+  "sandpaper-box-upright-v1": [
+    ...SANDPAPER_BOX_RULES,
+    { match: /^end-plate$/, id: "end-plate", label: "End plate", kind: "printed", explode: [0.3, 0, 0] },
+    { match: /-standing$/, id: "standing", label: "Halves on the bed", kind: "printed" },
+    { match: /^bed$/, id: "bed", label: "Printer bed", kind: "reference" },
+  ],
   "router-sled-riser-leg-v1": [
     { match: /^adjustable-body$/, id: "leg", label: "Leg", kind: "printed", explode: [0, 0, 0.45] },
     { match: /^shoe-/, id: "shoes", label: "Shoes", kind: "printed" },

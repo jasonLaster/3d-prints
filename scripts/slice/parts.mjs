@@ -94,6 +94,7 @@ const partSets = {
   "miter-sled-bracket-v1": "createMiterSledBracketPartGeometries",
   "sandpaper-box-v1": "createSandpaperBoxPrintSet",
   "sandpaper-box-mesh-v1": "createSandpaperBoxMeshPrintSet",
+  "sandpaper-box-upright-v1": "createSandpaperBoxUprightPrintSet",
   "router-sled-riser-leg-v1": "createRouterSledRiserLegPartGeometries",
   "push-stick-set-v1": "createPushStickSetPartGeometries",
 };
