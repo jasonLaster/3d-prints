@@ -147,6 +147,7 @@
       "Round all four plan corners and bevel the outer top and bottom edges.",
       "Bevel each hole entry without reducing the remaining top web below the printable minimum.",
       "Preserve one closed, support-free shell resting flat on Z=0.",
+      "Hollow the underside, leaving a sleeve and solid floor for every hole.",
       "Recommend printing upright with the flat base on the build plate and all holes facing up."
     ],
     "checks": [
