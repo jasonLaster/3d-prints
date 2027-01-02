@@ -98,7 +98,7 @@ covers parameters only, and starts over when another model or version opens.
 - `ModelViewer` in `src/viewer/ModelViewer.tsx` is the 3D view. Its props are
   `definition`, `config`, `params`, `unit`, `theme`, `renderMode`,
   `coreViewMode`, `assemblyMode`, `showOriginal`, `onResetParams` and
-  `onParamChange`. Its ref offers `getPrintFiles()`, `getStlBlob()`,
+  `onParamChange`. Its ref offers `getPrintFiles()`,
   `exportStl()`, `exportExtra(index)`, `resetCamera()` and `setView()`.
 - `src/models/parameters.ts` has the plain functions behind every change:
   `openParams`, `changeParam`, `applyPreset` and `openSavedParams`.

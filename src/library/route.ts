@@ -23,8 +23,8 @@ function readRoute(): Route {
 
 const NAVIGATE = "3d-prints:navigate";
 
-export function navigate(href: string, state: unknown = null) {
-  window.history.pushState(state, "", href);
+export function navigate(href: string) {
+  window.history.pushState(null, "", href);
   window.dispatchEvent(new Event(NAVIGATE));
 }
 

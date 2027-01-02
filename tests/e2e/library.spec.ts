@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { unzipSync } from "three/examples/jsm/libs/fflate.module.js";
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
+
+const REPOSITORY = "https://github.com/jasonLaster/3d-prints";
 
 type Entry = { id: string; name: string; purpose: string; images: { kind: string; caption: string }[] };
 const readJson = (file: string) => JSON.parse(readFileSync(new URL(`../../${file}`, import.meta.url), "utf8"));
@@ -134,6 +136,32 @@ test("a model page downloads the project and every part", async ({ page }) => {
   }
 });
 
+test("the header and the model search stay in place, and jumps land below them", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto("/");
+  const header = page.getByRole("banner");
+  const sidebar = page.getByRole("complementary", { name: "Model navigation" });
+  const box = async (locator: Locator) => (await locator.boundingBox())!;
+  await expect(header.getByText("Parametric 3D-printable models.")).toBeVisible();
+  await expect(header.getByRole("link", { name: "README" })).toHaveAttribute("href", `${REPOSITORY}#readme`);
+  await expect(header.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", REPOSITORY);
+  await expect(header.getByRole("radiogroup", { name: "Theme" })).toBeVisible();
+  await expect(sidebar.getByText(/Parametric 3D|Theme|Saved versions/)).toHaveCount(0);
+
+  const search = sidebar.getByRole("searchbox");
+  const before = await box(search);
+  await sidebar.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+  await expect(sidebar.getByRole("link", { name: "Joint Sampler" })).toBeInViewport();
+  expect(await box(search)).toEqual(before);
+
+  await header.getByRole("link", { name: "Home" }).click();
+  const title = page.getByRole("heading", { level: 2, name: "Around the house" });
+  await expect.poll(async () => (await box(title)).y).toBeLessThan(150);
+  const { height, y } = await box(header);
+  expect(y).toBe(0);
+  expect((await box(title)).y).toBeGreaterThan(height);
+});
+
 test("the theme choice lasts, and System follows the device", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
@@ -153,9 +181,13 @@ test("pages fit a phone, with the index behind a button", async ({ page }) => {
     await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
     expect(await page.locator(".library-page").evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
   }
+  expect((await page.getByRole("banner").boundingBox())!.height).toBeLessThanOrEqual(48);
+  await expect(page.getByRole("banner").getByRole("radiogroup", { name: "Theme" })).toBeInViewport();
+  // The index opens over the page, also far down it.
+  await page.locator(".library-page").evaluate((element) => element.scrollTo({ top: 600, behavior: "instant" }));
   await expect(page.getByRole("searchbox")).toBeHidden();
   await page.getByRole("button", { name: "Browse" }).click();
-  await expect(page.getByRole("searchbox")).toBeVisible();
+  await expect(page.getByRole("searchbox")).toBeInViewport();
   await page.getByRole("link", { name: "Joint Sampler" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Joint Sampler" })).toBeInViewport();
   await expect(page.getByRole("searchbox")).toBeHidden();

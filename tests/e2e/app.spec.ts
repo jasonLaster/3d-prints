@@ -1,13 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
-import { ConvexHttpClient } from "convex/browser";
 import fs from "node:fs";
 import { PNG } from "pngjs";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
-import { api } from "../../convex/_generated/api";
 
 const catalog = JSON.parse(fs.readFileSync("public/models/index.json", "utf8"));
 const THEME_STORAGE_KEY = "3d-prints:theme";
-const PLAYWRIGHT_TEST_VERSION_PREFIX = "Playwright ";
 
 async function expectCanvasHasRenderedModel(page: Page) {
   const canvas = page.locator(".scene-panel canvas");
@@ -97,16 +94,6 @@ async function openSidebarModel(page: Page, modelName: string) {
 
 async function openActions(page: Page) {
   await page.getByRole("button", { name: "Workspace actions" }).click();
-}
-
-async function cleanupPlaywrightVersions(titles: string[]) {
-  const convexUrl = process.env.VITE_CONVEX_URL;
-  if (!convexUrl || titles.length === 0) {
-    return;
-  }
-
-  const client = new ConvexHttpClient(convexUrl);
-  await client.mutation(api.library.deletePlaywrightTestVersions, { titles });
 }
 
 function analyzeStlTopology(filePath: string) {
@@ -230,7 +217,7 @@ test.describe("3D print app", () => {
     const open = page.getByRole("button", { name: "Open Japandi Tray" });
     await expect(open).toBeInViewport();
     expect((await open.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    await expect(page.getByRole("region", { name: "Saved versions" })).toBeVisible();
+    await expect(page.getByText("Saved versions")).toHaveCount(0);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
     ).toBeLessThanOrEqual(0);
@@ -500,19 +487,25 @@ test.describe("3D print app", () => {
     await expect(page.locator("html")).not.toHaveClass(/dark/);
     await expect(page).not.toHaveURL(/theme=/);
     await openActions(page);
-    await page.getByRole("button", { name: "Use dark theme" }).click();
+    await expect(page.getByRole("button", { name: /save|fork/i })).toHaveCount(0);
+    await page.getByRole("radio", { name: "Dark" }).check();
     await expect(page.locator("html")).toHaveClass(/dark/);
     await expect(page).not.toHaveURL(/theme=/);
     await expect
       .poll(() => page.evaluate((key) => window.localStorage.getItem(key), THEME_STORAGE_KEY))
       .toBe("dark");
 
-    await page.getByRole("button", { name: "Use light theme" }).click();
+    await page.getByRole("radio", { name: "Light" }).check();
     await expect(page.locator("html")).not.toHaveClass(/dark/);
     await expect(page).not.toHaveURL(/theme=/);
     await expect
       .poll(() => page.evaluate((key) => window.localStorage.getItem(key), THEME_STORAGE_KEY))
       .toBe("light");
+
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.getByRole("radio", { name: "System" }).check();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    expect(await page.evaluate((key) => window.localStorage.getItem(key), THEME_STORAGE_KEY)).toBeNull();
   });
 
   test("supports rendering modes and original overlay toggles", async ({ page }) => {
@@ -1163,63 +1156,5 @@ test.describe("3D print app", () => {
     await expect(page.getByRole("separator", { name: "Resize model library" })).toBeHidden();
     await expect(page.getByRole("separator", { name: "Resize inspector" })).toBeHidden();
     await expectCanvasHasRenderedModel(page);
-  });
-
-  test("saves and forks through the actions menu, then lists selected-model versions", async ({
-    page,
-  }) => {
-    test.skip(
-      !process.env.VITE_CONVEX_URL,
-      "Set VITE_CONVEX_URL to run live Convex persistence coverage.",
-    );
-
-    await openReady(page, "/?model=japandi-tray");
-
-    const title = `${PLAYWRIGHT_TEST_VERSION_PREFIX}${Date.now()}`;
-    const forkTitle = `${title} fork`;
-    try {
-      await openActions(page);
-      await expect(
-        page.getByRole("button", { name: "Save current version" }),
-      ).toHaveCount(0);
-      await expect(
-        page.getByRole("button", { name: "Fork current version" }),
-      ).toBeVisible();
-
-      await page.getByRole("button", { name: "Fork current version" }).click();
-      await page.getByLabel("Version name").fill(forkTitle);
-      await page.getByRole("button", { name: "Fork version" }).click();
-      await expect(page.getByRole("status")).toContainText("Fork saved.");
-      await expect(page.getByRole("heading", { name: forkTitle })).toBeVisible();
-
-      await expect(
-        page.getByRole("button", { name: "Save current version" }),
-      ).toBeVisible();
-      await expect(
-        page.getByRole("button", { name: "Fork current version" }),
-      ).toBeVisible();
-      await page.getByRole("button", { name: "Save current version" }).click();
-      await page.getByLabel("Version name").fill(title);
-      await page.getByRole("button", { name: "Save version" }).click();
-      await expect(page.getByRole("status")).toContainText("Version saved.");
-
-      await expect(page.getByRole("button", { name: `Open ${title}` })).toHaveCount(0);
-      await expect(page.getByRole("button", { name: `Open ${forkTitle}` })).toHaveCount(0);
-      await expect(page.getByLabel("Upload STL")).toHaveCount(0);
-
-      await expect(page.getByRole("heading", { name: title })).toBeVisible();
-      await expect(page.locator(".workspace-title-context")).toHaveCount(0);
-      await expect(page).toHaveURL(/model=japandi-tray/);
-      if (
-        !(await page
-          .getByRole("button", { name: "Save current version" })
-          .isVisible())
-      ) {
-        await openActions(page);
-      }
-      await expect(page.getByRole("button", { name: "Save current version" })).toBeVisible();
-    } finally {
-      await cleanupPlaywrightVersions([title, forkTitle]);
-    }
   });
 });

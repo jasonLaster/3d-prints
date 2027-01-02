@@ -3,7 +3,7 @@
 This project has three verification layers:
 
 - Model audit scripts validate static model JSON, STL presence, source STL measurements, parameter limits, and model-specific invariant lists.
-- Playwright tests validate the running React app, including the default workspace, sidebar model/version navigation, 3D canvas, controls, URL state, unit conversion, themes, and sidebar resizing.
+- Playwright tests validate the running React app, including the default workspace, sidebar model navigation, 3D canvas, controls, URL state, unit conversion, themes, and sidebar resizing.
 - Product specifications and test-plan docs define the acceptance contract and release gates.
 - Cross-audit notes compare selected lines in docs, tests, and code so each sampled behavior has written intent, implementation, and executable coverage.
 
@@ -19,8 +19,8 @@ This project has three verification layers:
 | Imperial fractions such as `1/8th in` are accepted | This coverage document | Playwright enters `1/8th in`, `1 1/8"`, and arrow-key stepped inch values for Japandi tray controls, then verifies URL state plus fractional display |
 | Unit control appears as contextual text with a caret, not a boxed standalone toggle group | This coverage document; `src/styles.css` `.unit-select-trigger` | Playwright verifies unit comboboxes exist inside parameter rows and no native `select` elements are used |
 | Upper parameter limits are generous enough for larger paper towel rolls and trays | Model JSON parameter limits | Model audit scripts assert defaults are inside the expanded limits; Playwright verifies controls expose max values through range inputs |
-| Sidebar shows models and selected-model saved versions | README model list; `docs/convex-library.md` | Playwright verifies sidebar model buttons, saved-version section behavior, and opening a model from the sidebar |
-| Save, Fork, theme, and export are organized in the top-right actions menu | `docs/convex-library.md`; this coverage document | Playwright verifies the one-column actions menu owns persistence, theme, export, and click-away dismissal |
+| Sidebar shows models, with search in place while they scroll | README model list | Playwright verifies sidebar model buttons, the fixed search, the sticky header, and opening a model from the sidebar |
+| Theme, rendering, and export are organized in the top-right actions menu | This coverage document | Playwright verifies the one-column actions menu owns theme, export, and click-away dismissal, and has no save or fork |
 | Plate Table exports as a registered support-free two-color STL set | Plate Table model JSON and `docs/dining-table-audit-specifications.md` | Playwright downloads and parses the wood color-1 and plate/C-channel/four-foot hardware color-2 STLs, verifies finite nondegenerate triangles, confirms the broad tabletop face is on the build plate, and checks shared coordinate registration |
 | Plate Table exposes a live apronless-structure screen | Plate Table model JSON and `docs/dining-table-audit-specifications.md` | Geometry tests bound all grades and prove monotonic height, post, plate, channel-distribution, and independent-leveling behavior. Browser coverage verifies six visible scores, four leg-specific foot controls with URL persistence, model-specific formula links and inputs, ±1 in sensitivity, and a lower score after increasing only overall height. |
 | Hover table preserves the supplied tabletop, end boxes, and original-stretcher option while adding independent support layouts | Hover table model JSON and `docs/hover-dining-table-audit-specifications.md` | Geometry tests exercise all six top/bottom combinations: upper X or two radius-derived original stretchers, plus floor X, one centered board, or nothing. Assertions retain box-parallel support end faces, independent rounded member sections, conditional half-laps, direct tabletop/floor contact, and finite nondegenerate envelopes. |
@@ -64,7 +64,7 @@ This project has three verification layers:
 | Dark theme is available | This coverage document | Playwright toggles the theme, verifies `html.dark`, verifies localStorage persistence, and verifies model switching keeps the selected theme |
 | Parameter state is saved in the URL | This coverage document | Playwright changes parameters and units, reloads from a URL, verifies controls rehydrate from query params, and migrates legacy split-X/shared-radius links to the canonical grouped controls |
 | Sidebars have collapsible and resizable rails | This coverage document | Playwright drags the model-library and inspector separators, checks width and localStorage, tests keyboard resize, collapses both rails, and verifies the canvas remains visible |
-| Convex library stores saved versions and forks | `docs/convex-library.md`; Convex schema and functions | Static Playwright checks require Convex schema/functions/docs; app tests verify Save/Fork controls and selected-model saved-version sections |
+| Convex library keeps earlier saved versions and forks | `docs/convex-library.md`; Convex schema and functions | Static Playwright checks require Convex schema/functions/docs; app tests verify that no page offers them |
 | Comprehensive specifications and test plan stay current | `docs/specifications.md`; `docs/test-plan.md` | Static Playwright checks require the specs, test layers, release gate, and non-goals to stay documented |
 
 ## Playwright Coverage Contract
@@ -81,7 +81,7 @@ The Playwright suite should fail if:
 - The shadcn/Radix select UI regresses to native `select` elements.
 - Rendering, X-Hover assembled/exploded/cut-list/templates switching, weighted-center, original-overlay, actions menu, viewer camera controls, cube orientation, or zoom controls throw page errors or leave the canvas blank.
 - Sidebar rails cannot be resized or collapsed without preserving the canvas.
-- Convex library schema, functions, and documentation are missing or drift from the Save/Fork/Open flows.
+- Convex library schema, functions, and documentation are missing or can no longer hold earlier saved versions.
 - Arbitrary STL upload support reappears without the required metadata, validation, and audit plumbing.
 - Static model audit docs, model JSON checks, and Playwright tests drift out of alignment.
 

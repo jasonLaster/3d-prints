@@ -2,18 +2,15 @@ import {
   ChevronDown,
   Download,
   MoreHorizontal,
-  Moon,
   PanelLeftOpen,
-  Sun,
 } from "lucide-react";
 import { useState } from "react";
-import { LibraryUnavailableMessage, SaveForkControls } from "../LibraryPanel";
 import { libraryHref, linkTo, modelHref } from "../library/route";
 import type { ModelConfig, PrintDefinition } from "../models/definition";
-import type { LengthUnit, ModelParams } from "../models/types";
-import type { Id } from "../../convex/_generated/dataModel";
-import type { RenderMode, ThemeMode } from "../appTypes";
+import type { ModelParams } from "../models/types";
+import type { RenderMode, ThemeChoice } from "../appTypes";
 import { RenderModeControl, OriginalOverlayToggle } from "../inspector/controls";
+import { ThemeControl } from "./ThemeControl";
 
 function getExportLabel(
   { export: { label = "Export" } }: PrintDefinition,
@@ -24,44 +21,31 @@ function getExportLabel(
 }
 
 export function WorkspaceActionsMenu({
-  activeVersionId,
-  convexEnabled,
-  exportFileName,
   model,
   params,
   renderMode,
   showOriginal,
-  theme,
-  unit,
-  onCreateStlBlob,
+  themeChoice,
   onExport,
   definition,
   onExportExtra,
   onRenderModeChange,
-  onSavedVersion,
   onShowOriginalChange,
-  onThemeChange,
+  onThemeChoice,
 }: {
-  activeVersionId: Id<"versions"> | null;
-  convexEnabled: boolean;
-  exportFileName: string;
   model: ModelConfig;
   params: ModelParams;
   renderMode: RenderMode;
   showOriginal: boolean;
-  theme: ThemeMode;
-  unit: LengthUnit;
-  onCreateStlBlob: () => Blob | null;
   onExport: () => void;
   definition: PrintDefinition;
   onExportExtra: (index: number) => void;
   onRenderModeChange: (renderMode: RenderMode) => void;
-  onSavedVersion: (versionId: Id<"versions">, title: string) => void;
   onShowOriginalChange: (checked: boolean) => void;
-  onThemeChange: (theme: ThemeMode) => void;
+  onThemeChoice: (choice: ThemeChoice) => void;
+  themeChoice: ThemeChoice;
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  const isDark = theme === "dark";
 
   return (
     <div
@@ -95,34 +79,9 @@ export function WorkspaceActionsMenu({
             className="workspace-actions-menu"
             role="dialog"
           >
-            <div className="workspace-menu-group">
-              {convexEnabled ? (
-                <SaveForkControls
-                  activeVersionId={activeVersionId}
-                  currentModel={{ id: model.id, name: model.name }}
-                  exportFileName={exportFileName}
-                  onCreateStlBlob={onCreateStlBlob}
-                  onSavedVersion={onSavedVersion}
-                  params={params}
-                  theme={theme}
-                  unit={unit}
-                />
-              ) : (
-                <LibraryUnavailableMessage>
-                  Library sync is unavailable here. You can still edit and export;
-                  Save/Fork return when Convex reconnects.
-                </LibraryUnavailableMessage>
-              )}
-            </div>
-            <div className="workspace-menu-group">
-              <button
-                aria-label={isDark ? "Use light theme" : "Use dark theme"}
-                onClick={() => onThemeChange(isDark ? "light" : "dark")}
-                type="button"
-              >
-                {isDark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-                {isDark ? "Light theme" : "Dark theme"}
-              </button>
+            <div className="workspace-menu-group workspace-menu-theme">
+              <span className="workspace-menu-label">Theme</span>
+              <ThemeControl choice={themeChoice} onChange={onThemeChoice} />
             </div>
             <div
               aria-label="Rendering settings"
@@ -161,45 +120,31 @@ export function WorkspaceActionsMenu({
 }
 
 export function WorkspaceHeader({
-  activeVersionId,
-  activeVersionTitle,
-  convexEnabled,
-  exportFileName,
   model,
   params,
   renderMode,
   showOriginal,
-  theme,
-  unit,
-  onCreateStlBlob,
+  themeChoice,
   onExport,
   definition,
   onExportExtra,
   onRenderModeChange,
-  onSavedVersion,
   onShowOriginalChange,
-  onThemeChange,
+  onThemeChoice,
   onOpenNavigation,
   showNavigationTrigger,
 }: {
-  activeVersionId: Id<"versions"> | null;
-  activeVersionTitle: string | null;
-  convexEnabled: boolean;
-  exportFileName: string;
   model: ModelConfig;
   params: ModelParams;
   renderMode: RenderMode;
   showOriginal: boolean;
-  theme: ThemeMode;
-  unit: LengthUnit;
-  onCreateStlBlob: () => Blob | null;
   onExport: () => void;
   definition: PrintDefinition;
   onExportExtra: (index: number) => void;
   onRenderModeChange: (renderMode: RenderMode) => void;
-  onSavedVersion: (versionId: Id<"versions">, title: string) => void;
   onShowOriginalChange: (checked: boolean) => void;
-  onThemeChange: (theme: ThemeMode) => void;
+  onThemeChoice: (choice: ThemeChoice) => void;
+  themeChoice: ThemeChoice;
   onOpenNavigation: () => void;
   showNavigationTrigger: boolean;
 }) {
@@ -212,7 +157,7 @@ export function WorkspaceHeader({
             <span aria-hidden="true"> / </span>
             <a {...linkTo(modelHref(model.id))}>Model page</a>
           </p>
-          <h1>{activeVersionTitle ?? model.name}</h1>
+          <h1>{model.name}</h1>
         </div>
       </div>
       <div className="workspace-actions">
@@ -228,23 +173,17 @@ export function WorkspaceHeader({
           </button>
         ) : null}
         <WorkspaceActionsMenu
-          activeVersionId={activeVersionId}
-          convexEnabled={convexEnabled}
-          exportFileName={exportFileName}
           model={model}
-          onCreateStlBlob={onCreateStlBlob}
           onExport={onExport}
           definition={definition}
           onExportExtra={onExportExtra}
           onRenderModeChange={onRenderModeChange}
-          onSavedVersion={onSavedVersion}
           onShowOriginalChange={onShowOriginalChange}
-          onThemeChange={onThemeChange}
+          onThemeChoice={onThemeChoice}
           params={params}
           renderMode={renderMode}
           showOriginal={showOriginal}
-          theme={theme}
-          unit={unit}
+          themeChoice={themeChoice}
         />
       </div>
     </header>

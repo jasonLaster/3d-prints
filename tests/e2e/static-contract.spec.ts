@@ -852,8 +852,8 @@ test("request coverage document tracks the app behaviors under Playwright", () =
     "Tube diameter is independently parameterized",
     "Imperial fractions such as `1/8th in` are accepted",
     "Unit control appears as contextual text with a caret",
-    "Sidebar shows models and selected-model saved versions",
-    "Save, Fork, theme, and export are organized in the top-right actions menu",
+    "Sidebar shows models, with search in place while they scroll",
+    "Theme, rendering, and export are organized in the top-right actions menu",
     "Orientation cube is a non-interactive camera indicator",
     "Zoom, reset, and center controls remain easy to use in 3D",
     "Rendering options include a solid view",
@@ -869,7 +869,7 @@ test("request coverage document tracks the app behaviors under Playwright", () =
     "Dark theme is available",
     "Parameter state is saved in the URL",
     "Sidebars have collapsible and resizable rails",
-    "Convex library stores saved versions and forks",
+    "Convex library keeps earlier saved versions and forks",
     "Comprehensive specifications and test plan stay current",
   ];
 
@@ -1172,8 +1172,7 @@ test("Convex library persistence is documented and wired to Vercel builds", () =
     "Vercel Marketplace resource",
     "Save",
     "Fork",
-    "Open",
-    "Selected-model sidebar view",
+    "The app has no Save, Fork or saved-versions list",
     "Arbitrary STL upload is intentionally not supported yet",
     "VITE_CONVEX_URL",
   ]) {

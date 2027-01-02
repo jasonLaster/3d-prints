@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { formatCount, groupByPurpose, searchModels } from "./catalog";
-import { LibraryShell, type LibraryShellProps } from "./LibraryShell";
+import { LibraryShell, type LibraryShellProps, SiteAbout } from "./LibraryShell";
 import { ModelCard } from "./ModelCard";
 
 /** Wide cards fill the last row of three: the first one, then also the last. */
@@ -29,10 +29,8 @@ export function LibraryPage(props: LibraryShellProps) {
   return (
     <LibraryShell {...props} title="3D Prints">
       <h1 className="page-title">3D Prints</h1>
-      <p className="page-desc">
-        Parametric models for the workshop and the house. Open any part to adjust its dimensions
-        and export an STL.
-      </p>
+      <SiteAbout />
+      <p className="page-desc">Open any part to adjust its dimensions and export an STL.</p>
       <div className="library-groups">
         {groups.map((group) => (
           <section aria-labelledby={`${group.key}-title`} id={group.key} key={group.key}>

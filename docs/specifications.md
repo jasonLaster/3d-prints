@@ -23,7 +23,8 @@ This document defines the product and engineering contract for the 3D Prints app
 ## Information Architecture
 
 - The root route `/` opens the default model workspace and writes `model=<model-id>` into the URL.
-- The workspace left sidebar lists catalog models and saved versions scoped to the selected model.
+- The workspace left sidebar lists the catalog models. Its model search stays in place while they scroll.
+- The library and model pages have a sticky header: the site name, a short description with a README link, the Workshop and Home sections, and, at the top right, GitHub and the theme. On a phone the description moves to the library page and the sections to Browse.
 - Opening a catalog model from the sidebar moves the app into that model by setting `model=<model-id>` in the URL.
 - The workspace contains a global header, a collapsible and resizable model sidebar, the 3D viewer, and a collapsible and resizable right parameter inspector.
 - Model selection lives in the left sidebar; the dashboard route is not part of the default product surface.
@@ -35,13 +36,13 @@ This document defines the product and engineering contract for the 3D Prints app
 - `unit` is one of `mm`, `cm`, or `in`; new URLs default to `in` when it is omitted.
 - Parameter query values are always stored in millimeters, regardless of displayed unit.
 - Root model selection must not preserve stale parameter keys when no model is selected.
-- Opening a model from the sidebar starts from that model's defaults unless opening a saved version or an explicit model URL with matching parameter keys.
+- Opening a model from the sidebar starts from that model's defaults unless opening an explicit model URL with matching parameter keys.
 - Unknown model ids must render an actionable load error instead of a blank viewer.
 
 ## Preference State
 
-- `theme` is one of `light` or `dark` and is stored in localStorage under `3d-prints:theme`.
-- Theme is not encoded in the URL and must stay unchanged when switching catalog models or opening saved versions.
+- `theme` is Light, Dark or System. Light and Dark are stored in localStorage under `3d-prints:theme`; System stores nothing and follows the device.
+- Theme is not encoded in the URL and must stay unchanged when switching catalog models.
 
 ## Model Catalog Contract
 
@@ -230,7 +231,7 @@ X-Hover Dining Table:
 - The primary viewer is a Three.js canvas with OrbitControls.
 - Zoom, center, and parameter-reset controls remain available in the viewer rail.
 - The orientation cube is a non-interactive indicator that reflects the current camera orientation without adding view-preset buttons.
-- The top-right workspace actions menu owns Save, Fork, theme, and export, with Save/Fork name entry handled in a modal.
+- The top-right workspace actions menu owns theme, rendering, and export.
 - Rendering modes include Solid, X-Ray, and Wire.
 - X-Hover assembly mode switches between the assembled table and its selected 14–16-piece pre-assembly layout without resetting the camera.
 - X-Hover Cut List is a third assembly mode and remains live under parameter and unit changes while preserving the assembled STL export.
@@ -240,10 +241,10 @@ X-Hover Dining Table:
 ## Persistence Contract
 
 - Convex stores catalog model records and saved version/fork records.
-- Save and Fork controls live in the top-right workspace actions menu.
-- Saves and forks include model id, model name, params, unit, the current theme for compatibility metadata, generated STL storage id, and file name when the viewer is loaded.
-- Forking an active saved version records the parent version id.
-- The saved-versions sidebar tab opens versions for the selected model and restores model, params, unit, URL state, and active version id while preserving the current local theme preference.
+- A design is kept by its link, which holds the model, the unit and every parameter. The app has no save, fork or saved-version controls.
+- Versions and forks saved by an earlier release stay in Convex, with the functions that read and write them:
+  - They include model id, model name, params, unit, the current theme for compatibility metadata, generated STL storage id, and file name when the viewer is loaded.
+  - A fork records its parent version id.
 - Arbitrary STL upload is intentionally unsupported until the app has generic model metadata capture, safe validation, parameter schema authoring, and audit setup.
 
 ## Export Contract
@@ -252,7 +253,6 @@ X-Hover Dining Table:
 - Export file names include the model export prefix and active parameter values.
 - Plate Table export downloads same-origin `support-free-wood-color-1` and `support-free-hardware-color-2` STL files, flipped with the tabletop on the build plate and legs upward; the hardware file contains all four plates, three C-channels, and four independent leveling feet for multipart slicer import.
 - The paper towel export includes the flush weighted center tube floor and rounded weighted center tube top.
-- The generated STL snapshot used by Save/Fork follows the same geometry as Export.
 - Simple Box provides a separate lid export whose registration skirt uses the same wall-derived clearance contract as stacking.
 - X-Hover provides a routing-template STL-set export. Every file is flat, full-size, normalized to its own print origin, inside the selected square plate envelope, and uniquely names its template family and part index.
 - Handheld Router Mortise Jig export downloads four current-parameter STL files: deck, template, jaw (print two), and depth gauge. Preview-only router, hardware, and stock geometry is never exported.
