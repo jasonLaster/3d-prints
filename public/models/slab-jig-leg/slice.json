@@ -1,0 +1,58 @@
+{
+  "modelId": "slab-jig-leg",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "69a16afd83b862d1a99de20fedef1586c35021bdb6e5b550c5d25095510a5f59",
+  "params": {
+    "railSpacing": 195.592,
+    "thickness": 30
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Tough+",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 5,
+    "infillPercent": 40,
+    "supports": false,
+    "notes": [
+      "Print two. Turn the leg about 45° on the bed if you place it by hand: it is 260 mm long.",
+      "Print the rail fit coupons (S, M, L) first. The leg uses M."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 13910,
+      "grams": 196.43,
+      "parts": [
+        "body"
+      ]
+    },
+    {
+      "seconds": 13910,
+      "grams": 196.43,
+      "parts": [
+        "body-2"
+      ]
+    }
+  ],
+  "seconds": 27820,
+  "grams": 392.86,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Tough+. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "slab-jig-leg.3mf"
+}
