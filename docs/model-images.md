@@ -92,6 +92,9 @@ A `clip` replaces the photo with a loop of the real part in a dark room. It take
 | `"rise": 72` | The camera rises to that elevation and returns | Holes and engraving on top |
 | `"spread": 0.34` | The assembly comes apart and closes again | Parts hidden inside |
 
+The room's main light stands behind the part. If the part blocks it, as an open lid does, the
+picture comes out too dark: add `"frontLight": true`.
+
 `npm run images -- <id> --only clip` makes `clip.mp4` (about 5 seconds, 100 to 200 KB) and its
 poster, which is also the first frame. It needs `ffmpeg` and 2 to 5 minutes of Blender. A jig
 that makes sense only on its machine keeps its photo.

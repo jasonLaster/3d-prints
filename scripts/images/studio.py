@@ -224,11 +224,13 @@ def set_stage(scene, points, azimuth, floor, ground):
     return size
 
 
-def set_sweep(scene, objects, points, azimuth, ground):
+def set_sweep(scene, objects, points, azimuth, ground, front_light=False):
     """A dark room with a strip of light that moves across the front.
 
     Returns a function that puts the strip at 0 (off the left side) to 1 (off the right).
     Both ends are dark, so the last frame of a clip runs into the first.
+    The window stands behind the part. `front_light` adds a light on the camera's side, for a
+    part that blocks the window, such as a box with its lid open.
     """
     low, high = points.min(0), points.max(0)
     size = float(np.linalg.norm(high - low))
@@ -243,6 +245,9 @@ def set_sweep(scene, objects, points, azimuth, ground):
     power = size * size
     light("Window", center, (-right * 0.45 - front * 0.55 + up * 0.75) * size, size * 0.55, power * 11, (1, 0.94, 0.82))
     light("Fill", center, (right * 0.8 + front * 0.2 + up * 0.7) * size, size * 0.6, power * 2.4, (0.85, 0.94, 1))
+    if front_light:
+        scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.35
+        light("Front", center, (-right * 0.5 + front * 1.2 + up) * size, size, power * 22, (1, 0.95, 0.88))
     aim = front * 0.55 + up * 0.35
     light("Strip", center, aim * size, size * 0.08, power * 1.7, (1, 0.9, 0.72))
     strip = bpy.data.objects["Strip"]
@@ -276,7 +281,7 @@ def set_clip(scene, objects, shot, size):
     azimuth, elevation, fill = shot["azimuth"], shot["elevation"], shot.get("fill", 0.74)
     points = corners(objects)
     ground = points[:, 2].min()
-    place_strip = set_sweep(scene, objects, points, azimuth, ground)
+    place_strip = set_sweep(scene, objects, points, azimuth, ground, shot.get("frontLight", False))
     kind = next((key for key in ("turn", "rise", "spread") if key in shot), "light")
     if kind == "light":
         frame(scene, points, azimuth, elevation, fill)
