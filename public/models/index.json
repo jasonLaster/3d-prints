@@ -120,6 +120,11 @@
       "id": "slab-jig-leg",
       "name": "Slab Flattening Jig Leg",
       "configUrl": "/models/slab-jig-leg/model.json"
+    },
+    {
+      "id": "router-sled-riser-leg",
+      "name": "Adjustable Router Sled Leg",
+      "configUrl": "/models/router-sled-riser-leg/model.json"
     }
   ]
 }

@@ -108,6 +108,12 @@ Current models:
   - Config: `public/models/slab-jig-leg/model.json`
   - Retained source and license: `models/slab-jig-leg/reference/`
   - Audit script: `models/slab-jig-leg/audit.mjs`
+- `router-sled-riser-leg`
+  - Router sled leg that changes height with 1/4, 1/2, 3/4 and 1 in spacers, for 1/2 to 3 in boards.
+  - STLs: `public/models/router-sled-riser-leg/router-sled-riser-leg-*.stl`
+  - Config: `public/models/router-sled-riser-leg/model.json`
+  - Audit script: `models/router-sled-riser-leg/audit.mjs`
+  - Source generator: `models/router-sled-riser-leg/generate-source.mjs`
 - `sandpaper-box`
   - STLs: `public/models/sandpaper-box/sandpaper-box-*.stl`
   - Config: `public/models/sandpaper-box/model.json`

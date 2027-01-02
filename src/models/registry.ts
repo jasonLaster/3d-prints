@@ -19,6 +19,7 @@ import { miterSledBracket } from "./definitions/miterSledBracket";
 import { paperTowelHolder } from "./definitions/paperTowelHolder";
 import { pipeClampBed } from "./definitions/pipeClampBed";
 import { routerMortiseJig } from "./definitions/routerMortiseJig";
+import { routerSledRiserLeg } from "./definitions/routerSledRiserLeg";
 import { routerTenonJig } from "./definitions/routerTenonJig";
 import { sandpaperBox } from "./definitions/sandpaperBox";
 import { simpleBox } from "./definitions/simpleBox";
@@ -67,6 +68,7 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
   { definition: sandpaperBox, models: ["sandpaper-box"] },
   { definition: pushStickSet, models: ["push-stick-set"] },
   { definition: slabJigLeg, models: ["slab-jig-leg"] },
+  { definition: routerSledRiserLeg, models: ["router-sled-riser-leg"] },
   { definition: concentricTubeJig, models: [], retired: ["concentric-tube-jig"] },
   { definition: diningTable, models: [], retired: ["dining-table", "whisperer"] },
   {
