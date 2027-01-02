@@ -104,8 +104,8 @@
     "shaftWall": 8,
     "fillet": 6,
     "edgeChamfer": 1,
-    "footOuter": 24,
-    "footInner": 54,
+    "footOuter": 18,
+    "footInner": 52,
     "footCorner": 8,
     "shoeChamfer": 2,
     "boltX": 40,
@@ -126,7 +126,10 @@
     "keyRoom": 0.5,
     "minimumWall": 4,
     "bedSize": 256,
-    "bedMargin": 4
+    "bedMargin": 4,
+    "footShoulder": 8,
+    "footTip": 26,
+    "waistHeight": 12
   },
   "parameters": [
     {

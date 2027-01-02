@@ -48,6 +48,11 @@ export type RouterSledRiserLegModelDefinition = ModelConfig & {
     footOuter: number;
     footInner: number;
     footCorner: number;
+    /** The foot keeps its full width up to here, then narrows to `footTip` at the bolt. */
+    footShoulder: number;
+    footTip: number;
+    /** Height of the bar between the feet, lower than at the bolts. */
+    waistHeight: number;
     shoeChamfer: number;
     boltX: number;
     boltHardwareId: number;
@@ -171,7 +176,12 @@ export function buildRiserLeg(scope: CsgScope, spec: Spec, g: Geometry): Manifol
   const outerRadius = rail.shaft / 2 + spec.fit.radial + g.shaftWall;
   const sides = [-1, 1].map((side) => (side * spec.railSpacing) / 2);
   const outline = keep(CrossSection.union([
-    keep(new CrossSection([rectangle(-spec.legLength / 2, 0, spec.legLength / 2, g.barHeight)])),
+    keep(new CrossSection([rectangle(-spec.legLength / 2, 0, spec.legLength / 2, g.waistHeight)])),
+    // Full height from each end to just past the bolt's washer.
+    ...[-1, 1].map((side) => {
+      const ends = [(side * spec.legLength) / 2, side * (spec.boltOffset - g.washerDiameter / 2 - 2)];
+      return keep(new CrossSection([rectangle(Math.min(...ends), 0, Math.max(...ends), g.barHeight)]));
+    }),
     ...sides.flatMap((x) => [
       keep(new CrossSection([rectangle(x - outerRadius, 0, x + outerRadius, shaftZ)])),
       keep(keep(CrossSection.circle(outerRadius, 96)).translate(x, shaftZ)),
@@ -216,14 +226,26 @@ export function buildRiserLeg(scope: CsgScope, spec: Spec, g: Geometry): Manifol
 }
 
 function footOutline(spec: Spec, g: Geometry, inset: number): Vec2[] {
-  const r = Math.max(0.5, g.footCorner - inset);
-  const [x0, x1, y] = [-g.footOuter + inset + r, g.footInner - inset - r, spec.footWidth / 2 - inset - r];
-  return ([[x1, y, 0], [x0, y, 90], [x0, -y, 180], [x1, -y, 270]] as const).flatMap(([cx, cy, start]) =>
-    Array.from({ length: 13 }, (_, i): Vec2 => {
-      const angle = ((start + i * 7.5) * Math.PI) / 180;
+  const r = g.footCorner - inset;
+  const wide = spec.footWidth / 2 - g.footCorner;
+  const tip = Math.min(wide, g.footTip / 2 - g.footCorner);
+  const end = g.footInner - g.footCorner;
+  // Corner centers in order, each with the directions its arc starts and ends at.
+  const slope = (Math.atan2(end - g.footShoulder, wide - tip) * 180) / Math.PI;
+  return ([
+    [end, tip, 0, slope],
+    [g.footShoulder, wide, slope, 90],
+    [-g.footOuter + g.footCorner, wide, 90, 180],
+    [-g.footOuter + g.footCorner, -wide, 180, 270],
+    [g.footShoulder, -wide, 270, 360 - slope],
+    [end, -tip, 360 - slope, 360],
+  ] as const).flatMap(([cx, cy, from, to]) => {
+    const steps = Math.max(1, Math.round((to - from) / 7.5));
+    return Array.from({ length: steps + 1 }, (_, i): Vec2 => {
+      const angle = ((from + ((to - from) * i) / steps) * Math.PI) / 180;
       return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
-    }),
-  );
+    });
+  });
 }
 
 /** A spacer, or the shoe when `height` is left out, in foot coordinates with its underside on Z = 0. */
