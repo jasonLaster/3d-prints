@@ -79,7 +79,7 @@ function collisions(params) {
     // The bit at the shoulder, run from side to side.
     for (const y of [-1, -0.5, 0, 0.5, 1]) clear("bit in jaw", routing.get("router-bit").clone().translate(0, (y * (g.windowWidth - spec.bushing)) / 2, 0), jaw);
     for (const station of [0, 1]) for (const item of ["screw", "washer"]) {
-      const metal = routing.get(`clamp-${item}-${side}-${station}`);
+      const metal = routing.get(`clamp-${item}-${side}-${side === "right" ? station : station + 2}`);
       clear(`${item} in deck`, metal, deck);
       clear(`${item} in jaw`, metal, jaw);
       metal.computeBoundingBox();

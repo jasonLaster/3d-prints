@@ -215,7 +215,7 @@ export function clampHardware(stations: number[], stock: number, deckThickness: 
   return stations.flatMap((x, i) => [1, -1].flatMap((side) => {
     const y = side * jawCenter(stock);
     const under = seat + JIG.washer.thickness;
-    const name = `${side > 0 ? "right" : "left"}-${i}`;
+    const name = `${side > 0 ? "right" : "left"}-${side > 0 ? i : i + stations.length}`;
     const screw = solid((scope) => subtractAll(scope, unionAll(scope, [
       extrudeInFrame(scope, plan(x, y), circle(8.5), under, under + 5),
       extrudeInFrame(scope, plan(x, y), circle(5), under - JIG.screwLength, under + 0.1),

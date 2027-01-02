@@ -64,7 +64,7 @@ function collisions(params) {
     clear(`${side} jaw in stock`, jaw, placed.get("workpiece"));
     clear("jaws", jaw, placed.get("template"));
     for (const station of [0, 1]) for (const item of ["screw", "washer"]) {
-      const metal = placed.get(`clamp-${item}-${side}-${station}`);
+      const metal = placed.get(`clamp-${item}-${side}-${side === "right" ? station : station + 2}`);
       clear(`${item} in deck`, metal, deck);
       clear(`${item} in jaw`, metal, jaw);
       metal.computeBoundingBox();
