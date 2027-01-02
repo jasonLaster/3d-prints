@@ -10,3 +10,4 @@ test-results/
 /artifacts/sculta/
 /artifacts/slice/
 .playwright/
+/.eval/
