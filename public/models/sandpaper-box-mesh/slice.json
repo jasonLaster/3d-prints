@@ -49,7 +49,7 @@
   },
   "plates": [
     {
-      "seconds": 9039,
+      "seconds": 9041,
       "grams": 71.38,
       "parts": [
         "lid",
@@ -58,14 +58,14 @@
       ]
     },
     {
-      "seconds": 13860,
+      "seconds": 13892,
       "grams": 120.65,
       "parts": [
         "base"
       ]
     },
     {
-      "seconds": 3496,
+      "seconds": 3474,
       "grams": 33.97,
       "parts": [
         "divider",
@@ -73,7 +73,7 @@
       ]
     },
     {
-      "seconds": 3496,
+      "seconds": 3478,
       "grams": 33.97,
       "parts": [
         "divider-3",
@@ -81,7 +81,7 @@
       ]
     }
   ],
-  "seconds": 29891,
+  "seconds": 29885,
   "grams": 259.97,
   "unplaced": [],
   "supportCheck": {

@@ -1,0 +1,18 @@
+{
+  "parts": [
+    "base",
+    "lid",
+    "end-plate",
+    "divider",
+    "hinge-pin"
+  ],
+  "walls": 3,
+  "infillPercent": 15,
+  "notes": [
+    "Stand the base and lid on their closed ends, open end up, both on one plate. Together they cool better and print faster than one at a time.",
+    "Each half is 244 mm tall on a footprint about 82 mm deep. Clean the plate well, and add a 5 mm brim if your plate does not grip.",
+    "Print sandpaper-box-upright-quick-test.3mf first. It tries the slots, end plate, hinge and a snap pin, standing as the real parts do.",
+    "Dividers, the end plate and the hinge pins lie flat.",
+    "The latch fits an 8 × 3 mm magnet. Try yours in sandpaper-box-upright-magnet-test.3mf first."
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "modelId": "sandpaper-box-upright",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "a3152b5ff80cc91719d68bc2d097fdc832d814d766bb1d8175cf9f4a243e1527",
+  "params": {
+    "discDiameter": 152.4,
+    "discGap": 5,
+    "length": 244.2,
+    "dividerCount": 4,
+    "dividerSlot1": 3,
+    "dividerSlot2": 7,
+    "dividerSlot3": 11,
+    "dividerSlot4": 15,
+    "dividerSlot5": 16,
+    "dividerSlot6": 17,
+    "dividerRise": 36,
+    "dividerOpenings": 1,
+    "slotPitch": 12.5,
+    "dividerThickness": 2.4,
+    "slotClearance": 0.4,
+    "ribDepth": 3,
+    "wallThickness": 1.2,
+    "mesh": 0,
+    "meshCell": 40,
+    "meshWeb": 3,
+    "hingeMounts": 1,
+    "snapPinDiameter": 3,
+    "magnetLatch": 1,
+    "magnetDiameter": 8,
+    "magnetThickness": 3
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Tough+",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 3,
+    "infillPercent": 15,
+    "supports": false,
+    "notes": [
+      "Stand the base and lid on their closed ends, open end up, both on one plate. Together they cool better and print faster than one at a time.",
+      "Each half is 244 mm tall on a footprint about 82 mm deep. Clean the plate well, and add a 5 mm brim if your plate does not grip.",
+      "Print sandpaper-box-upright-quick-test.3mf first. It tries the slots, end plate, hinge and a snap pin, standing as the real parts do.",
+      "Dividers, the end plate and the hinge pins lie flat.",
+      "The latch fits an 8 × 3 mm magnet. Try yours in sandpaper-box-upright-magnet-test.3mf first."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 17299,
+      "grams": 225.95,
+      "parts": [
+        "lid",
+        "base",
+        "hinge-pin",
+        "hinge-pin-2"
+      ]
+    },
+    {
+      "seconds": 4221,
+      "grams": 57.29,
+      "parts": [
+        "end-plate",
+        "divider"
+      ]
+    },
+    {
+      "seconds": 3461,
+      "grams": 33.76,
+      "parts": [
+        "divider-2",
+        "divider-3"
+      ]
+    },
+    {
+      "seconds": 1948,
+      "grams": 16.88,
+      "parts": [
+        "divider-4"
+      ]
+    }
+  ],
+  "seconds": 26929,
+  "grams": 333.88,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Tough+. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "sandpaper-box-upright.3mf"
+}

@@ -51,6 +51,7 @@
     },
     "smoothFloorDegrees": 35,
     "dividerEdgeGap": 1,
+    "dividerSink": 1,
     "earGap": 0.6,
     "earRestGap": 0.25,
     "earTopGap": 0.5,
