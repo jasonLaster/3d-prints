@@ -1,7 +1,7 @@
 {
   "modelId": "sandpaper-box-mesh",
   "studioVersion": "02.06.00.51",
-  "inputHash": "c0b89493b3fe750a12006cc419ba8c443b90e76be03ccddc1cb12cb6dfb54a6d",
+  "inputHash": "e0b65cf519c9e7f2a617b0843c46b08c6b868ecc62ee09b01bc9682f9c9140a7",
   "params": {
     "discDiameter": 152.4,
     "discGap": 5,
@@ -14,6 +14,7 @@
     "dividerSlot5": 20,
     "dividerSlot6": 22,
     "dividerRise": 36,
+    "dividerOpenings": 1,
     "slotPitch": 10,
     "dividerThickness": 2.4,
     "slotClearance": 0.4,
@@ -48,7 +49,7 @@
   },
   "plates": [
     {
-      "seconds": 9042,
+      "seconds": 9041,
       "grams": 71.38,
       "parts": [
         "lid",
@@ -57,31 +58,31 @@
       ]
     },
     {
-      "seconds": 13860,
+      "seconds": 13892,
       "grams": 120.65,
       "parts": [
         "base"
       ]
     },
     {
-      "seconds": 5369,
-      "grams": 70.37,
+      "seconds": 3474,
+      "grams": 33.97,
       "parts": [
         "divider",
         "divider-2"
       ]
     },
     {
-      "seconds": 5369,
-      "grams": 70.37,
+      "seconds": 3478,
+      "grams": 33.97,
       "parts": [
         "divider-3",
         "divider-4"
       ]
     }
   ],
-  "seconds": 33640,
-  "grams": 332.77,
+  "seconds": 29885,
+  "grams": 259.97,
   "unplaced": [],
   "supportCheck": {
     "floating": [],

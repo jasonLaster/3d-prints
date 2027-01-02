@@ -13,12 +13,12 @@ const readJson = (file: string) => JSON.parse(fs.readFileSync(path.join(root, fi
 const model = readJson("public/models/sandpaper-box-upright/model.json") as SandpaperBoxUprightModelDefinition;
 const definition = getPrintDefinition(model);
 
-test("the upright box is at least 20% lighter and 25% faster than the lying one, with dividers", () => {
+test("the upright box is at least 8% lighter and 8% faster than the lying one, with dividers", () => {
   const [upright, lying] = ["sandpaper-box-upright", "sandpaper-box"].map((id) => readJson(`public/models/${id}/slice.json`));
   expect(upright.plates.flatMap(({ parts }: { parts: string[] }) => parts)).toHaveLength(9);
   expect(upright.plates.some(({ parts }: { parts: string[] }) => parts.includes("base") && parts.includes("lid"))).toBe(true);
-  expect(upright.grams / lying.grams).toBeLessThan(0.8);
-  expect(upright.seconds / lying.seconds).toBeLessThan(0.75);
+  expect(upright.grams / lying.grams).toBeLessThan(0.92);
+  expect(upright.seconds / lying.seconds).toBeLessThan(0.92);
 });
 
 test("dividers never share a slot, and close slots keep slopes that print", () => {

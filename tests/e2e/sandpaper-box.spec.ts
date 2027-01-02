@@ -27,7 +27,7 @@ test("dividers never share a slot and push their neighbors", () => {
   expect(Math.min(...spec.compartments.map(({ width }) => width))).toBeGreaterThan(0);
 });
 
-test("exports the base and a divider, and the lid with its pin separately", async ({ page }) => {
+test("shows the box empty, filled and with its lid, and can leave out the latch", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/?model=sandpaper-box&unit=mm&dividerSlot1=6");
@@ -41,6 +41,18 @@ test("exports the base and a divider, and the lid with its pin separately", asyn
   }
   await expect(page).toHaveURL(/dividerSlot1=6/);
 
+  // Turning the latch off hides the magnet sizes.
+  const diameter = page.getByRole("slider", { name: "Magnet diameter" });
+  await expect(diameter).toBeVisible();
+  await page.getByText("Magnet lip to hold the lid shut", { exact: true }).click();
+  await expect(diameter).toHaveCount(0);
+  await expect(page).toHaveURL(/magnetLatch=0/);
+  expect(errors).toEqual([]);
+});
+
+test("exports the base and a divider, and the lid with its pin separately", async ({ page }) => {
+  await page.goto("/?model=sandpaper-box&unit=mm");
+  await expect(page.getByRole("heading", { name: "Sandpaper Disc Box" })).toBeVisible();
   const names: string[] = [];
   page.on("download", (download) => names.push(download.suggestedFilename()));
   await page.getByRole("button", { name: "Workspace actions" }).click();
@@ -59,13 +71,4 @@ test("exports the base and a divider, and the lid with its pin separately", asyn
     "sandpaper-box-disc-152.4-length-240-pitch-10-hinge-pin.stl",
     "sandpaper-box-disc-152.4-length-240-pitch-10-lid.stl",
   ]);
-
-  // Turning the latch off hides the magnet sizes.
-  await page.keyboard.press("Escape");
-  const diameter = page.getByRole("slider", { name: "Magnet diameter" });
-  await expect(diameter).toBeVisible();
-  await page.getByText("Magnet lip to hold the lid shut", { exact: true }).click();
-  await expect(diameter).toHaveCount(0);
-  await expect(page).toHaveURL(/magnetLatch=0/);
-  expect(errors).toEqual([]);
 });

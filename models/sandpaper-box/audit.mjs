@@ -11,7 +11,8 @@ const configPath = path.resolve(
 );
 const model = readJson(configPath);
 const defaults = defaultParams(model);
-const mesh = model.geometry.mesh;
+const { shape } = model.geometry;
+const mesh = "meshCell" in defaults;
 const code = await loadModelCode();
 const { Manifold, Mesh } = await Module().then((module) => (module.setup(), module));
 let failed = false;
@@ -57,8 +58,8 @@ function overhang(geometry) {
   return area;
 }
 
-/** What only the open version can get wrong. */
-function checkMesh({ name, spec, base, params, first, tag }) {
+/** The floor, flanks and short fins, which the open version also cuts windows around. */
+function checkShape({ name, spec, base, params, first, tag }) {
   const box = (from, to) => Manifold.cube(to.map((value, i) => value - from[i])).translate(from);
   const full = (part, region) => part.intersect(region).volume() > region.volume() * 0.999;
   const lid = solid(code.createSandpaperBoxLidPartGeometries(params, model)[0].geometry);
@@ -89,7 +90,7 @@ function checkMesh({ name, spec, base, params, first, tag }) {
     const shell = Manifold.cylinder(spec.length, spec.outerRadius + 0.05, spec.outerRadius + 0.05, 192, true).rotate(0, 90, 0).translate(0, 0, spec.rim);
     check([base, lid].every((part) => {
       const lip = part.intersect(box([-lipRadius - 5, -spec.outerRadius - 99, 0], [lipRadius + 5, -spec.outerRadius * 0.7, spec.rim])).subtract(shell);
-      const flank = spec.rim - spec.outerRadius * Math.cos((mesh.flankDegrees * Math.PI) / 180);
+      const flank = spec.rim - spec.outerRadius * Math.cos((shape.flankDegrees * Math.PI) / 180);
       const low = Math.max(flank, lip.trimByPlane([0, 0, 1], flank).boundingBox().min[2]);
       return full(part, ring(-lipRadius - 4, lipRadius + 4, low, -1));
     }), tag("the wall is solid behind the magnet lip"));
@@ -98,12 +99,12 @@ function checkMesh({ name, spec, base, params, first, tag }) {
   if (name === "default") {
     const { leadInDepth, smoothFloorDegrees } = model.geometry;
     const height = (degrees) => spec.rim - spec.ribRadius * Math.cos((degrees * Math.PI) / 180);
-    const lean = (Math.atan((spec.slotWidth - spec.dividerThickness) / (mesh.rimFinHeight - leadInDepth)) * 180) / Math.PI;
-    const pivot = [spec.dividerXs[0], 0, spec.rim - (mesh.rimFinHeight + leadInDepth) / 2];
-    const lift = height(mesh.floorFinDegrees) - height(smoothFloorDegrees) - 0.5;
+    const lean = (Math.atan((spec.slotWidth - spec.dividerThickness) / (shape.rimFinHeight - leadInDepth)) * 180) / Math.PI;
+    const pivot = [spec.dividerXs[0], 0, spec.rim - (shape.rimFinHeight + leadInDepth) / 2];
+    const lift = height(shape.floorFinDegrees) - height(smoothFloorDegrees) - 0.5;
     const clash = [-1, 1].map((side) => overlap(base, first
       .translate([0, 0, lift]).translate(pivot.map((value) => -value)).rotate(0, side * lean, 0).translate(pivot)
-      .trimByPlane([0, 0, -1], -(spec.rim - 2 * mesh.rimFinHeight))));
+      .trimByPlane([0, 0, -1], -(spec.rim - 2 * shape.rimFinHeight))));
     check(Math.max(...clash) < 1e-3, tag(`a divider slanted by ${lean.toFixed(1)}° still finds its lower slots`));
   }
 }
@@ -115,6 +116,7 @@ const SETUPS = {
   "largest": { discDiameter: 165, discGap: 12, length: 248, ribDepth: 5, wallThickness: 4, dividerThickness: 4, slotClearance: 1.2, dividerRise: 90 },
   "six full-height dividers": { dividerCount: 6, dividerRise: 80 },
   "thinnest walls": { wallThickness: 1.2 },
+  "solid dividers": { dividerOpenings: 0 },
   "no hinge": { hingeMounts: 0 },
   "no latch": { magnetLatch: 0 },
   "smallest magnets, thin wall": { magnetDiameter: 5, magnetThickness: 1, wallThickness: 2 },
@@ -144,6 +146,7 @@ for (const [name, change] of Object.entries(SETUPS)) {
   const [x, y, z] = size(base.boundingBox());
   check(Math.max(x, y) <= 248.01 && Math.abs(base.boundingBox().min[2]) < 1e-4, tag(`base ${x.toFixed(1)} × ${y.toFixed(1)} × ${z.toFixed(1)} mm fits the bed`));
   const flat = size(divider.boundingBox());
+  check(divider.genus() === (params.dividerOpenings ? 2 : 0), tag(`divider has ${params.dividerOpenings ? "two openings" : "no openings"}`));
   check(Math.max(flat[0], flat[1]) <= 248 && Math.abs(divider.boundingBox().min[2]) < 1e-4, tag(`divider ${flat[0].toFixed(1)} × ${flat[1].toFixed(1)} mm lies flat`));
   // Only the roofs of the pin holes, a quarter turn each, may overhang.
   const { hingePinDiameter, hingeKnuckleWidth } = model.geometry;
@@ -159,7 +162,7 @@ for (const [name, change] of Object.entries(SETUPS)) {
   }
   for (let lift = 2; lift <= spec.rim + 4; lift += 4) clash += overlap(base, first.translate(0, 0, lift));
   check(clash < 1e-3, tag(`divider fits all ${spec.slotCount} slots and lifts straight out`));
-  check(overlap(base, first.translate(0, 0, -0.7)) > 0.01, tag(`divider rests on the ${mesh ? "floor strip" : "slot ends"}`));
+  check(overlap(base, first.translate(0, 0, -0.7)) > 0.01, tag("divider rests on the floor"));
   // Dropped onto its rest, a divider must not turn out of its slots.
   check(overlap(base, first.translate(spec.pitch / 2, 0, 0)) > 1, tag("divider is held between slots"));
   // A disc nudged by hand into any position along the floor stays on the ribs.
@@ -169,7 +172,7 @@ for (const [name, change] of Object.entries(SETUPS)) {
     sunk += overlap(base, at) > 1 ? 0 : 1;
   }
   check(sunk === 0, tag("a disc over an empty slot still rests on the floor"));
-  if (mesh) checkMesh({ name, spec, base, params, first, tag });
+  checkShape({ name, spec, base, params, first, tag });
 
   const contents = Manifold.union([...placed, ...spec.compartments.map(({ start, width }) => disc(spec, start + width / 2, width - 0.1, 0.02))]);
   check(overlap(base, contents) < 1e-3 + 0.5, tag("full sections of discs fit between the ribs"));

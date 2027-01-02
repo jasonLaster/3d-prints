@@ -60,6 +60,7 @@ export const sandpaperBoxUpright = definePrint<SandpaperBoxUprightModelDefinitio
       ]),
     ),
     ...lengths("dividerRise", "slotPitch"),
+    dividerOpenings: { kind: "toggle", label: "Openings in the dividers" },
     ...lengthsWith({ fine: true }, "dividerThickness", "slotClearance", "ribDepth", "wallThickness"),
     mesh: { kind: "toggle", label: "Hexagon windows in the floor and lid" },
     meshCell: { kind: "length", hidden: isOff("mesh") },
@@ -152,7 +153,7 @@ export const sandpaperBoxUpright = definePrint<SandpaperBoxUprightModelDefinitio
         "The latch needs 2 disc magnets, 8 × 3 mm unless you change the size. Glue one into the base lip. Let the other snap on to it, mark its outer face, and glue it into the lid lip marked face down in the pocket, so the two attract",
       ],
       paragraphs: [
-        "Dividers and hinge pins are the same parts as the lying-down Sandpaper Disc Box uses, so you can swap them.",
+        "Hinge pins swap with the lying-down Sandpaper Disc Box's. Dividers do not: its slots are 0.3 mm deeper.",
         "Layers run across the box, so a hard knock on a thin wall can split it along a layer. The hexagon windows save filament but not time, and they let dust in.",
       ],
     },

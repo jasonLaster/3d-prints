@@ -1,7 +1,7 @@
 {
   "modelId": "sandpaper-box",
   "studioVersion": "02.06.00.51",
-  "inputHash": "8268e9c08aebff8e5f7171864e5c0d20957d3fe602347a7509f9610ea6c82eb1",
+  "inputHash": "f9efff782672c21b417619933aef3cbb7eec355ba42a5978c3c2f880c86ac72a",
   "params": {
     "discDiameter": 152.4,
     "discGap": 5,
@@ -14,11 +14,12 @@
     "dividerSlot5": 20,
     "dividerSlot6": 22,
     "dividerRise": 36,
+    "dividerOpenings": 1,
     "slotPitch": 10,
     "dividerThickness": 2.4,
     "slotClearance": 0.4,
-    "ribDepth": 3,
-    "wallThickness": 1.6,
+    "ribDepth": 3.3,
+    "wallThickness": 1.3,
     "hingeMounts": 1,
     "snapPinDiameter": 3,
     "magnetLatch": 1,
@@ -47,8 +48,8 @@
   },
   "plates": [
     {
-      "seconds": 12243,
-      "grams": 169.68,
+      "seconds": 9135,
+      "grams": 141.53,
       "parts": [
         "lid",
         "hinge-pin",
@@ -56,31 +57,31 @@
       ]
     },
     {
-      "seconds": 20888,
-      "grams": 213.94,
+      "seconds": 13737,
+      "grams": 167.28,
       "parts": [
         "base"
       ]
     },
     {
-      "seconds": 5355,
-      "grams": 70.17,
+      "seconds": 3504,
+      "grams": 33.97,
       "parts": [
         "divider",
         "divider-2"
       ]
     },
     {
-      "seconds": 5355,
-      "grams": 70.17,
+      "seconds": 3500,
+      "grams": 33.97,
       "parts": [
         "divider-3",
         "divider-4"
       ]
     }
   ],
-  "seconds": 43841,
-  "grams": 523.96,
+  "seconds": 29876,
+  "grams": 376.75,
   "unplaced": [],
   "supportCheck": {
     "floating": [],

@@ -1,7 +1,7 @@
 {
   "modelId": "sandpaper-box-upright",
   "studioVersion": "02.06.00.51",
-  "inputHash": "2aa3abd0cc914e656955c3e0f2b3b4fbaeb41ad12d39b5606acba4c98ad32150",
+  "inputHash": "a3152b5ff80cc91719d68bc2d097fdc832d814d766bb1d8175cf9f4a243e1527",
   "params": {
     "discDiameter": 152.4,
     "discGap": 5,
@@ -14,6 +14,7 @@
     "dividerSlot5": 16,
     "dividerSlot6": 17,
     "dividerRise": 36,
+    "dividerOpenings": 1,
     "slotPitch": 12.5,
     "dividerThickness": 2.4,
     "slotClearance": 0.4,
@@ -60,31 +61,31 @@
       ]
     },
     {
-      "seconds": 5205,
-      "grams": 75.46,
+      "seconds": 4221,
+      "grams": 57.29,
       "parts": [
         "end-plate",
         "divider"
       ]
     },
     {
-      "seconds": 5355,
-      "grams": 70.17,
+      "seconds": 3461,
+      "grams": 33.76,
       "parts": [
         "divider-2",
         "divider-3"
       ]
     },
     {
-      "seconds": 2893,
-      "grams": 35.08,
+      "seconds": 1948,
+      "grams": 16.88,
       "parts": [
         "divider-4"
       ]
     }
   ],
-  "seconds": 30752,
-  "grams": 406.66,
+  "seconds": 26929,
+  "grams": 333.88,
   "unplaced": [],
   "supportCheck": {
     "floating": [],

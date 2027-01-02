@@ -100,6 +100,10 @@
     },
     "smoothFloorDegrees": 35,
     "dividerEdgeGap": 1,
+    "dividerSink": 0,
+    "dividerFrame": 14,
+    "dividerBar": 10,
+    "shape": { "flankDegrees": 45 },
     "earGap": 0.6,
     "earRestGap": 0.25,
     "earTopGap": 0.5,
@@ -258,6 +262,18 @@
       "limits": {
         "min": 10,
         "max": 90,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerOpenings",
+      "label": "Divider openings",
+      "group": "Dividers",
+      "statusLabel": "Openings",
+      "default": 1,
+      "limits": {
+        "min": 0,
+        "max": 1,
         "step": 1
       }
     },
@@ -422,7 +438,7 @@
     "toleranceMm": 0.05,
     "dimensionTargets": [
       "Discs are 152.4 mm (6 in) and the opening between the slots is 10 mm wider.",
-      "The inside is 236.8 mm long, the same as the 240 mm lying-down box.",
+      "The inside is 236.8 mm long, within 1 mm of the 240 mm lying-down box.",
       "The base and lid stand 244.2 mm tall and share one 256 mm P2S plate.",
       "Ears of a 2.4 mm divider have 0.4 mm of clearance, every 12.5 mm."
     ],
@@ -431,7 +447,7 @@
       "Nothing in print faces down flatter than 45°.",
       "Every divider drops straight in from above, rests on its ears and cannot fall between slots.",
       "The end plate drops into its own slot, and the closed lid holds it.",
-      "Dividers and hinge pins are the same parts as the lying-down box's.",
+      "Hinge pins are the same parts as the lying-down box's. Its dividers do not swap: that box's slots are 0.3 mm deeper.",
       "The lid clears the base, end plate, dividers and discs through 180°.",
       "The bottom 70° of the trough has no slots, so a disc at rest cannot drop into one."
     ],

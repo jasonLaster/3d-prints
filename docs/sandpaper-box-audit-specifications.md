@@ -7,11 +7,11 @@
 
 ## Geometry contract
 
-- The box is a cylinder on its side, split at mid-height. The base is the lower half. Its sides leave the circle at 45° and run to a flat foot, so it cannot roll and prints without supports. The inside follows the same outline, so the shell is one wall thick everywhere: 1.6 mm by default.
+- The box is a cylinder on its side, split at mid-height. The base is the lower half. Its sides leave the circle at 64° and run to a flat foot, so it cannot roll and prints without supports. The slicer slows down for walls that lean 45°, which cost the earlier version about 80 minutes. The inside follows the same outline, so the shell is one wall thick everywhere: 1.3 mm by default, which prints as three whole lines.
 - The opening between the ribs is the disc diameter plus twice the room around the disc: 162.4 mm by default.
 - Slots cover the side walls only. The bottom 70° is smooth because a thin disc standing over a slot would drop into it.
-- Each slot runs between two 1.6 mm fins instead of solid ribs, which would use 50 g more. Caps at the rim keep a divider out of the gaps between slots.
-- Dividers drop in from above. Their ears rest on a rail under the slots, which keeps the round edge from wedging.
+- Each slot runs between two pairs of short 0.84 mm fins on each side: 13 mm at the rim, and a flared pair in the corner of the floor. Caps at the rim keep a divider out of the gaps between slots.
+- Dividers drop in from above. They stand on the floor. By default each has two openings inside a 14 mm frame; `dividerOpenings` makes them solid. Openings take four dividers from 140 g and 179 min to 68 g and 116 min.
 - Slots sit on an even pitch centered on the box, at least one pitch from each end wall.
 - Divider positions are preview settings. They never change an exported file.
 
@@ -37,4 +37,4 @@
 
 ## Checks
 
-`npm run audit -- sandpaper-box` builds ten setups and tests them as solids: one divider in every slot, a straight lift out, discs over empty slots, the lid at steps through 180°, both snap pins at every step, the magnet pockets, overhangs, bed fit, and the committed STLs.
+`npm run audit -- sandpaper-box` builds eleven setups and tests them as solids: one divider in every slot, a slanted divider, a 1 mm disc along the whole floor, a straight lift out, discs over empty slots, the lid at steps through 180°, both snap pins at every step, the magnet pockets, overhangs, bed fit, and the committed STLs.

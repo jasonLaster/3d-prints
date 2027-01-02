@@ -3,7 +3,7 @@
 ## Purpose
 
 - The same product as `sandpaper-box`: it lies on its side, holds 6 in discs on edge, and has movable dividers, a hinged lid and a magnet latch. Only the print changes: the base and lid stand on their closed ends.
-- Same inside length as the 240 mm lying-down box, 236.8 mm. Dividers and hinge pins are the same parts.
+- Inside length is 236.8 mm, within 1 mm of the 240 mm lying-down box. Hinge pins are the same parts as the lying-down box's. Its dividers do not swap: that box's slots are 0.3 mm deeper.
 
 ## Geometry contract
 
@@ -19,11 +19,11 @@
 
 ## What was measured
 
-Bambu Studio estimates for a P2S at 0.2 mm, 3 walls, 15% infill, on 2027-01-01. Nothing has been printed. All rows are complete closed boxes without dividers, with pins and, here, the end plate. Four dividers add 140 g and 179 min to any of them.
+Bambu Studio estimates for a P2S at 0.2 mm, 3 walls, 15% infill, on 2027-01-01. Nothing has been printed. All rows are complete closed boxes without dividers, with pins and, here, the end plate. Four dividers with openings add 68 g and about 115 min to any of them.
 
 | | Filament | Time |
 | --- | --- | --- |
-| Lying down, solid | 384 g | 552 min |
+| Lying down, solid | 309 g | 381 min |
 | Lying down, mesh | 192 g | 382 min |
 | Upright, solid | 266 g | 334 min |
 | Upright, mesh, 40 mm cells | 204 g | 355 min |
@@ -54,4 +54,4 @@ Estimates, not tests.
 
 ## Checks
 
-`npm run audit -- sandpaper-box-upright` builds 14 setups and tests them as solids: every part closed and on the plate, nothing below 45° in print, the centre of mass well inside the footprint, a divider in every slot and its play, the end plate, single discs along the floor, the lid at steps through 180°, both snap pins, the magnet pockets, the wall's thickness along the zigzag, parts shared with the lying-down box, both test prints, and the committed STLs.
+`npm run audit -- sandpaper-box-upright` builds 15 setups and tests them as solids: every part closed and on the plate, nothing below 45° in print, the centre of mass well inside the footprint, a divider in every slot and its play, the end plate, single discs along the floor, the lid at steps through 180°, both snap pins, the magnet pockets, the wall's thickness along the zigzag, parts shared with the lying-down box, both test prints, and the committed STLs.

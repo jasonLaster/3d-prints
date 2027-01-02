@@ -2,7 +2,7 @@
 
 ## Purpose
 
-- An open version of the [Sandpaper Disc Box](sandpaper-box-audit-specifications.md) with hexagon windows. It shares the solid box's geometry code; the `mesh` block in `model.json` turns the windows on.
+- An open version of the [Sandpaper Disc Box](sandpaper-box-audit-specifications.md) with hexagon windows. It shares the solid box's geometry code; the `meshCell` and `meshWeb` parameters turn the windows on.
 - The goal was at least 30% less filament and at least 30% less print time for the base and lid. An open mesh does not keep dust out.
 
 ## Result
@@ -11,11 +11,11 @@ Base, lid and two hinge pins, sliced for a Bambu P2S with the same settings (0.2
 
 | | Filament | Time |
 |---|---|---|
-| Solid box | 384 g | 552 min |
+| Solid box, before it took this shape | 384 g | 552 min |
+| Solid box now | 309 g | 381 min |
 | Mesh box | 192 g | 382 min |
-| Saved | 50% | 31% |
 
-Four dividers add 141 g and 179 min to either box.
+The mesh met its goal against the earlier solid box. The solid box then took over its flanks, fins and wall, so the windows themselves now save 38% of the filament and no time. Four dividers add 68 g and 116 min to either box.
 
 ## Where the time goes
 
@@ -34,9 +34,9 @@ Windows alone save filament, not time: every window adds a stop, a start and two
 - Dividers stand on that strip. The lower fins flare out by 2 mm at the top, so a divider that comes down slanted still finds its slot.
 - Window points have 45° sides and face up, so they need no support. Windows next to the hinges and the magnet lip are lower, which leaves the wall there solid.
 - `meshCell` is a target. Windows stretch to fill each wall, in an even number of columns so that a web stands behind the lip.
-- `ribDepth` 3.3 and `wallThickness` 1.3 add up to the solid box's 4.6 mm, which keeps the hinge and the magnets in the same place. Dividers, lids and pins swap with the solid box at the default sizes. A solid divider sits 1 mm lower here, and a mesh divider 0.6 mm higher there.
+- `ribDepth` 3.3 and `wallThickness` 1.3 add up to the solid box's 4.6 mm, which keeps the hinge and the magnets in the same place. Dividers, lids and pins swap with the solid box at the default sizes.
 - It has no test prints of its own. Use the solid box's fit, pin and magnet tests.
 
 ## Checks
 
-`npm run audit -- sandpaper-box-mesh` runs the solid box's checks at thirteen setups, plus: no holes in the floor strip, a 1 mm disc carried along the whole floor, solid walls behind the hinges and lip, a slanted divider, and every swap with the solid box.
+`npm run audit -- sandpaper-box-mesh` runs the solid box's checks at fourteen setups, including no holes in the floor strip and solid walls behind the hinges and lip, plus every swap with the solid box.

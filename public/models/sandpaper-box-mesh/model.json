@@ -2,7 +2,7 @@
   "id": "sandpaper-box-mesh",
   "name": "Mesh Sandpaper Disc Box",
   "subtitle": "Open hexagon box for 6-inch discs",
-  "description": "An open version of the Sandpaper Disc Box that prints faster with about half the filament. Hexagon windows open up the floor, sides, ends and lid, and short fins at the rim and floor hold the dividers. Discs stand on a solid strip. It keeps discs sorted but does not keep dust out.",
+  "description": "An open version of the Sandpaper Disc Box that uses about a third less filament. Hexagon windows open up the floor, sides, ends and lid, and short fins at the rim and floor hold the dividers. Discs stand on a solid strip. It keeps discs sorted but does not keep dust out.",
   "viewer": "sandpaper-box-mesh-v1",
   "stl": {
     "fileName": "sandpaper-box-mesh-base.stl",
@@ -51,10 +51,13 @@
     },
     "smoothFloorDegrees": 35,
     "dividerEdgeGap": 1,
+    "dividerSink": 1,
     "earGap": 0.6,
     "earRestGap": 0.25,
     "earTopGap": 0.5,
     "dividerCornerRadius": 8,
+    "dividerFrame": 14,
+    "dividerBar": 10,
     "leadInWidth": 0.6,
     "leadInDepth": 2.5,
     "minimumRib": 1.6,
@@ -70,7 +73,7 @@
     "latchThumb": 3,
     "bedSize": 256,
     "bedMargin": 4,
-    "mesh": {
+    "shape": {
       "flankDegrees": 64,
       "floorStrip": 2,
       "edge": 4,
@@ -212,6 +215,18 @@
       "limits": {
         "min": 10,
         "max": 90,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerOpenings",
+      "label": "Divider openings",
+      "group": "Dividers",
+      "statusLabel": "Openings",
+      "default": 1,
+      "limits": {
+        "min": 0,
+        "max": 1,
         "step": 1
       }
     },

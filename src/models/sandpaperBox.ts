@@ -51,6 +51,11 @@ export type SandpaperBoxModelDefinition = ModelConfig & {
     /** Ears stop this far below the rim. */
     earTopGap: number;
     dividerCornerRadius: number;
+    /** With openings on, a divider is a frame this wide with one upright bar. */
+    /** How far a divider drops: its edge gap to stand on the floor, or 0 to rest on its ears. */
+    dividerSink: number;
+    dividerFrame: number;
+    dividerBar: number;
     /** Each slot mouth is wider by this much per side. */
     leadInWidth: number;
     leadInDepth: number;
@@ -73,11 +78,11 @@ export type SandpaperBoxModelDefinition = ModelConfig & {
     latchThumb: number;
     bedSize: number;
     bedMargin: number;
-    /** Only in the open version: hexagon windows, and short fins instead of full ones. */
-    mesh?: MeshGeometry;
+    shape: ShapeGeometry;
   };
 };
-type MeshGeometry = {
+/** The flanks and fins of both boxes, and the solid edges around the mesh version's windows. */
+type ShapeGeometry = {
   /** Slope of the flanks. Above 63° the slicer does not slow down for overhangs. */
   flankDegrees: number;
   /** The solid strip reaches this far past where a disc pushed to one side still stands. */
@@ -152,10 +157,10 @@ export function getSandpaperBoxSpec(params: ModelParams, { geometry }: Box) {
     length,
     wall,
     pitch,
-    flank: geometry.mesh?.flankDegrees ?? 45,
+    flank: geometry.shape.flankDegrees,
     /** Window width across the flats and the web between windows. 0 is a solid shell. */
-    meshCell: geometry.mesh ? getParam(params, "meshCell") : 0,
-    meshWeb: geometry.mesh ? getParam(params, "meshWeb") : 0,
+    meshCell: params.meshCell ?? 0,
+    meshWeb: params.meshWeb ?? 0,
     innerHalf,
     ribRadius,
     slotRadius,
@@ -170,8 +175,8 @@ export function getSandpaperBoxSpec(params: ModelParams, { geometry }: Box) {
     dividerXs,
     dividerRadius: ribRadius - geometry.dividerEdgeGap,
     dividerRise: getParam(params, "dividerRise"),
-    /** Without rails under the slots, a divider stands this much lower, on the floor. */
-    dividerSink: geometry.mesh ? geometry.dividerEdgeGap : 0,
+    dividerOpenings: getParam(params, "dividerOpenings") >= 0.5,
+    dividerSink: geometry.dividerSink,
     compartments,
     hinged,
     knuckleRadius,
@@ -234,7 +239,7 @@ export function halfOutline(radius: number, foot: number, flank: number): Vec2[]
 
 /** Half-width of the flat foot. */
 const footReach = (radius: number, foot: number, flank: number) =>
-  flank === 45 ? Math.SQRT2 * radius - foot : (radius - foot * Math.cos(radians(flank))) / Math.sin(radians(flank));
+  (radius - foot * Math.cos(radians(flank))) / Math.sin(radians(flank));
 
 /**
  * The slots: a pair of fins for each one on both side walls, joined at the rim
@@ -254,10 +259,8 @@ function buildGuides(
   const plan: Frame = { origin: [0, 0, spec.rim], u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] };
   const both = (outline: Vec2[], from: number, to: number) =>
     [outline, mirror(outline)].map((side) => extrudeInFrame(scope, frame, side, from, to));
-  const { mesh } = geometry;
-  const fin: Vec2[] = mesh
-    ? rimFin(spec, mesh)
-    : [...arc(ribRadius, start, 90), ...intoWall(outer, 90, start, spec.flank)];
+  const { shape } = geometry;
+  const fin = rimFin(spec, shape);
   // 45° underneath, so it prints without support.
   const cap: Vec2[] = [[ribRadius, -1.5], [outer, -1.5 - (outer - ribRadius)], [outer, 0], [ribRadius, 0]];
   const mouth = (sign: number, reach: number): Vec2[] =>
@@ -271,12 +274,10 @@ function buildGuides(
     const rib = pitch - width;
     const thickness = rib < 2 * geometry.finThickness + 1.2 ? rib / 2 + 0.01 : geometry.finThickness;
     added.push(...both(fin, x - half - thickness, x - half), ...both(fin, x + half, x + half + thickness));
-    if (mesh) {
-      const flare = Math.min(mesh.floorFinFlare, rib / 2 - thickness);
-      for (const side of [-1, 1]) {
-        const from = side > 0 ? x + half : x - half - thickness;
-        added.push(...both(floorFin(spec, mesh, start), from, from + thickness).map((part) => flareTop(scope, part, side * flare, spec, mesh)));
-      }
+    const flare = Math.min(shape.floorFinFlare, rib / 2 - thickness);
+    for (const side of [-1, 1]) {
+      const from = side > 0 ? x + half : x - half - thickness;
+      added.push(...both(floorFin(spec, shape, start), from, from + thickness).map((part) => flareTop(scope, part, side * flare, spec, shape)));
     }
     for (const sign of [-1, 1]) {
       const slot = hullInFrame(scope, plan, [
@@ -295,8 +296,8 @@ function buildGuides(
   return subtractAll(scope, unionAll(scope, added), cutters);
 }
 
-/** The open version's upper fin: short, and 45° underneath. */
-function rimFin({ ribRadius, slotRadius, wall }: Spec, { rimFinHeight }: MeshGeometry): Vec2[] {
+/** The upper fin: short, and 45° underneath. */
+function rimFin({ ribRadius, slotRadius, wall }: Spec, { rimFinHeight }: ShapeGeometry): Vec2[] {
   const outer = slotRadius + wall / 2;
   const below = (depth: number, radius: number) => 90 - (Math.asin(depth / radius) * 180) / Math.PI;
   return [
@@ -305,14 +306,14 @@ function rimFin({ ribRadius, slotRadius, wall }: Spec, { rimFinHeight }: MeshGeo
   ];
 }
 
-/** The open version's lower fin, standing in the corner of the floor outside the disc space. */
-function floorFin({ ribRadius, slotRadius, wall, flank }: Spec, mesh: MeshGeometry, start: number): Vec2[] {
+/** The lower fin, standing in the corner of the floor outside the disc space. */
+function floorFin({ ribRadius, slotRadius, wall, flank }: Spec, shape: ShapeGeometry, start: number): Vec2[] {
   const outer = slotRadius + wall / 2;
   const floor = -(ribRadius + wall / 2);
-  const edge = arc(ribRadius, start, mesh.floorFinDegrees);
+  const edge = arc(ribRadius, start, shape.floorFinDegrees);
   return [
     ...edge,
-    intoWall(outer, 90, mesh.floorFinDegrees, flank).pop()!,
+    intoWall(outer, 90, shape.floorFinDegrees, flank).pop()!,
     [footReach(outer, -floor, flank), floor],
     [edge[0][0], floor],
   ];
@@ -321,8 +322,8 @@ function floorFin({ ribRadius, slotRadius, wall, flank }: Spec, mesh: MeshGeomet
 const FLARE_HEIGHT = 5;
 
 /** Leans the top of a lower fin away from its slot, to catch a divider that comes down at a slant. */
-function flareTop(scope: CsgScope, fin: Manifold, by: number, { rim, ribRadius }: Spec, mesh: MeshGeometry) {
-  const from = rim - ribRadius * Math.cos(radians(mesh.floorFinDegrees)) - FLARE_HEIGHT;
+function flareTop(scope: CsgScope, fin: Manifold, by: number, { rim, ribRadius }: Spec, shape: ShapeGeometry) {
+  const from = rim - ribRadius * Math.cos(radians(shape.floorFinDegrees)) - FLARE_HEIGHT;
   const [top, rest] = fin.splitByPlane([0, 0, 1], from).map((part) => scope.track(part));
   const slope = by / FLARE_HEIGHT;
   return unionAll(scope, [rest, scope.track(top.transform([1, 0, 0, 0, 0, 1, 0, 0, slope, 0, 1, 0, -slope * from, 0, 0, 1]))]);
@@ -335,19 +336,6 @@ export function intoWall(radius: number, from: number, to: number, flank: number
     return [reach * Math.sin(radians(degrees)), -reach * Math.cos(radians(degrees))];
   };
   return to < flank ? [...arc(radius, from, flank), onFlank(to)] : arc(radius, from, to);
-}
-
-/** A low rail along each side, just below the slots. The dividers' ears rest on it. */
-function buildRails(scope: CsgScope, spec: Spec, geometry: Box["geometry"], length: number) {
-  const { ribRadius, slotRadius, wall } = spec;
-  const top = geometry.smoothFloorDegrees;
-  const bottom = top - (geometry.finThickness / ribRadius) * (180 / Math.PI);
-  const outer = slotRadius + wall / 2;
-  const [high, low] = [top, bottom].map((degrees) => intoWall(outer, 90, degrees, spec.flank).pop()!);
-  const outline: Vec2[] = [...arc(ribRadius, bottom, top), high, low];
-  return [outline, mirror(outline)].map((side) =>
-    extrudeInFrame(scope, profileFrame(spec.rim), side, -length / 2, length / 2),
-  );
 }
 
 function buildShell(scope: CsgScope, spec: Spec, length: number) {
@@ -378,15 +366,11 @@ function buildHalf(scope: CsgScope, spec: Spec, { geometry }: Box, half: "base" 
   const inner = 2 * spec.innerHalf;
   const shell = subtractAll(scope, buildShell(scope, spec, spec.length), [
     buildCavity(scope, spec, inner),
-    ...(geometry.mesh ? buildWindows(scope, spec, geometry, geometry.mesh, half) : []),
+    ...(spec.meshCell > 0 ? buildWindows(scope, spec, geometry, half) : []),
   ]);
   const slots = Array.from({ length: spec.slotCount }, (_, i) => ({ x: spec.slotX(i + 1), width: spec.slotWidth }));
   const inside = half === "base"
-    ? [
-        buildGuides(scope, spec, geometry, slots, inner + 0.5),
-        // Without rails, dividers stand on the floor strip.
-        ...(geometry.mesh ? [] : buildRails(scope, spec, geometry, inner + 0.5)),
-      ]
+    ? [buildGuides(scope, spec, geometry, slots, inner + 0.5)]
     : buildLidRim(scope, spec, geometry, inner + 0.5);
   const body = unionAll(scope, [shell, ...inside]);
   const lipped = spec.latch ? addLatch(scope, spec, spec.latch, geometry, body, half) : body;
@@ -427,22 +411,23 @@ function hexagons({ width, top, bottom }: Strip, { meshCell, meshWeb: web }: Spe
 }
 
 /** Cutters for the hexagon windows in the floor, both side walls and both ends. */
-function buildWindows(scope: CsgScope, spec: Spec, geometry: Box["geometry"], mesh: MeshGeometry, half: "base" | "lid") {
+function buildWindows(scope: CsgScope, spec: Spec, geometry: Box["geometry"], half: "base" | "lid") {
+  const { shape } = geometry;
   const { rim, outerRadius, slotRadius, ribRadius, innerHalf, wall, flank, length, latch } = spec;
-  const width = 2 * (innerHalf - mesh.edge);
-  const top = rim - (half === "base" ? mesh.baseRimBand : mesh.lidRimBand);
-  const foot = footReach(slotRadius, ribRadius, flank) - mesh.edge;
+  const width = 2 * (innerHalf - shape.edge);
+  const top = rim - (half === "base" ? shape.baseRimBand : shape.lidRimBand);
+  const foot = footReach(slotRadius, ribRadius, flank) - shape.edge;
   const cutters: Manifold[] = [];
 
   // Floor: both sides of the strip the discs stand on, clear of the lower fins.
   const finStart = ribRadius * Math.sin(radians(geometry.smoothFloorDegrees)) - 1;
   const plan: Frame = { origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] };
-  for (const { outline } of hexagons({ width, top: half === "base" ? Math.min(foot, finStart) : foot, bottom: ribRadius - spec.discRadius + mesh.floorStrip }, spec)) {
+  for (const { outline } of hexagons({ width, top: half === "base" ? Math.min(foot, finStart) : foot, bottom: ribRadius - spec.discRadius + shape.floorStrip }, spec)) {
     cutters.push(...[outline, mirrorV(outline)].map((cell) => extrudeInFrame(scope, plan, cell, -1, wall + 0.5)));
   }
 
   // Sides, cut straight across so every layer of a web has the same width.
-  const bottom = half === "base" ? rim - ribRadius * Math.cos(radians(mesh.floorFinDegrees)) : wall + mesh.edge;
+  const bottom = half === "base" ? rim - ribRadius * Math.cos(radians(shape.floorFinDegrees)) : wall + shape.edge;
   const hinges = spec.hinged ? spec.hingeXs : [];
   const hingeDepth = Math.SQRT2 * spec.knuckleRadius + spec.hingeY - outerRadius + 3;
   const pads = {
@@ -465,8 +450,8 @@ function buildWindows(scope: CsgScope, spec: Spec, geometry: Box["geometry"], me
   }
 
   // Ends, trimmed to the curve of the walls. Only the bottoms get trimmed.
-  const inside = extrudeInFrame(scope, profileFrame(rim), halfOutline(slotRadius - mesh.edge, ribRadius - mesh.edge, flank), -length, length);
-  const ends = hexagons({ width: 2 * (slotRadius - mesh.edge), top: rim - mesh.endRimBand, bottom: wall + mesh.edge }, spec)
+  const inside = extrudeInFrame(scope, profileFrame(rim), halfOutline(slotRadius - shape.edge, ribRadius - shape.edge, flank), -length, length);
+  const ends = hexagons({ width: 2 * (slotRadius - shape.edge), top: rim - shape.endRimBand, bottom: wall + shape.edge }, spec)
     .map(({ outline }) => extrudeInFrame(scope, profileFrame(0), outline, -length, length));
   if (ends.length) cutters.push(scope.track(unionAll(scope, ends).intersect(inside)));
   return cutters;
@@ -555,9 +540,7 @@ export function createSandpaperBoxPlacedMagnets(params: ModelParams, model: Box,
 function buildCore(scope: CsgScope, spec: Spec) {
   const radius = spec.slotRadius + spec.wall / 2;
   // Steep flanks leave the circle high enough for a lip to reach through them.
-  const outline = spec.flank === 45
-    ? arc(radius, 0, 360 - 360 / SEGMENTS)
-    : [...halfOutline(radius, spec.ribRadius + spec.wall / 2, spec.flank), ...arc(radius, 90, 270).slice(1, -1)];
+  const outline = [...halfOutline(radius, spec.ribRadius + spec.wall / 2, spec.flank), ...arc(radius, 90, 270).slice(1, -1)];
   return extrudeInFrame(scope, profileFrame(spec.rim), outline, -spec.length, spec.length);
 }
 
@@ -595,7 +578,7 @@ function addHinge(scope: CsgScope, spec: Spec, geometry: Box["geometry"], body: 
 }
 
 /** Divider outline in the cross-section, centered on the cylinder's axis. */
-export function dividerSection(scope: CsgScope, spec: Spec, { geometry }: Box): CrossSection {
+export function dividerSection(scope: CsgScope, spec: Spec, { geometry }: Box, openings: boolean): CrossSection {
   const { CrossSection } = getCsg();
   const radius = spec.dividerRadius;
   const disc = scope.track(new CrossSection([arc(radius, 0, 360 - 360 / SEGMENTS)]));
@@ -611,11 +594,21 @@ export function dividerSection(scope: CsgScope, spec: Spec, { geometry }: Box): 
   const end = 90 - (Math.asin(geometry.earTopGap / earRadius) * 180) / Math.PI;
   const ear: Vec2[] = [...arc(earRadius, start, end), [radius - 2, -geometry.earTopGap], ...arc(radius - 2, end, start)];
   const ears = scope.track(new CrossSection([ear, mirror(ear)]));
-  return scope.track(face.add(ears));
+  const whole = scope.track(face.add(ears));
+  if (!openings) return whole;
+  // Two rounded windows, one each side of the bar.
+  const inner = scope.track(cut.offset(-geometry.dividerFrame, "Round", 2, 96));
+  const half = geometry.dividerBar / 2;
+  const windows = [[-radius, -half], [half, radius]].map(([from, to]) => {
+    const box = scope.track(new CrossSection([[[from, -radius], [to, -radius], [to, radius], [from, radius]]]));
+    const window = scope.track(inner.intersect(box));
+    return scope.track(scope.track(window.offset(-corner, "Round", 2, 96)).offset(corner, "Round", 2, 96));
+  });
+  return scope.track(whole.subtract(scope.track(CrossSection.union(windows))));
 }
 
-export function placeDivider(scope: CsgScope, spec: Spec, model: Box, frame: Frame) {
-  const plate = scope.track(getCsg().Manifold.extrude(dividerSection(scope, spec, model), spec.dividerThickness));
+export function placeDivider(scope: CsgScope, spec: Spec, model: Box, frame: Frame, openings = spec.dividerOpenings) {
+  const plate = scope.track(getCsg().Manifold.extrude(dividerSection(scope, spec, model, openings), spec.dividerThickness));
   return scope.track(plate.transform(frameMatrix(frame)));
 }
 
@@ -681,7 +674,7 @@ function buildBaseSlice(scope: CsgScope, params: ModelParams, model: Box) {
   );
   const body = subtractAll(
     scope,
-    unionAll(scope, [shell, buildGuides(scope, spec, geometry, slots, spec.length), ...buildRails(scope, spec, geometry, spec.length)]),
+    unionAll(scope, [shell, buildGuides(scope, spec, geometry, slots, spec.length)]),
     notches,
   );
   return spec.hinged ? addHinge(scope, spec, geometry, body, "base") : body;
@@ -746,7 +739,7 @@ export function createSandpaperBoxQuickTestGeometries(params: ModelParams, model
     const keep = placed
       ? block([-5, inner, floor + QUICK_FOOT + 0.2], [5, 2 * outerRadius, rim + top])
       : block([inner, QUICK_FOOT + 0.2 - QUICK_DEPTH, -1], [2 * outerRadius, top, 10]);
-    const chip = scope.track(placeDivider(scope, spec, model, frame).intersect(keep));
+    const chip = scope.track(placeDivider(scope, spec, model, frame, false).intersect(keep));
     return [
       { key: "quick-base", geometry: manifoldToGeometry(rimOnly(buildBaseSlice(scope, params, model), marks)) },
       { key: "quick-lid", geometry: manifoldToGeometry(rimOnly(buildLidSlice(scope, spec, model))) },

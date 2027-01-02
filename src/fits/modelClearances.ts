@@ -97,6 +97,25 @@ const knob: Record<string, ClearanceMapping> = {
   },
 };
 
+const dividerSlot: Record<string, ClearanceMapping> = {
+  slotClearance: {
+    meaning: "total",
+    detail: "slot width minus the divider's thickness",
+    fit: {
+      joint: "flat-tongue",
+      factor: 1,
+      // Each ear is held by the short fins at the rim and at the floor.
+      engagedLengthMm: (params, model) => {
+        const box = model as SandpaperBoxModelDefinition;
+        const { rimFinHeight, floorFinDegrees } = box.geometry.shape;
+        const lower = (getSandpaperBoxSpec(params, box).slotRadius * (floorFinDegrees - box.geometry.smoothFloorDegrees) * Math.PI) / 180;
+        return rimFinHeight + lower;
+      },
+      caveat: "Dividers move often, so prefer a loose fit. A long box can also warp a little.",
+    },
+  },
+};
+
 export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> = {
   "miter-sled-bracket": {
     fitClearance: {
@@ -127,40 +146,8 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
       }),
     },
   },
-  "sandpaper-box": {
-    slotClearance: {
-      meaning: "total",
-      detail: "slot width minus the divider's thickness",
-      fit: {
-        joint: "flat-tongue",
-        factor: 1,
-        // Each ear follows the slot from the rim to the smooth floor.
-        engagedLengthMm: (params, model) => {
-          const box = narrow<SandpaperBoxModelDefinition>(model, "sandpaper-box-v1");
-          return (getSandpaperBoxSpec(params, box).slotRadius * (90 - box.geometry.smoothFloorDegrees) * Math.PI) / 180;
-        },
-        caveat: "Dividers move often, so prefer a loose fit. A long box can also warp a little.",
-      },
-    },
-  },
-  "sandpaper-box-mesh": {
-    slotClearance: {
-      meaning: "total",
-      detail: "slot width minus the divider's thickness",
-      fit: {
-        joint: "flat-tongue",
-        factor: 1,
-        // Each ear is held by the short fins at the rim and at the floor.
-        engagedLengthMm: (params, model) => {
-          const box = narrow<SandpaperBoxModelDefinition>(model, "sandpaper-box-mesh-v1");
-          const { rimFinHeight, floorFinDegrees } = box.geometry.mesh!;
-          const lower = (getSandpaperBoxSpec(params, box).slotRadius * (floorFinDegrees - box.geometry.smoothFloorDegrees) * Math.PI) / 180;
-          return rimFinHeight + lower;
-        },
-        caveat: "Dividers move often, so prefer a loose fit. A long box can also warp a little.",
-      },
-    },
-  },
+  "sandpaper-box": dividerSlot,
+  "sandpaper-box-mesh": dividerSlot,
   "sandpaper-box-upright": {
     slotClearance: {
       meaning: "total",
