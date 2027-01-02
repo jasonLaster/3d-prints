@@ -1,0 +1,30 @@
+{
+  "purpose": "saws",
+  "tagline": "T-slot sled runner with side springs you set by screw.",
+  "filament": {
+    "*": "#e8762d"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "On the saw",
+      "alt": "Orange sled runner with screws lying on a cast-iron saw table",
+      "scene": "Lying on a cast-iron cabinet saw top next to an empty T-shaped miter slot, crosscut sled blurred in the background."
+    },
+    {
+      "key": "in-use",
+      "caption": "At the bench",
+      "alt": "Orange sled runner on a workbench with a hex key",
+      "scene": "On a maple workbench beside a small hex key and a square of birch plywood, warm side light that shows the spring slots and screw heads."
+    }
+  ],
+  "renders": [
+    {
+      "key": "exploded",
+      "caption": "Exploded view",
+      "azimuth": 35,
+      "elevation": 24,
+      "explode": 0.5
+    }
+  ]
+}

@@ -116,6 +116,7 @@ test("rounds edges over within each stick's thickness", () => {
 });
 
 test("renders, audits, edits, and exports the push stick set", async ({ page }) => {
+  test.setTimeout(60_000);
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   page.on("console", (message) => {

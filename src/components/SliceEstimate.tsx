@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import type { ModelParams } from "../models/types";
 import "./sliceEstimate.css";
 
-type SliceReport = {
+export type SliceReport = {
   modelId: string;
   params: ModelParams;
   settings: {
+    printer: string;
     layerHeight: number;
     filament: string;
     bed: { name: string; temperature: number };
@@ -24,7 +25,7 @@ type SliceReport = {
 
 const HELPER_URL = "http://127.0.0.1:5199/slice";
 
-function formatTime(seconds: number) {
+export function formatTime(seconds: number) {
   const minutes = Math.round(seconds / 60);
   return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }

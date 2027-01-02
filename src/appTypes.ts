@@ -4,6 +4,8 @@ export type RenderMode = "solid" | "xray" | "wire";
 
 export type ThemeMode = "light" | "dark";
 
+export type ThemeChoice = ThemeMode | "system";
+
 export type ViewPreset = "iso" | "top" | "bottom" | "xEdge" | "yEdge";
 
 export type ViewerInteractionMode = "orbit" | "pan";

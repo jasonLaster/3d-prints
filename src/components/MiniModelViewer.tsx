@@ -1,5 +1,3 @@
-import { renderStl } from "../scultaClient";
-import { STLExporter } from "three/examples/jsm/exporters/STLExporter.js";
 import {
   useEffect,
   useRef,
@@ -84,10 +82,6 @@ export function MiniModelViewer({
 
     setLoadState("loading");
     const scene = new THREE.Scene();
-    const thumbnail = document.createElement("canvas");
-    thumbnail.width = thumbnail.height = 192;
-    thumbnail.setAttribute("aria-hidden", "true");
-    container.append(thumbnail);
     let renderer: THREE.WebGLRenderer | undefined;
 
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 10000);
@@ -120,8 +114,7 @@ export function MiniModelViewer({
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
         renderer.setSize(container.clientWidth, container.clientHeight, false);
         renderer.domElement.setAttribute("aria-hidden", "true");
-        thumbnail.replaceWith(renderer.domElement);
-        container.dataset.renderer = "interactive";
+        container.append(renderer.domElement);
       }
       renderer.render(scene, camera);
     };
@@ -178,19 +171,8 @@ export function MiniModelViewer({
           position: camera.position.clone(),
           target: target.clone(),
         };
-        try {
-          const stl = new STLExporter().parse(previewObject, { binary: true });
-          const { images } = await renderStl(new Blob([stl]), true);
-          const bitmap = await createImageBitmap(images[0]);
-          if (!disposed && !renderer) {
-            thumbnail.getContext("2d")!.drawImage(bitmap, 0, 0);
-            container.dataset.renderer = "sculta";
-          }
-          bitmap.close();
-        } catch {
-          if (!disposed) render();
-        }
-        if (!disposed) setLoadState("ready");
+        render();
+        setLoadState("ready");
       })
       .catch((error) => {
         if (!disposed) {
@@ -231,8 +213,6 @@ export function MiniModelViewer({
       renderer?.dispose();
       renderer?.forceContextLoss();
       renderer?.domElement.remove();
-      thumbnail.remove();
-      delete container.dataset.renderer;
       cameraRef.current = null;
       controlsRef.current = null;
       renderRef.current = null;

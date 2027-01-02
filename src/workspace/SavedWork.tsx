@@ -1,4 +1,4 @@
-import { ChevronRight, Clock3, GitFork, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { useConvexConnectionState, useQuery } from "convex/react";
 import { Component, type ReactNode, useMemo } from "react";
 import { api } from "../../convex/_generated/api";
@@ -118,132 +118,76 @@ export class WorkspaceVersionsErrorBoundary extends Component<
   }
 }
 
-export function WorkspaceSavedVersions({
-  activeVersionId,
-  convexEnabled,
-  selectedModelId,
-  selectedModelName,
-  onOpenVersion,
-}: {
+type SavedVersionsProps = {
   activeVersionId: Id<"versions"> | null;
-  convexEnabled: boolean;
-  selectedModelId: string;
-  selectedModelName: string;
+  /** Show only the newest. */
+  limit?: number;
+  /** Leave out for the versions of every model. */
+  modelId?: string;
   onOpenVersion: (version: SavedLibraryVersion) => void;
-}) {
-  if (!convexEnabled) {
-    return (
-      <div className="workspace-sidebar-section">
-        <div className="workspace-sidebar-section-heading">
-          <span>Saved versions</span>
-          <strong title={selectedModelName}>{selectedModelName}</strong>
-        </div>
-        <div className="workspace-version-content">
-          <LibraryUnavailableMessage>
-            Connect Convex to browse saved versions for this model.
-          </LibraryUnavailableMessage>
-        </div>
-      </div>
-    );
-  }
+};
 
+export function SavedVersions({
+  convexEnabled,
+  ...props
+}: SavedVersionsProps & { convexEnabled: boolean }) {
+  if (!convexEnabled) {
+    return <p className="saved-note">Saved versions are unavailable offline.</p>;
+  }
   return (
     <WorkspaceVersionsErrorBoundary
-      fallback={
-        <div className="workspace-sidebar-section">
-          <div className="workspace-sidebar-section-heading">
-            <span>Saved versions</span>
-            <strong title={selectedModelName}>{selectedModelName}</strong>
-          </div>
-          <div className="workspace-version-content">
-            <LibraryUnavailableMessage>
-              Saved versions could not load. The model is still editable and exportable.
-            </LibraryUnavailableMessage>
-          </div>
-        </div>
-      }
+      fallback={<p className="saved-note">Saved versions could not load.</p>}
     >
-      <ConnectedWorkspaceSavedVersions
-        activeVersionId={activeVersionId}
-        selectedModelId={selectedModelId}
-        selectedModelName={selectedModelName}
-        onOpenVersion={onOpenVersion}
-      />
+      <ConnectedSavedVersions {...props} />
     </WorkspaceVersionsErrorBoundary>
   );
 }
 
-export function ConnectedWorkspaceSavedVersions({
+function ConnectedSavedVersions({
   activeVersionId,
-  selectedModelId,
-  selectedModelName,
+  limit,
+  modelId,
   onOpenVersion,
-}: {
-  activeVersionId: Id<"versions"> | null;
-  selectedModelId: string;
-  selectedModelName: string;
-  onOpenVersion: (version: SavedLibraryVersion) => void;
-}) {
+}: SavedVersionsProps) {
   const connectionState = useConvexConnectionState();
   const library = useQuery(api.library.listLibrary);
   const versions = useMemo(
     () =>
-      ((library?.versions ?? []) as SavedLibraryVersion[]).filter(
-        (version) =>
-          version.modelKey === selectedModelId && isVisibleSavedVersion(version),
-      ),
-    [library, selectedModelId],
+      ((library?.versions ?? []) as SavedLibraryVersion[])
+        .filter(
+          (version) => (!modelId || version.modelKey === modelId) && isVisibleSavedVersion(version),
+        )
+        .slice(0, limit),
+    [library, limit, modelId],
   );
   const hasConnectionIssue =
     !connectionState.isWebSocketConnected &&
     (connectionState.hasEverConnected || connectionState.connectionRetries > 0);
 
   return (
-    <div className="workspace-sidebar-section">
-      <div className="workspace-sidebar-section-heading">
-        <span>Saved versions</span>
-        <strong title={selectedModelName}>{selectedModelName}</strong>
-      </div>
-      <div className="workspace-version-content">
-        {hasConnectionIssue ? (
-          <LibraryUnavailableMessage>
-            Saved versions are reconnecting. You can keep editing the model.
-          </LibraryUnavailableMessage>
-        ) : null}
-        {library === undefined ? (
-          <p className="library-empty">Loading saved versions...</p>
-        ) : versions.length === 0 ? (
-          <p className="library-empty">No saved versions for this model yet.</p>
-        ) : (
-          <div className="workspace-version-list">
-            {versions.map((version) => {
-              const isActive = activeVersionId === version._id;
-              return (
-                <button
-                  aria-current={isActive ? "page" : undefined}
-                  aria-label={`Open ${version.title}`}
-                  className={`workspace-version-row${isActive ? " active" : ""}`}
-                  key={version._id}
-                  onClick={() => onOpenVersion(version)}
-                  type="button"
-                >
-                  <span className="workspace-version-icon" aria-hidden="true">
-                    {version.source === "fork" ? <GitFork /> : <Clock3 />}
-                  </span>
-                  <span className="workspace-version-copy">
-                    <strong>{version.title}</strong>
-                    <span>
-                      {version.source === "fork" ? "Fork" : "Saved"} ·{" "}
-                      {formatWorkspaceVersionDate(version.updatedAt)}
-                    </span>
-                  </span>
-                  <ChevronRight aria-hidden="true" />
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    </div>
+    <>
+      {hasConnectionIssue ? <p className="saved-note">Saved versions are reconnecting.</p> : null}
+      {library === undefined ? (
+        hasConnectionIssue ? null : <p className="saved-note">Loading saved versions...</p>
+      ) : versions.length === 0 ? (
+        <p className="saved-note">No saved versions yet</p>
+      ) : (
+        <div className="saved-list">
+          {versions.map((version) => (
+            <button
+              aria-current={activeVersionId === version._id ? "page" : undefined}
+              aria-label={`Open ${version.title}`}
+              key={version._id}
+              onClick={() => onOpenVersion(version)}
+              title={`${version.modelName} · ${version.source === "fork" ? "Fork" : "Saved"}`}
+              type="button"
+            >
+              <strong>{version.title}</strong>
+              <span>{formatWorkspaceVersionDate(version.updatedAt)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </>
   );
 }

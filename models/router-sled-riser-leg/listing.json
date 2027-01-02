@@ -1,0 +1,30 @@
+{
+  "purpose": "router",
+  "tagline": "Sled leg that stacks spacers for boards from 1/2 to 3 in.",
+  "filament": {
+    "*": "#2f5f93"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "Under the rails",
+      "alt": "Blue printed router sled leg holding two steel rails across a board",
+      "scene": "The assembly as shown standing on a flat shop workbench across a thick walnut board, woodworking shop blurred behind."
+    },
+    {
+      "key": "in-use",
+      "caption": "On a slab",
+      "alt": "Blue router sled leg with stacked spacers next to a walnut slab",
+      "scene": "The assembly as shown on a workbench in front of a wide live-edge walnut slab with coarse router chips around it."
+    }
+  ],
+  "renders": [
+    {
+      "key": "exploded",
+      "caption": "Exploded view",
+      "azimuth": 35,
+      "elevation": 24,
+      "explode": 0.5
+    }
+  ]
+}

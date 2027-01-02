@@ -1,0 +1,30 @@
+{
+  "purpose": "saws",
+  "tagline": "A hand-saw guide sized to your work and your saw.",
+  "filament": {
+    "*": "#e8762d"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "On the bench",
+      "alt": "Orange printed miter box with saw slots in both walls on a workbench",
+      "scene": "The assembly as shown on a maple workbench in soft daylight, an unbranded Japanese pull saw lying on the bench behind it, a little sawdust around it."
+    },
+    {
+      "key": "in-use",
+      "caption": "With cut trim",
+      "alt": "Orange miter box beside short lengths of mitered oak trim",
+      "scene": "The assembly as shown on a wooden workbench, with two short lengths of oak trim with 45 degree mitered ends lying in front of it."
+    }
+  ],
+  "renders": [
+    {
+      "key": "exploded",
+      "caption": "Exploded view",
+      "azimuth": 35,
+      "elevation": 30,
+      "explode": 1
+    }
+  ]
+}

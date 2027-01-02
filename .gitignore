@@ -10,4 +10,5 @@ test-results/
 /artifacts/sculta/
 /artifacts/slice/
 .playwright/
+/artifacts/images/
 /.eval/

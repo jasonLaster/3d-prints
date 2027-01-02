@@ -1,0 +1,33 @@
+{
+  "purpose": "drilling",
+  "tagline": "Six-lobe star knob that captures an M8 nut.",
+  "filament": {
+    "*": "#26282b"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "On the bench",
+      "alt": "Black six-lobe star knob on a maple bench with an M8 bolt",
+      "scene": "On a maple workbench beside one steel M8 hex nut and one M8 bolt, close-up, warm side light."
+    },
+    {
+      "key": "in-use",
+      "caption": "With the jig",
+      "alt": "Black star knob standing beside an oak jig",
+      "scene": "Standing on an oak jig board with a milled slot, close-up, woodworking shop blurred behind."
+    }
+  ],
+  "renders": [
+    {
+      "key": "back",
+      "skip": true
+    },
+    {
+      "key": "below",
+      "caption": "From below",
+      "azimuth": 35,
+      "elevation": -32
+    }
+  ]
+}

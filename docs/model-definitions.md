@@ -19,7 +19,10 @@ Several configs can share a definition. The three metric nut knobs do.
 1. Add the config, STL files and audit script, as for any existing model.
 2. Add the geometry file and the definition file.
 3. Add one entry to `PRINT_REGISTRY` in `src/models/registry.ts`.
-4. Run `npm run catalog` to rewrite `public/models/index.json` from the registry.
+4. Add `models/<id>/listing.json` with its purpose, tagline and photo briefs. See
+   [Model images](model-images.md).
+5. Run `npm run catalog` to rewrite `public/models/index.json` from the registry,
+   then `npm run images -- <id>` to make its gallery. Look at every photo.
 
 Nothing in `App.tsx`, the viewer, the thumbnails or the link code changes.
 TypeScript reports missing pieces, and `tests/e2e/model-registry.spec.ts` checks

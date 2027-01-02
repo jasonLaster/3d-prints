@@ -220,8 +220,12 @@ the 3D Prints catalog.
 
 ## Workspace And Persistence
 
-The root route opens the default model workspace. Catalog models live in the
-left sidebar, and saved versions or forks are scoped to the selected model.
+The root route is the library: every model with a picture, grouped by purpose. Each
+has a page at `/m/<id>` with a gallery, a 3D view, print details and downloads, and
+opens in the editor at `/?model=<id>`. Gallery images come from Blender and Codex; see
+`docs/model-images.md` and the `publish-model` skill.
+
+In the editor, saved versions or forks are scoped to the selected model.
 Saved versions and forks are backed by Convex through the Vercel Marketplace
 integration. The schema and functions live in `convex/`, and the workspace
 actions menu saves generated STL snapshots plus parameter state.

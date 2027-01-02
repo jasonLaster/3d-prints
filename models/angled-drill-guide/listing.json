@@ -1,0 +1,29 @@
+{
+  "purpose": "drilling",
+  "tagline": "Drills a clean 45° hole, with flat lands to clamp.",
+  "filament": {
+    "*": "#e3a51f"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "On the board",
+      "alt": "Yellow printed drill guide block on an oak board",
+      "scene": "Sitting flat on the face of an oak board on a maple workbench, a brad-point drill bit lying beside it, a few fresh shavings."
+    },
+    {
+      "key": "in-use",
+      "caption": "At the bench",
+      "alt": "Yellow angled drill guide beside a cordless drill",
+      "scene": "On a maple workbench beside an unbranded cordless drill that is out of focus, and a pine offcut with one clean angled hole."
+    }
+  ],
+  "renders": [
+    {
+      "key": "below",
+      "caption": "From below",
+      "azimuth": 35,
+      "elevation": -32
+    }
+  ]
+}

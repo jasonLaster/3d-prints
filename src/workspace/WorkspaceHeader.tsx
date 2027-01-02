@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { LibraryUnavailableMessage, SaveForkControls } from "../LibraryPanel";
+import { libraryHref, linkTo, modelHref } from "../library/route";
 import type { ModelConfig, PrintDefinition } from "../models/definition";
 import type { LengthUnit, ModelParams } from "../models/types";
 import type { Id } from "../../convex/_generated/dataModel";
@@ -206,7 +207,11 @@ export function WorkspaceHeader({
     <header className="workspace-header">
       <div className="workspace-title">
         <div>
-          <p>{model.subtitle}</p>
+          <p>
+            <a {...linkTo(libraryHref())}>3D Prints</a>
+            <span aria-hidden="true"> / </span>
+            <a {...linkTo(modelHref(model.id))}>Model page</a>
+          </p>
           <h1>{activeVersionTitle ?? model.name}</h1>
         </div>
       </div>

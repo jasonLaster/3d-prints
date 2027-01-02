@@ -1,0 +1,21 @@
+{
+  "purpose": "home",
+  "tagline": "A clean desk box with dividers you can move.",
+  "filament": {
+    "*": "#ece8df"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "On the desk",
+      "alt": "Warm white divided box holding pens and pencils on a desk",
+      "scene": "On an oak desk, holding pencils, a pair of scissors and paper clips sorted in its compartments, a closed notebook beside it, daylight."
+    },
+    {
+      "key": "in-use",
+      "caption": "In the drawer",
+      "alt": "Warm white divided box sorting small items",
+      "scene": "On a linen surface seen from slightly above, its compartments holding spools of thread, buttons and a tape measure without print."
+    }
+  ]
+}
