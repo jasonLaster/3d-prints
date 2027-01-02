@@ -152,16 +152,20 @@ test.describe("cut plane", () => {
       sectionPlane({ axis: "z", position: z, flipped: false }),
     );
     layout.holeCenters.forEach((x) => expect(insideSlice(segments, "z", v(x, 0, z))).toBe(false));
-    expect(insideSlice(segments, "z", v(0, layout.width / 2 - 1, z))).toBe(true);
+    // The outer wall is two lines thick, with open space behind it.
+    expect(insideSlice(segments, "z", v(0, layout.width / 2 - 0.4, z))).toBe(true);
+    expect(insideSlice(segments, "z", v(0, layout.width / 2 - 1, z))).toBe(false);
     const graph = sliceEdges(segments);
     const diameters = new Set(
       Array.from({ length: graph.segments.length / 2 }, (_, index) => graph.resolve(index)).flatMap((edge) =>
         edge.type === "circle" ? [(edge.circle.radius * 2).toFixed(4)] : [],
       ),
     );
-    expect(diameters.size).toBe(layout.holeDiameters.length);
+    // Each hole, and the outside of the 0.84 mm sleeve around it.
+    const expected = layout.holeDiameters.flatMap((diameter) => [diameter, diameter + 1.68]).sort((a, b) => a - b);
+    expect(diameters.size).toBe(expected.length);
     const measured = [...diameters].map(Number).sort((a, b) => a - b);
-    layout.holeDiameters.forEach((diameter, index) => expect(measured[index]).toBeCloseTo(diameter, 3));
+    expected.forEach((diameter, index) => expect(measured[index]).toBeCloseTo(diameter, 2));
   });
 });
 

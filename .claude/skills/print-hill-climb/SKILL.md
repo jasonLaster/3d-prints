@@ -21,7 +21,7 @@ One change at a time, measured, kept only if the harness accepts it. Read `print
 2. Make one change in `src/models/`.
 3. Regenerate the committed STLs with the model's `generate-source.mjs`; the audit compares them with the code.
 4. Run `npm run eval -- <id> --goal <goal> --note "<what changed>"`.
-5. If the shape changed, look at it with `blender-check`: a view from below and a section through the change. The score cannot see thin spots, floating pieces or an odd shape. A look takes well under a second, so do it every time. If Blender is not available, say the part was not looked at.
+5. If the shape changed, look at it with `blender-check`: a few angles and a section through the change. The score cannot see thin spots, floating pieces or an odd shape. A look takes well under a second, so do it every time. If Blender is not available, say the part was not looked at.
 6. Follow the verdict, and what you saw:
    - `ACCEPT`: commit this step.
    - `NO-GAIN`, `WORSE`, `REJECT`: put back only your own edits from this step. Keep the lesson; the log in `.eval/<id>/log.jsonl` has every attempt.

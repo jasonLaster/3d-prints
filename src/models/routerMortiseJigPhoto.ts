@@ -118,9 +118,15 @@ export function getRouterMortiseJigSpec(params: ModelParams, model: RouterMortis
   };
 }
 
+/** Slot centers from the middle of a rail. Narrow rails keep 2 mm between the two slots. */
+function railSlotOffset(railWidth: number, slotLength: number) {
+  return Math.max(railWidth * 0.18, slotLength / 2 + 1);
+}
+
 export function createRouterMortiseJigDeckRailGeometry(params: ModelParams, model: RouterMortiseJigModelDefinition) {
   const spec = getRouterMortiseJigSpec(params, model); const photo = g(model);
-  const holes = [-1, 1].flatMap((x) => [-1, 1].map((y) => ringCapsule(photo.railAdjustmentSlotLength, photo.boltSlotWidth, "y", x * photo.railBoltStationX, y * spec.railWidth * 0.18)));
+  const slotOffset = railSlotOffset(spec.railWidth, photo.railAdjustmentSlotLength);
+  const holes = [-1, 1].flatMap((x) => [-1, 1].map((y) => ringCapsule(photo.railAdjustmentSlotLength, photo.boltSlotWidth, "y", x * photo.railBoltStationX, y * slotOffset)));
   return plate(photo.deckRailLength, spec.railWidth, spec.railThickness, holes);
 }
 export function createRouterMortiseJigStopGeometry(params: ModelParams, model: RouterMortiseJigModelDefinition) {
@@ -133,7 +139,9 @@ export function createRouterMortiseJigFenceGeometry(params: ModelParams, model: 
 }
 export function createRouterMortiseJigPositioningBridgeGeometry(params: ModelParams, model: RouterMortiseJigModelDefinition) {
   const photo = g(model); const spec = getRouterMortiseJigSpec(params, model);
-  return plate(photo.positioningBridgeLength, photo.positioningBridgeWidth, photo.positioningBridgeThickness, [ringCapsule(spec.openingLength, spec.openingWidth, "x")]);
+  // Long mortises need a longer bridge, or the opening cuts through its ends.
+  const length = Math.max(photo.positioningBridgeLength, spec.openingLength + 2 * photo.minimumPlateWeb);
+  return plate(length, photo.positioningBridgeWidth, photo.positioningBridgeThickness, [ringCapsule(spec.openingLength, spec.openingWidth, "x")]);
 }
 export function createRouterMortiseJigCenteringBaseGeometry(_params: ModelParams, model: RouterMortiseJigModelDefinition) {
   const photo = g(model);
@@ -179,7 +187,7 @@ export function createRouterMortiseJigPreviewParts(params: ModelParams, model: R
   const leftRail = createRouterMortiseJigDeckRailGeometry(params, model); leftRail.translate(0, -railCenter, 0); parts.push({ key: "left-deck-rail", material: "printed", geometry: leftRail });
   const stopX = spec.railLength / 2 - photo.stopWidth / 2 - 5;
   for (const sign of [-1, 1]) { const stop = createRouterMortiseJigStopGeometry(params, model); stop.translate(sign * stopX, 0, spec.railThickness); parts.push({ key: sign < 0 ? "front-stop" : "rear-stop", material: "printed-accent", geometry: stop }); for (const y of [-photo.stopSlotStationY, photo.stopSlotStationY]) hardware(sign * stopX, y, spec.railThickness + spec.stopThickness, true); }
-  for (const ys of [-1, 1]) for (const x of [-photo.railBoltStationX, photo.railBoltStationX]) hardware(x, ys * (railCenter + spec.railWidth * 0.18), spec.railThickness, false);
+  for (const ys of [-1, 1]) for (const x of [-photo.railBoltStationX, photo.railBoltStationX]) hardware(x, ys * (railCenter + railSlotOffset(spec.railWidth, photo.railAdjustmentSlotLength)), spec.railThickness, false);
   const leftFence = createRouterMortiseJigFenceGeometry(params, model); leftFence.translate(0, -spec.jawCenterY, -spec.jawDepth); parts.push({ key: "left-fence", material: "printed", geometry: leftFence });
   const rightFence = createRouterMortiseJigFenceGeometry(params, model); rightFence.translate(0, spec.jawCenterY, -spec.jawDepth); parts.push({ key: "right-fence", material: "printed", geometry: rightFence });
   parts.push({ key: "workpiece", material: "workpiece", geometry: box(photo.workpiecePreviewLength, spec.workpieceWidth, spec.stockThickness, 0, 0, -spec.stockThickness) });

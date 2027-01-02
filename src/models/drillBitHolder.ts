@@ -1,5 +1,7 @@
+import type { Manifold, Vec3 } from "manifold-3d-v4";
 import * as THREE from "three";
 import { formatLength } from "../units";
+import { getCsg, manifoldToGeometry, subtractAll, unionAll, withCsg, type CsgScope } from "./csg";
 import { getParam, getParameter } from "./shared";
 import type {
   AuditCheckDefinition,
@@ -12,6 +14,17 @@ import type {
 } from "./types";
 
 const EPSILON = 1e-6;
+
+// The underside is hollow. Solid, the box spent its time on sparse infill and
+// the travel between its small islands.
+/** Two printed lines. Anything wider adds gap fill and takes longer. */
+const CAVITY_WALL = 0.84;
+/** Cavity roof below the bevels. */
+const CAVITY_ROOF = 1.2;
+/** Gaps narrower than this stay solid. */
+const MINIMUM_CAVITY_WIDTH = 1;
+/** Longest roof bridge from a sleeve to the side. Wide boxes get thicker sides. */
+const MAXIMUM_BRIDGE = 10;
 export const DRILL_BIT_PARAMETER_KEYS = [
   "bitDiameter1",
   "bitDiameter2",
@@ -56,16 +69,6 @@ export type DrillBitHolderLayout = {
   minimumWeb: number;
 };
 
-function circleRing(radius: number, segments: number, centerX = 0) {
-  return Array.from({ length: segments }, (_, index) => {
-    const angle = (index / segments) * Math.PI * 2;
-    return new THREE.Vector2(
-      centerX + Math.cos(angle) * radius,
-      Math.sin(angle) * radius,
-    );
-  });
-}
-
 function roundedRectangleRing(
   length: number,
   width: number,
@@ -93,63 +96,6 @@ function roundedRectangleRing(
       );
     }),
   );
-}
-
-function addTriangle(
-  positions: number[],
-  a: THREE.Vector3,
-  b: THREE.Vector3,
-  c: THREE.Vector3,
-) {
-  positions.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
-}
-
-function addRingBridge(
-  positions: number[],
-  lower: Point[],
-  upper: Point[],
-  lowerZ: number,
-  upperZ: number,
-  inward = false,
-) {
-  for (let index = 0; index < lower.length; index += 1) {
-    const next = (index + 1) % lower.length;
-    const a = new THREE.Vector3(lower[index].x, lower[index].y, lowerZ);
-    const b = new THREE.Vector3(lower[next].x, lower[next].y, lowerZ);
-    const c = new THREE.Vector3(upper[next].x, upper[next].y, upperZ);
-    const d = new THREE.Vector3(upper[index].x, upper[index].y, upperZ);
-    if (inward) {
-      addTriangle(positions, a, c, b);
-      addTriangle(positions, a, d, c);
-    } else {
-      addTriangle(positions, a, b, c);
-      addTriangle(positions, a, c, d);
-    }
-  }
-}
-
-function addHorizontalFace(
-  positions: number[],
-  contour: Point[],
-  holes: Point[][],
-  z: number,
-  upward: boolean,
-) {
-  // ShapeUtils expects a clockwise contour and counter-clockwise holes.
-  const outer = contour.slice().reverse().map((point) => point.clone());
-  const inner = holes.map((hole) => hole.map((point) => point.clone()));
-  const triangles = THREE.ShapeUtils.triangulateShape(outer, inner);
-  const points = [...outer, ...inner.flat()];
-  for (const [aIndex, bIndex, cIndex] of triangles) {
-    const a = new THREE.Vector3(points[aIndex].x, points[aIndex].y, z);
-    const b = new THREE.Vector3(points[bIndex].x, points[bIndex].y, z);
-    const c = new THREE.Vector3(points[cIndex].x, points[cIndex].y, z);
-    const cross = new THREE.Vector3()
-      .subVectors(b, a)
-      .cross(new THREE.Vector3().subVectors(c, a)).z;
-    if ((cross > 0) === upward) addTriangle(positions, a, b, c);
-    else addTriangle(positions, a, c, b);
-  }
 }
 
 export function getDrillBitHolderLayout(
@@ -186,6 +132,66 @@ export function getDrillBitHolderLayout(
   };
 }
 
+/** Convex solid through stacked outlines. */
+function hullOfRings(scope: CsgScope, rings: Array<[Point[], number]>): Manifold {
+  return scope.track(
+    getCsg().Manifold.hull(
+      rings.flatMap(([ring, z]) => ring.map(({ x, y }): Vec3 => [x, y, z])),
+    ),
+  );
+}
+
+/** Open-bottomed space between the outer wall and a sleeve around each hole. */
+function createCavity(
+  scope: CsgScope,
+  layout: DrillBitHolderLayout,
+  cornerRadius: number,
+  bevelHeight: number,
+  model: DrillBitHolderModelDefinition,
+): Manifold | null {
+  const roof = layout.height - bevelHeight - CAVITY_ROOF;
+  const smallestSleeve = Math.min(...layout.holeDiameters) / 2 + CAVITY_WALL;
+  const wall = Math.max(CAVITY_WALL, layout.width / 2 - smallestSleeve - MAXIMUM_BRIDGE);
+  if (roof <= bevelHeight || layout.width <= (wall + bevelHeight) * 2) return null;
+  const { Manifold, CrossSection } = getCsg();
+  const ring = (inset: number) =>
+    roundedRectangleRing(
+      layout.length - inset * 2,
+      layout.width - inset * 2,
+      Math.max(cornerRadius - inset, 0.1),
+      model.geometry.cornerSegments,
+    );
+  const sleeves = layout.holeDiameters.map((diameter, index) =>
+    scope.track(
+      scope
+        .track(CrossSection.circle(diameter / 2 + CAVITY_WALL, model.geometry.radialSegments))
+        .translate(layout.holeCenters[index], 0),
+    ),
+  );
+  const inside = scope.track(
+    CrossSection.evenOdd([ring(wall).map(({ x, y }): [number, number] => [x, y])]),
+  );
+  const open = scope.track(inside.subtract(scope.track(CrossSection.union(sleeves))));
+  // Shrinking then growing drops the slivers beside the larger holes.
+  const shrunk = scope.track(open.offset(-MINIMUM_CAVITY_WIDTH / 2, "Round", 2, 32));
+  const section = scope.track(
+    scope.track(shrunk.offset(MINIMUM_CAVITY_WIDTH / 2, "Round", 2, 32)).simplify(0.01),
+  );
+  if (section.isEmpty()) return null;
+  const prism = scope.track(
+    scope.track(Manifold.extrude(section, roof + 1)).translate(0, 0, -1),
+  );
+  // Follow the outer bevel, so the wall keeps its full width on the bed.
+  const clip = hullOfRings(scope, [
+    [ring(wall + bevelHeight), -1],
+    [ring(wall + bevelHeight), 0],
+    [ring(wall), bevelHeight],
+    [ring(wall), roof],
+  ]);
+  return scope.track(prism.intersect(clip));
+}
+
+/** Needs `initCsg()` to have finished. */
 export function createDrillBitHolderGeometry(
   params: ModelParams,
   model: DrillBitHolderModelDefinition,
@@ -194,78 +200,44 @@ export function createDrillBitHolderGeometry(
   const cornerRadius = getParam(params, "cornerRadius");
   const bevel = getParam(params, "edgeBevel");
   const bevelHeight = Math.min(bevel, layout.height / 2);
-  const nominalOuter = roundedRectangleRing(
-    layout.length,
-    layout.width,
-    cornerRadius,
-    model.geometry.cornerSegments,
-  );
-  const beveledOuter = roundedRectangleRing(
-    layout.length - bevel * 2,
-    layout.width - bevel * 2,
-    Math.max(cornerRadius - bevel, EPSILON),
-    model.geometry.cornerSegments,
-  );
-  const nominalHoles = layout.holeDiameters.map((diameter, index) =>
-    circleRing(diameter / 2, model.geometry.radialSegments, layout.holeCenters[index]),
-  );
-  const entryHoles = layout.holeDiameters.map((diameter, index) =>
-    circleRing(
-      diameter / 2 + bevel,
-      model.geometry.radialSegments,
-      layout.holeCenters[index],
-    ),
-  );
-  const positions: number[] = [];
-
-  addHorizontalFace(positions, beveledOuter, [], 0, false);
-  addRingBridge(positions, beveledOuter, nominalOuter, 0, bevelHeight);
-  addRingBridge(
-    positions,
-    nominalOuter,
-    nominalOuter,
-    bevelHeight,
-    layout.height - bevelHeight,
-  );
-  addRingBridge(
-    positions,
-    nominalOuter,
-    beveledOuter,
-    layout.height - bevelHeight,
-    layout.height,
-  );
-  addHorizontalFace(positions, beveledOuter, entryHoles, layout.height, true);
-
-  nominalHoles.forEach((hole, index) => {
-    const floorZ = layout.floorThickness;
-    addHorizontalFace(positions, hole, [], floorZ, true);
-    addRingBridge(
-      positions,
-      hole,
-      hole,
-      floorZ,
-      layout.height - bevelHeight,
-      true,
+  const { cornerSegments, radialSegments } = model.geometry;
+  return withCsg(({ Manifold }, scope) => {
+    const nominal = roundedRectangleRing(
+      layout.length,
+      layout.width,
+      cornerRadius,
+      cornerSegments,
     );
-    addRingBridge(
-      positions,
-      hole,
-      entryHoles[index],
-      layout.height - bevelHeight,
-      layout.height,
-      true,
+    const beveled = roundedRectangleRing(
+      layout.length - bevel * 2,
+      layout.width - bevel * 2,
+      Math.max(cornerRadius - bevel, EPSILON),
+      cornerSegments,
     );
+    const box = hullOfRings(scope, [
+      [beveled, 0],
+      [nominal, bevelHeight],
+      [nominal, layout.height - bevelHeight],
+      [beveled, layout.height],
+    ]);
+    const entryZ = layout.height - bevelHeight;
+    const holes = layout.holeDiameters.map((diameter, index) => {
+      const radius = diameter / 2;
+      const cylinder = (height: number, low: number, high: number, z: number) =>
+        scope.track(
+          scope
+            .track(Manifold.cylinder(height, low, high, radialSegments))
+            .translate(layout.holeCenters[index], 0, z),
+        );
+      return unionAll(scope, [
+        cylinder(layout.height + 1 - layout.floorThickness, radius, radius, layout.floorThickness),
+        // Carry the entry cone past the top face for a clean cut.
+        cylinder(bevelHeight * 2, radius, radius + bevel * 2, entryZ),
+      ]);
+    });
+    const cavity = createCavity(scope, layout, cornerRadius, bevelHeight, model);
+    return manifoldToGeometry(subtractAll(scope, box, cavity ? [...holes, cavity] : holes));
   });
-
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute(
-    "position",
-    new THREE.Float32BufferAttribute(positions, 3),
-  );
-  geometry.computeVertexNormals();
-  geometry.computeBoundingBox();
-  geometry.computeBoundingSphere();
-  return geometry;
 }
 
 export function getDrillBitHolderDimensions(
@@ -375,7 +347,7 @@ export function getDrillBitHolderAuditValue(
     case "minimumWalls":
       return Math.min(topWeb, topSideWall, layout.floorThickness) >=
         model.geometry.minimumWallThickness
-        ? pass(`${formatLength(Math.min(topWeb, topSideWall, layout.floorThickness), unit)} minimum`)
+        ? pass(`${formatLength(Math.min(topWeb, topSideWall, layout.floorThickness), unit)} at the top and floors; ${formatLength(CAVITY_WALL, unit)} around the hollow underside`)
         : warn(`${formatLength(Math.min(topWeb, topSideWall, layout.floorThickness), unit)} minimum`);
     default:
       return warn("Unsupported audit check");

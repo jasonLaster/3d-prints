@@ -8,6 +8,7 @@ import {
   createDrillBitHolderGeometry,
   getDefaultParams,
   getDrillBitHolderLayout,
+  initCsg,
   type ModelDefinition,
 } from "../../src/models";
 
@@ -18,6 +19,10 @@ const model = JSON.parse(
     "utf8",
   ),
 ) as Extract<ModelDefinition, { viewer: "drill-bit-holder-v1" }>;
+
+test.beforeAll(async () => {
+  await initCsg();
+});
 
 function analyzeGeometry(geometry: THREE.BufferGeometry) {
   const source = geometry.index ? geometry.toNonIndexed() : geometry;
@@ -157,6 +162,42 @@ test("derives a compact, watertight holder around the requested bit set", () => 
   expect(customBits.bitDiameters).toEqual([6.35, 9.525, 12.7]);
   expect(customBits.length).toBeCloseTo(42.475, 5);
   expect(customBits.width).toBeCloseTo(19.6, 5);
+});
+
+test("hollows the underside without opening a hole or the top", () => {
+  const hit = (geometry: THREE.BufferGeometry, x: number, y: number) => {
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+    return new THREE.Raycaster(new THREE.Vector3(x, y, -1), new THREE.Vector3(0, 0, 1))
+      .intersectObject(mesh)[0].point.z;
+  };
+  const defaults = getDefaultParams(model);
+  for (const params of [
+    defaults,
+    { ...defaults, holderHeight: 12, holeDepth: 8 },
+    { ...defaults, edgeMargin: 12, bitDiameter7: 25.4 },
+    { ...defaults, edgeMargin: 2.8, bitSpacing: 2.8, edgeBevel: 0.2 },
+  ]) {
+    const layout = getDrillBitHolderLayout(params, model);
+    const geometry = createDrillBitHolderGeometry(params, model);
+    const topology = analyzeGeometry(geometry);
+    expect(topology.nonManifoldEdges).toBe(0);
+    expect(topology.degenerateTriangles).toBe(0);
+    // Every hole keeps solid material under it, out to its two-line sleeve.
+    layout.holeCenters.forEach((center, index) => {
+      const sleeve = layout.holeDiameters[index] / 2 + 0.8;
+      for (const angle of [0.1, 1.7, 3.3, 4.9]) {
+        expect(hit(geometry, center + Math.cos(angle) * sleeve, Math.sin(angle) * sleeve)).toBeCloseTo(0, 4);
+      }
+      expect(hit(geometry, center + 0.01, 0.02)).toBeCloseTo(0, 4);
+    });
+    // Beside the smallest hole the cavity stops below the beveled top.
+    const side = layout.holeDiameters[0] / 2 + 2;
+    expect(hit(geometry, layout.holeCenters[0], side)).toBeCloseTo(
+      layout.height - params.edgeBevel - 1.2,
+      3,
+    );
+    geometry.dispose();
+  }
 });
 
 test("renders, audits, edits, and exports the drill bit holder", async ({ page }) => {
