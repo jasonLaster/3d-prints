@@ -15,7 +15,7 @@ Needs the `blender` MCP server (`rust-blender-mcp doctor` checks it). If its too
    - `measure action=check profile=print` for holes, flipped faces and inside-out parts.
    - `measure action=overlaps` for collisions. A part fully inside another is not reported.
    - `measure action=distance` for clearance. Compare it with the clearance the model asks for; a wrong number usually means a misplaced part.
-6. `look` from a few angles, or `view=section`, and really look at the picture before trusting the numbers.
+6. `look` from a few angles and really look at the picture before trusting the numbers. Use `view=section` for anything hollow: seen straight on, a cavity looks like a solid face.
 7. For a render: `stage`, then `render`. Save it outside the repo unless asked.
 8. Close the instance with `session action=close`.
 
