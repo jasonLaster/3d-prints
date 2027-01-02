@@ -124,12 +124,13 @@
     "keyWidth": 12,
     "keyDepth": 3,
     "keyRoom": 0.5,
-    "minimumWall": 4,
     "bedSize": 256,
     "bedMargin": 4,
     "footShoulder": 8,
     "footTip": 26,
-    "waistHeight": 12
+    "waistHeight": 12,
+    "keyEndWall": 5,
+    "layerHeight": 0.2
   },
   "parameters": [
     {
@@ -219,14 +220,14 @@
       "The 1/4, 1/2, 3/4 and 1 in spacers reach every 1/4 in step from 0 to 2 1/2 in.",
       "The rails are 195.592 mm apart, as on the printed SBR20 leg.",
       "The medium rail slot has a 20.8 mm shaft opening and a 45.4 × 5.4 mm base opening.",
-      "Each 12 × 30 mm key is 3 mm deep in a 3.5 mm socket with 0.4 mm play."
+      "Each 12 × 20 mm key stands 3 mm tall in a 3.5 mm deep socket with 0.4 mm play."
     ],
     "invariants": [
       "Keep at least the chosen gap between the board and the rails for every board from 1/2 to 3 in.",
       "Change height only with spacers; board thickness never changes a printed part.",
-      "Stack faces carry the load: keys stop short of the socket floor.",
+      "Every underside is flat, with nothing below it: keys point up. Stack faces carry the load, and keys stop short of the socket roof.",
       "Keep the bolt clear of the rail slot and through every piece of the stack.",
-      "Keep the socket inside the foot when the leg thickness or foot width changes.",
+      "Keep the socket inside the leg and the leg over its feet when either changes size.",
       "Keep the rail slot and spacing interchangeable with the SBR20 leg."
     ],
     "checks": [

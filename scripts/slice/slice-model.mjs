@@ -72,19 +72,19 @@ export async function sliceModel(entry, params, projectFile) {
     const presets = writePresets(settings, work);
     for (const part of parts) fs.writeFileSync(path.join(work, part.name), part.stl);
 
-    const arrange = async names => {
+    const arrange = async (names, { settings: process, filament } = presets, project = "project.3mf") => {
       const { result } = await runStudio([
         "--curr-bed-type", settings.bed,
-        "--load-settings", presets.settings, "--load-filaments", presets.filament,
-        "--arrange", "1", "--export-3mf", "project.3mf",
+        "--load-settings", process, "--load-filaments", filament,
+        "--arrange", "1", "--export-3mf", project,
         ...names.map(name => path.join(work, name)),
       ], work);
       if (result.return_code !== 0) throw Error(`Arranging failed: ${result.error_string}`);
     };
-    const slice = async supports => {
+    const slice = async (supports, project = "project.3mf") => {
       const { result, warnings } = await runStudio([
         `--enable-support=${supports ? 1 : 0}`, "--slice", "0", "--export-3mf", "sliced.3mf",
-        path.join(work, "project.3mf"),
+        path.join(work, project),
       ], work);
       return { result, warnings, plates: result.sliced_plates ?? [] };
     };
@@ -162,9 +162,20 @@ export async function sliceModel(entry, params, projectFile) {
 
     // Slice the other way too: Studio only looks for floating areas with
     // supports off, and only shows where support would go with them on.
-    const other = await slice(!settings.supports);
+    let base = main;
+    let other = await slice(!settings.supports);
+    if (other.result.return_code !== 0 && !settings.supports) {
+      // On a full plate the supports of neighboring parts can collide. Compare
+      // on plates arranged with room for them; the project itself stays as it is.
+      const roomy = path.join(work, "roomy");
+      fs.mkdirSync(roomy);
+      await arrange([...placed], writePresets({ ...settings, supports: true }, roomy), "roomy.3mf");
+      base = await slice(false, "roomy.3mf");
+      if (base.result.return_code !== 0) throw Error(`Support check failed: ${base.result.error_string}`);
+      other = await slice(true, "roomy.3mf");
+    }
     if (other.result.return_code !== 0) throw Error(`Support check failed: ${other.result.error_string}`);
-    const [off, on] = settings.supports ? [other, main] : [main, other];
+    const [off, on] = settings.supports ? [other, base] : [base, other];
     const isFloating = ({ text }) => /re-orient the object or enable support/.test(text);
     const seconds = supportSeconds(on.plates);
     report.supportCheck = {

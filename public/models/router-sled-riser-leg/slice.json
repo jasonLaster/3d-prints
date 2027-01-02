@@ -1,7 +1,7 @@
 {
   "modelId": "router-sled-riser-leg",
   "studioVersion": "02.06.00.51",
-  "inputHash": "78a167651c4ba5db7754ee736c4d83a6efbca9663c2e429028c270d4e63ac552",
+  "inputHash": "627bf280c0d4cd966db16f4a01c19863e8fe77ee9a9a92bd74aca9bfa6aff117",
   "params": {
     "boardThickness": 38.1,
     "boardGap": 6.35,
@@ -26,15 +26,15 @@
     "notes": [
       "The full kit for one sled: 2 legs, 4 shoes and 4 of each spacer.",
       "Print one shoe and one 1/4 in spacer first to check the key fit.",
-      "Spacers print with the top face on the bed and the key up. Use the same settings for all four of a size so they come out the same height.",
+      "Spacers print flat side down, key up. Use the same settings for all four of a size so they come out the same height.",
       "3 walls and 10% infill: the stack is only squeezed. 2 walls saves about 1 h and 60 g more but leaves less around the bolt.",
       "You can print in stages: legs, shoes and the 1 in spacers cover boards up to 1 1/2 in."
     ]
   },
   "plates": [
     {
-      "seconds": 19085,
-      "grams": 231.19,
+      "seconds": 20773,
+      "grams": 249.29,
       "parts": [
         "leg",
         "leg-2",
@@ -44,15 +44,15 @@
         "shoe-2",
         "shoe-3",
         "shoe-4",
-        "spacer-1-4-2"
+        "spacer-1-4-2",
+        "spacer-1-4-3",
+        "spacer-1-4-4"
       ]
     },
     {
-      "seconds": 18042,
-      "grams": 220.25,
+      "seconds": 15961,
+      "grams": 198.73,
       "parts": [
-        "spacer-1-4-3",
-        "spacer-1-4-4",
         "spacer-1-2-2",
         "spacer-1-2-3",
         "spacer-1-2-4",
@@ -67,13 +67,13 @@
       ]
     }
   ],
-  "seconds": 37127,
-  "grams": 451.44,
+  "seconds": 36734,
+  "grams": 448.02,
   "unplaced": [],
   "supportCheck": {
     "floating": [],
-    "supportSeconds": 1580,
-    "supportGrams": 8.44
+    "supportSeconds": 1072,
+    "supportGrams": 5.41
   },
   "warnings": [
     {

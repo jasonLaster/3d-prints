@@ -21,12 +21,12 @@ import type {
 // A router sled leg that changes height with stacked spacers. Two legs hold a
 // pair of SBR20 rails. Under each rail the leg stands on a shoe, with any of
 // four spacers between them. An M8 bolt runs up from the shoe and clamps the
-// stack against the leg, and a key on the underside of every piece drops into
-// a socket on top of the one below, so nothing can slide or turn.
+// stack against the leg, and a key on top of every piece fits a socket in the
+// flat underside of the one above, so nothing can slide or turn.
 //
 // Use coordinates (mm): X from rail to rail, Y along the rails, Z up from the
 // bench. Foot coordinates: X = 0 under the rail, positive toward the middle.
-// The leg prints on its side. Shoes and spacers print upside down, keys up.
+// The leg prints on its side. Shoes and spacers print as they stand, keys up.
 
 export type RouterSledRiserLegModelDefinition = ModelConfig & {
   viewer: "router-sled-riser-leg-v1";
@@ -67,7 +67,10 @@ export type RouterSledRiserLegModelDefinition = ModelConfig & {
     keyWidth: number;
     keyDepth: number;
     keyRoom: number;
-    minimumWall: number;
+    /** Leg left on each side of its key sockets, along the rails. */
+    keyEndWall: number;
+    /** Print layer, for the steps that carry the shoe's pocket roof around the bolt hole. */
+    layerHeight: number;
     bedSize: number;
     bedMargin: number;
   };
@@ -119,11 +122,10 @@ export function getRouterSledRiserLegSpec(params: ModelParams, model: RouterSled
   const legBottom = g.shoeHeight + rise;
   const legLength = railSpacing + g.rail.baseWidth + 2 * (fit.planar + g.endWall);
   const legHeight = g.lowestRail - g.shoeHeight + g.rail.shaftCenter + g.rail.shaft / 2 + fit.radial + g.shaftWall;
-  const printHeight = legHeight + g.keyDepth;
   let bed = Infinity;
   for (let degrees = 0; degrees <= 45; degrees += 1) {
     const [s, c] = [Math.sin((degrees * Math.PI) / 180), Math.cos((degrees * Math.PI) / 180)];
-    bed = Math.min(bed, Math.max(legLength * c + printHeight * s, legLength * s + printHeight * c));
+    bed = Math.min(bed, Math.max(legLength * c + legHeight * s, legLength * s + legHeight * c));
   }
   return {
     board,
@@ -152,6 +154,7 @@ export function getRouterSledRiserLegSpec(params: ModelParams, model: RouterSled
     boltTip: headDepth + (boltLength ?? boltNeeded),
     railTop: railHeight + g.rail.shaftCenter + g.rail.shaft / 2,
     socketDepth: g.keyDepth + g.keyRoom,
+    keyLength: legThickness - 2 * g.keyEndWall,
     legFitsBed: bed <= g.bedSize - 2 * g.bedMargin,
     boltOffset: railSpacing / 2 - g.boltX,
   };
@@ -161,10 +164,23 @@ type Spec = ReturnType<typeof getRouterSledRiserLegSpec>;
 
 // ------------------------------------------------------------------- Solids
 
-/** Key outline in a side view, hanging below v = 0 with a small lead-in. */
-function keyOutline(x: number, g: Geometry): Vec2[] {
-  const half = g.keyWidth / 2;
-  return [[x - half, 1], [x - half, -g.keyDepth + 0.6], [x - half + 0.6, -g.keyDepth], [x + half - 0.6, -g.keyDepth], [x + half, -g.keyDepth + 0.6], [x + half, 1]];
+/** A key standing on top of a piece at height z, with a small lead-in. */
+function buildKey(scope: CsgScope, spec: Spec, g: Geometry, z: number): Manifold {
+  const outline = (inset: number) => {
+    const [x, y] = [g.keyWidth / 2 - inset, spec.keyLength / 2 - inset];
+    return rectangle(-x, -y, x, y);
+  };
+  return hullInFrame(scope, PLAN, [
+    { outline: outline(0), w: z - 1 },
+    { outline: outline(0), w: z + g.keyDepth - 0.6 },
+    { outline: outline(0.6), w: z + g.keyDepth },
+  ]);
+}
+
+/** The socket in an underside on Z = 0, centered under x. */
+function socketCutter(scope: CsgScope, spec: Spec, g: Geometry, x: number): Manifold {
+  const [halfX, halfY] = [(g.keyWidth + spec.keyGap) / 2, (spec.keyLength + spec.keyGap) / 2];
+  return extrudeInFrame(scope, PLAN, rectangle(x - halfX, -halfY, x + halfX, halfY), -1, spec.socketDepth);
 }
 
 /** The leg in use, with its underside on Z = 0. */
@@ -205,7 +221,6 @@ export function buildRiserLeg(scope: CsgScope, spec: Spec, g: Geometry): Manifol
   }
   // From the drawing plane (x, z) to the standing leg.
   const standing = keep(unionAll(scope, slabs).transform([1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]));
-  const keys = sides.map((x) => extrudeInFrame(scope, SIDE, keyOutline(x, g), -half, half));
 
   const cut = half + 1;
   const { radial, planar } = spec.fit;
@@ -219,10 +234,11 @@ export function buildRiserLeg(scope: CsgScope, spec: Spec, g: Geometry): Manifol
       extrudeInFrame(scope, SIDE, rectangle(x - baseHalf, spec.web - planar, x + baseHalf, spec.web + rail.baseThickness + planar), -cut, cut),
       extrudeInFrame(scope, SIDE, rectangle(x - neckHalf, spec.web + 1, x + neckHalf, shaftZ), -cut, cut),
       extrudeInFrame(scope, SIDE, shaft, -cut, cut),
+      socketCutter(scope, spec, g, x),
       extrudeInFrame(scope, bolt, circle(spec.bolt.kind === "bolt-head" ? spec.bolt.shaft : 9, true), -g.barHeight - 1, 1),
     ];
   });
-  return subtractAll(scope, unionAll(scope, [standing, ...keys]), cutters);
+  return subtractAll(scope, standing, cutters);
 }
 
 function footOutline(spec: Spec, g: Geometry, inset: number): Vec2[] {
@@ -260,22 +276,23 @@ export function buildFootPiece(scope: CsgScope, spec: Spec, g: Geometry, spacer?
   ]);
   const at: Frame = { ...PLAN, origin: [g.boltX, 0, 0] };
   const shaft = spec.bolt.kind === "bolt-head" ? spec.bolt.shaft : 9;
-  const half = (g.keyWidth + spec.keyGap) / 2;
-  const long = (spec.legThickness + spec.keyGap) / 2;
-  const cutters = [
-    extrudeInFrame(scope, PLAN, rectangle(-half, -long, half, long), height - spec.socketDepth, height + 1),
-    extrudeInFrame(scope, at, circle(shaft), -1, height + 1),
-  ];
+  const body = unionAll(scope, [block, buildKey(scope, spec, g, height)]);
+  const cutters = [extrudeInFrame(scope, at, circle(shaft), -1, height + 1)];
   if (spacer === undefined) {
-    const flats = spec.bolt.kind === "bolt-head" ? spec.bolt.acrossFlats : 13;
-    cutters.push(extrudeInFrame(scope, at, hexagon(flats + g.boltHeadGap), -1, spec.headDepth));
-    return subtractAll(scope, block, cutters);
+    const flats = (spec.bolt.kind === "bolt-head" ? spec.bolt.acrossFlats : 13) + g.boltHeadGap;
+    const [r, top, layer] = [shaft / 2, spec.headDepth, g.layerHeight];
+    cutters.push(
+      extrudeInFrame(scope, at, hexagon(flats), -1, top),
+      // The pocket's roof would have to start in mid-air around the bolt hole.
+      // One layer bridges beside the hole, the next closes its ends, then it is round.
+      extrudeInFrame(scope, at, rectangle(-flats / 2, -r, flats / 2, r), top - 0.01, top + layer),
+      extrudeInFrame(scope, at, rectangle(-r, -r, r, r), top, top + 2 * layer),
+    );
+    return subtractAll(scope, body, cutters);
   }
-  const key = extrudeInFrame(scope, SIDE, keyOutline(0, g), -spec.legThickness / 2, spec.legThickness / 2);
-  // The size goes on the underside, which faces up in the print.
-  const label = engrave(scope, getThicknessLabel(spacer), 0, 0, 0).map((mark) =>
-    scope.track(scope.track(mark.rotate(180, 0, 0)).translate(16, -spec.footWidth / 4, 0)));
-  return subtractAll(scope, unionAll(scope, [block, key]), [...cutters, ...label]);
+  // The size goes on top, next to the key.
+  const label = engrave(scope, getThicknessLabel(spacer), 16, spec.footWidth / 4, height);
+  return subtractAll(scope, body, [...cutters, socketCutter(scope, spec, g, 0), ...label]);
 }
 
 // --------------------------------------------------------------- Geometries
@@ -302,16 +319,15 @@ const spacerKey = (height: number) => `spacer-${getThicknessLabel(height).replac
 export function createRouterSledRiserLegPartGeometries(params: ModelParams, model: RouterSledRiserLegModelDefinition) {
   const spec = getRouterSledRiserLegSpec(params, model);
   const g = model.geometry;
-  const upsideDown = (height: number, spacer?: number) =>
-    geometryOf((scope) => buildFootPiece(scope, spec, g, spacer)).rotateX(Math.PI).translate(0, 0, height);
+  const piece = (spacer?: number) => geometryOf((scope) => buildFootPiece(scope, spec, g, spacer));
   return [
     { key: "leg", label: "Leg", quantity: 2, geometry: createRiserLegPrintGeometry(params, model) },
-    { key: "shoe", label: "Shoe", quantity: 4, geometry: upsideDown(g.shoeHeight) },
+    { key: "shoe", label: "Shoe", quantity: 4, geometry: piece() },
     ...g.spacers.map((height) => ({
       key: spacerKey(height),
       label: `${getThicknessLabel(height)} in spacer`,
       quantity: 4,
-      geometry: upsideDown(height, height),
+      geometry: piece(height),
     })),
   ];
 }
@@ -403,10 +419,9 @@ export function updateRouterSledRiserLegGuide(mesh: THREE.Mesh, params: ModelPar
 
 export function getRouterSledRiserLegLimits(model: RouterSledRiserLegModelDefinition, params: ModelParams, key: string): NumberLimits {
   const limits = { ...getParameter(model, key).limits };
-  const room = 2 * model.geometry.minimumWall + getParam(params, "keyClearance");
-  // The key runs the full thickness of the leg, and its socket stays inside the foot.
-  if (key === "footWidth") limits.min = Math.max(limits.min, getParam(params, "legThickness") + room);
-  if (key === "legThickness") limits.max = Math.min(limits.max, getParam(params, "footWidth") - room);
+  // The leg never overhangs its feet along the rails.
+  if (key === "footWidth") limits.min = Math.max(limits.min, getParam(params, "legThickness"));
+  if (key === "legThickness") limits.max = Math.min(limits.max, getParam(params, "footWidth"));
   limits.max = Math.max(limits.min, limits.max);
   return limits;
 }
@@ -454,15 +469,15 @@ export function getRouterSledRiserLegAuditValue(
     case "railFit":
       return item(`${spec.fit.label} · ${(g.rail.shaft + 2 * spec.fit.radial).toFixed(1)} mm shaft · ${(g.rail.baseWidth + 2 * spec.fit.planar).toFixed(1)} mm base`);
     case "keyJoint":
-      return item(`${f(g.keyWidth)} × ${f(spec.legThickness)} key, ${f(g.keyDepth)} deep · ${spec.keyGap.toFixed(2)} mm play`);
+      return item(`${f(g.keyWidth)} × ${f(spec.keyLength)} key, ${f(g.keyDepth)} deep · ${spec.keyGap.toFixed(2)} mm play`);
     case "minimumWalls": {
-      const wall = Math.min(spec.web - spec.fit.planar, g.spacers[0] - spec.socketDepth, g.shoeHeight - spec.headDepth);
+      const wall = Math.min(spec.web - spec.fit.planar - spec.socketDepth, g.spacers[0] - spec.socketDepth, g.shoeHeight - spec.headDepth);
       return item(`${wall.toFixed(1)} mm thinnest floor`, wall >= 2.4);
     }
     case "bedFit":
       return spec.legFitsBed ? item(`The leg fits the ${g.bedSize} mm bed turned diagonally`) : item(`The leg is too long for the ${g.bedSize} mm bed`, false);
     case "printOrientation":
-      return item("Leg on its side · shoes and spacers upside down · no supports");
+      return item("Leg on its side · shoes and spacers flat side down · no supports");
     default:
       return item("Unsupported audit check", false);
   }
