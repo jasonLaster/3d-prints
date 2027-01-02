@@ -37,7 +37,7 @@ export const pushStickSet = definePrint<PushStickSetModelDefinition>({
         { value: CUTOUT.circles, label: "Circles" },
         { value: CUTOUT.windows, label: "Windows" },
       ],
-      hint: "Windows save the most plastic at about the same print time. Honeycomb and circles look lighter but add walls around every hole, so they print slower.",
+      hint: "Honeycomb is one regular grid clipped to the border. Windows save the most plastic at about solid print time; honeycomb and circles add walls around every hole, so they print slower.",
     },
     cutoutSize: { kind: "length", hidden: (params) => [CUTOUT.none, CUTOUT.windows].includes(getParam(params, "cutouts") as 0 | 3) },
     edgeRound: { kind: "length", fine: true, hint: "Rounds both faces' edges for the hand. Thin sticks are limited to leave a flat band mid-edge; the sole stays square for the foot." },

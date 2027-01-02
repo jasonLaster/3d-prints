@@ -92,7 +92,9 @@ for (const [name, param] of STICKS) {
   const at = x - start;
   const tab = solidRuns(foot.mesh, [start, y, t / 2], [1, 0, 0]).find(([s, e]) => s < at && e > at);
   const stickRuns = solidRuns(stick.mesh, [start, y, t / 2], [1, 0, 0]);
-  const socket = stickRuns.length >= 2 ? stickRuns[1][0] - stickRuns[0][1] : NaN;
+  // The gap in the stick that contains the tab station is the socket.
+  const gapIndex = stickRuns.findIndex(([, end], i) => i + 1 < stickRuns.length && end < at && stickRuns[i + 1][0] > at);
+  const socket = gapIndex >= 0 ? stickRuns[gapIndex + 1][0] - stickRuns[gapIndex][1] : NaN;
   const tabWidth = tab ? tab[1] - tab[0] : NaN;
   check(near(socket - tabWidth, expectedGap, 0.02),
     `${name} socket is ${(socket - tabWidth).toFixed(3)} mm wider than the tab (${p.footClearance} mm per side)`);
