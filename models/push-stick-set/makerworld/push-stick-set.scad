@@ -10,10 +10,10 @@
 // naregj91 (makerworld.com/en/models/1515963). The geometry here is drawn from
 // scratch; no files from that model are used.
 //
-// STATUS: UNTESTED. This file has never been run in OpenSCAD or MakerWorld.
-// Remove this note once every plate has rendered and been compared with the
-// published STLs. Known simplification: the honeycomb drops slivers by width
-// instead of area, so a few small openings at the border can differ.
+// Checked with desktop OpenSCAD 2026.12.26 (Manifold engine) by check-scad.mjs;
+// not yet run in MakerWorld itself. The feet, rack and coupon match the published
+// STLs. The sticks match except in the honeycomb, which drops slivers at the
+// border by width instead of area: one small opening more per stick by default.
 //
 // Desktop OpenSCAD: set `part` in the Hidden settings to see one part.
 
@@ -235,14 +235,14 @@ module cutouts() {
     offset(r = window_corner, $fn = 48) offset(r = -window_corner, $fn = 48) cutout_region(window_frame);
   } else if (cutout_style == "circles") {
     // Whole circles only: a center counts where the full circle fits.
-    offset(r = cell / 2 - 0.05, $fn = 32) intersection() {
-      offset(r = -(cell / 2 - 0.05), $fn = 48) cutout_region(rim);
-      for (p = centers) translate(p) circle(r = 0.05, $fn = 8);
+    offset(r = cell / 2 - 0.01, $fn = 32) intersection() {
+      offset(r = -(cell / 2 - 0.01), $fn = 48) cutout_region(rim);
+      for (p = centers) translate(p) circle(r = 0.01, $fn = 8);
     }
   } else if (cutout_style == "honeycomb") {
     for (p = centers) intersection() {
       rounded_cell(p);
-      offset(r = 2 * keep_radius, $fn = 24) offset(r = -keep_radius, $fn = 24) rounded_cell(p);
+      offset(r = 3.5 * keep_radius, $fn = 24) offset(r = -keep_radius, $fn = 24) rounded_cell(p);
     }
   }
 }
@@ -260,10 +260,10 @@ module rounded_plate(t, r) {
     steps = min(10, max(2, ceil(r / 0.25)));
     for (i = [0 : steps - 1]) {
       z0 = r * i / steps;
-      h = r / steps;
-      up = r - (z0 + h / 2);
+      up = r - (z0 + r / steps / 2);
       inset = r - sqrt(max(0, r * r - up * up));
-      for (z = [z0, t - z0 - h]) translate([0, 0, z]) linear_extrude(height = h) intersection() {
+      // Nested, not stacked: layers that only touch can leave hairline gaps.
+      translate([0, 0, z0]) linear_extrude(height = t - 2 * z0) intersection() {
         offset(r = -inset, $fn = 48) {
           face();
           translate([0, fh - r - 1]) square([L, r + 1.5]);

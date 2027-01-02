@@ -42,5 +42,5 @@
 
 ## MakerWorld package
 
-- `models/push-stick-set/makerworld/` holds the listing text, the OpenSCAD source for MakerWorld's customizer and the script that builds the upload folder. The audit checks that the OpenSCAD defaults and fixed sizes equal the model's; it does not render that file, which has not been run yet.
+- `models/push-stick-set/makerworld/` holds the listing text, the OpenSCAD source for MakerWorld's customizer and the script that builds the upload folder. The audit checks that the OpenSCAD defaults and fixed sizes equal the model's; it does not render that file. `check-scad.mjs` there does, and needs OpenSCAD installed.
 - The handle and honeycomb look are inspired by naregj91's "Ergonomic Table Saw Pusher" on MakerWorld. Keep that credit in the listing.
