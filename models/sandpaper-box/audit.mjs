@@ -62,6 +62,7 @@ const SETUPS = {
   "largest": { discDiameter: 165, discGap: 12, length: 248, ribDepth: 5, wallThickness: 4, dividerThickness: 4, slotClearance: 1.2, dividerRise: 90 },
   "six full-height dividers": { dividerCount: 6, dividerRise: 80 },
   "thinnest walls": { wallThickness: 1.2 },
+  "solid dividers": { dividerOpenings: 0 },
   "no hinge": { hingeMounts: 0 },
   "no latch": { magnetLatch: 0 },
   "smallest magnets, thin wall": { magnetDiameter: 5, magnetThickness: 1, wallThickness: 2 },
@@ -86,6 +87,7 @@ for (const [name, change] of Object.entries(SETUPS)) {
   const [x, y, z] = size(base.boundingBox());
   check(Math.max(x, y) <= 248.01 && Math.abs(base.boundingBox().min[2]) < 1e-4, tag(`base ${x.toFixed(1)} × ${y.toFixed(1)} × ${z.toFixed(1)} mm fits the bed`));
   const flat = size(divider.boundingBox());
+  check(divider.genus() === (params.dividerOpenings ? 2 : 0), tag(`divider has ${params.dividerOpenings ? "two openings" : "no openings"}`));
   check(Math.max(flat[0], flat[1]) <= 248 && Math.abs(divider.boundingBox().min[2]) < 1e-4, tag(`divider ${flat[0].toFixed(1)} × ${flat[1].toFixed(1)} mm lies flat`));
   // Only the roofs of the pin holes, a quarter turn each, may overhang.
   const { hingePinDiameter, hingeKnuckleWidth } = model.geometry;

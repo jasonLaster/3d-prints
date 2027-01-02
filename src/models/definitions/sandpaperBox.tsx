@@ -66,6 +66,7 @@ export const sandpaperBox = definePrint<SandpaperBoxModelDefinition>({
       ]),
     ),
     ...lengths("dividerRise", "slotPitch"),
+    dividerOpenings: { kind: "toggle", label: "Openings in the dividers" },
     ...lengthsWith({ fine: true }, "dividerThickness", "slotClearance", "ribDepth", "wallThickness"),
     hingeMounts: { kind: "toggle", label: "Hinge knuckles for the lid" },
     magnetLatch: { kind: "toggle", label: "Magnet lip to hold the lid shut", hidden: (params) => getParam(params, "hingeMounts") < 0.5 },

@@ -125,6 +125,8 @@
     "earRestGap": 0.25,
     "earTopGap": 0.5,
     "dividerCornerRadius": 8,
+    "dividerFrame": 14,
+    "dividerBar": 10,
     "leadInWidth": 0.6,
     "leadInDepth": 2.5,
     "minimumRib": 1.6,
@@ -271,6 +273,18 @@
       "limits": {
         "min": 10,
         "max": 90,
+        "step": 1
+      }
+    },
+    {
+      "key": "dividerOpenings",
+      "label": "Divider openings",
+      "group": "Dividers",
+      "statusLabel": "Openings",
+      "default": 1,
+      "limits": {
+        "min": 0,
+        "max": 1,
         "step": 1
       }
     },

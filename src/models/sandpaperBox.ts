@@ -51,6 +51,9 @@ export type SandpaperBoxModelDefinition = ModelConfig & {
     /** Ears stop this far below the rim. */
     earTopGap: number;
     dividerCornerRadius: number;
+    /** With openings on, a divider is a frame this wide with one upright bar. */
+    dividerFrame: number;
+    dividerBar: number;
     /** Each slot mouth is wider by this much per side. */
     leadInWidth: number;
     leadInDepth: number;
@@ -148,6 +151,7 @@ export function getSandpaperBoxSpec(params: ModelParams, { geometry }: Box) {
     dividerXs,
     dividerRadius: ribRadius - geometry.dividerEdgeGap,
     dividerRise: getParam(params, "dividerRise"),
+    dividerOpenings: getParam(params, "dividerOpenings") >= 0.5,
     compartments,
     hinged,
     knuckleRadius,
@@ -426,7 +430,7 @@ function addHinge(scope: CsgScope, spec: Spec, geometry: Box["geometry"], body: 
 }
 
 /** Divider outline in the cross-section, centered on the cylinder's axis. */
-function dividerSection(scope: CsgScope, spec: Spec, { geometry }: Box): CrossSection {
+function dividerSection(scope: CsgScope, spec: Spec, { geometry }: Box, openings: boolean): CrossSection {
   const { CrossSection } = getCsg();
   const radius = spec.dividerRadius;
   const disc = scope.track(new CrossSection([arc(radius, 0, 360 - 360 / SEGMENTS)]));
@@ -442,11 +446,21 @@ function dividerSection(scope: CsgScope, spec: Spec, { geometry }: Box): CrossSe
   const end = 90 - (Math.asin(geometry.earTopGap / earRadius) * 180) / Math.PI;
   const ear: Vec2[] = [...arc(earRadius, start, end), [radius - 2, -geometry.earTopGap], ...arc(radius - 2, end, start)];
   const ears = scope.track(new CrossSection([ear, mirror(ear)]));
-  return scope.track(face.add(ears));
+  const whole = scope.track(face.add(ears));
+  if (!openings) return whole;
+  // Two rounded windows, one each side of the bar.
+  const inner = scope.track(cut.offset(-geometry.dividerFrame, "Round", 2, 96));
+  const half = geometry.dividerBar / 2;
+  const windows = [[-radius, -half], [half, radius]].map(([from, to]) => {
+    const box = scope.track(new CrossSection([[[from, -radius], [to, -radius], [to, radius], [from, radius]]]));
+    const window = scope.track(inner.intersect(box));
+    return scope.track(scope.track(window.offset(-corner, "Round", 2, 96)).offset(corner, "Round", 2, 96));
+  });
+  return scope.track(whole.subtract(scope.track(CrossSection.union(windows))));
 }
 
-function placeDivider(scope: CsgScope, spec: Spec, model: Box, frame: Frame) {
-  const plate = scope.track(getCsg().Manifold.extrude(dividerSection(scope, spec, model), spec.dividerThickness));
+function placeDivider(scope: CsgScope, spec: Spec, model: Box, frame: Frame, openings = spec.dividerOpenings) {
+  const plate = scope.track(getCsg().Manifold.extrude(dividerSection(scope, spec, model, openings), spec.dividerThickness));
   return scope.track(plate.transform(frameMatrix(frame)));
 }
 
@@ -577,7 +591,7 @@ export function createSandpaperBoxQuickTestGeometries(params: ModelParams, model
     const keep = placed
       ? block([-5, inner, floor + QUICK_FOOT + 0.2], [5, 2 * outerRadius, rim + top])
       : block([inner, QUICK_FOOT + 0.2 - QUICK_DEPTH, -1], [2 * outerRadius, top, 10]);
-    const chip = scope.track(placeDivider(scope, spec, model, frame).intersect(keep));
+    const chip = scope.track(placeDivider(scope, spec, model, frame, false).intersect(keep));
     return [
       { key: "quick-base", geometry: manifoldToGeometry(rimOnly(buildBaseSlice(scope, params, model), marks)) },
       { key: "quick-lid", geometry: manifoldToGeometry(rimOnly(buildLidSlice(scope, spec, model))) },
