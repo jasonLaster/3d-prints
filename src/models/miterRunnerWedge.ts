@@ -223,11 +223,9 @@ export function getMiterRunnerWedgeDimensions(
   model: MiterRunnerWedgeModelDefinition,
 ): ModelDimensions {
   const spec = getMiterRunnerWedgeSpec(params, model);
-  return {
-    length: spec.length,
-    width: spec.partEnvelopeWidth,
-    height: spec.thickness,
-  };
+  // The wedge glued to its runner.
+  const { y: length, z: height } = model.geometry.sourceMainPartDimensionsMm;
+  return { length, width: spec.finishedRunnerWidth, height };
 }
 
 export function updateMiterRunnerWedgeGuide(

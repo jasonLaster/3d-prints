@@ -1,7 +1,7 @@
 {
   "modelId": "miter-runner-wedge",
   "studioVersion": "02.06.00.51",
-  "inputHash": "5b3c59fd3671b7d33d8af4641b882b88d3455bedbd0f29afd124d8e88a4c55c0",
+  "inputHash": "ac0908923799512aa31f5e08a24e44baada2b926204b9983f2f2fe1f7e373919",
   "params": {
     "miterSlotWidth": 19.05,
     "runningClearance": 0.25
@@ -24,15 +24,16 @@
   },
   "plates": [
     {
-      "seconds": 973,
-      "grams": 7.2,
+      "seconds": 3361,
+      "grams": 35.57,
       "parts": [
-        "body"
+        "runner",
+        "wedge"
       ]
     }
   ],
-  "seconds": 973,
-  "grams": 7.2,
+  "seconds": 3361,
+  "grams": 35.57,
   "unplaced": [],
   "supportCheck": {
     "floating": [],

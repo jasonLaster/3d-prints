@@ -11,7 +11,7 @@ import { parseArgs } from "node:util";
 import { renderStudio } from "./images/blender.mjs";
 import { exportParts } from "./images/geometry.mjs";
 import {
-  expectedStamps, findStaleImages, getRenders, IMAGE_SIZE, imagesDir, publicDir, readJson,
+  expectedStamps, findStaleImages, getReferences, getRenders, getVariant, IMAGE_SIZE, imagesDir, publicDir, readJson,
   readListing, readStamps, removeUnlistedImages, root, THUMB_WIDTH, writeStamps,
 } from "./images/listing.mjs";
 import { checkCodex, makePhoto } from "./images/photos.mjs";
@@ -98,8 +98,8 @@ async function makeImages() {
       workers.add(work);
     }
   };
-  const references = ({ directory, listing }) =>
-    getRenders(listing).slice(0, 2).map(({ key }) => path.join(directory, `${key}.png`));
+  const references = ({ directory, listing }, photo) =>
+    getReferences(listing, photo).map(({ key }) => path.join(directory, `${key}.png`));
   const queuePhotos = (plan) => {
     queue.push(...plan.photos.map((photo) => ({ plan, photo })));
     pump();
@@ -109,7 +109,7 @@ async function makeImages() {
     const png = await makePhoto({
       name: plan.entry.name,
       photo,
-      references: references(plan),
+      references: references(plan, photo),
       directory: path.join(plan.directory, `photo-${photo.key}`),
     });
     publish(plan.entry, photo.key, png);
@@ -119,7 +119,7 @@ async function makeImages() {
   const jobs = [];
   for (const plan of plans) {
     // A photo also needs its references, even when those are already published.
-    const needed = plan.photos.length ? references(plan).filter((file) => !fs.existsSync(file)) : [];
+    const needed = plan.photos.flatMap((photo) => references(plan, photo)).filter((file) => !fs.existsSync(file));
     const shots = getRenders(plan.listing).filter(
       ({ key }) => plan.renders.some((shot) => shot.key === key) || needed.some((file) => file.endsWith(`/${key}.png`)),
     );
@@ -127,21 +127,25 @@ async function makeImages() {
       queuePhotos(plan);
       continue;
     }
-    const parts = path.join(plan.directory, "parts");
-    await exportParts(plan.entry.configUrl, parts);
-    jobs.push({
-      plan, left: shots.length,
-      id: plan.entry.id, parts, filament: plan.listing.filament,
-      shots: shots.map((shot) => ({ ...shot, name: shot.key, output: path.join(plan.directory, `${shot.key}.png`) })),
-    });
+    plan.left = shots.length;
+    const variants = Map.groupBy(shots, (shot) => JSON.stringify(getVariant(shot)));
+    for (const [variant, group] of variants) {
+      const id = `${plan.entry.id}/${group[0].key}`;
+      const parts = path.join(plan.directory, `parts-${group[0].key}`);
+      await exportParts(plan.entry.configUrl, parts, JSON.parse(variant));
+      jobs.push({
+        plan, id, parts, filament: plan.listing.filament,
+        shots: group.map((shot) => ({ ...shot, name: shot.key, output: path.join(plan.directory, `${shot.key}.png`) })),
+      });
+    }
   }
   if (jobs.length) {
-    await renderStudio(jobs.map(({ plan: _plan, left: _left, ...job }) => job), workDir, (id, key, time) => {
-      const job = jobs.find((candidate) => candidate.id === id);
-      publish(job.plan.entry, key, path.join(job.plan.directory, `${key}.png`));
-      console.log(`  render  ${id} ${key} ${time}`);
-      job.left -= 1;
-      if (job.left === 0) queuePhotos(job.plan);
+    await renderStudio(jobs.map(({ plan: _plan, ...job }) => job), workDir, (id, key, time) => {
+      const { plan } = jobs.find((candidate) => candidate.id === id);
+      publish(plan.entry, key, path.join(plan.directory, `${key}.png`));
+      console.log(`  render  ${plan.entry.id} ${key} ${time}`);
+      plan.left -= 1;
+      if (plan.left === 0) queuePhotos(plan);
     });
   }
   while (workers.size) await Promise.race(workers);

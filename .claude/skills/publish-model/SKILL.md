@@ -47,8 +47,13 @@ full print. `models/sawstop-miter-runner/generate-tests.mjs` is the example.
 - One sentence of place, one or two props that show scale or purpose, soft daylight.
 - Say what the part rests on. "On a maple workbench" works better than "in a shop".
 - For assemblies, write "the assembly as shown". Do not ask for it to be taken apart.
-- Do not ask for a part to be installed inside something, for hands, or for a running
-  machine: those are where the generator changes the shape.
+- A jig or a machine part needs at least one photo of it in use. Do not describe that in
+  words: the generator changes the shape. Build it as a render first with a `"set"`
+  (`scripts/images/sets/`, see `docs/model-images.md`), then point the photo at it with
+  `"from"`. The photos of `fence-miter-jig` and `sawstop-miter-runner` are examples.
+- Show every part of an assembly together. A photo of one half of a pair is useless.
+- Show screws the way they sit in use, never as legs under the part.
+- Do not ask for hands or for a running machine.
 - State that bought tools are unbranded.
 - Leave the machine out if the part does not need it. A bandsaw came back with a drill
   bit for a blade. Write "No machines in the picture."

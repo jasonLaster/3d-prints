@@ -2,7 +2,7 @@
   "id": "fence-miter-jig",
   "name": "Fence-Riding Miter Jig",
   "subtitle": "Cuts points sharper than 45° by holding the board on end",
-  "description": "A saddle that slides along the rip fence and holds a board on end against a tall face, so the blade's tilt becomes the angle of the point: 30° of tilt cuts a 30° point, which a board lying flat cannot do on a saw that stops at 45°. The plastic stop starts above the blade's highest reach and carries a replaceable wood backer. It prints in one piece, standing on end, without supports.",
+  "description": "A saddle that slides along the rip fence and holds a board on end against a tall face, so the blade's tilt becomes the angle of the point: 30° of tilt cuts a 30° point, which a board lying flat cannot do on a saw that stops at 45°. The stop that squares the board ends above the blade's highest reach, so the blade only ever meets the board. It prints in one piece, standing on end, without supports or hardware.",
   "viewer": "fence-miter-jig-v1",
   "stl": {
     "fileName": "fence-miter-jig-jig.stl",
@@ -55,10 +55,6 @@
     "handleFlare": 6,
     "handleChamfer": 4,
     "handleInset": 22,
-    "screwHole": 4.6,
-    "screwHead": 9,
-    "screwInset": 16,
-    "screwLength": 31.75,
     "gaugeClearances": [
       0.2,
       0.4,
@@ -165,22 +161,11 @@
     {
       "key": "stopProtrusion",
       "label": "Stop width",
-      "group": "Stop and backer",
+      "group": "Jig",
       "default": 25.4,
       "limits": {
         "min": 16,
         "max": 50,
-        "step": 0.79375
-      }
-    },
-    {
-      "key": "boardThickness",
-      "label": "Wood backer thickness",
-      "group": "Stop and backer",
-      "default": 19.05,
-      "limits": {
-        "min": 15,
-        "max": 25.4,
         "step": 0.79375
       }
     },
@@ -214,14 +199,14 @@
       "The channel is the fence width plus 0.6 mm, and leaves 1.5 mm above the fence.",
       "The jig is 150 mm long with a 190 mm tall, 12 mm thick face.",
       "The plastic stop starts 85 mm above the table; the blade reaches 79.4 mm (3 1/8 in) at most.",
-      "The stop is 25.4 mm wide and 20 mm deep, with two countersunk 4.6 mm holes at 101 and 174 mm.",
+      "The stop is 25.4 mm wide and 20 mm deep.",
       "The fit gauge has 0.2, 0.4, 0.6, 0.8 and 1.0 mm steps, marked 20 to 100."
     ],
     "invariants": [
-      "Keep all plastic and metal out of the blade's path at every tilt: the blade leans away from the face, and the stop and its screws sit above the blade's highest reach.",
+      "Keep all plastic out of the blade's path at every tilt: the blade leans away from the face, and the stop sits above the blade's highest reach.",
       "Ride on the table, not on top of the fence.",
       "Print standing on the operator's end: the stop and handle start on the bed and nothing overhangs.",
-      "Only the wood backer and the board may meet the blade.",
+      "Only the board being cut may meet the blade. The jig has no metal parts.",
       "The two hands are mirror images."
     ],
     "checks": [
@@ -238,16 +223,12 @@
         "label": "Blade path"
       },
       {
-        "key": "screwClearance",
-        "label": "Screws above blade"
-      },
-      {
         "key": "stockReach",
         "label": "Blade gets through"
       },
       {
-        "key": "backer",
-        "label": "Wood backer"
+        "key": "boardStop",
+        "label": "Board stop"
       },
       {
         "key": "clampRoom",

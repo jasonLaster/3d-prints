@@ -446,45 +446,59 @@
     },
     {
       "id": "miter-runner-wedge",
-      "name": "Adjustable Miter Runner Wedge",
+      "name": "Adjustable Miter Runner",
       "configUrl": "/models/miter-runner-wedge/model.json",
       "purpose": "saws",
-      "tagline": "A 1° wedge sized from your measured miter slot.",
+      "tagline": "Two printed halves, glued up to the width of your miter slot.",
       "images": [
         {
-          "url": "/models/miter-runner-wedge/images/scene.webp?v=fe59078b",
-          "thumbUrl": "/models/miter-runner-wedge/images/scene-small.webp?v=d7df74e7",
+          "url": "/models/miter-runner-wedge/images/scene.webp?v=841ae74d",
+          "thumbUrl": "/models/miter-runner-wedge/images/scene-small.webp?v=ca26f88a",
           "kind": "photo",
-          "caption": "Beside the slot",
-          "alt": "Thin orange runner wedge lying next to a miter slot in cast iron"
+          "caption": "Glued up, in the slot",
+          "alt": "Two-part runner, charcoal and orange, sitting in the miter slot of a saw table"
         },
         {
-          "url": "/models/miter-runner-wedge/images/in-use.webp?v=827be416",
-          "thumbUrl": "/models/miter-runner-wedge/images/in-use-small.webp?v=6b67f945",
+          "url": "/models/miter-runner-wedge/images/in-use.webp?v=654e4c5d",
+          "thumbUrl": "/models/miter-runner-wedge/images/in-use-small.webp?v=25e23574",
           "kind": "photo",
-          "caption": "On the bench",
-          "alt": "Thin orange runner wedge on a maple bench with a caliper"
+          "caption": "Two halves, ready to glue",
+          "alt": "Charcoal runner and orange wedge side by side on a maple bench"
         },
         {
-          "url": "/models/miter-runner-wedge/images/studio.webp?v=9cf2d568",
-          "thumbUrl": "/models/miter-runner-wedge/images/studio-small.webp?v=d864f0b1",
+          "url": "/models/miter-runner-wedge/images/studio.webp?v=700828c6",
+          "thumbUrl": "/models/miter-runner-wedge/images/studio-small.webp?v=431d6d20",
           "kind": "render",
           "caption": "Studio render",
-          "alt": "Adjustable Miter Runner Wedge, studio render"
+          "alt": "Adjustable Miter Runner, studio render"
         },
         {
-          "url": "/models/miter-runner-wedge/images/back.webp?v=a8f4c397",
-          "thumbUrl": "/models/miter-runner-wedge/images/back-small.webp?v=2b177371",
+          "url": "/models/miter-runner-wedge/images/back.webp?v=9e489ef1",
+          "thumbUrl": "/models/miter-runner-wedge/images/back-small.webp?v=e194c63e",
           "kind": "render",
-          "caption": "From the back",
-          "alt": "Adjustable Miter Runner Wedge, from the back"
+          "caption": "From the runner's side",
+          "alt": "Adjustable Miter Runner, from the runner's side"
         },
         {
-          "url": "/models/miter-runner-wedge/images/above.webp?v=91aae3b9",
-          "thumbUrl": "/models/miter-runner-wedge/images/above-small.webp?v=df139fdd",
+          "url": "/models/miter-runner-wedge/images/above.webp?v=be56689b",
+          "thumbUrl": "/models/miter-runner-wedge/images/above-small.webp?v=c0bf6e42",
           "kind": "render",
           "caption": "From above",
-          "alt": "Adjustable Miter Runner Wedge, from above"
+          "alt": "Adjustable Miter Runner, from above"
+        },
+        {
+          "url": "/models/miter-runner-wedge/images/exploded.webp?v=5fcc742d",
+          "thumbUrl": "/models/miter-runner-wedge/images/exploded-small.webp?v=79f63407",
+          "kind": "render",
+          "caption": "The two halves, before gluing",
+          "alt": "Adjustable Miter Runner, the two halves, before gluing"
+        },
+        {
+          "url": "/models/miter-runner-wedge/images/in-slot.webp?v=36a26e6b",
+          "thumbUrl": "/models/miter-runner-wedge/images/in-slot-small.webp?v=a65a2f26",
+          "kind": "render",
+          "caption": "In the miter slot",
+          "alt": "Adjustable Miter Runner, in the miter slot"
         }
       ]
     },
@@ -1076,46 +1090,53 @@
       "tagline": "Holds a board on end to cut points sharper than 45°.",
       "images": [
         {
-          "url": "/models/fence-miter-jig/images/scene.webp?v=81ffa156",
-          "thumbUrl": "/models/fence-miter-jig/images/scene-small.webp?v=5d61a226",
+          "url": "/models/fence-miter-jig/images/scene.webp?v=28e755c2",
+          "thumbUrl": "/models/fence-miter-jig/images/scene-small.webp?v=bac033db",
           "kind": "photo",
-          "caption": "In the shop",
-          "alt": "Orange printed fence jig standing on a workbench"
+          "caption": "On the rip fence",
+          "alt": "Orange jig straddling a table saw's rip fence with one board standing on end against it"
         },
         {
-          "url": "/models/fence-miter-jig/images/in-use.webp?v=5fb41ef4",
-          "thumbUrl": "/models/fence-miter-jig/images/in-use-small.webp?v=b65d63c8",
+          "url": "/models/fence-miter-jig/images/on-saw.webp?v=84f2536d",
+          "thumbUrl": "/models/fence-miter-jig/images/on-saw-small.webp?v=9316495c",
           "kind": "photo",
-          "caption": "Close up",
-          "alt": "Orange fence jig beside boards with sharp pointed ends"
+          "caption": "On the table saw",
+          "alt": "Whole table saw with the orange jig and an upright board on its rip fence"
         },
         {
-          "url": "/models/fence-miter-jig/images/studio.webp?v=b54a8359",
-          "thumbUrl": "/models/fence-miter-jig/images/studio-small.webp?v=b4cd6cd6",
+          "url": "/models/fence-miter-jig/images/studio.webp?v=6f966a14",
+          "thumbUrl": "/models/fence-miter-jig/images/studio-small.webp?v=9887b1be",
           "kind": "render",
           "caption": "Studio render",
           "alt": "Fence-Riding Miter Jig, studio render"
         },
         {
-          "url": "/models/fence-miter-jig/images/back.webp?v=36f3e8a5",
-          "thumbUrl": "/models/fence-miter-jig/images/back-small.webp?v=605e3022",
+          "url": "/models/fence-miter-jig/images/back.webp?v=db0b2439",
+          "thumbUrl": "/models/fence-miter-jig/images/back-small.webp?v=8040bc30",
           "kind": "render",
           "caption": "From the back",
           "alt": "Fence-Riding Miter Jig, from the back"
         },
         {
-          "url": "/models/fence-miter-jig/images/above.webp?v=8aaf4752",
-          "thumbUrl": "/models/fence-miter-jig/images/above-small.webp?v=12482a37",
+          "url": "/models/fence-miter-jig/images/above.webp?v=59c6ecc8",
+          "thumbUrl": "/models/fence-miter-jig/images/above-small.webp?v=ca2127f8",
           "kind": "render",
           "caption": "From above",
           "alt": "Fence-Riding Miter Jig, from above"
         },
         {
-          "url": "/models/fence-miter-jig/images/exploded.webp?v=e66afb5f",
-          "thumbUrl": "/models/fence-miter-jig/images/exploded-small.webp?v=549003ec",
+          "url": "/models/fence-miter-jig/images/on-fence.webp?v=6e9e78fa",
+          "thumbUrl": "/models/fence-miter-jig/images/on-fence-small.webp?v=529bd79f",
           "kind": "render",
-          "caption": "Exploded view",
-          "alt": "Fence-Riding Miter Jig, exploded view"
+          "caption": "On the rip fence",
+          "alt": "Fence-Riding Miter Jig, on the rip fence"
+        },
+        {
+          "url": "/models/fence-miter-jig/images/on-fence-wide.webp?v=faaa295d",
+          "thumbUrl": "/models/fence-miter-jig/images/on-fence-wide-small.webp?v=8c8c2d15",
+          "kind": "render",
+          "caption": "On the table saw",
+          "alt": "Fence-Riding Miter Jig, on the table saw"
         }
       ]
     },
@@ -1222,46 +1243,95 @@
       "tagline": "T-slot sled runner with side springs you set by screw.",
       "images": [
         {
-          "url": "/models/sawstop-miter-runner/images/scene.webp?v=c9cde8ae",
-          "thumbUrl": "/models/sawstop-miter-runner/images/scene-small.webp?v=d0c2d2f3",
+          "url": "/models/sawstop-miter-runner/images/scene.webp?v=b25f03de",
+          "thumbUrl": "/models/sawstop-miter-runner/images/scene-small.webp?v=ec303e4d",
           "kind": "photo",
-          "caption": "On the saw",
-          "alt": "Orange sled runner with screws lying on a cast-iron saw table"
+          "caption": "In the miter slot",
+          "alt": "Orange sled runner in the miter slot of a cast-iron saw table, seven screws pointing up"
         },
         {
-          "url": "/models/sawstop-miter-runner/images/in-use.webp?v=2c5b9935",
-          "thumbUrl": "/models/sawstop-miter-runner/images/in-use-small.webp?v=c7d6e38a",
+          "url": "/models/sawstop-miter-runner/images/on-saw.webp?v=22540b37",
+          "thumbUrl": "/models/sawstop-miter-runner/images/on-saw-small.webp?v=729528cf",
           "kind": "photo",
-          "caption": "At the bench",
-          "alt": "Orange sled runner on a workbench with a hex key"
+          "caption": "On the table saw",
+          "alt": "Table saw seen from the operator's side with an orange runner in the left miter slot"
         },
         {
-          "url": "/models/sawstop-miter-runner/images/studio.webp?v=c29df981",
-          "thumbUrl": "/models/sawstop-miter-runner/images/studio-small.webp?v=f1581e50",
+          "url": "/models/sawstop-miter-runner/images/in-use.webp?v=df025c78",
+          "thumbUrl": "/models/sawstop-miter-runner/images/in-use-small.webp?v=1d6e28cb",
+          "kind": "photo",
+          "caption": "Under a crosscut sled",
+          "alt": "Plywood crosscut sled on a table saw with an orange runner showing under its front edge"
+        },
+        {
+          "url": "/models/sawstop-miter-runner/images/studio.webp?v=f4caa846",
+          "thumbUrl": "/models/sawstop-miter-runner/images/studio-small.webp?v=a58a537f",
           "kind": "render",
           "caption": "Studio render",
           "alt": "SawStop Miter Slot Runner, studio render"
         },
         {
-          "url": "/models/sawstop-miter-runner/images/back.webp?v=fee6e71c",
-          "thumbUrl": "/models/sawstop-miter-runner/images/back-small.webp?v=b4ca2b54",
+          "url": "/models/sawstop-miter-runner/images/back.webp?v=95f6d378",
+          "thumbUrl": "/models/sawstop-miter-runner/images/back-small.webp?v=a29d1d84",
           "kind": "render",
           "caption": "From the back",
           "alt": "SawStop Miter Slot Runner, from the back"
         },
         {
-          "url": "/models/sawstop-miter-runner/images/above.webp?v=92e97a97",
-          "thumbUrl": "/models/sawstop-miter-runner/images/above-small.webp?v=7649a0a3",
+          "url": "/models/sawstop-miter-runner/images/above.webp?v=150630e4",
+          "thumbUrl": "/models/sawstop-miter-runner/images/above-small.webp?v=710b635f",
           "kind": "render",
           "caption": "From above",
           "alt": "SawStop Miter Slot Runner, from above"
         },
         {
-          "url": "/models/sawstop-miter-runner/images/exploded.webp?v=778647df",
-          "thumbUrl": "/models/sawstop-miter-runner/images/exploded-small.webp?v=3b66c451",
+          "url": "/models/sawstop-miter-runner/images/below.webp?v=ccb9f853",
+          "thumbUrl": "/models/sawstop-miter-runner/images/below-small.webp?v=ab066d38",
+          "kind": "render",
+          "caption": "From below, screw heads and springs",
+          "alt": "SawStop Miter Slot Runner, from below, screw heads and springs"
+        },
+        {
+          "url": "/models/sawstop-miter-runner/images/exploded.webp?v=b194ede8",
+          "thumbUrl": "/models/sawstop-miter-runner/images/exploded-small.webp?v=ce8a343f",
           "kind": "render",
           "caption": "Exploded view",
           "alt": "SawStop Miter Slot Runner, exploded view"
+        },
+        {
+          "url": "/models/sawstop-miter-runner/images/in-slot.webp?v=9df7c96b",
+          "thumbUrl": "/models/sawstop-miter-runner/images/in-slot-small.webp?v=cac6cf62",
+          "kind": "render",
+          "caption": "In the miter slot",
+          "alt": "SawStop Miter Slot Runner, in the miter slot"
+        },
+        {
+          "url": "/models/sawstop-miter-runner/images/on-saw.webp?v=22540b37",
+          "thumbUrl": "/models/sawstop-miter-runner/images/on-saw-small.webp?v=729528cf",
+          "kind": "render",
+          "caption": "On the table saw",
+          "alt": "SawStop Miter Slot Runner, on the table saw"
+        },
+        {
+          "url": "/models/sawstop-miter-runner/images/sled-above.webp?v=b6f63eef",
+          "thumbUrl": "/models/sawstop-miter-runner/images/sled-above-small.webp?v=044471d7",
+          "kind": "render",
+          "caption": "Under a crosscut sled, lifted off",
+          "alt": "SawStop Miter Slot Runner, under a crosscut sled, lifted off"
+        },
+        {
+          "url": "/models/sawstop-miter-runner/images/sled-on-saw.webp?v=0e2f6a99",
+          "thumbUrl": "/models/sawstop-miter-runner/images/sled-on-saw-small.webp?v=9d1ec716",
+          "kind": "render",
+          "caption": "Guiding a crosscut sled",
+          "alt": "SawStop Miter Slot Runner, guiding a crosscut sled"
+        },
+        {
+          "url": "/models/sawstop-miter-runner/images/on-sled.webp?v=b5d272f1",
+          "thumbUrl": "/models/sawstop-miter-runner/images/on-sled-small.webp?v=6efc9374",
+          "kind": "render",
+          "caption": "Screwed to a sled, from below",
+          "alt": "SawStop Miter Slot Runner, screwed to a sled, from below"
         }
       ]
     }

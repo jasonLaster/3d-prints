@@ -12,6 +12,7 @@ import os
 import sys
 import time
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
@@ -71,16 +72,20 @@ def surface(name, color, **inputs):
     return material
 
 
-def wood(name, points):
+def wood(name, mesh, tones=("#a8743f", "#dcb683")):
     material = surface(name, linear("#c99a62"), Roughness=0.55)
     nodes, links = material.node_tree.nodes, material.node_tree.links
     shader = nodes["Principled BSDF"]
     coordinates = nodes.new("ShaderNodeTexCoord")
     mapping = nodes.new("ShaderNodeMapping")
     # Grain runs along the longest edge, whichever way the board points.
-    edges = points[1::3] - points[::3]
-    edges = np.concatenate([edges, points[2::3] - points[1::3]])
-    grain = Vector(edges[np.linalg.norm(edges, axis=1).argmax()].tolist())
+    faces = bmesh.new()
+    faces.from_mesh(mesh)
+    # Diagonals of a flat face do not count.
+    edges = [edge for edge in faces.edges if edge.calc_face_angle(0) > math.radians(15)]
+    longest = max(edges, key=lambda edge: edge.calc_length())
+    grain = longest.verts[1].co - longest.verts[0].co
+    faces.free()
     mapping.vector_type = "TEXTURE"
     mapping.inputs["Rotation"].default_value = grain.to_track_quat("X", "Z").to_euler()
     mapping.inputs["Scale"].default_value = (170, 9, 9)
@@ -89,8 +94,8 @@ def wood(name, points):
     noise.inputs["Detail"].default_value = 6
     noise.inputs["Distortion"].default_value = 0.4
     ramp = nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.3, linear("#a8743f")
-    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.7, linear("#dcb683")
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.3, linear(tones[0])
+    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.7, linear(tones[1])
     links.new(coordinates.outputs["Object"], mapping.inputs["Vector"])
     links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
     links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
@@ -98,16 +103,28 @@ def wood(name, points):
     return material
 
 
-def finish(part, points, filament):
+def finish(part, mesh, filament):
     kind = part["finish"]
     if kind == "wood":
-        return wood(part["id"], points)
+        return wood(part["id"], mesh)
     if kind == "steel":
         return surface(part["id"], linear("#b9bdc2"), Metallic=1, Roughness=0.28)
     if kind == "brass":
         return surface(part["id"], linear("#d9ad5b"), Metallic=1, Roughness=0.28)
     if kind == "sand":
         return surface(part["id"], linear("#9c4a2f"), Roughness=0.95)
+    if kind == "iron":
+        return surface(part["id"], linear("#8f9397"), Metallic=0.85, Roughness=0.38)
+    if kind == "aluminium":
+        return surface(part["id"], linear("#c6c9cc"), Metallic=1, Roughness=0.4)
+    if kind == "ply":
+        return wood(part["id"], mesh, ("#cda877", "#e3c89d"))
+    if kind == "bench":
+        return wood(part["id"], mesh, ("#b98a58", "#d3aa78"))
+    if kind == "black":
+        return surface(part["id"], linear("#23262a"), Roughness=0.5)
+    if kind == "clear":
+        return surface(part["id"], linear("#dfe9ee"), Roughness=0.08, Transmission_Weight=0.9, IOR=1.3)
     color = filament.get(part["id"], filament.get("*", part["color"]))
     return surface(part["id"], linear(color), Roughness=0.42, IOR=1.46)
 
@@ -134,7 +151,8 @@ def load(directory, filament):
         bpy.ops.object.mode_set(mode="OBJECT")
         # Smooth across facets, sharp at real edges.
         bpy.ops.object.shade_auto_smooth(angle=math.radians(30))
-        item.data.materials.append(finish(part, points, filament))
+        item.data.materials.append(finish(part, item.data, {} if part["kind"] == "set" else filament))
+        item["set"] = part["kind"] == "set"
         objects.append((item, Vector(part["explode"])))
     return objects
 
@@ -188,12 +206,12 @@ def light(name, target, offset, size, power, color):
     bpy.context.collection.objects.link(item)
 
 
-def set_stage(scene, points, azimuth, floor):
+def set_stage(scene, points, azimuth, floor, ground):
     low, high = points.min(0), points.max(0)
     size = float(np.linalg.norm(high - low))
     center = Vector(((low + high) / 2).tolist())
     if floor:
-        bpy.ops.mesh.primitive_plane_add(size=size * 200, location=(center.x, center.y, low[2] - size * 1e-4))
+        bpy.ops.mesh.primitive_plane_add(size=size * 200, location=(center.x, center.y, ground - size * 1e-4))
         bpy.context.object.data.materials.append(surface("Floor", linear(FLOOR), Roughness=0.9))
     a = math.radians(azimuth)
     front = Vector((math.sin(a), -math.cos(a), 0))
@@ -226,7 +244,9 @@ def main():
         scene = reset()
         objects = load(job["parts"], job["filament"])
         print(f"LOADED {job['id']} {time.time() - started:.1f}s", flush=True)
-        points = corners(objects)
+        # The camera and the light follow the model. Its surroundings may run out of frame.
+        model = [(item, direction) for item, direction in objects if not item["set"]]
+        points = corners(model)
         size = float(np.linalg.norm(points.max(0) - points.min(0)))
         for shot in job["shots"]:
             started = time.time()
@@ -234,9 +254,11 @@ def main():
             for item, direction in objects:
                 item.location = direction * size * shot.get("explode", 0)
             bpy.context.view_layer.update()
-            points = corners(objects)
+            # "focus" names the objects to frame instead, such as the whole saw table.
+            focus = shot.get("focus")
+            points = corners([pair for pair in objects if pair[0].name in focus] if focus else model)
             azimuth, elevation = shot["azimuth"], shot["elevation"]
-            set_stage(scene, points, azimuth, elevation > 0)
+            set_stage(scene, points, azimuth, elevation > 0, corners(objects)[:, 2].min())
             frame(scene, points, azimuth, elevation, shot.get("fill", 0.74))
             render(scene, shot["output"])
             print(f"RENDERED {job['id']} {shot['name']} {time.time() - started:.1f}s", flush=True)

@@ -94,13 +94,6 @@ const lowest = lowestBladeSidePlastic(jig, spec);
 check(near(lowest, g.stopStart) && lowest > g.bladeReach + 5,
   `no plastic on the blade's side of the face below ${lowest.toFixed(2)} mm; the blade reaches ${g.bladeReach} mm`);
 
-const holeX = spec.side * (spec.screwA - spec.center);
-for (const b of spec.screws) {
-  const ray = new THREE.Raycaster(new THREE.Vector3(holeX, spec.height / 2 - b, -5), new THREE.Vector3(0, 0, 1));
-  check(ray.intersectObject(jig.mesh).length === 0 && b - g.screwHead / 2 > g.bladeReach + 10,
-    `screw hole at ${b} mm runs through and is ${(b - g.screwHead / 2 - g.bladeReach).toFixed(1)} mm above the blade's reach`);
-}
-
 const steps = g.gaugeClearances.map((_, i) => gaps(parts["fit-gauge"].mesh, [-300, (i + 0.5) * g.gaugeStep + 0.03, 1.1], [1, 0, 0])[0]);
 const wanted = [...g.gaugeClearances].sort((a, b) => b - a).map((c) => p.fenceWidth + c);
 check(steps.every((w, i) => near(w, wanted[i], 0.01)), `gauge steps are ${steps.map((w) => w.toFixed(2)).join(" / ")} mm from mouth to roof`);
@@ -119,7 +112,7 @@ const settle = (params) => {
 };
 const cases = [];
 for (const { key, limits } of model.parameters) {
-  if (["bladeTilt", "stockThickness", "boardThickness"].includes(key)) continue;
+  if (["bladeTilt", "stockThickness"].includes(key)) continue;
   for (const value of [limits.min, limits.max]) cases.push([`${key}=${value}`, settle({ ...p, [key]: value })]);
 }
 const extreme = (end) => settle(Object.fromEntries(model.parameters.map(({ key, limits }) => [key, limits[end]])));

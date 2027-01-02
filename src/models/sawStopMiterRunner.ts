@@ -24,7 +24,7 @@ import type {
 //
 // Print coordinates (mm): X along the slot, Y across it with the springs at
 // +Y, Z = 0 at the face next to the slot floor. The screws go in from there.
-// The viewer shows the runner turned over, the way it is screwed on.
+// That is also how it sits in the slot, with the screws pointing up into the sled.
 
 export type SawStopMiterRunnerModelDefinition = ModelConfig & {
   viewer: "sawstop-miter-runner-v1";
@@ -235,14 +235,8 @@ function runnerGeometry(params: ModelParams, model: SawStopMiterRunnerModelDefin
   return withCsg((_csg, scope) => manifoldToGeometry(buildRunner(scope, spec, model.geometry, layout)));
 }
 
-export function createSawStopMiterRunnerPrintGeometry(params: ModelParams, model: SawStopMiterRunnerModelDefinition) {
-  return runnerGeometry(params, model);
-}
-
-/** Turned over for the viewer: screw heads and springs in sight. */
 export function createSawStopMiterRunnerGeometry(params: ModelParams, model: SawStopMiterRunnerModelDefinition) {
-  const { height } = getSawStopMiterRunnerSpec(params, model);
-  return runnerGeometry(params, model).rotateX(Math.PI).translate(0, 0, height);
+  return runnerGeometry(params, model);
 }
 
 export function createSawStopMiterRunnerPartGeometries(params: ModelParams, model: SawStopMiterRunnerModelDefinition) {
@@ -287,27 +281,31 @@ export function createSawStopMiterRunnerTestGeometries(params: ModelParams, mode
   ];
 }
 
-/** The screws, in the viewer's turned-over position. */
+/** The screws, heads in the runner and points up where the sled goes. */
 export function createSawStopMiterRunnerPreviewParts(params: ModelParams, model: SawStopMiterRunnerModelDefinition): ScenePart[] {
   const spec = getSawStopMiterRunnerSpec(params, model);
   const { screw, spring, boltHeadRecess } = model.geometry;
   const headHeight = (spec.headRadius - screw.shaft / 2) / tan(screw.headDegrees / 2);
-  const below = 14;
-  const upright = (top: number, r0: number, r1: number, height: number, x: number, sides = 32) =>
-    new THREE.CylinderGeometry(r0, r1, height, sides).rotateX(Math.PI / 2).translate(x, 0, top - height / 2);
+  /** A cylinder or cone that starts at `z`. */
+  const upright = (z: number, bottom: number, top: number, height: number, x: number, sides = 32) =>
+    new THREE.CylinderGeometry(top, bottom, height, sides).rotateX(Math.PI / 2).translate(x, 0, z + height / 2);
+  const above = spec.height + 14;
+  const point = 4;
   const flatHead = (name: string, x: number, depth: number, i: number): ScenePart[] => {
-    const top = spec.height - depth;
+    const neck = depth + headHeight;
     return [
-      { key: `${name}-head-${i + 1}`, material: "metal", geometry: upright(top, spec.headRadius, screw.shaft / 2, headHeight, x) },
-      { key: `${name}-${i + 1}`, material: "metal", geometry: upright(top - headHeight, screw.shaft / 2, screw.shaft / 2, top - headHeight + below, x) },
+      { key: `${name}-head-${i + 1}`, material: "metal", geometry: upright(depth, spec.headRadius, screw.shaft / 2, headHeight, x) },
+      { key: `${name}-${i + 1}`, material: "metal", geometry: upright(neck, screw.shaft / 2, screw.shaft / 2, above - point - neck, x) },
+      { key: `${name}-point-${i + 1}`, material: "metal", geometry: upright(above - point, screw.shaft / 2, 0.3, point, x) },
     ];
   };
   const mounts = spec.mounts.flatMap((x, i): ScenePart[] => {
     if (!spec.bolts) return flatHead("mount", x, screw.headRecess, i);
-    const top = spec.height - boltHeadRecess;
+    const corner = spec.bolt.acrossFlats / Math.sqrt(3);
+    const neck = boltHeadRecess + spec.bolt.height;
     return [
-      { key: `mount-head-${i + 1}`, material: "metal", geometry: upright(top, spec.bolt.acrossFlats / Math.sqrt(3), spec.bolt.acrossFlats / Math.sqrt(3), spec.bolt.height, x, 6) },
-      { key: `mount-${i + 1}`, material: "metal", geometry: upright(top - spec.bolt.height, 3.175, 3.175, top - spec.bolt.height + below + 8, x) },
+      { key: `mount-head-${i + 1}`, material: "metal", geometry: upright(boltHeadRecess, corner, corner, spec.bolt.height, x, 6) },
+      { key: `mount-${i + 1}`, material: "metal", geometry: upright(neck, 3.175, 3.175, above + 8 - neck, x) },
     ];
   });
   return [...mounts, ...spec.adjusters.flatMap((x, i) => flatHead("adjuster", x, spring.contactDepth, i))];
