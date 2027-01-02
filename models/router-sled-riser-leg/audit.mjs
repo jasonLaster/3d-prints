@@ -93,6 +93,21 @@ function assemble(params) {
     const bolt = moved(keep(Manifold.cylinder(300, 4, 4, 64)), x + g.boltX, 0, spec.headDepth);
     const head = moved(keep(Manifold.cylinder(spec.bolt.height, spec.bolt.acrossFlats / 2, spec.bolt.acrossFlats / 2, 64)), x + g.boltX, 0, g.boltHeadRecess);
     for (const { name, solid } of pieces) expect(overlap(solid, bolt) < 1e-3 && overlap(solid, head) < 1e-3, `bolt hits the ${name}`);
+    // The slits that stiffen the clamp stay inside: solid plastic above and below each.
+    const band = (z0) => {
+      const [outer, inner] = [spec.bolt.shaft / 2 + 4, spec.bolt.shaft / 2 + 1];
+      const ring = keep(keep(Manifold.cylinder(0.1, outer, outer, 64)).subtract(keep(Manifold.cylinder(0.1, inner, inner, 64))));
+      return moved(ring, x + g.boltX, 0, z0);
+    };
+    for (const [i, { name, solid }] of pieces.entries()) {
+      if (name === "leg") continue;
+      const height = i ? spec.stack[i - 1] : g.shoeHeight;
+      const face = pose[i] + height;
+      const full = band(0).volume();
+      expect(overlap(solid, band(face - 0.7)) > full * 0.99, `${name} has an open slit on top`);
+      expect(overlap(solid, band(face - g.clampSlit.cover - 0.3)) < full * 0.95, `${name} has no slit around the bolt`);
+      if (i) expect(overlap(solid, band(pose[i] + 0.3)) > full * 0.99, `${name} has an open slit underneath`);
+    }
     // Room for a wrench socket around the nut, and flat plastic under the washer.
     const top = z + g.barHeight;
     const socket = moved(keep(Manifold.cylinder(40, 11, 11, 64)), x + g.boltX, 0, top + 0.01);

@@ -54,6 +54,12 @@ export type RouterSledRiserLegModelDefinition = ModelConfig & {
     /** Height of the bar between the feet, lower than at the bolts. */
     waistHeight: number;
     shoeChamfer: number;
+    /**
+     * Hidden slits around the bolt. A slicer runs its walls along both sides of
+     * a slit, so each one adds solid plastic that carries the clamp. `ring` is
+     * the plastic between the bolt hole and the slit, `cover` what hides it.
+     */
+    clampSlit: { ring: number; width: number; cover: number };
     boltX: number;
     boltHardwareId: number;
     nutHardwareId: number;
@@ -183,6 +189,25 @@ function socketCutter(scope: CsgScope, spec: Spec, g: Geometry, x: number): Mani
   return extrudeInFrame(scope, PLAN, rectangle(x - halfX, -halfY, x + halfX, halfY), -1, spec.socketDepth);
 }
 
+/** Hidden upright slits around a leg's bolt hole. They put solid ribs under the washer. */
+function legClampSlits(scope: CsgScope, spec: Spec, g: Geometry, x: number): Manifold[] {
+  const { ring, width, cover } = g.clampSlit;
+  const hole = (spec.bolt.kind === "bolt-head" ? spec.bolt.shaft : 9) / 2;
+  const end = Math.min(spec.legThickness / 2 - cover, g.washerDiameter / 2 + 1);
+  const slit = (offset: number, from: number, to: number) =>
+    extrudeInFrame(scope, PLAN, rectangle(x + offset - width / 2, from, x + offset + width / 2, to), cover, g.barHeight - cover);
+  const beside = hole + ring + width / 2;
+  const between = beside / 2;
+  // The teardrop's point reaches farther than the round side of the hole.
+  const point = hole * Math.SQRT2 + 0.4;
+  return [
+    ...[-beside, beside].map((offset) => slit(offset, -end, end)),
+    ...[-between, between].flatMap((offset) => [slit(offset, -end, -hole), slit(offset, hole, end)]),
+    slit(0, -end, -point),
+    slit(0, point, end),
+  ];
+}
+
 /** The leg in use, with its underside on Z = 0. */
 export function buildRiserLeg(scope: CsgScope, spec: Spec, g: Geometry): Manifold {
   const { CrossSection, Manifold } = getCsg();
@@ -223,6 +248,7 @@ export function buildRiserLeg(scope: CsgScope, spec: Spec, g: Geometry): Manifol
   const standing = keep(unionAll(scope, slabs).transform([1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]));
 
   const cut = half + 1;
+  const shaftHole = spec.bolt.kind === "bolt-head" ? spec.bolt.shaft : 9;
   const { radial, planar } = spec.fit;
   const cutters = sides.flatMap((x) => {
     const baseHalf = rail.baseWidth / 2 + planar;
@@ -235,10 +261,19 @@ export function buildRiserLeg(scope: CsgScope, spec: Spec, g: Geometry): Manifol
       extrudeInFrame(scope, SIDE, rectangle(x - neckHalf, spec.web + 1, x + neckHalf, shaftZ), -cut, cut),
       extrudeInFrame(scope, SIDE, shaft, -cut, cut),
       socketCutter(scope, spec, g, x),
-      extrudeInFrame(scope, bolt, circle(spec.bolt.kind === "bolt-head" ? spec.bolt.shaft : 9, true), -g.barHeight - 1, 1),
+      extrudeInFrame(scope, bolt, circle(shaftHole, true), -g.barHeight - 1, 1),
+      ...legClampSlits(scope, spec, g, bolt.origin[0]),
     ];
   });
   return subtractAll(scope, standing, cutters);
+}
+
+/** A hidden slit around the bolt hole of a shoe or spacer, between two heights. */
+function clampSlit(scope: CsgScope, g: Geometry, hole: number, from: number, to: number): Manifold {
+  const { ring, width, cover } = g.clampSlit;
+  const inner = hole + 2 * ring;
+  const at: Frame = { ...PLAN, origin: [g.boltX, 0, 0] };
+  return extrudeInFrame(scope, at, circle(inner + 2 * width), from + cover, to - cover, [circle(inner)]);
 }
 
 function footOutline(spec: Spec, g: Geometry, inset: number): Vec2[] {
@@ -277,7 +312,10 @@ export function buildFootPiece(scope: CsgScope, spec: Spec, g: Geometry, spacer?
   const at: Frame = { ...PLAN, origin: [g.boltX, 0, 0] };
   const shaft = spec.bolt.kind === "bolt-head" ? spec.bolt.shaft : 9;
   const body = unionAll(scope, [block, buildKey(scope, spec, g, height)]);
-  const cutters = [extrudeInFrame(scope, at, circle(shaft), -1, height + 1)];
+  const cutters = [
+    extrudeInFrame(scope, at, circle(shaft), -1, height + 1),
+    clampSlit(scope, g, shaft, spacer === undefined ? spec.headDepth : 0, height),
+  ];
   if (spacer === undefined) {
     const flats = (spec.bolt.kind === "bolt-head" ? spec.bolt.acrossFlats : 13) + g.boltHeadGap;
     const [r, top, layer] = [shaft / 2, spec.headDepth, g.layerHeight];

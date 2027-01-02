@@ -1,13 +1,13 @@
 {
   "modelId": "router-sled-riser-leg",
   "studioVersion": "02.06.00.51",
-  "inputHash": "627bf280c0d4cd966db16f4a01c19863e8fe77ee9a9a92bd74aca9bfa6aff117",
+  "inputHash": "26b3156879c5ae5191b9679e480451fd01bd56e9e107c20c314316787e84df47",
   "params": {
     "boardThickness": 38.1,
     "boardGap": 6.35,
     "railSpacing": 195.592,
-    "legThickness": 30,
-    "footWidth": 50,
+    "legThickness": 26,
+    "footWidth": 48,
     "railFit": 1,
     "keyClearance": 0.4
   },
@@ -20,21 +20,21 @@
       "name": "Textured PEI Plate",
       "temperature": 55
     },
-    "walls": 3,
-    "infillPercent": 10,
+    "walls": 2,
+    "infillPercent": 5,
     "supports": false,
     "notes": [
       "The full kit for one sled: 2 legs, 4 shoes and 4 of each spacer.",
       "Print one shoe and one 1/4 in spacer first to check the key fit.",
       "Spacers print flat side down, key up. Use the same settings for all four of a size so they come out the same height.",
-      "3 walls and 10% infill: the stack is only squeezed. 2 walls saves about 1 h and 60 g more but leaves less around the bolt.",
+      "2 walls and 5% infill are enough: hidden slits in the parts make the slicer print solid plastic around each bolt. If the tops print rough, use 10% infill for about 50 g more.",
       "You can print in stages: legs, shoes and the 1 in spacers cover boards up to 1 1/2 in."
     ]
   },
   "plates": [
     {
-      "seconds": 20773,
-      "grams": 249.29,
+      "seconds": 18858,
+      "grams": 193.34,
       "parts": [
         "leg",
         "leg-2",
@@ -46,15 +46,15 @@
         "shoe-4",
         "spacer-1-4-2",
         "spacer-1-4-3",
-        "spacer-1-4-4"
+        "spacer-1-4-4",
+        "spacer-1-2-2",
+        "spacer-1-2-3"
       ]
     },
     {
-      "seconds": 15961,
-      "grams": 198.73,
+      "seconds": 10920,
+      "grams": 118.76,
       "parts": [
-        "spacer-1-2-2",
-        "spacer-1-2-3",
         "spacer-1-2-4",
         "spacer-3-4",
         "spacer-3-4-2",
@@ -67,13 +67,13 @@
       ]
     }
   ],
-  "seconds": 36734,
-  "grams": 448.02,
+  "seconds": 29778,
+  "grams": 312.1,
   "unplaced": [],
   "supportCheck": {
     "floating": [],
-    "supportSeconds": 1072,
-    "supportGrams": 5.41
+    "supportSeconds": 851,
+    "supportGrams": 4.13
   },
   "warnings": [
     {

@@ -101,13 +101,14 @@
       }
     ],
     "endWall": 7,
-    "shaftWall": 8,
+    "shaftWall": 6,
     "fillet": 6,
     "edgeChamfer": 1,
-    "footOuter": 18,
-    "footInner": 52,
+    "footOuter": 14,
+    "footInner": 50,
     "footCorner": 8,
     "shoeChamfer": 2,
+    "clampSlit": { "ring": 1.65, "width": 0.3, "cover": 1 },
     "boltX": 40,
     "boltHardwareId": 31,
     "nutHardwareId": 24,
@@ -126,9 +127,9 @@
     "keyRoom": 0.5,
     "bedSize": 256,
     "bedMargin": 4,
-    "footShoulder": 8,
-    "footTip": 26,
-    "waistHeight": 12,
+    "footShoulder": 0,
+    "footTip": 24,
+    "waistHeight": 13.5,
     "keyEndWall": 5,
     "layerHeight": 0.2
   },
@@ -172,7 +173,7 @@
       "key": "legThickness",
       "label": "Leg thickness",
       "group": "Leg",
-      "default": 30,
+      "default": 26,
       "limits": {
         "min": 20,
         "max": 50,
@@ -183,7 +184,7 @@
       "key": "footWidth",
       "label": "Foot width along rails",
       "group": "Leg",
-      "default": 50,
+      "default": 48,
       "limits": {
         "min": 40,
         "max": 80,
@@ -220,12 +221,13 @@
       "The 1/4, 1/2, 3/4 and 1 in spacers reach every 1/4 in step from 0 to 2 1/2 in.",
       "The rails are 195.592 mm apart, as on the printed SBR20 leg.",
       "The medium rail slot has a 20.8 mm shaft opening and a 45.4 × 5.4 mm base opening.",
-      "Each 12 × 20 mm key stands 3 mm tall in a 3.5 mm deep socket with 0.4 mm play."
+      "Each 12 × 16 mm key stands 3 mm tall in a 3.5 mm deep socket with 0.4 mm play."
     ],
     "invariants": [
       "Keep at least the chosen gap between the board and the rails for every board from 1/2 to 3 in.",
       "Change height only with spacers; board thickness never changes a printed part.",
       "Every underside is flat, with nothing below it: keys point up. Stack faces carry the load, and keys stop short of the socket roof.",
+      "Keep the slits around each bolt hidden inside the part. They make a slicer print solid ribs under the clamp; do not fill them in.",
       "Keep the bolt clear of the rail slot and through every piece of the stack.",
       "Keep the socket inside the leg and the leg over its feet when either changes size.",
       "Keep the rail slot and spacing interchangeable with the SBR20 leg."
