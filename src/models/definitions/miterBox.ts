@@ -89,16 +89,17 @@ export const miterBox = definePrint<MiterBoxModelDefinition>({
       parameter: "workWidth",
       label: "Work width",
       at: (params, config) => {
-        const { length, outerWidth, height } = getMiterBoxSpec(params, config);
-        return [length / 2 - 5, -outerWidth / 2, height / 2];
+        const { outerWidth, height } = getMiterBoxSpec(params, config);
+        // Not the actual length, which can grow with the width.
+        return [getParam(params, "boxLength") / 2 - 5, -outerWidth / 2, height / 2];
       },
     },
     {
       parameter: "workHeight",
       label: "Work height",
       at: (params, config) => {
-        const { length, outerWidth, wallThickness, height } = getMiterBoxSpec(params, config);
-        return [length / 2 - 5, -(outerWidth - wallThickness) / 2, height];
+        const { outerWidth, wallThickness, height } = getMiterBoxSpec(params, config);
+        return [getParam(params, "boxLength") / 2 - 5, -(outerWidth - wallThickness) / 2, height];
       },
     },
   ],

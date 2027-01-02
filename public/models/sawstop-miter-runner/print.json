@@ -1,0 +1,13 @@
+{
+  "parts": [
+    "runner"
+  ],
+  "walls": 5,
+  "infillPercent": 25,
+  "notes": [
+    "Print the fit coupon STL on its own first. It is not in this project.",
+    "T foot down, as placed. No supports.",
+    "5 walls make the springs solid. Do not go below 4.",
+    "Scrape any first-layer lip off the edges before you try it in the slot."
+  ]
+}

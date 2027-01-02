@@ -63,6 +63,7 @@ slide, for other materials, or for any other joint. Every other value is a defau
 | Router tenon `tenonAllowance` | Total extra wood, so more is tighter | None |
 | Sandpaper box `slotClearance` | Total | Flat tongue |
 | Upright sandpaper box `slotClearance` | Total, at the tips of the divider's ears | None |
+| SawStop runner `runningClearance` | Total, before its springs are adjusted | None: springs take up the play |
 | Adjustable sled leg `keyClearance` | Total, both directions | Flat tongue |
 | Push stick `footClearance`, `slotClearance` | Per side | None |
 | Keyhole tabs `clearance` | Minimum gap for checks and limits | None |

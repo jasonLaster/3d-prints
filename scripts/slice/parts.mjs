@@ -90,6 +90,7 @@ const partSets = {
   "sandpaper-box-upright-v1": "createSandpaperBoxUprightPrintSet",
   "router-sled-riser-leg-v1": "createRouterSledRiserLegPartGeometries",
   "miter-box-v1": "createMiterBoxPartGeometries",
+  "sawstop-miter-runner-v1": "createSawStopMiterRunnerPartGeometries",
   "push-stick-set-v1": "createPushStickSetPartGeometries",
 };
 const singleParts = {
