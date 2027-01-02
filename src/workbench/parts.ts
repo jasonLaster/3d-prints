@@ -120,6 +120,17 @@ const RULES: Partial<Record<ModelConfig["viewer"], PartRule[]>> = {
     { match: /^hinge-pin-/, id: "hinge-pins", label: "Hinge pins", kind: "printed", explode: [0, 0.6, 0] },
     { match: /^magnet-/, id: "magnets", label: "Latch magnets", kind: "hardware", finish: "steel", explode: [0, -0.3, 0.3] },
   ],
+  "sandpaper-box-upright-v1": [
+    { match: /^adjustable-body$/, id: "base", label: "Base", kind: "printed" },
+    { match: /^end-plate$/, id: "end-plate", label: "End plate", kind: "printed", explode: [0.3, 0, 0] },
+    { match: /^divider-/, id: "dividers", label: "Dividers", kind: "printed", explode: [0, 0, 0.45] },
+    { match: /^discs-/, id: "discs", label: "Sandpaper", kind: "reference", finish: "sand", explode: [0, 0, 1.1] },
+    { match: /^lid$/, id: "lid", label: "Lid", kind: "printed", explode: [0, 0, 1.7] },
+    { match: /^hinge-pin-/, id: "hinge-pins", label: "Hinge pins", kind: "printed", explode: [0, 0.6, 0] },
+    { match: /^magnet-/, id: "magnets", label: "Latch magnets", kind: "hardware", finish: "steel", explode: [0, -0.3, 0.3] },
+    { match: /-standing$/, id: "standing", label: "Halves on the bed", kind: "printed" },
+    { match: /^bed$/, id: "bed", label: "Printer bed", kind: "reference" },
+  ],
   "router-sled-riser-leg-v1": [
     { match: /^adjustable-body$/, id: "leg", label: "Leg", kind: "printed", explode: [0, 0, 0.45] },
     { match: /^shoe-/, id: "shoes", label: "Shoes", kind: "printed" },

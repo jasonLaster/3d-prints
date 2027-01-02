@@ -86,7 +86,7 @@ function countSlots(params: ModelParams) {
   return Math.max(1, Math.floor(inner / getParam(params, "slotPitch") + 1e-6) - 1);
 }
 
-const countDividers = (params: ModelParams) => Math.round(getParam(params, "dividerCount"));
+export const countDividers = (params: ModelParams) => Math.round(getParam(params, "dividerCount"));
 
 /**
  * One slot per divider, in order and never shared. `anchor` is the divider
@@ -177,10 +177,10 @@ function getLatch(params: ModelParams, geometry: Box["geometry"], outerRadius: n
     thickness: getPocketDepth(magnet) + geometry.latchFloor,
   };
 }
-type Spec = ReturnType<typeof getSandpaperBoxSpec>;
+export type Spec = ReturnType<typeof getSandpaperBoxSpec>;
 
 /** Cross-section frame: u across, v up, extruded along the cylinder. */
-const profileFrame = (z: number, x = 0, y = 0): Frame => ({
+export const profileFrame = (z: number, x = 0, y = 0): Frame => ({
   origin: [x, y, z],
   u: [0, 1, 0],
   v: [0, 0, 1],
@@ -188,7 +188,7 @@ const profileFrame = (z: number, x = 0, y = 0): Frame => ({
 });
 
 /** Points on an arc, by degrees from straight down (+90 is the hinge side). */
-function arc(radius: number, from: number, to: number): Vec2[] {
+export function arc(radius: number, from: number, to: number): Vec2[] {
   const steps = Math.max(1, Math.ceil((Math.abs(to - from) / 360) * SEGMENTS));
   return Array.from({ length: steps + 1 }, (_, i): Vec2 => {
     const angle = radians(from + ((to - from) * i) / steps);
@@ -196,14 +196,14 @@ function arc(radius: number, from: number, to: number): Vec2[] {
   });
 }
 
-const mirror = (outline: Vec2[]) => outline.map(([y, z]): Vec2 => [-y, z]).reverse();
+export const mirror = (outline: Vec2[]) => outline.map(([y, z]): Vec2 => [-y, z]).reverse();
 
 /**
  * Half of the cross-section, opening up: round above 45°, then straight 45°
  * flanks to a flat foot, so it cannot roll or overhang. Used inside and out,
  * which keeps the shell one wall thick.
  */
-function halfOutline(radius: number, foot: number): Vec2[] {
+export function halfOutline(radius: number, foot: number): Vec2[] {
   const reach = Math.SQRT2 * radius - foot;
   return [...arc(radius, -90, -45), [-reach, -foot], [reach, -foot], ...arc(radius, 45, 90)];
 }
@@ -258,7 +258,7 @@ function buildGuides(
 }
 
 /** The wall's own curve between two angles on one side: round, then the 45° flank. */
-function intoWall(radius: number, from: number, to: number): Vec2[] {
+export function intoWall(radius: number, from: number, to: number): Vec2[] {
   const flank = (degrees: number): Vec2 => {
     const reach = radius / Math.cos(radians(45 - degrees));
     return [reach * Math.sin(radians(degrees)), -reach * Math.cos(radians(degrees))];
@@ -426,7 +426,7 @@ function addHinge(scope: CsgScope, spec: Spec, geometry: Box["geometry"], body: 
 }
 
 /** Divider outline in the cross-section, centered on the cylinder's axis. */
-function dividerSection(scope: CsgScope, spec: Spec, { geometry }: Box): CrossSection {
+export function dividerSection(scope: CsgScope, spec: Spec, { geometry }: Box): CrossSection {
   const { CrossSection } = getCsg();
   const radius = spec.dividerRadius;
   const disc = scope.track(new CrossSection([arc(radius, 0, 360 - 360 / SEGMENTS)]));
@@ -445,7 +445,7 @@ function dividerSection(scope: CsgScope, spec: Spec, { geometry }: Box): CrossSe
   return scope.track(face.add(ears));
 }
 
-function placeDivider(scope: CsgScope, spec: Spec, model: Box, frame: Frame) {
+export function placeDivider(scope: CsgScope, spec: Spec, model: Box, frame: Frame) {
   const plate = scope.track(getCsg().Manifold.extrude(dividerSection(scope, spec, model), spec.dividerThickness));
   return scope.track(plate.transform(frameMatrix(frame)));
 }
@@ -607,7 +607,7 @@ export const sandpaperBoxPin = {
   flat: 0.9,
 };
 
-const pinGrip = (geometry: Box["geometry"]) =>
+export const pinGrip = (geometry: Box["geometry"]) =>
   3 * geometry.hingeKnuckleWidth + 2 * geometry.hingeGap + sandpaperBoxPin.play;
 
 /**
@@ -615,7 +615,7 @@ const pinGrip = (geometry: Box["geometry"]) =>
  * layers along its length. The barbs spring out past the far knuckle; squeeze
  * them to take the pin out. X is 0 at the near knuckle's outer face.
  */
-function buildPin(scope: CsgScope, geometry: Box["geometry"], diameter: number, notches = 0) {
+export function buildPin(scope: CsgScope, geometry: Box["geometry"], diameter: number, notches = 0) {
   const csg = getCsg();
   const { headWidth, headLength, barbDiameter, barbLength, flex, slit, flat } = sandpaperBoxPin;
   const grip = pinGrip(geometry);
@@ -683,7 +683,7 @@ export function createSandpaperBoxLidPartGeometries(params: ModelParams, model: 
 }
 
 /** Turn a lid from print position to closed, then open about the hinge pin. */
-function hangLid(scope: CsgScope, { hingeY, hingeZ }: Spec, half: Manifold, openDegrees: number) {
+export function hangLid(scope: CsgScope, { hingeY, hingeZ }: Spec, half: Manifold, openDegrees: number) {
   const atPin = scope.track(half.translate(0, -hingeY, -hingeZ));
   const closed = scope.track(atPin.mirror([0, 0, 1]));
   const turned = scope.track(closed.rotate(-openDegrees, 0, 0));
@@ -722,7 +722,7 @@ export function createSandpaperBoxLidGeometry(params: ModelParams, model: Box, o
 }
 
 // Disc colors and how full each section looks. Preview only.
-const STACKS = [
+export const STACKS = [
   { color: "#b5533c", fill: 0.85 },
   { color: "#c9803f", fill: 0.6 },
   { color: "#d1a54a", fill: 0.8 },
@@ -733,7 +733,7 @@ const STACKS = [
 ];
 
 /** A stack of sheets as one ridged shell, without the faces hidden between them. */
-function createDiscStack(spec: Spec, start: number, sheets: number) {
+export function createDiscStack(spec: Spec, start: number, sheets: number) {
   const profile = [new THREE.Vector2(0, 0)];
   for (let i = 0; i < sheets; i += 1) {
     profile.push(new THREE.Vector2(spec.discRadius, i * 1.5), new THREE.Vector2(spec.discRadius, i * 1.5 + 1));
@@ -746,8 +746,8 @@ function createDiscStack(spec: Spec, start: number, sheets: number) {
 }
 
 /** Part-way up, to stay in the picture. The real lid would swing on to the bench. */
-const LID_PREVIEW_DEGREES = 80;
-const LID_LOOK: MaterialSpec = { color: "#8fa9c4", roughness: 0.6, metalness: 0.04 };
+export const LID_PREVIEW_DEGREES = 80;
+export const LID_LOOK: MaterialSpec = { color: "#8fa9c4", roughness: 0.6, metalness: 0.04 };
 
 export function createSandpaperBoxPreviewParts(
   params: ModelParams,
