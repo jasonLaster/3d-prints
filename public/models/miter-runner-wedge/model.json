@@ -1,8 +1,8 @@
 {
   "id": "miter-runner-wedge",
-  "name": "Adjustable Miter Runner Wedge",
-  "subtitle": "A source-matched 1° wedge sized from your measured miter slot",
-  "description": "Enter the measured slot width and desired total running clearance. The model derives the finished runner width, holds the Main Part interface fixed, and moves only the wedge's outside face while preserving the supplied 1° working taper, 40° end bevels, and 5.5 mm thickness.",
+  "name": "Adjustable Miter Runner",
+  "subtitle": "A two-part runner, glued up to the exact width of your slot",
+  "description": "A sled runner in two parts. The runner is 18.8 mm wide with four countersunk screw holes. A wedge sits on a shelf along its edge, against a 1° slope. Enter your slot's width, print the wedge that brings the pair up to it, try them in the slot dry, and glue them together.",
   "viewer": "miter-runner-wedge-v1",
   "stl": {
     "fileName": "miter-runner-wedge.stl",
@@ -13,6 +13,22 @@
   "export": {
     "filePrefix": "miter-runner-wedge"
   },
+  "parts": [
+    {
+      "key": "runner",
+      "label": "Runner",
+      "quantity": 1,
+      "fileName": "miter-runner-wedge-runner.stl",
+      "url": "/models/miter-runner-wedge/miter-runner-wedge-runner.stl"
+    },
+    {
+      "key": "wedge",
+      "label": "Wedge",
+      "quantity": 1,
+      "fileName": "miter-runner-wedge.stl",
+      "url": "/models/miter-runner-wedge/miter-runner-wedge.stl"
+    }
+  ],
   "geometry": {
     "mainAxis": { "x": 0, "y": 0, "z": 0 },
     "sourceRunnerWidth": 18.8,
@@ -71,7 +87,7 @@
       "Derive finished runner width from measured slot width minus total running clearance; do not expose a contradictory finished-width control.",
       "Do not allow the finished runner width below the Main Part's fixed 18.8 mm outside edge.",
       "Preserve the source 1 degree working taper, both 40 degree end bevels, and the 5.5 mm part thickness at every setting.",
-      "Export the same current-parameter geometry shown in the viewer, with a broad face flat at Z = 0 and no assembly proxy in the STL.",
+      "Show the wedge in place on its runner, and export both as separate STLs, each flat at Z = 0.",
       "Retain Wedge.step and Main Part.step byte-for-byte as immutable dimensional evidence.",
       "Treat 0.10 to 0.35 mm total clearance as a printable starting range, not a guaranteed machine fit; measure the slot at several locations and test the actual print before attaching a sled."
     ],

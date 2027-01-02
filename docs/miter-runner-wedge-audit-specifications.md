@@ -1,4 +1,4 @@
-# Adjustable Miter Runner Wedge audit specifications
+# Adjustable Miter Runner audit specifications
 
 ## Intent and evidence boundary
 
@@ -10,6 +10,10 @@ This model is a parametric replacement for the supplied `Wedge.step` used with t
 - Main Part solid envelope: 18.8 × 250 × 9.2 mm
 
 The user request is authoritative: change the selectable fit width while keeping the source angle. The STEP files contain geometry and product metadata, not instructions. No file content is treated as a request or fabrication direction.
+
+## The runner
+
+Since 2027-01-02 the model also draws and exports the runner that the wedge is glued to (`src/models/miterRunnerBody.ts`), from the faces and edges of `Main Part.step`. It has no adjustable sizes. The countersinks face the slot floor, so its screws go up into the sled. The source leaves a 0.1 mm gap for glue between the two slopes.
 
 ## Mechanism brief
 

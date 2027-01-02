@@ -4,7 +4,6 @@ import {
   createSawStopMiterRunnerGeometry,
   createSawStopMiterRunnerPartGeometries,
   createSawStopMiterRunnerPreviewParts,
-  createSawStopMiterRunnerPrintGeometry,
   getSawStopMiterRunnerAuditValue,
   getSawStopMiterRunnerDimensions,
   getSawStopMiterRunnerLimits,
@@ -79,7 +78,7 @@ export const sawStopMiterRunner = definePrint<SawStopMiterRunnerModelDefinition>
       return `${config.export.filePrefix}-${mm("length")}-slot-${mm("slotWidth")}x${mm("slotDepth")}-gap-${mm("runningClearance")}${foot ? "" : "-no-foot"}${bolts ? "-bolts" : ""}.stl`;
     },
     parts: createSawStopMiterRunnerPartGeometries,
-    combined: ({ params, config }) => [{ geometry: createSawStopMiterRunnerPrintGeometry(params, config) }],
+    combined: ({ body }) => [{ geometry: body }],
     label: "Export runner & fit coupon STLs",
   },
   inspector: {
@@ -98,7 +97,7 @@ export const sawStopMiterRunner = definePrint<SawStopMiterRunnerModelDefinition>
         "Take the sled out, turn every adjuster 1/8 turn, and try again until the side play is gone and it still glides. Stop there.",
       ],
       paragraphs: [
-        "The shown side faces the slot floor. SawStop lists the Industrial Cabinet Saw's slots as 3/4 in wide at the top, 1 in at the bottom and 3/8 in deep, 11 1/8 in apart.",
+        "The runner is shown as it sits in the slot, with the screws pointing up into the sled. Their heads and the springs' ramps are underneath. SawStop lists the Industrial Cabinet Saw's slots as 3/4 in wide at the top, 1 in at the bottom and 3/8 in deep, 11 1/8 in apart.",
         "Unplug the saw while you fit the runner. Keep every screw head below the plastic, and check that no screw comes through the sled.",
         "New design, not test printed yet and not made or endorsed by SawStop. The idea of a runner widened by its screws comes from franklindroosevelt's RIDGID rails, and the editable slot and fasteners from davide's T-slot generator, both on MakerWorld. No files were reused.",
       ],

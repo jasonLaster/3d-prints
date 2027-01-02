@@ -1,7 +1,7 @@
 {
   "modelId": "fence-miter-jig",
   "studioVersion": "02.06.00.51",
-  "inputHash": "172a0c5f7f42e53fada57955479f849f5c9fefd7c2122301f6a5d19bce7acd35",
+  "inputHash": "d39fff086d0790e6978df33a7719417fd9cce5d73a4e16efe0dfcfd0a0fd638a",
   "params": {
     "bladeSide": 0,
     "fenceWidth": 101.6,
@@ -12,7 +12,6 @@
     "faceThickness": 12,
     "handleHeight": 95,
     "stopProtrusion": 25.4,
-    "boardThickness": 19.05,
     "bladeTilt": 30,
     "stockThickness": 19.05
   },
@@ -35,16 +34,16 @@
   },
   "plates": [
     {
-      "seconds": 20349,
-      "grams": 314.31,
+      "seconds": 20096,
+      "grams": 313.52,
       "parts": [
         "jig",
         "fit-gauge"
       ]
     }
   ],
-  "seconds": 20349,
-  "grams": 314.31,
+  "seconds": 20096,
+  "grams": 313.52,
   "unplaced": [],
   "supportCheck": {
     "floating": [],

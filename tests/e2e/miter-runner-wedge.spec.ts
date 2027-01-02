@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Download } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -136,10 +136,10 @@ test("renders, persists, audits, and exports the selected wedge fit", async ({
 
   await page.goto("/?model=miter-runner-wedge&unit=mm");
   await expect(
-    page.getByRole("heading", { name: "Adjustable Miter Runner Wedge" }),
+    page.getByRole("heading", { name: "Adjustable Miter Runner" }),
   ).toBeVisible();
   await expect(
-    page.getByLabel("Adjustable Miter Runner Wedge model viewer"),
+    page.getByLabel("Adjustable Miter Runner model viewer"),
   ).toBeVisible();
   await expect(page.locator(".scene-panel canvas")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Slot fit" })).toBeVisible();
@@ -175,15 +175,19 @@ test("renders, persists, audits, and exports the selected wedge fit", async ({
     page.getByLabel("Total running clearance in millimeters"),
   ).toHaveValue("0.20");
 
-  const [download] = await Promise.all([
-    page.waitForEvent("download"),
-    page.getByRole("button", { name: "Workspace actions" }).click().then(() =>
-      page.getByRole("button", { name: "Export", exact: true }).click(),
-    ),
+  const downloads: Download[] = [];
+  page.on("download", (download) => downloads.push(download));
+  await page.getByRole("button", { name: "Workspace actions" }).click();
+  await page.getByRole("button", { name: "Export runner & wedge STLs" }).click();
+  await expect.poll(() => downloads.length).toBe(2);
+  const fileName = "miter-runner-wedge-runner-19.2-slot-19.4-clearance-0.2";
+  expect(downloads.map((download) => download.suggestedFilename()).sort()).toEqual([
+    `${fileName}-runner.stl`,
+    `${fileName}-wedge.stl`,
   ]);
-  expect(download.suggestedFilename()).toBe(
-    "miter-runner-wedge-runner-19.2-slot-19.4-clearance-0.2.stl",
-  );
+  const download = downloads.find((candidate) =>
+    candidate.suggestedFilename().endsWith("-wedge.stl"),
+  )!;
   const downloadPath = await download.path();
   expect(downloadPath).not.toBeNull();
   const input = fs.readFileSync(downloadPath!);
@@ -209,7 +213,7 @@ test("keeps precision and layout usable on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 852 });
   await page.goto("/?model=miter-runner-wedge&unit=in");
   const title = page.getByRole("heading", {
-    name: "Adjustable Miter Runner Wedge",
+    name: "Adjustable Miter Runner",
   });
   await expect(title).toBeVisible();
   expect(
@@ -229,7 +233,7 @@ test("keeps precision and layout usable on mobile", async ({ page }) => {
   await expect(page.getByText("Finished runner: 0.740 in · source width")).toBeVisible();
 
   const scene = await page
-    .getByLabel("Adjustable Miter Runner Wedge model viewer")
+    .getByLabel("Adjustable Miter Runner model viewer")
     .boundingBox();
   const inspector = await page.getByRole("heading", { name: "Inspector" }).boundingBox();
   expect(scene).not.toBeNull();

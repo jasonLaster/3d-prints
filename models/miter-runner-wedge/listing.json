@@ -1,21 +1,61 @@
 {
   "purpose": "saws",
-  "tagline": "A 1° wedge sized from your measured miter slot.",
+  "tagline": "Two printed halves, glued up to the width of your miter slot.",
   "filament": {
-    "*": "#e8762d"
+    "*": "#e8762d",
+    "runner": "#3a3f45"
   },
   "photos": [
     {
       "key": "scene",
-      "caption": "Beside the slot",
-      "alt": "Thin orange runner wedge lying next to a miter slot in cast iron",
-      "scene": "Lying on a cast-iron table saw top parallel to and beside the milled miter slot, a digital caliper with a blank display nearby, close low camera so the thin strip reads clearly."
+      "caption": "Glued up, in the slot",
+      "alt": "Two-part runner, charcoal and orange, sitting in the miter slot of a saw table",
+      "from": [
+        "in-slot",
+        "studio"
+      ],
+      "scene": "The glued-up runner sits in the miter slot, level with the table: a charcoal half with four small screw holes and a slim orange wedge beside it that fills the rest of the slot's width. A bright small workshop, cast-iron saw table with fine milling marks, soft window light from the left, shelves out of focus behind."
     },
     {
       "key": "in-use",
-      "caption": "On the bench",
-      "alt": "Thin orange runner wedge on a maple bench with a caliper",
-      "scene": "Lying diagonally on a maple workbench on top of a small offcut of birch plywood, a steel caliper beside it, shallow depth of field."
+      "caption": "Two halves, ready to glue",
+      "alt": "Charcoal runner and orange wedge side by side on a maple bench",
+      "from": [
+        "exploded",
+        "studio"
+      ],
+      "scene": "The charcoal runner and the slim orange wedge lie next to each other on a maple workbench, a hair apart, ready to be glued. A small bottle of wood glue without a label stands blurred in the background."
+    }
+  ],
+  "renders": [
+    {
+      "key": "studio",
+      "azimuth": 62,
+      "elevation": 30,
+      "fill": 0.86
+    },
+    {
+      "key": "back",
+      "caption": "From the runner's side",
+      "azimuth": 122,
+      "elevation": 30,
+      "fill": 0.86
+    },
+    {
+      "key": "exploded",
+      "caption": "The two halves, before gluing",
+      "azimuth": 62,
+      "elevation": 34,
+      "fill": 0.86,
+      "explode": 0.1
+    },
+    {
+      "key": "in-slot",
+      "caption": "In the miter slot",
+      "set": "in-slot",
+      "azimuth": -62,
+      "elevation": 36,
+      "fill": 0.7
     }
   ]
 }

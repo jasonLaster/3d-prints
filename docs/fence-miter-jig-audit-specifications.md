@@ -23,7 +23,7 @@ and needs its own numbers.
 
 - The jig rides on the table, with 1.5 mm of air above the fence. The channel is the fence width plus the fit, a total of 0.6 mm by default.
 - No plastic sits on the blade's side of the face below 85 mm. The blade leans away from the face and reaches 79.4 mm, so it cannot meet plastic at any tilt when the fence is set as described.
-- A wood board screwed to the stop hangs down to the table and backs up the cut. Both screws sit more than 10 mm above the blade's reach.
+- There is no metal in the jig and nothing but the board in the blade's path. Until 2027-01-02 a wood backer was screwed to the stop to prevent splinters. It was a second board to cut and replace, so it was dropped; a scrap strip or tape does the same when it matters.
 - At least 70 mm of face stands above the roof for clamps.
 - The handle is on the far side of the fence from the blade, at the operator's end.
 - The two hands are mirror images.

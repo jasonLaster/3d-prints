@@ -22,6 +22,18 @@ The library and the model pages load no Three.js or model code until someone ope
 - `renders`: optional. Changes a Blender shot by `key` (`azimuth`, `elevation`, `fill`),
   adds one, or drops one with `"skip": true`. `"explode": 0.5` pulls the parts apart.
 
+### Showing a part where it is used
+
+A render can also name a `"set"`: to-scale surroundings from `scripts/images/sets/`, such
+as a table saw with the part in its miter slot. `props.ts` has the saw and the sled, and
+`index.ts` places them around each model from its own parameters, so a part that would not
+fit shows as a collision. The camera still frames the part. With `"focus": ["table"]` it
+frames those objects instead, for a wider view. `hide` and `show` take part ids, and
+`params` changes sizes for one shot.
+
+A photo with `"from": ["in-slot", "studio"]` copies those renders. The first sets the
+camera angle and the arrangement, and the prompt asks only for real materials and light.
+
 `npm run catalog` merges listings and finished images into `public/models/index.json`.
 
 ## Making images

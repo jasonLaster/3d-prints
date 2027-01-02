@@ -63,11 +63,13 @@ const RULES: Partial<Record<ModelConfig["viewer"], PartRule[]>> = {
     { match: /^retainer-nut-/, id: "retainer-nuts", label: "M3 nuts", kind: "hardware", finish: "steel", explode: [0, 0, 0.25] },
     { match: /^retainer-/, id: "retainer-screws", label: "M3 rail screws", kind: "hardware", finish: "steel", explode: [0, -0.55, 0] },
   ],
+  "miter-runner-wedge-v1": [
+    { match: /^runner$/, id: "runner", label: "Runner", kind: "printed" },
+    { match: /^adjustable-body$/, id: "wedge", label: "Wedge", kind: "printed", explode: [0, -0.16, 0] },
+  ],
   "fence-miter-jig-v1": [
     { match: /^adjustable-body$/, id: "jig", label: "Jig", kind: "printed" },
-    { match: /^wood-backer$/, id: "backer", label: "Wood backer", kind: "wood", explode: [0, 0.35, 0] },
-    { match: /^workpiece$/, id: "workpiece", label: "Board being cut", kind: "wood", explode: [0, 0.8, 0] },
-    { match: /^backer-screw-/, id: "screws", label: "Backer screws", kind: "hardware", finish: "steel", explode: [0, -0.35, 0] },
+    { match: /^workpiece$/, id: "workpiece", label: "Board being cut", kind: "wood", explode: [0, 0.5, 0] },
     { match: /^saw-blade$/, id: "blade", label: "Saw blade", kind: "reference", finish: "steel" },
     { match: /^rip-fence$/, id: "fence", label: "Rip fence", kind: "reference", finish: "steel", explode: [0, 0, -0.4] },
     { match: /^saw-table$/, id: "table", label: "Saw table", kind: "reference", finish: "steel", explode: [0, 0, -0.5] },
@@ -179,8 +181,8 @@ const RULES: Partial<Record<ModelConfig["viewer"], PartRule[]>> = {
   ],
   "sawstop-miter-runner-v1": [
     { match: /^adjustable-body$/, id: "runner", label: "Runner", kind: "printed" },
-    { match: /^mount-/, id: "mounts", label: "Mounting screws", kind: "hardware", finish: "steel", explode: [0, 0, 0.2] },
-    { match: /^adjuster-/, id: "adjusters", label: "Adjusting screws", kind: "hardware", finish: "steel", explode: [0, 0, 0.3] },
+    { match: /^mount-/, id: "mounts", label: "Mounting screws", kind: "hardware", finish: "steel", explode: [0, 0, -0.2] },
+    { match: /^adjuster-/, id: "adjusters", label: "Adjusting screws", kind: "hardware", finish: "steel", explode: [0, 0, -0.35] },
   ],
   "compact-wall-bracket-v1": [
     { match: /^(adjustable-body|right-bracket)$/, id: "brackets", label: "Brackets", kind: "printed" },

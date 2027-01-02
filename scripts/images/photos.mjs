@@ -6,6 +6,26 @@ import path from "node:path";
 
 const TIMEOUT = 6 * 60_000;
 
+/** For a photo of renders that already show the part in place. */
+function installedPrompt({ name, scene, references }) {
+  return `Use the built-in image_gen tool once to make a photorealistic photo.
+Then copy the generated file to ./photo.png in the current directory. Do not write
+code, do not edit the picture afterwards and do not make variants.
+
+Subject: a 3D-printed part (${name}) in use. The attached image${references > 1 ? "s are exact, to-scale renders" : " is an exact, to-scale render"} of
+the arrangement. ${references > 1 ? "The first image sets the camera angle and composition; the others show details. " : ""}Keep
+the camera angle, the position, size and shape of every object, and how they touch.
+Keep the printed parts' shape, colours, openings and screws unchanged: matte PLA with very
+fine horizontal layer lines. Turn the plain machines, boards and tools of the render into
+real, unbranded ones with the same shape and position. Do not add parts, screws, clamps or
+mechanisms, and do not move, join or leave out any.
+Scene: ${scene}
+Framing: landscape 4:3, as in the first image.
+Style: editorial workshop photography, natural light, true-to-life scale, uncluttered.
+Avoid: people, hands, text, labels, logos, brand names, watermarks, spinning blades.
+`;
+}
+
 function prompt({ name, scene, references }) {
   return `Use the built-in image_gen tool once to make a photorealistic product photo.
 Then copy the generated file to ./photo.png in the current directory. Do not write
@@ -58,7 +78,7 @@ export async function makePhoto({ name, photo, references, directory }) {
     fs.rmSync(directory, { recursive: true, force: true });
     fs.mkdirSync(directory, { recursive: true });
     try {
-      await run(directory, references, prompt({ name, scene: photo.scene, references: references.length }));
+      await run(directory, references, (photo.from ? installedPrompt : prompt)({ name, scene: photo.scene, references: references.length }));
       if (fs.existsSync(output)) return output;
       failure = new Error("Codex finished without saving a photo");
     } catch (error) {

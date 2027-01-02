@@ -29,7 +29,7 @@ export type FenceMiterJigModelDefinition = ModelConfig & {
     bladeKerf: number;
     /** Flat left at the point, so the blade runs just clear of the face. */
     bladeOffset: number;
-    /** Plastic stop starts this far up; only wood hangs below it. */
+    /** The stop starts this far up, so that only the board is in the blade's path. */
     stopStart: number;
     stopDepth: number;
     roofThickness: number;
@@ -46,10 +46,6 @@ export type FenceMiterJigModelDefinition = ModelConfig & {
     handleChamfer: number;
     /** From the handle's center to the saddle's outer side. */
     handleInset: number;
-    screwHole: number;
-    screwHead: number;
-    screwInset: number;
-    screwLength: number;
     gaugeClearances: number[];
     gaugeStep: number;
     gaugeThickness: number;
@@ -68,7 +64,7 @@ export function getFenceMiterJigSpec(params: ModelParams, { geometry: g }: Fence
   const value = (key: string) => getParam(params, key);
   const [fenceWidth, fenceHeight, clearance] = [value("fenceWidth"), value("fenceHeight"), value("fenceClearance")];
   const [length, faceHeight, face] = [value("length"), value("faceHeight"), value("faceThickness")];
-  const [stop, handleHeight, board] = [value("stopProtrusion"), value("handleHeight"), value("boardThickness")];
+  const [stop, handleHeight] = [value("stopProtrusion"), value("handleHeight")];
   const [tilt, stock] = [value("bladeTilt"), value("stockThickness")];
   const channelWidth = fenceWidth + clearance;
   const channelHeight = fenceHeight + g.topGap;
@@ -80,16 +76,13 @@ export function getFenceMiterJigSpec(params: ModelParams, { geometry: g }: Fence
   const usable = g.bedSize - 2 * g.bedMargin;
   const width = outer - left;
   return {
-    fenceWidth, fenceHeight, clearance, length, faceHeight, face, stop, handleHeight, board, tilt, stock,
+    fenceWidth, fenceHeight, clearance, length, faceHeight, face, stop, handleHeight, tilt, stock,
     channelWidth, channelHeight, roofTop, outer, handleTop, height, left, width, usable,
     /** +1 with the blade on the left of the fence, -1 on the right. */
     side: value("bladeSide") < 0.5 ? 1 : -1,
     center: (outer + left) / 2,
     handleCenter: outer - g.handleInset,
     clampHeight: faceHeight - roofTop,
-    /** Two screws, both above anything the blade can reach. */
-    screws: [g.stopStart + g.screwInset, faceHeight - g.screwInset],
-    screwA: -face - stop / 2,
     /** How far up the board the cut runs, and the thickest board the blade gets through. */
     cutHeight: stock / Math.tan(radians(tilt)),
     maxStock: g.bladeReach * Math.sin(radians(tilt)),
@@ -201,24 +194,7 @@ export function buildFenceMiterJig(scope: CsgScope, params: ModelParams, model: 
     ...taper(scope, grip, g.handleChamfer, g.handleDepth, -1),
   ]);
 
-  // Countersunk holes for the wood backer, driven from the operator's end.
-  const axis = (b: number): Frame => {
-    const [u, v, w] = [frame.u, frame.v, frame.w];
-    return { ...frame, origin: frame.origin.map((o, i) => o + u[i] * spec.screwA + v[i] * b + w[i] * 0) as Frame["origin"] };
-  };
-  const round = (diameter: number): Vec2[] => Array.from({ length: 48 }, (_, i) => {
-    const angle = (i / 48) * 2 * Math.PI;
-    return [(Math.cos(angle) * diameter) / 2, (Math.sin(angle) * diameter) / 2];
-  });
-  const sink = (g.screwHead - g.screwHole) / 2;
-  const steps = Math.ceil(sink / STEP);
-  const holes = spec.screws.flatMap((b) => [
-    extrudeInFrame(scope, axis(b), round(g.screwHole), -1, g.stopDepth + 1),
-    extrudeInFrame(scope, axis(b), round(g.screwHead), -1, 0.4),
-    ...Array.from({ length: steps }, (_, i) =>
-      extrudeInFrame(scope, axis(b), round(g.screwHead - 2 * i * STEP), 0.4 + i * STEP, 0.4 + (i + 1) * STEP)),
-  ]);
-  return subtractAll(scope, unionAll(scope, [body, handle]), holes);
+  return unionAll(scope, [body, handle]);
 }
 
 /**
@@ -271,7 +247,6 @@ export function createFenceMiterJigPreviewParts(params: ModelParams, model: Fenc
   /** Everything on the waste side of the cut. */
   const waste: Vec2[] = [[point, 0], [point - 300 * Math.sin(angle), 300 * Math.cos(angle)], [point - 600, 300 * Math.cos(angle)], [point - 600, -1], [point, -1]];
   const stockTop = spec.faceHeight + 45;
-  const boardEnd = g.stopDepth + spec.board;
   const cut = (outline: Vec2[], from: number, to: number) =>
     geometryOf((scope) => subtractAll(scope, prism(outline, from, to, scope), [prism(waste, from - 1, to + 1, scope)]));
   const blade = geometryOf((scope) => {
@@ -292,20 +267,11 @@ export function createFenceMiterJigPreviewParts(params: ModelParams, model: Fenc
     });
     return scope.track(extrudeInFrame(scope, disc, outline, 0.05, g.bladeKerf).trimByPlane([0, 0, 1], 0.05));
   });
-  const screws = spec.screws.map((b, index) => ({
-    key: `backer-screw-${index + 1}`,
-    material: "metal",
-    geometry: geometryOf((scope) => prism(
-      Array.from({ length: 24 }, (_, i): Vec2 => [spec.screwA + 2 * Math.cos((i / 12) * Math.PI), b + 2 * Math.sin((i / 12) * Math.PI)]),
-      0.5, Math.min(g.screwLength, boardEnd - 1), scope)),
-  }));
   return [
     { key: "saw-table", material: TABLE, geometry: geometryOf((scope) => prism(rectangle(spec.left - 70, -4, spec.outer + 25, -0.1), -40, spec.length + 60, scope)) },
     { key: "rip-fence", material: FENCE, geometry: geometryOf((scope) => prism(rectangle(spec.clearance / 2, 1.5, spec.clearance / 2 + spec.fenceWidth, spec.fenceHeight), -40, spec.length + 60, scope)) },
     { key: "saw-blade", material: BLADE, geometry: blade },
-    { key: "wood-backer", material: "wood", geometry: cut(rectangle(spec.left, 0, -spec.face, spec.faceHeight), g.stopDepth, boardEnd) },
-    { key: "workpiece", material: "workpiece", geometry: cut(rectangle(-spec.face - spec.stock, 0, -spec.face, stockTop), boardEnd, Math.max(boardEnd + 40, spec.length - 15)) },
-    ...screws,
+    { key: "workpiece", material: "workpiece", geometry: cut(rectangle(-spec.face - spec.stock, 0, -spec.face, stockTop), g.stopDepth, spec.length - 15) },
   ];
 }
 
@@ -370,18 +336,14 @@ export function getFenceMiterJigAuditValue(check: AuditCheckDefinition, params: 
       const top = g.bladeReach * Math.cos(radians(spec.tilt));
       return item(g.stopStart > g.bladeReach, `Blade tops out ${f(top)} up at this tilt, ${f(g.bladeReach)} upright · plastic stop starts at ${f(g.stopStart)}`);
     }
-    case "screwClearance": {
-      const lowest = Math.min(...spec.screws) - g.screwHead / 2;
-      return item(lowest > g.bladeReach + 10, `Lowest screw ${f(lowest - g.bladeReach)} above the highest the blade can reach`);
-    }
     case "stockReach":
       return item(spec.stock <= spec.maxStock, spec.stock <= spec.maxStock
         ? `${f(spec.stock)} board at ${spec.tilt.toFixed(0)}° · cut is ${f(spec.cutHeight)} tall · up to about ${f(spec.maxStock)} thick`
         : `A 10 in blade gets through about ${f(spec.maxStock)} at ${spec.tilt.toFixed(0)}° · use a thinner board`);
-    case "backer":
-      return item(spec.stop >= spec.stock, spec.stop >= spec.stock
-        ? `${f(spec.board)} wood board, ${f(spec.stop)} wide · backs the whole ${f(spec.stock)} board`
-        : `${f(spec.stop)} backer is narrower than the ${f(spec.stock)} board · widen the stop to prevent tear-out`);
+    case "boardStop":
+      return item(spec.stop >= spec.stock / 2, spec.stop >= spec.stock / 2
+        ? `${f(spec.stop)} wide, from ${f(g.stopStart)} up to ${f(spec.faceHeight)} · holds the ${f(spec.stock)} board square`
+        : `${f(spec.stop)} stop covers less than half of the ${f(spec.stock)} board · widen it`);
     case "clampRoom":
       return item(spec.clampHeight >= g.minimumClampHeight - 1e-6, `${f(spec.clampHeight)} of face above the roof`);
     case "handle":
