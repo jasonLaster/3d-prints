@@ -101,6 +101,7 @@ export {
   updateMiterRunnerWedgeGuide,
 } from "./miterRunnerWedge";
 export type { MiterRunnerWedgeSpec } from "./miterRunnerWedge";
+export { createMiterRunnerBodyGeometry, createMiterRunnerPartGeometries, createPlacedMiterRunnerWedgeGeometry } from "./miterRunnerBody";
 export {
   createRouterMortiseJigFenceGeometry,
   createRouterMortiseJigGuideGeometry,

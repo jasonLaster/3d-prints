@@ -1,6 +1,11 @@
+import * as THREE from "three";
 import { definePrint, lengthsWith, type InspectorProps } from "../definition";
 import {
-  createMiterRunnerWedgeGeometry,
+  createMiterRunnerPartGeometries,
+  createMiterRunnerPreviewParts,
+  createPlacedMiterRunnerWedgeGeometry,
+} from "../miterRunnerBody";
+import {
   formatMiterRunnerFitLength,
   getMiterRunnerWedgeAuditValue,
   getMiterRunnerWedgeDimensions,
@@ -29,6 +34,7 @@ function FinishedRunner({
 
 export const miterRunnerWedge = definePrint<MiterRunnerWedgeModelDefinition>({
   viewer: "miter-runner-wedge-v1",
+  kernels: ["csg"],
   parameters: lengthsWith(
     { fine: true, decimalInches: true, fineMetric: true },
     "miterSlotWidth",
@@ -49,10 +55,25 @@ export const miterRunnerWedge = definePrint<MiterRunnerWedgeModelDefinition>({
     ];
   },
   scene: {
-    body: { create: createMiterRunnerWedgeGeometry },
+    body: { create: createPlacedMiterRunnerWedgeGeometry },
+    parts: createMiterRunnerPreviewParts,
+    materials: { body: { color: "#e8762d" }, accent: { color: { light: "#474d55", dark: "#6b727b" } } },
     guide: updateMiterRunnerWedgeGuide,
   },
+  camera: {
+    target: (_params, _config, { height }) => new THREE.Vector3(0, 0, height / 2),
+    fitWidth: true,
+    // From the wedge's side, so that both parts show.
+    iso: ({ distance }) => [distance * 0.3, -distance * 0.7, distance * 0.75],
+  },
   export: {
+    parts: createMiterRunnerPartGeometries,
+    combined: ({ params, config }) =>
+      createMiterRunnerPartGeometries(params, config).map(({ geometry }, index) => ({
+        geometry,
+        place: (mesh) => mesh.position.set(0, index * 25, 0),
+      })),
+    label: "Export runner & wedge STLs",
     fileName: (params, config) => {
       const spec = getMiterRunnerWedgeSpec(params, config);
       return `${config.export.filePrefix}-runner-${compactNumber(spec.finishedRunnerWidth)}-slot-${compactNumber(spec.slotWidth)}-clearance-${compactNumber(spec.runningClearance)}.stl`;
@@ -65,8 +86,14 @@ export const miterRunnerWedge = definePrint<MiterRunnerWedgeModelDefinition>({
       items: [
         "Measure the slot at the front, middle, and rear; use the smallest reading",
         "Finished runner width = measured slot width − total running clearance",
-        "The fixed Main Part is already 18.8 mm wide, so this wedge can only add width",
-        "Print with either broad face on the build plate; no supports are required",
+        "The runner is already 18.8 mm wide, so the wedge can only add width",
+        "Print the runner once, screw holes wide side down, and the wedge flat; no supports are required",
+      ],
+      steps: [
+        "Measure the slot, print both parts, and lay the wedge on the runner's shelf against the sloped face.",
+        "Put them in the slot dry. The pair should slide the whole way without side play. If not, change the clearance and print another wedge, which takes a few minutes.",
+        "Glue the wedge to the runner, flush at the top, and wipe off any glue that squeezes out.",
+        "Screw the runner to the sled or jig from below, through its four countersunk holes.",
       ],
       paragraphs: [
         "Start with 0.15–0.25 mm total clearance for a typical FDM print, then verify the complete runner by hand before attaching a jig or sled. Printer, material, and slot variation can shift the best setting.",

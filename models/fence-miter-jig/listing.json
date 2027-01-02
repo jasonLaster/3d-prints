@@ -7,24 +7,57 @@
   "photos": [
     {
       "key": "scene",
-      "caption": "In the shop",
-      "alt": "Orange printed fence jig standing on a workbench",
-      "scene": "The assembly as shown on a maple workbench in a bright workshop, plain wood shelves softly blurred behind. No machines in the picture."
+      "caption": "On the rip fence",
+      "alt": "Orange jig straddling a table saw's rip fence with one board standing on end against it",
+      "from": [
+        "on-fence",
+        "back"
+      ],
+      "scene": "The orange jig straddles the rip fence of a table saw. One single pine board stands on end against the jig's tall face, its edge against the orange stop, held by one black clamp. The tilted blade stands still just ahead of the board. There is only one board. A bright small workshop, cast-iron saw table with fine milling marks, soft window light from the left, shelves out of focus behind."
     },
     {
-      "key": "in-use",
-      "caption": "Close up",
-      "alt": "Orange fence jig beside boards with sharp pointed ends",
-      "scene": "Close-up on a wooden workbench, with two walnut strips whose ends are cut to a sharp point lying in front of it. No machines in the picture."
+      "key": "on-saw",
+      "caption": "On the table saw",
+      "alt": "Whole table saw with the orange jig and an upright board on its rip fence",
+      "from": [
+        "on-fence-wide",
+        "on-fence"
+      ],
+      "scene": "The whole table saw, with the orange jig straddling its rip fence and one single pine board standing on end against it. The tilted blade stands still. There is only one board. A bright small workshop, cast-iron saw table with fine milling marks, soft window light from the left, shelves out of focus behind."
     }
   ],
   "renders": [
     {
-      "key": "exploded",
-      "caption": "Exploded view",
-      "azimuth": -145,
+      "key": "on-fence",
+      "caption": "On the rip fence",
+      "set": "on-fence",
+      "azimuth": -40,
+      "elevation": 26,
+      "fill": 0.8,
+      "hide": [
+        "workpiece"
+      ],
+      "focus": [
+        "jig",
+        "board"
+      ]
+    },
+    {
+      "key": "on-fence-wide",
+      "caption": "On the table saw",
+      "set": "on-fence",
+      "azimuth": -38,
       "elevation": 30,
-      "explode": 0.6
+      "focus": [
+        "table",
+        "wing-left",
+        "wing-right",
+        "board"
+      ],
+      "fill": 0.95,
+      "hide": [
+        "workpiece"
+      ]
     }
   ]
 }

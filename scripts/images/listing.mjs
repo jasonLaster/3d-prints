@@ -60,6 +60,27 @@ function geometryHash(configUrl) {
   return hash.digest("hex");
 }
 
+/** What a shot shows besides the model's own parts at default sizes. */
+export const getVariant = ({ set, params, hide, show }) => ({ set, params, hide, show });
+
+const setsHash = () => {
+  const directory = fileURLToPath(new URL("sets/", import.meta.url));
+  const hash = createHash("sha256");
+  for (const file of fs.readdirSync(directory).sort()) hash.update(fs.readFileSync(path.join(directory, file)));
+  return hash.digest("hex");
+};
+
+/** The renders a photo copies: those it names in `from`, or the first two. */
+export function getReferences(listing, photo) {
+  const renders = getRenders(listing);
+  if (!photo.from) return renders.slice(0, 2);
+  return photo.from.map((key) => {
+    const shot = renders.find((candidate) => candidate.key === key);
+    if (!shot) throw new Error(`Photo "${photo.key}" copies the unknown render "${key}"`);
+    return shot;
+  });
+}
+
 /** Expected stamp of each image. A different stored stamp means it is out of date. */
 export function expectedStamps({ id, configUrl }) {
   const listing = readListing(id);
@@ -67,7 +88,12 @@ export function expectedStamps({ id, configUrl }) {
   return Object.fromEntries(
     getImages(listing).map((image) => {
       const { caption: _caption, alt: _alt, ...look } = image;
-      const input = JSON.stringify([geometry, listing.filament, look]);
+      const copied = image.from ? getReferences(listing, image) : [];
+      const input = JSON.stringify([
+        geometry, listing.filament, look,
+        ...copied.map(({ caption: _, ...shot }) => shot),
+        ...([image, ...copied].some(({ set }) => set) ? [setsHash()] : []),
+      ]);
       return [image.key, createHash("sha256").update(input).digest("hex").slice(0, 16)];
     }),
   );

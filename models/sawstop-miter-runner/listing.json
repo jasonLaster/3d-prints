@@ -7,24 +7,103 @@
   "photos": [
     {
       "key": "scene",
-      "caption": "On the saw",
-      "alt": "Orange sled runner with screws lying on a cast-iron saw table",
-      "scene": "Lying on a cast-iron cabinet saw top next to an empty T-shaped miter slot, crosscut sled blurred in the background."
+      "caption": "In the miter slot",
+      "alt": "Orange sled runner in the miter slot of a cast-iron saw table, seven screws pointing up",
+      "from": [
+        "in-slot",
+        "studio"
+      ],
+      "scene": "The runner lies in the saw table's T-shaped miter slot, level with the table, its seven steel wood screws pointing straight up. A bright small workshop, cast-iron saw table with fine milling marks, soft window light from the left, shelves out of focus behind."
+    },
+    {
+      "key": "on-saw",
+      "caption": "On the table saw",
+      "alt": "Table saw seen from the operator's side with an orange runner in the left miter slot",
+      "from": [
+        "on-saw",
+        "in-slot"
+      ],
+      "scene": "The whole table saw from the operator's side, with the orange runner in the left miter slot and its seven screws pointing up, ready for a sled to be lowered onto them. The blade stands still. A bright small workshop, cast-iron saw table with fine milling marks, soft window light from the left, shelves out of focus behind."
     },
     {
       "key": "in-use",
-      "caption": "At the bench",
-      "alt": "Orange sled runner on a workbench with a hex key",
-      "scene": "On a maple workbench beside a small hex key and a square of birch plywood, warm side light that shows the spring slots and screw heads."
+      "caption": "Under a crosscut sled",
+      "alt": "Plywood crosscut sled on a table saw with an orange runner showing under its front edge",
+      "from": [
+        "sled-on-saw"
+      ],
+      "scene": "A plywood crosscut sled rides on the saw table. The orange runner is screwed to its underside and sits in the left miter slot, so only its front end shows below the sled's edge. The blade stands still in the sled's kerf. A bright small workshop, cast-iron saw table with fine milling marks, soft window light from the left, shelves out of focus behind."
     }
   ],
   "renders": [
+    {
+      "key": "below",
+      "caption": "From below, screw heads and springs",
+      "azimuth": 35,
+      "elevation": -32
+    },
     {
       "key": "exploded",
       "caption": "Exploded view",
       "azimuth": 35,
       "elevation": 24,
       "explode": 0.5
+    },
+    {
+      "key": "in-slot",
+      "caption": "In the miter slot",
+      "set": "in-slot",
+      "azimuth": -62,
+      "elevation": 30,
+      "fill": 0.7
+    },
+    {
+      "key": "on-saw",
+      "caption": "On the table saw",
+      "set": "in-slot",
+      "azimuth": -64,
+      "elevation": 36,
+      "focus": [
+        "table",
+        "wing-left",
+        "wing-right"
+      ],
+      "fill": 0.95
+    },
+    {
+      "key": "sled-above",
+      "caption": "Under a crosscut sled, lifted off",
+      "set": "sled-above",
+      "azimuth": -125,
+      "elevation": 12,
+      "fill": 0.95,
+      "focus": [
+        "sled-base",
+        "runner"
+      ]
+    },
+    {
+      "key": "sled-on-saw",
+      "caption": "Guiding a crosscut sled",
+      "set": "sled-on-saw",
+      "azimuth": -118,
+      "elevation": 13,
+      "focus": [
+        "sled-base",
+        "sled-fence"
+      ],
+      "fill": 0.85
+    },
+    {
+      "key": "on-sled",
+      "caption": "Screwed to a sled, from below",
+      "set": "on-sled",
+      "azimuth": -60,
+      "elevation": -34,
+      "focus": [
+        "sled-base"
+      ],
+      "fill": 0.8
     }
   ]
 }

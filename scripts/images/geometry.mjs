@@ -45,12 +45,15 @@ function triangles(meshes) {
   return Buffer.concat(chunks);
 }
 
-/** Write `<directory>/parts.json` and one raw triangle file per part. */
-export async function exportParts(configUrl, directory) {
+/**
+ * Write `<directory>/parts.json` and one raw triangle file per part. A shot can
+ * change `params`, `hide` parts by id, `show` stand-ins and add a `set`.
+ */
+export async function exportParts(configUrl, directory, { params: changes, hide = [], show = [], set } = {}) {
   const app = await loadApp();
   const config = readJson(path.join(publicDir, configUrl));
   const definition = app.getPrintDefinition(config);
-  const params = app.getDefaultParams(config);
+  const params = { ...app.getDefaultParams(config), ...changes };
   const bytes = fs.readFileSync(path.join(publicDir, config.stl.url));
   const source = new STLLoader().parse(
     bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
@@ -70,15 +73,23 @@ export async function exportParts(configUrl, directory) {
   const parts = app
     .buildParts(app.findPartMeshes(scene, config.id), config, params)
     // Stand-ins such as a plain cylinder for a router are not worth a photo.
-    .filter((part) => part.kind !== "reference" || part.finish === "sand");
+    .filter((part) => part.kind !== "reference" || part.finish === "sand" || show.includes(part.id))
+    .filter((part) => !hide.includes(part.id));
   fs.rmSync(directory, { recursive: true, force: true });
   fs.mkdirSync(directory, { recursive: true });
-  const manifest = parts.map((part, index) => {
-    const file = `${index}.f32`;
-    fs.writeFileSync(path.join(directory, file), triangles(part.meshes));
-    const { id, label, kind, finish, color, explode } = part;
-    return { id, label, kind, finish, color, explode: explode.toArray(), file };
-  });
+  const write = (name, meshes) => {
+    fs.writeFileSync(path.join(directory, name), triangles(meshes));
+    return name;
+  };
+  const manifest = parts.map(({ id, label, kind, finish, color, explode, meshes }, index) => ({
+    id, label, kind, finish, color, explode: explode.toArray(), file: write(`${index}.f32`, meshes),
+  }));
+  if (set) {
+    for (const { id, finish, color, geometry } of app.buildSet(config.id, set, params, config)) {
+      const file = write(`set-${id}.f32`, [new THREE.Mesh(geometry)]);
+      manifest.push({ id, kind: "set", finish, color, explode: [0, 0, 0], file });
+    }
+  }
   fs.writeFileSync(path.join(directory, "parts.json"), JSON.stringify(manifest, null, 2));
   return manifest;
 }

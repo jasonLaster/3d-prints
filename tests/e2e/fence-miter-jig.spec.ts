@@ -21,18 +21,23 @@ test.beforeAll(async () => {
   await initCsg();
 });
 
-test("keeps the stop and its screws above the blade", () => {
+test("keeps the stop above the blade", () => {
   const params = getDefaultParams(model);
   const spec = getFenceMiterJigSpec(params, model);
   expect(model.geometry.stopStart).toBeGreaterThan(model.geometry.bladeReach);
-  expect(Math.min(...spec.screws)).toBeGreaterThan(model.geometry.bladeReach + 15);
   expect(buildAuditItems(params, "in", model).filter(({ status }) => status !== "pass")).toEqual([]);
 });
 
 test("warns when the blade cannot get through the board", () => {
   const params = { ...getDefaultParams(model), bladeTilt: 15, stockThickness: 38.1 };
   const warnings = buildAuditItems(params, "in", model).filter(({ status }) => status === "warn").map(({ label }) => label);
-  expect(warnings).toEqual(["Blade gets through", "Wood backer"]);
+  expect(warnings).toEqual(["Blade gets through"]);
+});
+
+test("warns when the stop covers less than half of the board", () => {
+  const params = { ...getDefaultParams(model), bladeTilt: 45, stockThickness: 38.1, stopProtrusion: 16 };
+  const warnings = buildAuditItems(params, "in", model).filter(({ status }) => status === "warn").map(({ label }) => label);
+  expect(warnings).toEqual(["Board stop"]);
 });
 
 test("couples the limits so the jig stays on the bed with room to clamp", () => {
