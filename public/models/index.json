@@ -4,142 +4,1310 @@
     {
       "id": "paper-towel-holder",
       "name": "Paper Towel Holder",
-      "configUrl": "/models/paper-towel-holder/model.json"
+      "configUrl": "/models/paper-towel-holder/model.json",
+      "purpose": "home",
+      "tagline": "A weighted, ribbed holder that keeps the roll covered.",
+      "images": [
+        {
+          "url": "/models/paper-towel-holder/images/scene.webp?v=8ef36695",
+          "thumbUrl": "/models/paper-towel-holder/images/scene-small.webp?v=6fdee214",
+          "kind": "photo",
+          "caption": "On the counter",
+          "alt": "Ribbed black paper towel holder on a kitchen counter"
+        },
+        {
+          "url": "/models/paper-towel-holder/images/in-use.webp?v=36e9b35e",
+          "thumbUrl": "/models/paper-towel-holder/images/in-use-small.webp?v=66a9b434",
+          "kind": "photo",
+          "caption": "By the sink",
+          "alt": "Ribbed black paper towel holder holding a roll beside a sink"
+        },
+        {
+          "url": "/models/paper-towel-holder/images/studio.webp?v=804484ea",
+          "thumbUrl": "/models/paper-towel-holder/images/studio-small.webp?v=878cf11a",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Paper Towel Holder, studio render"
+        },
+        {
+          "url": "/models/paper-towel-holder/images/back.webp?v=d2245af2",
+          "thumbUrl": "/models/paper-towel-holder/images/back-small.webp?v=24c54a2b",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Paper Towel Holder, from the back"
+        },
+        {
+          "url": "/models/paper-towel-holder/images/above.webp?v=ece64097",
+          "thumbUrl": "/models/paper-towel-holder/images/above-small.webp?v=39f1b584",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Paper Towel Holder, from above"
+        }
+      ]
     },
     {
       "id": "japandi-tray",
       "name": "Japandi Tray",
-      "configUrl": "/models/japandi-tray/model.json"
+      "configUrl": "/models/japandi-tray/model.json",
+      "purpose": "home",
+      "featured": true,
+      "tagline": "A rounded, ribbed tray for keys, rings or a teapot.",
+      "images": [
+        {
+          "url": "/models/japandi-tray/images/scene.webp?v=90257c25",
+          "thumbUrl": "/models/japandi-tray/images/scene-small.webp?v=93dc978c",
+          "kind": "photo",
+          "caption": "By the door",
+          "alt": "Sage green oval ribbed tray holding keys on an oak console"
+        },
+        {
+          "url": "/models/japandi-tray/images/in-use.webp?v=719676bf",
+          "thumbUrl": "/models/japandi-tray/images/in-use-small.webp?v=41e63a7f",
+          "kind": "photo",
+          "caption": "At tea",
+          "alt": "Sage green oval tray with two small ceramic cups"
+        },
+        {
+          "url": "/models/japandi-tray/images/studio.webp?v=e818d5f4",
+          "thumbUrl": "/models/japandi-tray/images/studio-small.webp?v=888e93ae",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Japandi Tray, studio render"
+        },
+        {
+          "url": "/models/japandi-tray/images/back.webp?v=5b6ca4f0",
+          "thumbUrl": "/models/japandi-tray/images/back-small.webp?v=032c4bd8",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Japandi Tray, from the back"
+        },
+        {
+          "url": "/models/japandi-tray/images/above.webp?v=4a8c44f7",
+          "thumbUrl": "/models/japandi-tray/images/above-small.webp?v=2c189982",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Japandi Tray, from above"
+        }
+      ]
     },
     {
       "id": "simple-box",
       "name": "Simple Box",
-      "configUrl": "/models/simple-box/model.json"
+      "configUrl": "/models/simple-box/model.json",
+      "purpose": "home",
+      "tagline": "A clean desk box with dividers you can move.",
+      "images": [
+        {
+          "url": "/models/simple-box/images/scene.webp?v=b7223765",
+          "thumbUrl": "/models/simple-box/images/scene-small.webp?v=f2485b61",
+          "kind": "photo",
+          "caption": "On the desk",
+          "alt": "Warm white divided box holding pens and pencils on a desk"
+        },
+        {
+          "url": "/models/simple-box/images/in-use.webp?v=b513687c",
+          "thumbUrl": "/models/simple-box/images/in-use-small.webp?v=132a6fbb",
+          "kind": "photo",
+          "caption": "In the drawer",
+          "alt": "Warm white divided box sorting small items"
+        },
+        {
+          "url": "/models/simple-box/images/studio.webp?v=b4ebb3c6",
+          "thumbUrl": "/models/simple-box/images/studio-small.webp?v=eaf54081",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Simple Box, studio render"
+        },
+        {
+          "url": "/models/simple-box/images/back.webp?v=8c53f4ed",
+          "thumbUrl": "/models/simple-box/images/back-small.webp?v=4ac38da2",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Simple Box, from the back"
+        },
+        {
+          "url": "/models/simple-box/images/above.webp?v=0ce2c294",
+          "thumbUrl": "/models/simple-box/images/above-small.webp?v=63e1a44b",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Simple Box, from above"
+        }
+      ]
     },
     {
       "id": "door-lock-adapter",
       "name": "Door Lock Adapter",
-      "configUrl": "/models/door-lock-adapter/model.json"
+      "configUrl": "/models/door-lock-adapter/model.json",
+      "purpose": "home",
+      "tagline": "A replacement sleeve that gets an old lock turning again.",
+      "images": [
+        {
+          "url": "/models/door-lock-adapter/images/scene.webp?v=b0804ed5",
+          "thumbUrl": "/models/door-lock-adapter/images/scene-small.webp?v=21f9078e",
+          "kind": "photo",
+          "caption": "With the lock",
+          "alt": "Small white adapter beside an antique brass door lock"
+        },
+        {
+          "url": "/models/door-lock-adapter/images/in-use.webp?v=4b6638cf",
+          "thumbUrl": "/models/door-lock-adapter/images/in-use-small.webp?v=8527b3f8",
+          "kind": "photo",
+          "caption": "Close up",
+          "alt": "Small white tubular adapter with a square collar"
+        },
+        {
+          "url": "/models/door-lock-adapter/images/studio.webp?v=f436724c",
+          "thumbUrl": "/models/door-lock-adapter/images/studio-small.webp?v=49cf5224",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Door Lock Adapter, studio render"
+        },
+        {
+          "url": "/models/door-lock-adapter/images/back.webp?v=9a67ae38",
+          "thumbUrl": "/models/door-lock-adapter/images/back-small.webp?v=42ce05c5",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Door Lock Adapter, from the back"
+        },
+        {
+          "url": "/models/door-lock-adapter/images/above.webp?v=9bde1c63",
+          "thumbUrl": "/models/door-lock-adapter/images/above-small.webp?v=dfe5f6ba",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Door Lock Adapter, from above"
+        }
+      ]
     },
     {
       "id": "compact-wall-bracket",
       "name": "Compact Wall Bracket",
-      "configUrl": "/models/compact-wall-bracket/model.json"
+      "configUrl": "/models/compact-wall-bracket/model.json",
+      "purpose": "home",
+      "tagline": "A triangular bracket that prints two to a plate.",
+      "images": [
+        {
+          "url": "/models/compact-wall-bracket/images/scene.webp?v=091de890",
+          "thumbUrl": "/models/compact-wall-bracket/images/scene-small.webp?v=4db29f8a",
+          "kind": "photo",
+          "caption": "Before mounting",
+          "alt": "Warm white triangular bracket on an oak shelf board"
+        },
+        {
+          "url": "/models/compact-wall-bracket/images/in-use.webp?v=85f3a235",
+          "thumbUrl": "/models/compact-wall-bracket/images/in-use-small.webp?v=8d0b0049",
+          "kind": "photo",
+          "caption": "In the room",
+          "alt": "Warm white triangular bracket standing on an oak table"
+        },
+        {
+          "url": "/models/compact-wall-bracket/images/studio.webp?v=47009866",
+          "thumbUrl": "/models/compact-wall-bracket/images/studio-small.webp?v=f39d3bdc",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Compact Wall Bracket, studio render"
+        },
+        {
+          "url": "/models/compact-wall-bracket/images/back.webp?v=3e51e73d",
+          "thumbUrl": "/models/compact-wall-bracket/images/back-small.webp?v=d25c97d9",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Compact Wall Bracket, from the back"
+        },
+        {
+          "url": "/models/compact-wall-bracket/images/above.webp?v=64aabcf2",
+          "thumbUrl": "/models/compact-wall-bracket/images/above-small.webp?v=e70f8b38",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Compact Wall Bracket, from above"
+        }
+      ]
     },
     {
       "id": "drill-bit-holder",
       "name": "Drill Bit Holder",
-      "configUrl": "/models/drill-bit-holder/model.json"
+      "configUrl": "/models/drill-bit-holder/model.json",
+      "purpose": "storage",
+      "featured": true,
+      "tagline": "One row for seven bits, or any list you type in.",
+      "images": [
+        {
+          "url": "/models/drill-bit-holder/images/scene.webp?v=11128ac5",
+          "thumbUrl": "/models/drill-bit-holder/images/scene-small.webp?v=71a28928",
+          "kind": "photo",
+          "caption": "Full of bits",
+          "alt": "Green printed holder with seven drill bits in a sunlit shop"
+        },
+        {
+          "url": "/models/drill-bit-holder/images/in-use.webp?v=3dbceb20",
+          "thumbUrl": "/models/drill-bit-holder/images/in-use-small.webp?v=d861c96f",
+          "kind": "photo",
+          "caption": "On the shelf",
+          "alt": "Green drill bit holder with seven bits on a shop shelf"
+        },
+        {
+          "url": "/models/drill-bit-holder/images/studio.webp?v=19110a6f",
+          "thumbUrl": "/models/drill-bit-holder/images/studio-small.webp?v=b1f1037d",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Drill Bit Holder, studio render"
+        },
+        {
+          "url": "/models/drill-bit-holder/images/back.webp?v=82e4b5ab",
+          "thumbUrl": "/models/drill-bit-holder/images/back-small.webp?v=598d554f",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Drill Bit Holder, from the back"
+        },
+        {
+          "url": "/models/drill-bit-holder/images/above.webp?v=d7d7d554",
+          "thumbUrl": "/models/drill-bit-holder/images/above-small.webp?v=18e927bb",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Drill Bit Holder, from above"
+        }
+      ]
     },
     {
       "id": "metric-nut-knob",
       "name": "Metric Nut Knob",
-      "configUrl": "/models/metric-nut-knob/model.json"
+      "configUrl": "/models/metric-nut-knob/model.json",
+      "purpose": "drilling",
+      "tagline": "Six-lobe star knob that captures an M8 nut.",
+      "images": [
+        {
+          "url": "/models/metric-nut-knob/images/scene.webp?v=997afa68",
+          "thumbUrl": "/models/metric-nut-knob/images/scene-small.webp?v=af470719",
+          "kind": "photo",
+          "caption": "On the bench",
+          "alt": "Black six-lobe star knob on a maple bench with an M8 bolt"
+        },
+        {
+          "url": "/models/metric-nut-knob/images/in-use.webp?v=f7a2e45c",
+          "thumbUrl": "/models/metric-nut-knob/images/in-use-small.webp?v=c7c7a39f",
+          "kind": "photo",
+          "caption": "With the jig",
+          "alt": "Black star knob standing beside an oak jig"
+        },
+        {
+          "url": "/models/metric-nut-knob/images/studio.webp?v=b00996fb",
+          "thumbUrl": "/models/metric-nut-knob/images/studio-small.webp?v=86a344df",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Metric Nut Knob, studio render"
+        },
+        {
+          "url": "/models/metric-nut-knob/images/above.webp?v=d17d7d73",
+          "thumbUrl": "/models/metric-nut-knob/images/above-small.webp?v=46f93571",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Metric Nut Knob, from above"
+        },
+        {
+          "url": "/models/metric-nut-knob/images/below.webp?v=5259746a",
+          "thumbUrl": "/models/metric-nut-knob/images/below-small.webp?v=5b47e700",
+          "kind": "render",
+          "caption": "From below",
+          "alt": "Metric Nut Knob, from below"
+        }
+      ]
     },
     {
       "id": "metric-nut-knob-large-grip",
       "name": "Metric Nut Knob — Large Grip",
-      "configUrl": "/models/metric-nut-knob-large-grip/model.json"
+      "configUrl": "/models/metric-nut-knob-large-grip/model.json",
+      "purpose": "drilling",
+      "tagline": "The same M8 knob with a 40 mm grip.",
+      "images": [
+        {
+          "url": "/models/metric-nut-knob-large-grip/images/scene.webp?v=25df9573",
+          "thumbUrl": "/models/metric-nut-knob-large-grip/images/scene-small.webp?v=59078b3b",
+          "kind": "photo",
+          "caption": "On the bench",
+          "alt": "Large yellow six-lobe knob on a maple workbench"
+        },
+        {
+          "url": "/models/metric-nut-knob-large-grip/images/in-use.webp?v=974d1ec5",
+          "thumbUrl": "/models/metric-nut-knob-large-grip/images/in-use-small.webp?v=49db3281",
+          "kind": "photo",
+          "caption": "With the fence",
+          "alt": "Large yellow star knob on a plywood fence"
+        },
+        {
+          "url": "/models/metric-nut-knob-large-grip/images/studio.webp?v=5fa21082",
+          "thumbUrl": "/models/metric-nut-knob-large-grip/images/studio-small.webp?v=02121cbc",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Metric Nut Knob — Large Grip, studio render"
+        },
+        {
+          "url": "/models/metric-nut-knob-large-grip/images/above.webp?v=5c6c5ac8",
+          "thumbUrl": "/models/metric-nut-knob-large-grip/images/above-small.webp?v=3dd68743",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Metric Nut Knob — Large Grip, from above"
+        },
+        {
+          "url": "/models/metric-nut-knob-large-grip/images/below.webp?v=c7e3fd44",
+          "thumbUrl": "/models/metric-nut-knob-large-grip/images/below-small.webp?v=71af5655",
+          "kind": "render",
+          "caption": "From below",
+          "alt": "Metric Nut Knob — Large Grip, from below"
+        }
+      ]
     },
     {
       "id": "metric-nut-knob-three-lobe",
       "name": "Metric Nut Knob — Three Lobes",
-      "configUrl": "/models/metric-nut-knob-three-lobe/model.json"
+      "configUrl": "/models/metric-nut-knob-three-lobe/model.json",
+      "purpose": "drilling",
+      "tagline": "Three deep lobes for a firmer turn on M8.",
+      "images": [
+        {
+          "url": "/models/metric-nut-knob-three-lobe/images/scene.webp?v=f33fb5b7",
+          "thumbUrl": "/models/metric-nut-knob-three-lobe/images/scene-small.webp?v=3881b277",
+          "kind": "photo",
+          "caption": "On the bench",
+          "alt": "Terracotta three-lobe knob on a maple workbench"
+        },
+        {
+          "url": "/models/metric-nut-knob-three-lobe/images/in-use.webp?v=c0f61f7a",
+          "thumbUrl": "/models/metric-nut-knob-three-lobe/images/in-use-small.webp?v=863d8659",
+          "kind": "photo",
+          "caption": "With hardware",
+          "alt": "Terracotta three-lobe knob with steel bolts and washers"
+        },
+        {
+          "url": "/models/metric-nut-knob-three-lobe/images/studio.webp?v=eb6da8e3",
+          "thumbUrl": "/models/metric-nut-knob-three-lobe/images/studio-small.webp?v=a8c1d7f5",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Metric Nut Knob — Three Lobes, studio render"
+        },
+        {
+          "url": "/models/metric-nut-knob-three-lobe/images/above.webp?v=ae34e74f",
+          "thumbUrl": "/models/metric-nut-knob-three-lobe/images/above-small.webp?v=47dfe330",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Metric Nut Knob — Three Lobes, from above"
+        },
+        {
+          "url": "/models/metric-nut-knob-three-lobe/images/below.webp?v=3d0f48c8",
+          "thumbUrl": "/models/metric-nut-knob-three-lobe/images/below-small.webp?v=f78a1f37",
+          "kind": "render",
+          "caption": "From below",
+          "alt": "Metric Nut Knob — Three Lobes, from below"
+        }
+      ]
     },
     {
       "id": "pipe-clamp-bed",
       "name": "Pipe Clamp Bed",
-      "configUrl": "/models/pipe-clamp-bed/model.json"
+      "configUrl": "/models/pipe-clamp-bed/model.json",
+      "purpose": "drilling",
+      "featured": true,
+      "tagline": "Level work support that snaps onto 3/4 in pipe clamps.",
+      "images": [
+        {
+          "url": "/models/pipe-clamp-bed/images/scene.webp?v=f066f784",
+          "thumbUrl": "/models/pipe-clamp-bed/images/scene-small.webp?v=970bdfe5",
+          "kind": "photo",
+          "caption": "On the clamp",
+          "alt": "Yellow printed bed clipped onto a steel pipe clamp"
+        },
+        {
+          "url": "/models/pipe-clamp-bed/images/in-use.webp?v=76718b1b",
+          "thumbUrl": "/models/pipe-clamp-bed/images/in-use-small.webp?v=7a494f25",
+          "kind": "photo",
+          "caption": "During a glue-up",
+          "alt": "Yellow clamp bed on a pipe clamp with a walnut panel behind"
+        },
+        {
+          "url": "/models/pipe-clamp-bed/images/studio.webp?v=15fcb21c",
+          "thumbUrl": "/models/pipe-clamp-bed/images/studio-small.webp?v=bf31e624",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Pipe Clamp Bed, studio render"
+        },
+        {
+          "url": "/models/pipe-clamp-bed/images/above.webp?v=624bbeae",
+          "thumbUrl": "/models/pipe-clamp-bed/images/above-small.webp?v=ad27e12d",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Pipe Clamp Bed, from above"
+        },
+        {
+          "url": "/models/pipe-clamp-bed/images/below.webp?v=f1fcd704",
+          "thumbUrl": "/models/pipe-clamp-bed/images/below-small.webp?v=8cb83dbf",
+          "kind": "render",
+          "caption": "From below",
+          "alt": "Pipe Clamp Bed, from below"
+        }
+      ]
     },
     {
       "id": "miter-runner-wedge",
       "name": "Adjustable Miter Runner Wedge",
-      "configUrl": "/models/miter-runner-wedge/model.json"
+      "configUrl": "/models/miter-runner-wedge/model.json",
+      "purpose": "saws",
+      "tagline": "A 1° wedge sized from your measured miter slot.",
+      "images": [
+        {
+          "url": "/models/miter-runner-wedge/images/scene.webp?v=fe59078b",
+          "thumbUrl": "/models/miter-runner-wedge/images/scene-small.webp?v=d7df74e7",
+          "kind": "photo",
+          "caption": "Beside the slot",
+          "alt": "Thin orange runner wedge lying next to a miter slot in cast iron"
+        },
+        {
+          "url": "/models/miter-runner-wedge/images/in-use.webp?v=827be416",
+          "thumbUrl": "/models/miter-runner-wedge/images/in-use-small.webp?v=6b67f945",
+          "kind": "photo",
+          "caption": "On the bench",
+          "alt": "Thin orange runner wedge on a maple bench with a caliper"
+        },
+        {
+          "url": "/models/miter-runner-wedge/images/studio.webp?v=9cf2d568",
+          "thumbUrl": "/models/miter-runner-wedge/images/studio-small.webp?v=d864f0b1",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Adjustable Miter Runner Wedge, studio render"
+        },
+        {
+          "url": "/models/miter-runner-wedge/images/back.webp?v=a8f4c397",
+          "thumbUrl": "/models/miter-runner-wedge/images/back-small.webp?v=2b177371",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Adjustable Miter Runner Wedge, from the back"
+        },
+        {
+          "url": "/models/miter-runner-wedge/images/above.webp?v=91aae3b9",
+          "thumbUrl": "/models/miter-runner-wedge/images/above-small.webp?v=df139fdd",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Adjustable Miter Runner Wedge, from above"
+        }
+      ]
     },
     {
       "id": "router-mortise-jig",
       "name": "Photo-Matched Handheld Router Mortise Jig",
-      "configUrl": "/models/router-mortise-jig/photo-model.json"
+      "configUrl": "/models/router-mortise-jig/photo-model.json",
+      "purpose": "router",
+      "featured": true,
+      "tagline": "Two rails and sliding stops that center a mortise.",
+      "images": [
+        {
+          "url": "/models/router-mortise-jig/images/scene.webp?v=6e7fa522",
+          "thumbUrl": "/models/router-mortise-jig/images/scene-small.webp?v=4d24dbf2",
+          "kind": "photo",
+          "caption": "On the workpiece",
+          "alt": "Blue router mortise jig with black knobs fitted over a board"
+        },
+        {
+          "url": "/models/router-mortise-jig/images/in-use.webp?v=7b05fcb1",
+          "thumbUrl": "/models/router-mortise-jig/images/in-use-small.webp?v=fa1d4742",
+          "kind": "photo",
+          "caption": "At the bench",
+          "alt": "Blue mortise jig on a bench with a compact trim router behind it"
+        },
+        {
+          "url": "/models/router-mortise-jig/images/studio.webp?v=cd969ce4",
+          "thumbUrl": "/models/router-mortise-jig/images/studio-small.webp?v=ac587f90",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Photo-Matched Handheld Router Mortise Jig, studio render"
+        },
+        {
+          "url": "/models/router-mortise-jig/images/above.webp?v=3bf77521",
+          "thumbUrl": "/models/router-mortise-jig/images/above-small.webp?v=c75fbf3d",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Photo-Matched Handheld Router Mortise Jig, from above"
+        },
+        {
+          "url": "/models/router-mortise-jig/images/below.webp?v=7c770fce",
+          "thumbUrl": "/models/router-mortise-jig/images/below-small.webp?v=a09c315a",
+          "kind": "render",
+          "caption": "From below",
+          "alt": "Photo-Matched Handheld Router Mortise Jig, from below"
+        },
+        {
+          "url": "/models/router-mortise-jig/images/exploded.webp?v=d005c74a",
+          "thumbUrl": "/models/router-mortise-jig/images/exploded-small.webp?v=e0463b90",
+          "kind": "render",
+          "caption": "Exploded view",
+          "alt": "Photo-Matched Handheld Router Mortise Jig, exploded view"
+        }
+      ]
     },
     {
       "id": "router-tenon-jig",
       "name": "Handheld Router Tenon Jig",
-      "configUrl": "/models/router-tenon-jig/model.json"
+      "configUrl": "/models/router-tenon-jig/model.json",
+      "purpose": "router",
+      "tagline": "Shapes centered tenons with a handheld trim router.",
+      "images": [
+        {
+          "url": "/models/router-tenon-jig/images/scene.webp?v=105c7be8",
+          "thumbUrl": "/models/router-tenon-jig/images/scene-small.webp?v=cf6b72d5",
+          "kind": "photo",
+          "caption": "On the stock",
+          "alt": "Blue tenon jig sitting on top of an upright oak rail"
+        },
+        {
+          "url": "/models/router-tenon-jig/images/in-use.webp?v=f38a6307",
+          "thumbUrl": "/models/router-tenon-jig/images/in-use-small.webp?v=094ed353",
+          "kind": "photo",
+          "caption": "At the bench",
+          "alt": "Blue tenon jig with finished oak tenons beside it"
+        },
+        {
+          "url": "/models/router-tenon-jig/images/studio.webp?v=5a3abe51",
+          "thumbUrl": "/models/router-tenon-jig/images/studio-small.webp?v=859cc2cb",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Handheld Router Tenon Jig, studio render"
+        },
+        {
+          "url": "/models/router-tenon-jig/images/above.webp?v=49287a56",
+          "thumbUrl": "/models/router-tenon-jig/images/above-small.webp?v=163473f9",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Handheld Router Tenon Jig, from above"
+        },
+        {
+          "url": "/models/router-tenon-jig/images/below.webp?v=1426ed71",
+          "thumbUrl": "/models/router-tenon-jig/images/below-small.webp?v=b298080a",
+          "kind": "render",
+          "caption": "From below",
+          "alt": "Handheld Router Tenon Jig, from below"
+        },
+        {
+          "url": "/models/router-tenon-jig/images/exploded.webp?v=80d4235f",
+          "thumbUrl": "/models/router-tenon-jig/images/exploded-small.webp?v=cfdd7b88",
+          "kind": "render",
+          "caption": "Exploded view",
+          "alt": "Handheld Router Tenon Jig, exploded view"
+        }
+      ]
     },
     {
       "id": "bandsaw-sled",
       "name": "Adjustable Fence Bandsaw Sled",
-      "configUrl": "/models/bandsaw-sled/model.json"
+      "configUrl": "/models/bandsaw-sled/model.json",
+      "purpose": "saws",
+      "tagline": "Wood sled with printed brackets that lock the fence square.",
+      "images": [
+        {
+          "url": "/models/bandsaw-sled/images/scene.webp?v=b8210c41",
+          "thumbUrl": "/models/bandsaw-sled/images/scene-small.webp?v=df248aaa",
+          "kind": "photo",
+          "caption": "In the shop",
+          "alt": "Plywood sled with a wood fence held by two orange printed brackets on a shop bench"
+        },
+        {
+          "url": "/models/bandsaw-sled/images/in-use.webp?v=88090fb6",
+          "thumbUrl": "/models/bandsaw-sled/images/in-use-small.webp?v=2016a7cc",
+          "kind": "photo",
+          "caption": "At the bench",
+          "alt": "Plywood sled with a wood fence held by two orange printed brackets"
+        },
+        {
+          "url": "/models/bandsaw-sled/images/studio.webp?v=c7ba77e3",
+          "thumbUrl": "/models/bandsaw-sled/images/studio-small.webp?v=89d97c67",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Adjustable Fence Bandsaw Sled, studio render"
+        },
+        {
+          "url": "/models/bandsaw-sled/images/back.webp?v=67f12cfb",
+          "thumbUrl": "/models/bandsaw-sled/images/back-small.webp?v=d5e9b02d",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Adjustable Fence Bandsaw Sled, from the back"
+        },
+        {
+          "url": "/models/bandsaw-sled/images/above.webp?v=24936cbd",
+          "thumbUrl": "/models/bandsaw-sled/images/above-small.webp?v=c66e1b92",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Adjustable Fence Bandsaw Sled, from above"
+        },
+        {
+          "url": "/models/bandsaw-sled/images/exploded.webp?v=162753c0",
+          "thumbUrl": "/models/bandsaw-sled/images/exploded-small.webp?v=29fa1d19",
+          "kind": "render",
+          "caption": "Exploded view",
+          "alt": "Adjustable Fence Bandsaw Sled, exploded view"
+        }
+      ]
     },
     {
       "id": "miter-sled-bracket",
       "name": "45° Miter Sled Bracket",
-      "configUrl": "/models/miter-sled-bracket/model.json"
+      "configUrl": "/models/miter-sled-bracket/model.json",
+      "purpose": "saws",
+      "tagline": "Sets a wood fence at 45° to the runner and registers itself.",
+      "images": [
+        {
+          "url": "/models/miter-sled-bracket/images/scene.webp?v=d47d3fd7",
+          "thumbUrl": "/models/miter-sled-bracket/images/scene-small.webp?v=02475b44",
+          "kind": "photo",
+          "caption": "On the sled",
+          "alt": "Orange 45 degree bracket holding a wood fence on a plywood sled"
+        },
+        {
+          "url": "/models/miter-sled-bracket/images/in-use.webp?v=6a89b0e6",
+          "thumbUrl": "/models/miter-sled-bracket/images/in-use-small.webp?v=c5ed7d00",
+          "kind": "photo",
+          "caption": "Ready to cut",
+          "alt": "45 degree miter sled with printed bracket on a workbench"
+        },
+        {
+          "url": "/models/miter-sled-bracket/images/studio.webp?v=cf5556c4",
+          "thumbUrl": "/models/miter-sled-bracket/images/studio-small.webp?v=414303ca",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "45° Miter Sled Bracket, studio render"
+        },
+        {
+          "url": "/models/miter-sled-bracket/images/back.webp?v=5ae05571",
+          "thumbUrl": "/models/miter-sled-bracket/images/back-small.webp?v=d62607b2",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "45° Miter Sled Bracket, from the back"
+        },
+        {
+          "url": "/models/miter-sled-bracket/images/above.webp?v=73d7912a",
+          "thumbUrl": "/models/miter-sled-bracket/images/above-small.webp?v=d8104416",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "45° Miter Sled Bracket, from above"
+        },
+        {
+          "url": "/models/miter-sled-bracket/images/exploded.webp?v=7fdbfc21",
+          "thumbUrl": "/models/miter-sled-bracket/images/exploded-small.webp?v=8aa49ab0",
+          "kind": "render",
+          "caption": "Exploded view",
+          "alt": "45° Miter Sled Bracket, exploded view"
+        }
+      ]
     },
     {
       "id": "keyhole-leveling-tabs",
       "name": "Keyhole Leveling Tabs",
-      "configUrl": "/models/keyhole-leveling-tabs/model.json"
+      "configUrl": "/models/keyhole-leveling-tabs/model.json",
+      "purpose": "home",
+      "tagline": "Tiny inserts that level a hanging frame by 1/32 in.",
+      "images": [
+        {
+          "url": "/models/keyhole-leveling-tabs/images/scene.webp?v=bb98031b",
+          "thumbUrl": "/models/keyhole-leveling-tabs/images/scene-small.webp?v=0a899904",
+          "kind": "photo",
+          "caption": "Close up",
+          "alt": "Tiny terracotta T-shaped tab next to a wood screw"
+        },
+        {
+          "url": "/models/keyhole-leveling-tabs/images/in-use.webp?v=fb25ec42",
+          "thumbUrl": "/models/keyhole-leveling-tabs/images/in-use-small.webp?v=3571803a",
+          "kind": "photo",
+          "caption": "With the frame",
+          "alt": "Small terracotta tab beside the keyhole slot of a picture frame"
+        },
+        {
+          "url": "/models/keyhole-leveling-tabs/images/studio.webp?v=9a85b4ee",
+          "thumbUrl": "/models/keyhole-leveling-tabs/images/studio-small.webp?v=ad2eb6d0",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Keyhole Leveling Tabs, studio render"
+        },
+        {
+          "url": "/models/keyhole-leveling-tabs/images/back.webp?v=99cb43b4",
+          "thumbUrl": "/models/keyhole-leveling-tabs/images/back-small.webp?v=6756e90e",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Keyhole Leveling Tabs, from the back"
+        },
+        {
+          "url": "/models/keyhole-leveling-tabs/images/above.webp?v=849d566b",
+          "thumbUrl": "/models/keyhole-leveling-tabs/images/above-small.webp?v=2a3155f2",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Keyhole Leveling Tabs, from above"
+        }
+      ]
     },
     {
       "id": "taper-shim-jig",
       "name": "Table Saw Taper Shim Jig",
-      "configUrl": "/models/taper-shim-jig/model.json"
+      "configUrl": "/models/taper-shim-jig/model.json",
+      "purpose": "saws",
+      "tagline": "Glue-on wedge that tapers stock in one straight rip.",
+      "images": [
+        {
+          "url": "/models/taper-shim-jig/images/scene.webp?v=382f66ae",
+          "thumbUrl": "/models/taper-shim-jig/images/scene-small.webp?v=a82df44b",
+          "kind": "photo",
+          "caption": "On the saw table",
+          "alt": "Long orange printed wedge lying on a cast-iron table saw top"
+        },
+        {
+          "url": "/models/taper-shim-jig/images/in-use.webp?v=7b63ae55",
+          "thumbUrl": "/models/taper-shim-jig/images/in-use-small.webp?v=37c66e59",
+          "kind": "photo",
+          "caption": "Against the stock",
+          "alt": "Orange printed wedge alongside a rough walnut board at the workbench"
+        },
+        {
+          "url": "/models/taper-shim-jig/images/studio.webp?v=8d423788",
+          "thumbUrl": "/models/taper-shim-jig/images/studio-small.webp?v=b3900439",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Table Saw Taper Shim Jig, studio render"
+        },
+        {
+          "url": "/models/taper-shim-jig/images/back.webp?v=ce6b6d80",
+          "thumbUrl": "/models/taper-shim-jig/images/back-small.webp?v=57de8cc6",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Table Saw Taper Shim Jig, from the back"
+        },
+        {
+          "url": "/models/taper-shim-jig/images/above.webp?v=4feb8fec",
+          "thumbUrl": "/models/taper-shim-jig/images/above-small.webp?v=53bc9be9",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Table Saw Taper Shim Jig, from above"
+        }
+      ]
     },
     {
       "id": "angled-drill-guide",
       "name": "45° Drill Guide",
-      "configUrl": "/models/angled-drill-guide/model.json"
+      "configUrl": "/models/angled-drill-guide/model.json",
+      "purpose": "drilling",
+      "tagline": "Drills a clean 45° hole, with flat lands to clamp.",
+      "images": [
+        {
+          "url": "/models/angled-drill-guide/images/scene.webp?v=8d495f31",
+          "thumbUrl": "/models/angled-drill-guide/images/scene-small.webp?v=8db8c266",
+          "kind": "photo",
+          "caption": "On the board",
+          "alt": "Yellow printed drill guide block on an oak board"
+        },
+        {
+          "url": "/models/angled-drill-guide/images/in-use.webp?v=11560780",
+          "thumbUrl": "/models/angled-drill-guide/images/in-use-small.webp?v=0db7ac5e",
+          "kind": "photo",
+          "caption": "At the bench",
+          "alt": "Yellow angled drill guide beside a cordless drill"
+        },
+        {
+          "url": "/models/angled-drill-guide/images/studio.webp?v=4a600caf",
+          "thumbUrl": "/models/angled-drill-guide/images/studio-small.webp?v=2e501eb9",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "45° Drill Guide, studio render"
+        },
+        {
+          "url": "/models/angled-drill-guide/images/back.webp?v=bc7a3c95",
+          "thumbUrl": "/models/angled-drill-guide/images/back-small.webp?v=67cd0866",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "45° Drill Guide, from the back"
+        },
+        {
+          "url": "/models/angled-drill-guide/images/above.webp?v=7502c3c4",
+          "thumbUrl": "/models/angled-drill-guide/images/above-small.webp?v=df450d56",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "45° Drill Guide, from above"
+        },
+        {
+          "url": "/models/angled-drill-guide/images/below.webp?v=3fc5d152",
+          "thumbUrl": "/models/angled-drill-guide/images/below-small.webp?v=0e830e57",
+          "kind": "render",
+          "caption": "From below",
+          "alt": "45° Drill Guide, from below"
+        }
+      ]
     },
     {
       "id": "backgammon-checker",
       "name": "Backgammon Checker",
-      "configUrl": "/models/backgammon-checker/model.json"
+      "configUrl": "/models/backgammon-checker/model.json",
+      "purpose": "home",
+      "tagline": "A dished, fluted stand-in for a lost checker.",
+      "images": [
+        {
+          "url": "/models/backgammon-checker/images/scene.webp?v=dfd3cf67",
+          "thumbUrl": "/models/backgammon-checker/images/scene-small.webp?v=1d0cf1fa",
+          "kind": "photo",
+          "caption": "On the board",
+          "alt": "Terracotta backgammon checker on a wooden board"
+        },
+        {
+          "url": "/models/backgammon-checker/images/in-use.webp?v=f2080932",
+          "thumbUrl": "/models/backgammon-checker/images/in-use-small.webp?v=b6d88630",
+          "kind": "photo",
+          "caption": "Close up",
+          "alt": "Terracotta fluted checker on dark walnut"
+        },
+        {
+          "url": "/models/backgammon-checker/images/studio.webp?v=2abfa0c3",
+          "thumbUrl": "/models/backgammon-checker/images/studio-small.webp?v=3ba5d10b",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Backgammon Checker, studio render"
+        },
+        {
+          "url": "/models/backgammon-checker/images/back.webp?v=1f9e5913",
+          "thumbUrl": "/models/backgammon-checker/images/back-small.webp?v=9a5b41aa",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Backgammon Checker, from the back"
+        },
+        {
+          "url": "/models/backgammon-checker/images/above.webp?v=a0addb34",
+          "thumbUrl": "/models/backgammon-checker/images/above-small.webp?v=4b2c8ad8",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Backgammon Checker, from above"
+        }
+      ]
     },
     {
       "id": "hardware-fit-gauge",
       "name": "Hardware Fit Gauge",
-      "configUrl": "/models/hardware-fit-gauge/model.json"
+      "configUrl": "/models/hardware-fit-gauge/model.json",
+      "purpose": "calibration",
+      "featured": true,
+      "tagline": "One pocket at five gaps, to see which fits your printer.",
+      "images": [
+        {
+          "url": "/models/hardware-fit-gauge/images/scene.webp?v=631465bf",
+          "thumbUrl": "/models/hardware-fit-gauge/images/scene-small.webp?v=c95af1cd",
+          "kind": "photo",
+          "caption": "At the printer",
+          "alt": "Blue test bar with five numbered pockets and a small magnet"
+        },
+        {
+          "url": "/models/hardware-fit-gauge/images/in-use.webp?v=d9c14a90",
+          "thumbUrl": "/models/hardware-fit-gauge/images/in-use-small.webp?v=420efa7a",
+          "kind": "photo",
+          "caption": "Close up",
+          "alt": "Blue fit gauge with five numbered pockets"
+        },
+        {
+          "url": "/models/hardware-fit-gauge/images/studio.webp?v=3c6a4e71",
+          "thumbUrl": "/models/hardware-fit-gauge/images/studio-small.webp?v=19de82a9",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Hardware Fit Gauge, studio render"
+        },
+        {
+          "url": "/models/hardware-fit-gauge/images/back.webp?v=3fb8f061",
+          "thumbUrl": "/models/hardware-fit-gauge/images/back-small.webp?v=159d0b9d",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Hardware Fit Gauge, from the back"
+        },
+        {
+          "url": "/models/hardware-fit-gauge/images/above.webp?v=fb784f76",
+          "thumbUrl": "/models/hardware-fit-gauge/images/above-small.webp?v=fefdd74e",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Hardware Fit Gauge, from above"
+        }
+      ]
     },
     {
       "id": "joint-sampler",
       "name": "Joint Sampler",
-      "configUrl": "/models/joint-sampler/model.json"
+      "configUrl": "/models/joint-sampler/model.json",
+      "purpose": "calibration",
+      "tagline": "Try a dovetail, T-slot or gusset before you design with it.",
+      "images": [
+        {
+          "url": "/models/joint-sampler/images/scene.webp?v=cb5c658f",
+          "thumbUrl": "/models/joint-sampler/images/scene-small.webp?v=1149d02f",
+          "kind": "photo",
+          "caption": "At the printer",
+          "alt": "Yellow printed dovetail test pieces on a bench"
+        },
+        {
+          "url": "/models/joint-sampler/images/in-use.webp?v=5b0c968c",
+          "thumbUrl": "/models/joint-sampler/images/in-use-small.webp?v=f4d0dbec",
+          "kind": "photo",
+          "caption": "Close up",
+          "alt": "Yellow dovetail sampler pieces beside a caliper"
+        },
+        {
+          "url": "/models/joint-sampler/images/studio.webp?v=a98d71d8",
+          "thumbUrl": "/models/joint-sampler/images/studio-small.webp?v=1ece889f",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Joint Sampler, studio render"
+        },
+        {
+          "url": "/models/joint-sampler/images/back.webp?v=a543d3ab",
+          "thumbUrl": "/models/joint-sampler/images/back-small.webp?v=d4b51f58",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Joint Sampler, from the back"
+        },
+        {
+          "url": "/models/joint-sampler/images/above.webp?v=90c9ece5",
+          "thumbUrl": "/models/joint-sampler/images/above-small.webp?v=8ef9ffdc",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Joint Sampler, from above"
+        }
+      ]
     },
     {
       "id": "sandpaper-box",
       "name": "Sandpaper Disc Box",
-      "configUrl": "/models/sandpaper-box/model.json"
+      "configUrl": "/models/sandpaper-box/model.json",
+      "purpose": "storage",
+      "tagline": "Files 6 in sanding discs by grit, with a snap-on lid.",
+      "images": [
+        {
+          "url": "/models/sandpaper-box/images/scene.webp?v=ca37703c",
+          "thumbUrl": "/models/sandpaper-box/images/scene-small.webp?v=b7ba2759",
+          "kind": "photo",
+          "caption": "Sorted by grit",
+          "alt": "Open green box of sanding discs on a workbench"
+        },
+        {
+          "url": "/models/sandpaper-box/images/in-use.webp?v=f052c827",
+          "thumbUrl": "/models/sandpaper-box/images/in-use-small.webp?v=93311e9e",
+          "kind": "photo",
+          "caption": "On the shelf",
+          "alt": "Open green sanding disc box on a shop shelf"
+        },
+        {
+          "url": "/models/sandpaper-box/images/studio.webp?v=65e0783e",
+          "thumbUrl": "/models/sandpaper-box/images/studio-small.webp?v=34e7922d",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Sandpaper Disc Box, studio render"
+        },
+        {
+          "url": "/models/sandpaper-box/images/back.webp?v=153c3cfd",
+          "thumbUrl": "/models/sandpaper-box/images/back-small.webp?v=a43e9ae0",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Sandpaper Disc Box, from the back"
+        },
+        {
+          "url": "/models/sandpaper-box/images/above.webp?v=0045a436",
+          "thumbUrl": "/models/sandpaper-box/images/above-small.webp?v=285dd029",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Sandpaper Disc Box, from above"
+        },
+        {
+          "url": "/models/sandpaper-box/images/exploded.webp?v=6cf45f74",
+          "thumbUrl": "/models/sandpaper-box/images/exploded-small.webp?v=c66b3888",
+          "kind": "render",
+          "caption": "Exploded view",
+          "alt": "Sandpaper Disc Box, exploded view"
+        }
+      ]
     },
     {
       "id": "sandpaper-box-mesh",
       "name": "Mesh Sandpaper Disc Box",
-      "configUrl": "/models/sandpaper-box-mesh/model.json"
+      "configUrl": "/models/sandpaper-box-mesh/model.json",
+      "purpose": "storage",
+      "tagline": "An open hexagon version that uses a third less filament.",
+      "images": [
+        {
+          "url": "/models/sandpaper-box-mesh/images/scene.webp?v=1b417f8c",
+          "thumbUrl": "/models/sandpaper-box-mesh/images/scene-small.webp?v=5483a971",
+          "kind": "photo",
+          "caption": "Sorted by grit",
+          "alt": "Open green hexagon mesh box of sanding discs on a workbench"
+        },
+        {
+          "url": "/models/sandpaper-box-mesh/images/in-use.webp?v=824f6d73",
+          "thumbUrl": "/models/sandpaper-box-mesh/images/in-use-small.webp?v=fce01b7e",
+          "kind": "photo",
+          "caption": "On the shelf",
+          "alt": "Green hexagon mesh sanding disc box on a shop shelf"
+        },
+        {
+          "url": "/models/sandpaper-box-mesh/images/studio.webp?v=d466dd5c",
+          "thumbUrl": "/models/sandpaper-box-mesh/images/studio-small.webp?v=d903166b",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Mesh Sandpaper Disc Box, studio render"
+        },
+        {
+          "url": "/models/sandpaper-box-mesh/images/back.webp?v=947a6b49",
+          "thumbUrl": "/models/sandpaper-box-mesh/images/back-small.webp?v=675859e7",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Mesh Sandpaper Disc Box, from the back"
+        },
+        {
+          "url": "/models/sandpaper-box-mesh/images/above.webp?v=490e8b57",
+          "thumbUrl": "/models/sandpaper-box-mesh/images/above-small.webp?v=5d37ed18",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Mesh Sandpaper Disc Box, from above"
+        },
+        {
+          "url": "/models/sandpaper-box-mesh/images/exploded.webp?v=68adc786",
+          "thumbUrl": "/models/sandpaper-box-mesh/images/exploded-small.webp?v=63093996",
+          "kind": "render",
+          "caption": "Exploded view",
+          "alt": "Mesh Sandpaper Disc Box, exploded view"
+        }
+      ]
     },
     {
       "id": "sandpaper-box-upright",
       "name": "Sandpaper Disc Box (Prints Upright)",
-      "configUrl": "/models/sandpaper-box-upright/model.json"
+      "configUrl": "/models/sandpaper-box-upright/model.json",
+      "purpose": "storage",
+      "tagline": "The disc box redesigned to print standing on end.",
+      "images": [
+        {
+          "url": "/models/sandpaper-box-upright/images/scene.webp?v=a6e43d15",
+          "thumbUrl": "/models/sandpaper-box-upright/images/scene-small.webp?v=fc4f7dcb",
+          "kind": "photo",
+          "caption": "Sorted by grit",
+          "alt": "Open green zigzag-walled box of sanding discs on a workbench"
+        },
+        {
+          "url": "/models/sandpaper-box-upright/images/in-use.webp?v=42b2a2a4",
+          "thumbUrl": "/models/sandpaper-box-upright/images/in-use-small.webp?v=7936bec0",
+          "kind": "photo",
+          "caption": "Beside the sander",
+          "alt": "Green sanding disc box next to a sander"
+        },
+        {
+          "url": "/models/sandpaper-box-upright/images/studio.webp?v=45153860",
+          "thumbUrl": "/models/sandpaper-box-upright/images/studio-small.webp?v=6e787021",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Sandpaper Disc Box (Prints Upright), studio render"
+        },
+        {
+          "url": "/models/sandpaper-box-upright/images/back.webp?v=bf8c54a9",
+          "thumbUrl": "/models/sandpaper-box-upright/images/back-small.webp?v=6cf17a97",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Sandpaper Disc Box (Prints Upright), from the back"
+        },
+        {
+          "url": "/models/sandpaper-box-upright/images/above.webp?v=3bd5dfd1",
+          "thumbUrl": "/models/sandpaper-box-upright/images/above-small.webp?v=8d8c3caa",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Sandpaper Disc Box (Prints Upright), from above"
+        },
+        {
+          "url": "/models/sandpaper-box-upright/images/exploded.webp?v=033b1bf3",
+          "thumbUrl": "/models/sandpaper-box-upright/images/exploded-small.webp?v=a23c375d",
+          "kind": "render",
+          "caption": "Exploded view",
+          "alt": "Sandpaper Disc Box (Prints Upright), exploded view"
+        }
+      ]
     },
     {
       "id": "push-stick-set",
       "name": "Thin-Rip Push Stick Set",
-      "configUrl": "/models/push-stick-set/model.json"
+      "configUrl": "/models/push-stick-set/model.json",
+      "purpose": "saws",
+      "featured": true,
+      "tagline": "Push sticks from 1/8 to 1 in thick, with TPU feet and a rack.",
+      "images": [
+        {
+          "url": "/models/push-stick-set/images/scene.webp?v=e8c2acc6",
+          "thumbUrl": "/models/push-stick-set/images/scene-small.webp?v=cfea19ac",
+          "kind": "photo",
+          "caption": "In the rack",
+          "alt": "Four orange push sticks of growing thickness standing in their rack by a table saw"
+        },
+        {
+          "url": "/models/push-stick-set/images/in-use.webp?v=d89594f7",
+          "thumbUrl": "/models/push-stick-set/images/in-use-small.webp?v=cd3ac016",
+          "kind": "photo",
+          "caption": "At the bench",
+          "alt": "Push stick set in its rack beside freshly ripped thin walnut strips"
+        },
+        {
+          "url": "/models/push-stick-set/images/studio.webp?v=8962e4b4",
+          "thumbUrl": "/models/push-stick-set/images/studio-small.webp?v=f3bec755",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Thin-Rip Push Stick Set, studio render"
+        },
+        {
+          "url": "/models/push-stick-set/images/back.webp?v=0c54f203",
+          "thumbUrl": "/models/push-stick-set/images/back-small.webp?v=2013939b",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Thin-Rip Push Stick Set, from the back"
+        },
+        {
+          "url": "/models/push-stick-set/images/above.webp?v=cddf9655",
+          "thumbUrl": "/models/push-stick-set/images/above-small.webp?v=34ee96e6",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Thin-Rip Push Stick Set, from above"
+        }
+      ]
     },
     {
       "id": "slab-jig-leg",
       "name": "Slab Flattening Jig Leg",
-      "configUrl": "/models/slab-jig-leg/model.json"
+      "configUrl": "/models/slab-jig-leg/model.json",
+      "purpose": "router",
+      "tagline": "Printed leg that carries SBR20 rails for flattening slabs.",
+      "images": [
+        {
+          "url": "/models/slab-jig-leg/images/scene.webp?v=e7849fcd",
+          "thumbUrl": "/models/slab-jig-leg/images/scene-small.webp?v=5e9a135e",
+          "kind": "photo",
+          "caption": "At the bench",
+          "alt": "Blue printed rail leg on a workbench"
+        },
+        {
+          "url": "/models/slab-jig-leg/images/in-use.webp?v=1242a073",
+          "thumbUrl": "/models/slab-jig-leg/images/in-use-small.webp?v=46092fe2",
+          "kind": "photo",
+          "caption": "With the rails",
+          "alt": "Blue printed leg beside two supported steel linear rails"
+        },
+        {
+          "url": "/models/slab-jig-leg/images/studio.webp?v=c03a3dca",
+          "thumbUrl": "/models/slab-jig-leg/images/studio-small.webp?v=da39eb5c",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Slab Flattening Jig Leg, studio render"
+        },
+        {
+          "url": "/models/slab-jig-leg/images/back.webp?v=90707a20",
+          "thumbUrl": "/models/slab-jig-leg/images/back-small.webp?v=74c391aa",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Slab Flattening Jig Leg, from the back"
+        },
+        {
+          "url": "/models/slab-jig-leg/images/above.webp?v=e6822f6d",
+          "thumbUrl": "/models/slab-jig-leg/images/above-small.webp?v=67de54bb",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Slab Flattening Jig Leg, from above"
+        }
+      ]
     },
     {
       "id": "router-sled-riser-leg",
       "name": "Adjustable Router Sled Leg",
-      "configUrl": "/models/router-sled-riser-leg/model.json"
+      "configUrl": "/models/router-sled-riser-leg/model.json",
+      "purpose": "router",
+      "tagline": "Sled leg that stacks spacers for boards from 1/2 to 3 in.",
+      "images": [
+        {
+          "url": "/models/router-sled-riser-leg/images/scene.webp?v=a83c0ab8",
+          "thumbUrl": "/models/router-sled-riser-leg/images/scene-small.webp?v=df441382",
+          "kind": "photo",
+          "caption": "Under the rails",
+          "alt": "Blue printed router sled leg holding two steel rails across a board"
+        },
+        {
+          "url": "/models/router-sled-riser-leg/images/in-use.webp?v=ee9ec0cb",
+          "thumbUrl": "/models/router-sled-riser-leg/images/in-use-small.webp?v=80e98874",
+          "kind": "photo",
+          "caption": "On a slab",
+          "alt": "Blue router sled leg with stacked spacers next to a walnut slab"
+        },
+        {
+          "url": "/models/router-sled-riser-leg/images/studio.webp?v=ccaa8d87",
+          "thumbUrl": "/models/router-sled-riser-leg/images/studio-small.webp?v=3594bac8",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Adjustable Router Sled Leg, studio render"
+        },
+        {
+          "url": "/models/router-sled-riser-leg/images/back.webp?v=a3401883",
+          "thumbUrl": "/models/router-sled-riser-leg/images/back-small.webp?v=017ff5f5",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Adjustable Router Sled Leg, from the back"
+        },
+        {
+          "url": "/models/router-sled-riser-leg/images/above.webp?v=ca8103dd",
+          "thumbUrl": "/models/router-sled-riser-leg/images/above-small.webp?v=72f6f22c",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Adjustable Router Sled Leg, from above"
+        },
+        {
+          "url": "/models/router-sled-riser-leg/images/exploded.webp?v=df0965ae",
+          "thumbUrl": "/models/router-sled-riser-leg/images/exploded-small.webp?v=c5594eac",
+          "kind": "render",
+          "caption": "Exploded view",
+          "alt": "Adjustable Router Sled Leg, exploded view"
+        }
+      ]
     },
     {
       "id": "sawstop-miter-runner",
       "name": "SawStop Miter Slot Runner",
-      "configUrl": "/models/sawstop-miter-runner/model.json"
+      "configUrl": "/models/sawstop-miter-runner/model.json",
+      "purpose": "saws",
+      "tagline": "T-slot sled runner with side springs you set by screw.",
+      "images": [
+        {
+          "url": "/models/sawstop-miter-runner/images/scene.webp?v=c9cde8ae",
+          "thumbUrl": "/models/sawstop-miter-runner/images/scene-small.webp?v=d0c2d2f3",
+          "kind": "photo",
+          "caption": "On the saw",
+          "alt": "Orange sled runner with screws lying on a cast-iron saw table"
+        },
+        {
+          "url": "/models/sawstop-miter-runner/images/in-use.webp?v=2c5b9935",
+          "thumbUrl": "/models/sawstop-miter-runner/images/in-use-small.webp?v=c7d6e38a",
+          "kind": "photo",
+          "caption": "At the bench",
+          "alt": "Orange sled runner on a workbench with a hex key"
+        },
+        {
+          "url": "/models/sawstop-miter-runner/images/studio.webp?v=c29df981",
+          "thumbUrl": "/models/sawstop-miter-runner/images/studio-small.webp?v=f1581e50",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "SawStop Miter Slot Runner, studio render"
+        },
+        {
+          "url": "/models/sawstop-miter-runner/images/back.webp?v=fee6e71c",
+          "thumbUrl": "/models/sawstop-miter-runner/images/back-small.webp?v=b4ca2b54",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "SawStop Miter Slot Runner, from the back"
+        },
+        {
+          "url": "/models/sawstop-miter-runner/images/above.webp?v=92e97a97",
+          "thumbUrl": "/models/sawstop-miter-runner/images/above-small.webp?v=7649a0a3",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "SawStop Miter Slot Runner, from above"
+        },
+        {
+          "url": "/models/sawstop-miter-runner/images/exploded.webp?v=778647df",
+          "thumbUrl": "/models/sawstop-miter-runner/images/exploded-small.webp?v=3b66c451",
+          "kind": "render",
+          "caption": "Exploded view",
+          "alt": "SawStop Miter Slot Runner, exploded view"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "purpose": "calibration",
+  "tagline": "Try a dovetail, T-slot or gusset before you design with it.",
+  "filament": {
+    "*": "#e3a51f"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "At the printer",
+      "alt": "Yellow printed dovetail test pieces on a bench",
+      "scene": "The pieces arranged as shown on a maple workbench with a desktop 3D printer blurred behind."
+    },
+    {
+      "key": "in-use",
+      "caption": "Close up",
+      "alt": "Yellow dovetail sampler pieces beside a caliper",
+      "scene": "The pieces arranged as shown on a dark gray cutting mat, a steel caliper beside them, raking light on the dovetails."
+    }
+  ]
+}

@@ -12,15 +12,6 @@ type LengthUnit = "mm" | "cm" | "in";
 type ThemeMode = "light" | "dark";
 type ModelParams = Record<string, number>;
 
-export type CatalogSeedModel = {
-  key: string;
-  name: string;
-  configUrl: string;
-  description?: string;
-  publicStlUrl?: string;
-  fileName?: string;
-};
-
 export type SavedLibraryVersion = {
   _id: Id<"versions">;
   modelKey: string;
@@ -39,12 +30,6 @@ export type SavedLibraryVersion = {
 type CurrentModel = {
   id: string;
   name: string;
-};
-
-type ModelSummary = {
-  key: string;
-  name: string;
-  description?: string;
 };
 
 type SaveForkControlsProps = {
@@ -70,25 +55,6 @@ function defaultTitle(modelName: string) {
     hour: "numeric",
     minute: "2-digit",
   }).format(Date.now())}`;
-}
-
-function getModelTypeLabel(modelKey: string) {
-  return modelKey.includes("tray") ? "Tray" : "Holder";
-}
-
-export function filterLibraryModels<T extends ModelSummary>(
-  models: T[],
-  query: string,
-) {
-  const normalizedQuery = query.trim().toLowerCase();
-  if (!normalizedQuery) {
-    return models;
-  }
-  return models.filter((model) =>
-    [model.name, model.description ?? "", getModelTypeLabel(model.key)]
-      .filter((value) => value.length > 0)
-      .some((value) => value.toLowerCase().includes(normalizedQuery)),
-  );
 }
 
 async function uploadBlob(

@@ -1,11 +1,11 @@
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import type { Id } from "../convex/_generated/dataModel";
-import type { RenderMode, ThemeMode } from "./appTypes";
+import type { RenderMode, ThemeChoice, ThemeMode } from "./appTypes";
 import { type BrochurePersistence, type SavedBrochure, getBrochureClientId } from "./brochure";
 import { HoverBrochurePanel } from "./components/HoverBrochurePanel";
 import { DesignChecks } from "./inspector/DesignChecks";
 import { type ChecksState, Inspector } from "./inspector/Inspector";
-import type { CatalogSeedModel, SavedLibraryVersion } from "./LibraryPanel";
+import type { SavedLibraryVersion } from "./LibraryPanel";
 import {
   clearLinkParams,
   getInitialUnit,
@@ -31,8 +31,6 @@ import {
   SIDEBAR_MAX_WIDTH,
   SIDEBAR_MIN_WIDTH,
   SIDEBAR_WIDTH_KEY,
-  THEME_STORAGE_KEY,
-  getInitialTheme,
   getStoredLibrarySidebarWidth,
   getStoredSidebarWidth,
   useMediaQuery,
@@ -47,16 +45,21 @@ export default function App({
   brochureClientId = getBrochureClientId(),
   brochurePersistence,
   convexEnabled = false,
+  onThemeChoice,
   savedBrochures,
+  theme,
+  themeChoice,
 }: {
   brochureClientId?: string;
   brochurePersistence?: BrochurePersistence;
   convexEnabled?: boolean;
+  onThemeChoice: (choice: ThemeChoice) => void;
   savedBrochures?: SavedBrochure[];
+  theme: ThemeMode;
+  themeChoice: ThemeChoice;
 }) {
   const { editParams, openParams, params, ...history } = useParamHistory();
   const [unit, setUnit] = useState<LengthUnit>(() => getInitialUnit());
-  const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [assemblyMode, setAssemblyMode] = useState<AssemblyMode>("box");
   const [coreViewMode, setCoreViewMode] = useState<CoreViewMode>("surface");
   const [renderMode, setRenderMode] = useState<RenderMode>("solid");
@@ -70,7 +73,10 @@ export default function App({
   const [isLibraryDrawerOpen, setIsLibraryDrawerOpen] = useState(false);
   const isCompact = useMediaQuery("(max-width: 1240px)");
   const isMobile = useMediaQuery("(max-width: 840px)");
-  const [version, setVersion] = useState<{ id: Id<"versions">; title: string } | null>(null);
+  const [version, setVersion] = useState<{ id: Id<"versions">; title: string } | null>(
+    // Set when the library opened a saved version.
+    () => window.history.state?.version ?? null,
+  );
   const viewerRef = useRef<ModelViewerHandle>(null);
 
   const library = useModelLibrary((config) => {
@@ -101,12 +107,6 @@ export default function App({
   });
 
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-  }, [theme]);
-
-  useEffect(() => {
     window.localStorage.setItem(SIDEBAR_WIDTH_KEY, String(inspectorWidth));
   }, [inspectorWidth]);
 
@@ -125,20 +125,10 @@ export default function App({
     [model, params, unit],
   );
 
-  const catalogModels = useMemo<CatalogSeedModel[]>(
-    () =>
-      (catalog?.models ?? []).map(({ id, name, configUrl }) => ({
-        key: id,
-        name,
-        configUrl,
-        ...(model?.id === id && {
-          description: model.description,
-          publicStlUrl: model.stl.url,
-          fileName: model.stl.fileName,
-        }),
-      })),
-    [catalog, model],
-  );
+  const modelName = model?.name;
+  useEffect(() => {
+    if (modelName) document.title = `${modelName} · Customize · 3D Prints`;
+  }, [modelName]);
 
   if (loadError) return <LoadingShell message={loadError} />;
   if (!catalog) return <LoadingShell message="Loading model library" />;
@@ -235,7 +225,7 @@ export default function App({
         onRenderModeChange={setRenderMode}
         onSavedVersion={(id, title) => setVersion({ id, title })}
         onShowOriginalChange={setShowOriginal}
-        onThemeChange={setTheme}
+        onThemeChange={onThemeChoice}
         params={params}
         renderMode={renderMode}
         showNavigationTrigger={isCompact}
@@ -256,7 +246,6 @@ export default function App({
         <WorkspaceLibrarySidebar
           activeVersionId={version?.id ?? null}
           brochures={savedBrochures}
-          catalogModels={catalogModels}
           convexEnabled={convexEnabled}
           designChecks={
             furniture ? (
@@ -265,7 +254,6 @@ export default function App({
               </DesignChecks>
             ) : null
           }
-          isBrochureOpen={assemblyMode === "brochure"}
           isCollapsed={!isCompact && isLibraryCollapsed}
           isCompactOpen={isCompact && isLibraryDrawerOpen}
           onGenerateBrochure={
@@ -280,15 +268,17 @@ export default function App({
             brochure.openSavedBrochure(saved);
             setIsLibraryDrawerOpen(false);
           }}
+          models={catalog.models}
           onOpenModel={openModel}
           onOpenVersion={openVersion}
+          onThemeChoice={onThemeChoice}
           onToggleCollapsed={() =>
             isCompact
               ? setIsLibraryDrawerOpen(false)
               : setIsLibraryCollapsed((current) => !current)
           }
           selectedModelId={selectedModelId}
-          theme={theme}
+          themeChoice={themeChoice}
         />
 
         {!isLibraryCollapsed && !isCompact ? (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { type ThemeMode, clamp } from "../appTypes";
+import { type ThemeChoice, type ThemeMode, clamp } from "../appTypes";
 
 export const SIDEBAR_WIDTH_KEY = "3d-prints:sidebar-width";
 
@@ -27,14 +27,25 @@ export function isThemeMode(value: string | null): value is ThemeMode {
   return value === "light" || value === "dark";
 }
 
-export function getInitialTheme(): ThemeMode {
-  const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-  if (isThemeMode(storedTheme)) {
-    return storedTheme;
-  }
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+function getStoredThemeChoice(): ThemeChoice {
+  const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+  return isThemeMode(stored) ? stored : "system";
+}
+
+/** The theme picked by the reader, and the one on screen. */
+export function useTheme() {
+  const [choice, setChoice] = useState(getStoredThemeChoice);
+  const systemIsDark = useMediaQuery("(prefers-color-scheme: dark)");
+  const theme: ThemeMode = choice === "system" ? (systemIsDark ? "dark" : "light") : choice;
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+  useEffect(() => {
+    if (choice === "system") window.localStorage.removeItem(THEME_STORAGE_KEY);
+    else window.localStorage.setItem(THEME_STORAGE_KEY, choice);
+  }, [choice]);
+  return { theme, themeChoice: choice, setThemeChoice: setChoice };
 }
 
 export function useMediaQuery(query: string) {

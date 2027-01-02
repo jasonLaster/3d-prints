@@ -1,0 +1,33 @@
+{
+  "purpose": "drilling",
+  "tagline": "The same M8 knob with a 40 mm grip.",
+  "filament": {
+    "*": "#e3a51f"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "On the bench",
+      "alt": "Large yellow six-lobe knob on a maple workbench",
+      "scene": "On a maple workbench beside one steel M8 bolt and a washer, close-up, soft daylight."
+    },
+    {
+      "key": "in-use",
+      "caption": "With the fence",
+      "alt": "Large yellow star knob on a plywood fence",
+      "scene": "Standing on a birch plywood fence with a routed slot, close-up, shop blurred behind."
+    }
+  ],
+  "renders": [
+    {
+      "key": "back",
+      "skip": true
+    },
+    {
+      "key": "below",
+      "caption": "From below",
+      "azimuth": 35,
+      "elevation": -32
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "purpose": "calibration",
+  "featured": true,
+  "tagline": "One pocket at five gaps, to see which fits your printer.",
+  "filament": {
+    "*": "#2f5f93"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "At the printer",
+      "alt": "Blue test bar with five numbered pockets and a small magnet",
+      "scene": "On a maple workbench beside a few small round steel magnets, with a desktop 3D printer blurred behind. The engraved numbers read 00, 10, 20, 30 and 40, with no decimal points."
+    },
+    {
+      "key": "in-use",
+      "caption": "Close up",
+      "alt": "Blue fit gauge with five numbered pockets",
+      "scene": "Close-up on a dark gray cutting mat with one small round magnet beside it. The engraved numbers read 00, 10, 20, 30 and 40, with no decimal points."
+    }
+  ]
+}

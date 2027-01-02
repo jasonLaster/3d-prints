@@ -1,0 +1,40 @@
+{
+  "purpose": "router",
+  "tagline": "Shapes centered tenons with a handheld trim router.",
+  "filament": {
+    "*": "#2f5f93"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "On the stock",
+      "alt": "Blue tenon jig sitting on top of an upright oak rail",
+      "scene": "The jig as shown, its upright wood rail held in the front vise of a maple workbench, a few router chips on the jig, bright shop behind."
+    },
+    {
+      "key": "in-use",
+      "caption": "At the bench",
+      "alt": "Blue tenon jig with finished oak tenons beside it",
+      "scene": "The jig as shown at a maple workbench with two finished oak rails with crisp square tenons leaning in the blurred background."
+    }
+  ],
+  "renders": [
+    {
+      "key": "back",
+      "skip": true
+    },
+    {
+      "key": "below",
+      "caption": "From below",
+      "azimuth": 35,
+      "elevation": -32
+    },
+    {
+      "key": "exploded",
+      "caption": "Exploded view",
+      "azimuth": 35,
+      "elevation": 24,
+      "explode": 0.4
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "purpose": "saws",
+  "tagline": "A 1° wedge sized from your measured miter slot.",
+  "filament": {
+    "*": "#e8762d"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "Beside the slot",
+      "alt": "Thin orange runner wedge lying next to a miter slot in cast iron",
+      "scene": "Lying on a cast-iron table saw top parallel to and beside the milled miter slot, a digital caliper with a blank display nearby, close low camera so the thin strip reads clearly."
+    },
+    {
+      "key": "in-use",
+      "caption": "On the bench",
+      "alt": "Thin orange runner wedge on a maple bench with a caliper",
+      "scene": "Lying diagonally on a maple workbench on top of a small offcut of birch plywood, a steel caliper beside it, shallow depth of field."
+    }
+  ]
+}

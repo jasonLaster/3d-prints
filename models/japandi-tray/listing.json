@@ -1,0 +1,22 @@
+{
+  "purpose": "home",
+  "featured": true,
+  "tagline": "A rounded, ribbed tray for keys, rings or a teapot.",
+  "filament": {
+    "*": "#8fa08a"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "By the door",
+      "alt": "Sage green oval ribbed tray holding keys on an oak console",
+      "scene": "On a light oak console table, holding a set of brass keys and a folded pair of reading glasses, a ceramic vase with one dry branch behind, calm soft light."
+    },
+    {
+      "key": "in-use",
+      "caption": "At tea",
+      "alt": "Sage green oval tray with two small ceramic cups",
+      "scene": "On a linen-covered low table, holding two small handmade ceramic tea cups, quiet minimalist room, soft side light."
+    }
+  ]
+}

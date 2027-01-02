@@ -1,20 +1,11 @@
 import { useEffect, useState } from "react";
+import { CATALOG_URL, type CatalogEntry, fetchJson, type ModelCatalog } from "../library/catalog";
 import { loadKernels } from "../kernels";
 import { clearLinkParams, getRequestedModelId } from "../links";
 import { getPrintDefinition } from "../models/registry";
 import type { ModelConfig } from "../models/types";
 
-export type CatalogEntry = { id: string; name: string; configUrl: string };
-export type ModelCatalog = { version: number; models: CatalogEntry[] };
-
-const CATALOG_URL = "/models/index.json";
 const DEFAULT_MODEL_ID = "japandi-tray";
-
-async function fetchJson<T>(url: string) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Unable to load ${url}`);
-  return (await response.json()) as T;
-}
 
 const getMessage = (error: unknown) =>
   error instanceof Error ? error.message : String(error);

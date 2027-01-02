@@ -1,0 +1,41 @@
+---
+name: publish-model
+description: Publish or refresh a model in the 3d-prints library. Use after adding a model or changing its geometry, default sizes or colours, and when asked for model photos, renders, gallery images or listing text. Covers the listing, Blender renders, Codex image generation, photo review, slicing and the catalog.
+---
+
+# Publish a model
+
+The reference is `docs/model-images.md`. Run everything from the repository root.
+
+1. **Listing.** Create or update `models/<id>/listing.json`. Copy the shape of a model with
+   the same purpose, and use that purpose's filament colour. Describe the real part: read
+   its `model.json` and look at it before writing a brief.
+2. **Catalog.** `npm run catalog`
+3. **Renders first.** `npm run images -- <id> --renders-only`, then open
+   `public/models/<id>/images/*.webp`. Fix a poor angle with `renders` in the listing. The
+   photos copy these, so do not go on with a bad one.
+4. **Photos.** `npm run images -- <id>`. This runs `codex exec` with image generation on
+   the signed-in Codex account, about 40 seconds per photo. Run it in the background for
+   more than two models. If you are Codex, run the same command rather than calling
+   `image_gen` yourself, so that the stamps are written.
+5. **Look at every photo** next to `studio.webp` and `back.webp`:
+   - same number and position of holes, lobes, slots, screws and parts
+   - same proportions and colours, and no invented mechanism or text
+   - the scene is a safe and possible use of the part
+   Never publish a photo you have not opened. To redo one, make its `scene` more specific
+   and run `npm run images -- <id> --only <key> --force`.
+6. **Slice.** `npm run slice -- <id>` when the geometry or print settings changed.
+7. **Check.** `npm run images -- --check`, `npm run build`, and
+   `npx playwright test model-registry library`.
+
+Use `--accept` only when a geometry change cannot be seen in the pictures, and after
+comparing them with a fresh `--renders-only --force` run.
+
+## Scene briefs that work
+
+- One sentence of place, one or two props that show scale or purpose, soft daylight.
+- Say what the part rests on. "On a maple workbench" works better than "in a shop".
+- For assemblies, write "the assembly as shown". Do not ask for it to be taken apart.
+- Do not ask for a part to be installed inside something, for hands, or for a running
+  machine: those are where the generator changes the shape.
+- State that bought tools are unbranded.

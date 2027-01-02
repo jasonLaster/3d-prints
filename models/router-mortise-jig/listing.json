@@ -1,0 +1,42 @@
+{
+  "purpose": "router",
+  "featured": true,
+  "tagline": "Two rails and sliding stops that center a mortise.",
+  "filament": {
+    "*": "#2f5f93",
+    "knobs": "#26282b"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "On the workpiece",
+      "alt": "Blue router mortise jig with black knobs fitted over a board",
+      "scene": "The jig as shown, clamped in a bench vise by its workpiece on a maple workbench, a few oak chips around it."
+    },
+    {
+      "key": "in-use",
+      "caption": "At the bench",
+      "alt": "Blue mortise jig on a bench with a compact trim router behind it",
+      "scene": "The jig on a maple workbench, an unbranded compact trim router standing behind it out of focus, an oak rail with one clean mortise lying alongside."
+    }
+  ],
+  "renders": [
+    {
+      "key": "back",
+      "skip": true
+    },
+    {
+      "key": "below",
+      "caption": "From below",
+      "azimuth": 35,
+      "elevation": -32
+    },
+    {
+      "key": "exploded",
+      "caption": "Exploded view",
+      "azimuth": 35,
+      "elevation": 24,
+      "explode": 0.6
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "purpose": "home",
+  "tagline": "Tiny inserts that level a hanging frame by 1/32 in.",
+  "filament": {
+    "*": "#c56b4a"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "Close up",
+      "alt": "Tiny terracotta T-shaped tab next to a wood screw",
+      "scene": "Macro shot on the back of an oak picture frame beside one small brass wood screw that shows how tiny the part is."
+    },
+    {
+      "key": "in-use",
+      "caption": "With the frame",
+      "alt": "Small terracotta tab beside the keyhole slot of a picture frame",
+      "scene": "Macro shot lying on the wooden back of a picture frame next to a metal keyhole hanger plate, small spirit level blurred behind."
+    }
+  ]
+}

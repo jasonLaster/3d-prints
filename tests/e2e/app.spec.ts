@@ -204,112 +204,35 @@ function analyzeStlTopology(filePath: string) {
 }
 
 test.describe("3D print app", () => {
-  test("opens the default workspace with model navigation in the sidebar", async ({
-    page,
-  }) => {
-    await setStoredTheme(page, "light");
-    await page.goto("/");
+  test("lists every model in the editor's sidebar and opens one in place", async ({ page }) => {
+    await openReady(page, "/?model=japandi-tray&unit=mm&length=360");
 
-    await expect(page.getByRole("heading", { name: "Japandi Tray" })).toBeVisible();
-    await expect(page).toHaveURL(/model=japandi-tray/);
-    await expect(page).toHaveURL(/unit=in/);
-    await expect(page).not.toHaveURL(/theme=/);
-    await expect(page.getByRole("button", { name: "Dashboard" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Open Paper Towel Holder" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Open Japandi Tray" })).toBeVisible();
-    await expect(page.getByLabel("Japandi Tray model viewer")).toBeVisible();
-    await expect(page.getByLabel("Tray length in inches")).toBeVisible();
+    const sidebar = page.getByRole("complementary", { name: "Workspace model library" });
+    await expect(sidebar.getByRole("button", { name: /^Open / })).toHaveCount(28);
+    const tray = sidebar.getByRole("button", { name: "Open Japandi Tray" });
+    await expect(tray).toHaveAttribute("aria-current", "page");
+    await expect(tray).toBeInViewport();
+
+    await sidebar.getByRole("searchbox", { name: "Search models" }).fill("drill bit");
+    await expect(sidebar.getByRole("button", { name: /^Open / })).toHaveCount(1);
+    await sidebar.getByRole("button", { name: "Open Drill Bit Holder" }).click();
+    await expect(page.getByRole("heading", { name: "Drill Bit Holder" })).toBeVisible();
+    await expect(page).toHaveURL(/model=drill-bit-holder/);
+    await expect(page).not.toHaveURL(/length=360/);
     await expectCanvasHasRenderedModel(page);
   });
 
-  test("renders distinct keyboard-operable 3D previews in the model library", async ({
-    page,
-  }) => {
-    await openReady(page, "/?model=japandi-tray&unit=in");
-
-    const trayPreview = page.getByTestId("model-preview-japandi-tray");
-    const boxPreview = page.getByTestId("model-preview-simple-box");
-    await expect(trayPreview).toHaveAttribute("data-load-state", "ready");
-    await expect(trayPreview.locator("canvas")).toBeVisible();
-    await boxPreview.scrollIntoViewIfNeeded();
-    await expect(boxPreview).toHaveAttribute("data-load-state", "ready");
-    await expect(boxPreview.locator("canvas")).toBeVisible();
-
-    const before = await boxPreview.screenshot();
-    await boxPreview.focus();
-    await boxPreview.press("ArrowRight");
-    const after = await boxPreview.screenshot();
-    expect(countChangedPixels(before, after)).toBeGreaterThan(20);
-
-    await expect(page.getByRole("button", { name: "Open Simple Box" })).toBeVisible();
-
+  test("the editor's sidebar is a drawer with full-size targets on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 393, height: 852 });
+    await openReady(page, "/?model=japandi-tray&unit=in");
     await page.getByRole("button", { name: "Open workspace navigation" }).click();
-    await expect(trayPreview).toHaveAttribute("data-load-state", "ready");
-    const compactLayout = await page.evaluate(() => {
-      const preview = document
-        .querySelector<HTMLElement>('[data-testid="model-preview-japandi-tray"]')!
-        .getBoundingClientRect();
-      const openButton = document
-        .querySelector<HTMLElement>('[aria-label="Open Japandi Tray"]')!
-        .getBoundingClientRect();
-      const navigationTargets = [
-        ...document.querySelectorAll<HTMLElement>(
-          ".workspace-library-nav button",
-        ),
-      ].map((element) => element.getBoundingClientRect().height);
-      return {
-        documentOverflow:
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
-        minimumNavigationTarget: Math.min(...navigationTargets),
-        openButtonHeight: openButton.height,
-        previewHeight: preview.height,
-        previewWidth: preview.width,
-      };
-    });
-    expect(compactLayout.documentOverflow).toBeLessThanOrEqual(0);
-    expect(compactLayout.minimumNavigationTarget).toBeGreaterThanOrEqual(44);
-    expect(compactLayout.openButtonHeight).toBeGreaterThanOrEqual(44);
-    expect(compactLayout.previewHeight).toBeGreaterThanOrEqual(72);
-    expect(compactLayout.previewWidth).toBeGreaterThanOrEqual(72);
-
-    await page.getByRole("button", { name: "Saved Versions" }).click();
-    await expect(
-      page.locator(".workspace-sidebar-section-heading strong"),
-    ).toHaveText("Japandi Tray");
-    const savedVersionLayout = await page.evaluate(() => {
-      const heading = document
-        .querySelector<HTMLElement>(".workspace-sidebar-section-heading")!
-        .getBoundingClientRect();
-      const message = document
-        .querySelector<HTMLElement>(".workspace-version-content .library-note")!
-        .getBoundingClientRect();
-      return {
-        clearance: message.top - heading.bottom,
-        messageHeight: message.height,
-      };
-    });
-    expect(savedVersionLayout.clearance).toBeGreaterThanOrEqual(8);
-    expect(savedVersionLayout.messageHeight).toBeLessThan(100);
-  });
-
-  test("root model opening clears stale parameter query values", async ({ page }) => {
-    await setStoredTheme(page, "dark");
-    await page.goto(
-      "/?unit=mm&length=360&width=300&height=80&floorThickness=8&ribRelief=1.8",
-    );
-
-    await expect(page.locator("html")).toHaveClass(/dark/);
-    await expect(page.getByRole("heading", { name: "Japandi Tray" })).toBeVisible();
-    await expect(page).toHaveURL(/model=japandi-tray/);
-    await expect(page).not.toHaveURL(/theme=/);
-    await expect(page).not.toHaveURL(/length=360/);
-    await expect(page).not.toHaveURL(/floorThickness=8/);
-    await expect(page.getByLabel("Tray length in millimeters")).toHaveValue("190.1");
-    await expect(page.getByLabel("Tray width in millimeters")).toHaveValue("110.1");
-    await expect(page.getByLabel("Wall height in millimeters")).toHaveValue("20.0");
-    await expect(page.getByLabel("Floor thickness in millimeters")).toHaveValue("2.6");
+    const open = page.getByRole("button", { name: "Open Japandi Tray" });
+    await expect(open).toBeInViewport();
+    expect((await open.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(page.getByRole("region", { name: "Saved versions" })).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBeLessThanOrEqual(0);
   });
 
   test("unknown model ids render a load error instead of a blank workspace", async ({
@@ -1278,7 +1201,6 @@ test.describe("3D print app", () => {
       await page.getByRole("button", { name: "Save version" }).click();
       await expect(page.getByRole("status")).toContainText("Version saved.");
 
-      await page.getByRole("button", { name: "Saved Versions" }).click();
       await expect(page.getByRole("button", { name: `Open ${title}` })).toHaveCount(0);
       await expect(page.getByRole("button", { name: `Open ${forkTitle}` })).toHaveCount(0);
       await expect(page.getByLabel("Upload STL")).toHaveCount(0);

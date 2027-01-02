@@ -1,0 +1,21 @@
+{
+  "purpose": "home",
+  "tagline": "A dished, fluted stand-in for a lost checker.",
+  "filament": {
+    "*": "#c56b4a"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "On the board",
+      "alt": "Terracotta backgammon checker on a wooden board",
+      "scene": "One single checker lying flat on a point of an inlaid walnut and maple backgammon board, a pair of wooden dice blurred behind, warm evening light."
+    },
+    {
+      "key": "in-use",
+      "caption": "Close up",
+      "alt": "Terracotta fluted checker on dark walnut",
+      "scene": "Macro shot of one single checker on a dark walnut table, raking light that shows the round dish and the fine flutes."
+    }
+  ]
+}

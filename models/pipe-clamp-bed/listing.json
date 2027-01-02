@@ -1,0 +1,34 @@
+{
+  "purpose": "drilling",
+  "featured": true,
+  "tagline": "Level work support that snaps onto 3/4 in pipe clamps.",
+  "filament": {
+    "*": "#e3a51f"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "On the clamp",
+      "alt": "Yellow printed bed clipped onto a steel pipe clamp",
+      "scene": "Clipped on top of a black 3/4-inch steel pipe of a pipe clamp that lies on a maple workbench, the bed covering the pipe as in the reference."
+    },
+    {
+      "key": "in-use",
+      "caption": "During a glue-up",
+      "alt": "Yellow clamp bed on a pipe clamp with a walnut panel behind",
+      "scene": "Clipped onto a steel pipe clamp on a workbench, edge-glued walnut boards in other clamps blurred in the background."
+    }
+  ],
+  "renders": [
+    {
+      "key": "back",
+      "skip": true
+    },
+    {
+      "key": "below",
+      "caption": "From below",
+      "azimuth": 35,
+      "elevation": -32
+    }
+  ]
+}
