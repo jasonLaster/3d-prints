@@ -99,7 +99,12 @@ export function applyTrayMorph(
       ? 1
       : ribRelief / settings.originalRibRelief;
 
+  // The tray's source runs its length along the other axis, so this mirrors it.
+  // Swapping two corners of each triangle keeps the faces pointing outward.
+  const mirrored = model.viewer !== "simple-box-v1";
+
   for (let index = 0; index < position.count; index += 1) {
+    const output = mirrored ? index + [0, 1, -1][index % 3] : index;
     const x = basePositions[index * 3];
     const y = basePositions[index * 3 + 1];
     const z = basePositions[index * 3 + 2];
@@ -136,11 +141,11 @@ export function applyTrayMorph(
     const nextWidthCoord =
       (widthCoord + Math.sign(widthCoord) * reliefOffset) * widthScale;
 
-    target[index * 3] =
+    target[output * 3] =
       nextLengthCoord * outputRotationCos - nextWidthCoord * outputRotationSin;
-    target[index * 3 + 1] =
+    target[output * 3 + 1] =
       nextLengthCoord * outputRotationSin + nextWidthCoord * outputRotationCos;
-    target[index * 3 + 2] = nextZ;
+    target[output * 3 + 2] = nextZ;
   }
 
   position.needsUpdate = true;

@@ -12,139 +12,77 @@ import type {
 } from "./types";
 
 const EPSILON = 1e-6;
+const ANGLE_TOLERANCE = 1e-5;
+const FULL_TURN = Math.PI * 2;
 
-function polygonArea(points: THREE.Vector2[]) {
-  let area = 0;
-  for (let index = 0; index < points.length; index += 1) {
-    const current = points[index];
-    const next = points[(index + 1) % points.length];
-    area += current.x * next.y - next.x * current.y;
-  }
-  return area / 2;
+/** Distance from the center axis to an outline, looking along an angle. */
+type Outline = (angle: number) => number;
+type Ring = { outline: Outline; z: number };
+
+function circleOutline(radius: number, segments: number): Outline {
+  const step = FULL_TURN / segments;
+  return (angle) => {
+    const fromVertex = angle - Math.round(angle / step) * step;
+    return Math.abs(fromVertex) < EPSILON
+      ? radius
+      : (radius * Math.cos(step / 2)) /
+          Math.cos(Math.abs(fromVertex) - step / 2);
+  };
 }
 
-function circleRing(radius: number, segments: number) {
-  return Array.from({ length: segments }, (_, index) => {
-    const angle = (index / segments) * Math.PI * 2;
-    return new THREE.Vector2(Math.cos(angle) * radius, Math.sin(angle) * radius);
-  });
+function rectangleOutline(
+  sizeX: number,
+  sizeY: number,
+  rotation = 0,
+): Outline {
+  return (angle) =>
+    1 /
+    Math.max(
+      Math.abs(Math.cos(angle - rotation)) / (sizeX / 2),
+      Math.abs(Math.sin(angle - rotation)) / (sizeY / 2),
+    );
 }
 
-function squareRing(width: number) {
-  const half = width / 2;
-  return [
-    new THREE.Vector2(-half, -half),
-    new THREE.Vector2(half, -half),
-    new THREE.Vector2(half, half),
-    new THREE.Vector2(-half, half),
-  ];
-}
-
-function notchedCollarRing(
-  width: number,
+/** The square collar with the triangular ridge on its -Y face. */
+function ridgedOutline(
+  square: Outline,
+  boxWidth: number,
   notchWidth: number,
   notchHeight: number,
-) {
-  const half = width / 2;
-  const halfNotch = Math.min(notchWidth, width) / 2;
-  return [
-    new THREE.Vector2(-half, -half),
-    new THREE.Vector2(-halfNotch, -half),
-    new THREE.Vector2(0, -half - notchHeight),
-    new THREE.Vector2(halfNotch, -half),
-    new THREE.Vector2(half, -half),
-    new THREE.Vector2(half, half),
-    new THREE.Vector2(-half, half),
-  ];
+): Outline {
+  const half = boxWidth / 2;
+  const halfNotch = notchWidth / 2;
+  return (angle) => {
+    const x = Math.abs(Math.cos(angle));
+    const down = -Math.sin(angle);
+    return x * half < halfNotch * down - EPSILON
+      ? (half + notchHeight) / (down + (notchHeight * x) / halfNotch)
+      : square(angle);
+  };
 }
 
-function rectangularHoleRing(
-  width: number,
-  length: number,
-  rotationDegrees: number,
-) {
-  const halfWidth = width / 2;
-  const halfLength = length / 2;
-  const rotation = THREE.MathUtils.degToRad(rotationDegrees);
-  const rotationCos = Math.cos(rotation);
-  const rotationSin = Math.sin(rotation);
-  return [
-    new THREE.Vector2(-halfLength, -halfWidth),
-    new THREE.Vector2(-halfLength, halfWidth),
-    new THREE.Vector2(halfLength, halfWidth),
-    new THREE.Vector2(halfLength, -halfWidth),
-  ].map(
-    (point) =>
-      new THREE.Vector2(
-        point.x * rotationCos - point.y * rotationSin,
-        point.x * rotationSin + point.y * rotationCos,
-      ),
+/** The tube's own facets, plus every corner that is not already on one. */
+function sharedAngles(segments: number, corners: number[]) {
+  const angles = Array.from(
+    { length: segments },
+    (_, index) => (index / segments) * FULL_TURN,
   );
-}
-
-function addTriangle(
-  positions: number[],
-  a: THREE.Vector3,
-  b: THREE.Vector3,
-  c: THREE.Vector3,
-) {
-  positions.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
-}
-
-function addRingSide(
-  positions: number[],
-  ring: THREE.Vector2[],
-  bottom: number,
-  top: number,
-) {
-  for (let index = 0; index < ring.length; index += 1) {
-    const next = (index + 1) % ring.length;
-    const a = new THREE.Vector3(ring[index].x, ring[index].y, bottom);
-    const b = new THREE.Vector3(ring[next].x, ring[next].y, bottom);
-    const c = new THREE.Vector3(ring[next].x, ring[next].y, top);
-    const d = new THREE.Vector3(ring[index].x, ring[index].y, top);
-    addTriangle(positions, a, b, c);
-    addTriangle(positions, a, c, d);
+  for (const corner of corners) {
+    const angle = THREE.MathUtils.euclideanModulo(corner, FULL_TURN);
+    const known = angles.some((other) => {
+      const apart = Math.abs(other - angle);
+      return Math.min(apart, FULL_TURN - apart) < ANGLE_TOLERANCE;
+    });
+    if (!known) angles.push(angle);
   }
+  return angles.sort((a, b) => a - b);
 }
 
-function addHorizontalFace(
-  positions: number[],
-  contour: THREE.Vector2[],
-  holes: THREE.Vector2[][],
-  z: number,
-  upward: boolean,
-) {
-  const triangles = THREE.ShapeUtils.triangulateShape(
-    contour.map((point) => point.clone()),
-    holes.map((hole) => hole.map((point) => point.clone())),
-  );
-  const points = [...contour, ...holes.flat()];
-
-  for (const [aIndex, bIndex, cIndex] of triangles) {
-    const a2 = points[aIndex];
-    const b2 = points[bIndex];
-    const c2 = points[cIndex];
-    const cross =
-      (b2.x - a2.x) * (c2.y - a2.y) -
-      (b2.y - a2.y) * (c2.x - a2.x);
-    const a = new THREE.Vector3(a2.x, a2.y, z);
-    const b = new THREE.Vector3(b2.x, b2.y, z);
-    const c = new THREE.Vector3(c2.x, c2.y, z);
-    if ((cross > 0) === upward) {
-      addTriangle(positions, a, b, c);
-    } else {
-      addTriangle(positions, a, c, b);
-    }
-  }
-}
-
-type AdapterSection = {
-  bottom: number;
-  top: number;
-  ring: THREE.Vector2[];
-};
-
+/**
+ * Every outline goes around the same axis, so all of them are sampled at the
+ * same angles and joined ring to ring. Corners then always meet corners, even
+ * where two outlines touch, such as a collar as wide as the tube.
+ */
 export function createDoorLockAdapterGeometry(
   params: ModelParams,
   model: DoorLockAdapterModelDefinition,
@@ -158,53 +96,83 @@ export function createDoorLockAdapterGeometry(
   const notchLength = Math.min(getParam(params, "notchLength"), boxLength);
   const cutoutWidth = getParam(params, "cutoutWidth");
   const cutoutLength = getParam(params, "cutoutLength");
-  const cutoutRotation = getParam(params, "cutoutRotation");
-  const circle = circleRing(tubeDiameter / 2, model.geometry.radialSegments);
-  const square = squareRing(boxWidth);
-  const notched = notchedCollarRing(boxWidth, notchWidth, notchHeight);
-  const hole = rectangularHoleRing(
-    cutoutWidth,
-    cutoutLength,
-    cutoutRotation,
-  );
+  const rotation = THREE.MathUtils.degToRad(getParam(params, "cutoutRotation"));
+  const { radialSegments } = model.geometry;
+
+  const tube = circleOutline(tubeDiameter / 2, radialSegments);
+  const collar = rectangleOutline(boxWidth, boxWidth);
+  const ridged = ridgedOutline(collar, boxWidth, notchWidth, notchHeight);
+  const slot = rectangleOutline(cutoutLength, cutoutWidth, rotation);
+
+  const slotCorner = Math.atan2(cutoutWidth, cutoutLength);
+  const notchCorner = Math.atan2(notchWidth, boxWidth);
+  const angles = sharedAngles(radialSegments, [
+    ...[1, 3, 5, 7].map((eighth) => (eighth * Math.PI) / 4),
+    ...[-notchCorner, 0, notchCorner].map((turn) => turn - Math.PI / 2),
+    ...[slotCorner, -slotCorner, Math.PI - slotCorner, Math.PI + slotCorner].map(
+      (turn) => turn + rotation,
+    ),
+  ]);
+
   const boxBottom = (tubeLength - boxLength) / 2;
   const boxTop = boxBottom + boxLength;
   const notchBottom = (tubeLength - notchLength) / 2;
   const notchTop = notchBottom + notchLength;
-  const sections: AdapterSection[] = [
-    { bottom: 0, top: boxBottom, ring: circle },
-    { bottom: boxBottom, top: notchBottom, ring: square },
-    { bottom: notchBottom, top: notchTop, ring: notched },
-    { bottom: notchTop, top: boxTop, ring: square },
-    { bottom: boxTop, top: tubeLength, ring: circle },
-  ].filter((section) => section.top - section.bottom > EPSILON);
+  const outside: Ring[] = [
+    { bottom: 0, top: boxBottom, outline: tube },
+    { bottom: boxBottom, top: notchBottom, outline: collar },
+    { bottom: notchBottom, top: notchTop, outline: ridged },
+    { bottom: notchTop, top: boxTop, outline: collar },
+    { bottom: boxTop, top: tubeLength, outline: tube },
+  ]
+    .filter((section) => section.top - section.bottom > EPSILON)
+    .flatMap(({ bottom, top, outline }) => [
+      { outline, z: bottom },
+      { outline, z: top },
+    ]);
+
   const positions: number[] = [];
-
-  sections.forEach((section) => {
-    addRingSide(positions, section.ring, section.bottom, section.top);
-  });
-
-  for (let index = 0; index < sections.length - 1; index += 1) {
-    const lower = sections[index];
-    const upper = sections[index + 1];
-    if (lower.top < upper.bottom - EPSILON) continue;
-    const lowerArea = Math.abs(polygonArea(lower.ring));
-    const upperArea = Math.abs(polygonArea(upper.ring));
-    if (Math.abs(lowerArea - upperArea) <= EPSILON) continue;
-    const larger = lowerArea > upperArea ? lower.ring : upper.ring;
-    const smaller = lowerArea > upperArea ? upper.ring : lower.ring;
-    addHorizontalFace(
-      positions,
-      larger,
-      [smaller.slice().reverse()],
-      lower.top,
-      lowerArea > upperArea,
+  const point = ({ outline, z }: Ring, angle: number) => {
+    const radius = outline(angle);
+    return new THREE.Vector3(
+      Math.cos(angle) * radius,
+      Math.sin(angle) * radius,
+      z,
     );
-  }
+  };
+  const addTriangle = (...corners: THREE.Vector3[]) => {
+    const [a, b, c] = corners;
+    // Where two outlines touch there is no face between them.
+    if (a.equals(b) || b.equals(c) || c.equals(a)) return;
+    for (const { x, y, z } of corners) positions.push(x, y, z);
+  };
+  const join = (from: Ring, to: Ring, hasFace?: (angle: number) => boolean) => {
+    angles.forEach((angle, index) => {
+      const next = angles[(index + 1) % angles.length];
+      if (hasFace && !(hasFace(angle) && hasFace(next))) return;
+      const a = point(from, angle);
+      const b = point(from, next);
+      const c = point(to, next);
+      const d = point(to, angle);
+      addTriangle(a, b, c);
+      addTriangle(a, c, d);
+    });
+  };
 
-  addRingSide(positions, hole, 0, tubeLength);
-  addHorizontalFace(positions, circle, [hole], 0, false);
-  addHorizontalFace(positions, circle, [hole], tubeLength, true);
+  const first = outside[0];
+  const last = outside[outside.length - 1];
+  const slotBottom = { outline: slot, z: 0 };
+  const slotTop = { outline: slot, z: tubeLength };
+  // A slot that breaks out of the tube leaves no end face there. Such a part
+  // cannot exist, so the mesh stays open and the checks report it.
+  const slotInside = (angle: number) =>
+    slot(angle) < Math.min(first.outline(angle), last.outline(angle));
+  join(slotBottom, first, slotInside);
+  for (let index = 1; index < outside.length; index += 1) {
+    join(outside[index - 1], outside[index]);
+  }
+  join(last, slotTop, slotInside);
+  join(slotTop, slotBottom);
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute(

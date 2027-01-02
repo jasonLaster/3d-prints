@@ -1,7 +1,7 @@
 {
   "modelId": "drill-bit-holder",
   "studioVersion": "02.06.00.51",
-  "inputHash": "b667baf0ec9883947161507eb3b3462e65c0c225edaec4d36d068e099fa93922",
+  "inputHash": "c9b07fe5d6a8e8b006efd3035f18623842b067e0b99adcca0ff0659e0157659a",
   "params": {
     "bitCount": 7,
     "bitClearance": 0.5,
@@ -37,20 +37,20 @@
   },
   "plates": [
     {
-      "seconds": 2233,
-      "grams": 18.94,
+      "seconds": 1713,
+      "grams": 11.13,
       "parts": [
         "body"
       ]
     }
   ],
-  "seconds": 2233,
-  "grams": 18.94,
+  "seconds": 1713,
+  "grams": 11.13,
   "unplaced": [],
   "supportCheck": {
     "floating": [],
-    "supportSeconds": 0,
-    "supportGrams": 0
+    "supportSeconds": 488,
+    "supportGrams": 2.36
   },
   "warnings": [
     {

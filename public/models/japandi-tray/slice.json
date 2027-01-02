@@ -1,7 +1,7 @@
 {
   "modelId": "japandi-tray",
   "studioVersion": "02.06.00.51",
-  "inputHash": "3f6aade9530efc6dc7be2c28a4ebe6e6ed5a91a99e07b257726d3e8baeaad01e",
+  "inputHash": "473da09ae26b2db9b61bf718253aebcfe5fe927e8e2f310ad69a52eda2a05100",
   "params": {
     "length": 190.1,
     "width": 110.1,
@@ -28,14 +28,14 @@
   },
   "plates": [
     {
-      "seconds": 8532,
+      "seconds": 8508,
       "grams": 63.24,
       "parts": [
         "body"
       ]
     }
   ],
-  "seconds": 8532,
+  "seconds": 8508,
   "grams": 63.24,
   "unplaced": [],
   "supportCheck": {

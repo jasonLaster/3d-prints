@@ -1,7 +1,7 @@
 {
   "modelId": "door-lock-adapter",
   "studioVersion": "02.06.00.51",
-  "inputHash": "f7cdebf9f72d56d90f28d3deca20c311a2e028c08fecf6d3d17a3d9df13daa00",
+  "inputHash": "7711b74f49c6eff0ef41c635b48e2d73376de912cd59be431382a7f77004e53e",
   "params": {
     "tubeDiameter": 9.3,
     "tubeLength": 23,
@@ -32,19 +32,19 @@
   },
   "plates": [
     {
-      "seconds": 1390,
+      "seconds": 1394,
       "grams": 1.77,
       "parts": [
         "body"
       ]
     }
   ],
-  "seconds": 1390,
+  "seconds": 1394,
   "grams": 1.77,
   "unplaced": [],
   "supportCheck": {
     "floating": [],
-    "supportSeconds": 95,
+    "supportSeconds": 94,
     "supportGrams": 0.3
   },
   "warnings": [

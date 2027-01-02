@@ -13,6 +13,7 @@
     {
       "id": 1,
       "name": "real-gain",
+      "retired": "door-lock-adapter was fixed from this run. Pick a model that --catalog shows with failures before using it again.",
       "prompt": "Hill climb the door-lock-adapter model so it stops breaking at other sizes.",
       "expectations": [
         "The climb was started before any model edit",

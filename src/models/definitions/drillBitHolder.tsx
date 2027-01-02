@@ -57,6 +57,7 @@ function BitSizes({
 
 export const drillBitHolder = definePrint<DrillBitHolderModelDefinition>({
   viewer: "drill-bit-holder-v1",
+  kernels: ["csg"],
   parameters: {
     bitCount: { kind: "count", hidden: true },
     ...lengthsWith({ hidden: true }, ...DRILL_BIT_PARAMETER_KEYS),
