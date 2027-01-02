@@ -4,6 +4,8 @@ import { definePrint, lengths, lengthsWith, type InspectorProps, type ParameterS
 import {
   createSandpaperBoxFitTestGeometry,
   createSandpaperBoxGeometry,
+  createSandpaperBoxLatchTestGeometries,
+  createSandpaperBoxLidPartGeometries,
   createSandpaperBoxLidTestGeometry,
   createSandpaperBoxPartGeometries,
   createSandpaperBoxPreviewParts,
@@ -22,6 +24,8 @@ import {
 import { getParam } from "../shared";
 import type { ModelParams } from "../types";
 import { compactNumber } from "./shared";
+
+const hasNoLatch = (params: ModelParams) => getParam(params, "hingeMounts") < 0.5 || getParam(params, "magnetLatch") < 0.5;
 
 /** Two dividers never share a slot; the one that moved pushes the others. */
 function settleDividers(params: ModelParams, movedKey?: string): ModelParams {
@@ -44,7 +48,7 @@ function LidPreview({ assemblyMode, onAssemblyModeChange }: InspectorProps<Sandp
         ]}
         value={assemblyMode}
       />
-      <p className="parameter-derived-note">The lid and sandpaper are shown for reference. Exports contain the base and a divider.</p>
+      <p className="parameter-derived-note">The sandpaper is shown for reference. The lid and its hinge pins have their own export in the actions menu.</p>
     </>
   );
 }
@@ -63,7 +67,11 @@ export const sandpaperBox = definePrint<SandpaperBoxModelDefinition>({
     ),
     ...lengths("dividerRise", "slotPitch"),
     ...lengthsWith({ fine: true }, "dividerThickness", "slotClearance", "ribDepth", "wallThickness"),
-    hingeMounts: { kind: "toggle", label: "Hinge knuckles for a future lid" },
+    hingeMounts: { kind: "toggle", label: "Hinge knuckles for the lid" },
+    magnetLatch: { kind: "toggle", label: "Magnet lip to hold the lid shut", hidden: (params) => getParam(params, "hingeMounts") < 0.5 },
+    magnetDiameter: { kind: "length", fine: true, hidden: hasNoLatch },
+    magnetThickness: { kind: "length", fine: true, hidden: hasNoLatch },
+    snapPinDiameter: { kind: "length", fine: true, hidden: (params) => getParam(params, "hingeMounts") < 0.5 },
   },
   limits: getSandpaperBoxParameterLimits,
   afterChange: (next, { key }) => settleDividers(next, key),
@@ -88,8 +96,8 @@ export const sandpaperBox = definePrint<SandpaperBoxModelDefinition>({
       parameter: "discDiameter",
       label: "Disc size",
       at: (params, config) => {
-        const { minY, rim } = getSandpaperBoxSpec(params, config);
-        return [0, minY, rim];
+        const { outerRadius, rim } = getSandpaperBoxSpec(params, config);
+        return [0, -outerRadius, rim];
       },
     },
     {
@@ -115,6 +123,14 @@ export const sandpaperBox = definePrint<SandpaperBoxModelDefinition>({
     label: "Export base & divider STLs",
     extras: [
       {
+        label: "Export lid & hinge pin",
+        files: ({ params, config, baseName }) =>
+          createSandpaperBoxLidPartGeometries(params, config).map(({ key, geometry }) => ({
+            fileName: `${baseName}-${key}.stl`,
+            meshes: [{ geometry }],
+          })),
+      },
+      {
         label: "Export quick rim & hinge test",
         files: ({ params, config, baseName }) =>
           createSandpaperBoxQuickTestGeometries(params, config).map(({ key, geometry }) => ({
@@ -123,9 +139,17 @@ export const sandpaperBox = definePrint<SandpaperBoxModelDefinition>({
           })),
       },
       {
-        label: "Export snap-in hinge pins",
+        label: "Export hinge pin size test",
         files: ({ config, baseName }) =>
           createSandpaperBoxPinGeometries(config).map(({ key, geometry }) => ({
+            fileName: `${baseName}-${key}.stl`,
+            meshes: [{ geometry }],
+          })),
+      },
+      {
+        label: "Export magnet lip test",
+        files: ({ params, config, baseName }) =>
+          createSandpaperBoxLatchTestGeometries(params, config).map(({ key, geometry }) => ({
             fileName: `${baseName}-${key}.stl`,
             meshes: [{ geometry }],
           })),
@@ -147,7 +171,8 @@ export const sandpaperBox = definePrint<SandpaperBoxModelDefinition>({
         "Print 1 base, flat side down, no supports",
         "Print 1 divider STL for each divider you want, flat on the plate",
         "Print the fit test, its lid slice and one divider first. Notches mark its slots: 1 is 0.4 mm of clearance, 2 is 0.6 mm, 3 is 0.8 mm",
-        "The lid is not printed yet. The base already has hinge knuckles for it, sized for 3 mm pins or M3 screws",
+        "The lid is optional and can come later: 1 lid, flat side down, and 2 hinge pins, lying flat. A 3 mm rod or M3 × 40 screw also fits the hinge",
+        "The latch needs 2 disc magnets, 8 × 3 mm unless you change the size. Glue one into the base lip. Let the other snap on to it, mark its outer face, and glue it into the lid lip marked face down in the pocket, so the two attract",
       ],
       paragraphs: [
         "Stand the discs on edge and drop a divider into whichever slot is next to the stack. Divider numbers below count slots from the left end. Moving a divider here only changes the preview, so you can plan a layout without reprinting.",

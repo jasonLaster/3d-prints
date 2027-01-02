@@ -196,6 +196,10 @@ export {
   sandpaperBoxPin,
   sandpaperBoxPinSizes,
   createSandpaperBoxPinGeometries,
+  createSandpaperBoxLidPartGeometries,
+  createSandpaperBoxPlacedPins,
+  createSandpaperBoxPlacedMagnets,
+  createSandpaperBoxLatchTestGeometries,
   getSandpaperBoxSpec,
 } from "./sandpaperBox";
 export type { SandpaperBoxModelDefinition } from "./sandpaperBox";

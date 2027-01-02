@@ -62,6 +62,9 @@ const SETUPS = {
   "largest": { discDiameter: 165, discGap: 12, length: 248, ribDepth: 5, wallThickness: 4, dividerThickness: 4, slotClearance: 1.2, dividerRise: 90 },
   "six full-height dividers": { dividerCount: 6, dividerRise: 80 },
   "no hinge": { hingeMounts: 0 },
+  "no latch": { magnetLatch: 0 },
+  "smallest magnets, thin wall": { magnetDiameter: 5, magnetThickness: 1, wallThickness: 2 },
+  "largest magnets, thin wall, small discs": { discDiameter: 100, dividerRise: 30, magnetDiameter: 12, magnetThickness: 5, wallThickness: 2 },
 };
 for (const [name, change] of Object.entries(SETUPS)) {
   const params = { ...defaults, ...change };
@@ -110,16 +113,61 @@ for (const [name, change] of Object.entries(SETUPS)) {
 
   const contents = Manifold.union([...placed, ...spec.compartments.map(({ start, width }) => disc(spec, start + width / 2, width - 0.1, 0.02))]);
   check(overlap(base, contents) < 1e-3 + 0.5, tag("full sections of discs fit between the ribs"));
+  // The latch: pockets that meet, closed sides, and nothing poking into the box.
+  const magnets = code.createSandpaperBoxPlacedMagnets(params, model).map(solid);
+  check(magnets.length === (spec.latch ? 2 : 0), tag(spec.latch ? "two latch magnets" : "no latch magnets"));
   const lid = (angle) => solid(code.createSandpaperBoxLidGeometry(params, model, angle));
   const closed = lid(0);
+  const [lidPart, pinPart] = code.createSandpaperBoxLidPartGeometries(params, model);
+  const printedLid = solid(lidPart.geometry);
+  const lidSize = size(printedLid.boundingBox());
+  check(printedLid.decompose().length === 1 && Math.abs(printedLid.boundingBox().min[2]) < 1e-4 && Math.max(lidSize[0], lidSize[1]) <= 248.01 && overhang(lidPart.geometry) < pinRoofs / 2 + 1,
+    tag(`lid ${lidSize.map((v) => v.toFixed(1)).join(" × ")} mm is one solid, flat on the bed, with no other overhangs`));
+  check(Boolean(pinPart) === spec.hinged && (!pinPart || pinPart.quantity === 2), tag("two hinge pins, only with hinges"));
   check(overlap(closed, base) + overlap(closed, contents) < 1e-3, tag("closed lid clears the base, dividers and discs"));
+  if (spec.latch) {
+    const { magnet, lipRadius, centerY } = spec.latch;
+    const [low, high] = magnets.map((part) => part.boundingBox());
+    const gap = high.min[2] - low.max[2];
+    check([0, 1].every((axis) => Math.abs(low.min[axis] - high.min[axis]) < 0.01) && gap > 0.5 && gap < 1,
+      tag(`latch magnets face each other ${gap.toFixed(1)} mm apart`));
+    check(overlap(magnets[0], base) + overlap(magnets[1], closed) < 1e-3
+      && overlap(magnets[0].translate(0, 0, -0.5), base) > 1 && overlap(magnets[1].translate(0, 0, 0.5), closed) > 1,
+      tag(`${magnet.diameter} × ${magnet.height} mm magnets fit their pockets and rest on a floor`));
+    const ring = Manifold.cylinder(1, lipRadius - 0.1, lipRadius - 0.1, 48).subtract(Manifold.cylinder(1, lipRadius - 1.5, lipRadius - 1.5, 48));
+    check([[base, spec.rim - 1.1], [closed, 2 * spec.hingeZ - spec.rim + 0.1]].every(([half, at]) => {
+      const around = ring.translate(0, centerY, at);
+      return overlap(half, around) > around.volume() * 0.999;
+    }), tag("plastic all the way around each magnet"));
+    const plain = { ...params, magnetLatch: 0 };
+    const plainBase = solid(code.createSandpaperBoxGeometry(plain, model));
+    const plainLid = solid(code.createSandpaperBoxLidGeometry(plain, model, 0));
+    const inside = Manifold.cylinder(2 * spec.innerHalf, spec.slotRadius - 0.01, spec.slotRadius - 0.01, 192, true).rotate(0, 90, 0).translate(0, 0, spec.rim);
+    check(base.subtract(plainBase).intersect(inside).volume() + closed.subtract(plainLid).intersect(inside).volume() < 1e-3,
+      tag("the lips add nothing inside the box"));
+    check(plainBase.subtract(base).volume() + plainLid.subtract(closed).volume() < 1e-3, tag("the magnet pockets do not open into the box"));
+    const tests = code.createSandpaperBoxLatchTestGeometries(params, model);
+    check(tests.every(({ geometry }) => solid(geometry).decompose().length === 1 && Math.abs(solid(geometry).boundingBox().min[2]) < 1e-4 && overhang(geometry) < 0.01),
+      tag("magnet lip test pieces are single solids, flat on the plate"));
+    // A base printed before the latch existed still takes the new lid.
+    let old = 0;
+    for (let angle = 0; angle <= 180; angle += 30) old += overlap(lid(angle), plainBase);
+    check(old < 1e-3, tag("lid with a lip still closes on a base without one"));
+  }
   if (spec.hinged) {
     let swing = 0;
+    const eachPin = code.createSandpaperBoxPlacedPins(params, model).map(solid);
+    const pins = Manifold.union(eachPin);
+    let pinClash = overlap(pins, base) + overlap(pins, closed) + overlap(pins, contents);
     const steps = name === "default" ? 5 : 30;
     for (let angle = steps; angle <= 180; angle += steps) {
       const at = lid(angle);
       swing += overlap(at, base) + overlap(at, contents);
+      pinClash += overlap(pins, at);
     }
+    check(pinClash < 1e-3, tag("both snap pins clear the base and the lid through the whole swing"));
+    // Pushed 1 mm either way, each pin must hit a knuckle with its head or barbs.
+    check(eachPin.every((pin) => [-1, 1].every((shift) => overlap(pin.translate(shift, 0, 0), base) > 0.1)), tag("both snap pins are held in"));
     const low = lid(180).boundingBox().min[2];
     check(swing < 1e-3 && low >= -0.01 && low < 1, tag("lid swings 180° and lies on the bench"));
   }
@@ -200,11 +248,33 @@ for (const [name, change] of Object.entries(SETUPS)) {
   });
 }
 
+// Slicers and mesh tools join corners closer than about a micron. Every pin
+// size must still be closed after that, with two triangles on each edge.
+function openEdges(geometry) {
+  const { array } = geometry.getAttribute("position");
+  const edges = new Map();
+  for (let i = 0; i < array.length; i += 9) {
+    const corners = [0, 3, 6].map((j) => Array.from(array.subarray(i + j, i + j + 3), (v) => Math.round(v * 1000)).join());
+    if (new Set(corners).size < 3) continue;
+    for (let j = 0; j < 3; j += 1) {
+      const key = [corners[j], corners[(j + 1) % 3]].sort().join("|");
+      edges.set(key, (edges.get(key) ?? 0) + 1);
+    }
+  }
+  return [...edges.values()].filter((count) => count !== 2).length;
+}
+const pinSizes = Array.from({ length: 7 }, (_, i) => 2.6 + i / 10);
+const openPins = pinSizes.filter((snapPinDiameter) =>
+  openEdges(code.createSandpaperBoxLidPartGeometries({ ...defaults, snapPinDiameter }, model)[1].geometry) > 0);
+const openTests = code.createSandpaperBoxPinGeometries(model).filter(({ geometry }) => openEdges(geometry) > 0);
+check(openPins.length + openTests.length === 0, `every snap pin size is a clean closed mesh ${[...openPins, ...openTests.map(({ key }) => key)].join(" ")}`);
+
 const dir = path.dirname(configPath);
 const built = await buildParts(model, defaults);
 for (const { key, stl } of built) {
   const { fileName } = model.parts.find((part) => part.key === key);
   check(stl.equals(fs.readFileSync(path.join(dir, fileName))), `${fileName} matches the app's geometry`);
 }
-check(!built.some(({ key }) => key === "lid"), "the full lid is not a printed part");
+const project = readJson(path.join(path.dirname(configPath), "print.json"));
+check(!project.parts.includes("lid"), "the main print project stays base and dividers; the lid has its own");
 process.exit(failed ? 1 : 0);

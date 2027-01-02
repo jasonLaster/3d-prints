@@ -1,5 +1,7 @@
 import type { CrossSection, Manifold, Vec2 } from "manifold-3d-v4";
 import * as THREE from "three";
+import { getPocketDepth, hardwarePocket } from "../parts/pockets";
+import { STARTING_GAP, type Hardware } from "../parts/hardware";
 import { formatLength } from "../units";
 import {
   extrudeInFrame,
@@ -26,7 +28,7 @@ import type {
 } from "./types";
 
 // A cylinder lying on its side, split at mid-height. The lower half is the
-// printed base; the upper half is a lid that is only previewed for now. Discs
+// printed base; the upper half is an optional lid on two hinges. Discs
 // stand on edge. Dividers drop into slots between ribs on the side walls.
 //
 // Coordinates (mm): X along the cylinder, Y across with the hinge at +Y, Z up
@@ -60,6 +62,11 @@ export type SandpaperBoxModelDefinition = ModelConfig & {
     hingeGap: number;
     /** From the end of the box to the middle of each hinge. */
     hingeInset: number;
+    /** Plastic around the latch magnet, and under it at the lip's thinnest point. */
+    latchWall: number;
+    latchFloor: number;
+    /** The lid's lip sticks out this much further than the base's, to lift it by. */
+    latchThumb: number;
     bedSize: number;
     bedMargin: number;
   };
@@ -116,6 +123,7 @@ export function getSandpaperBoxSpec(params: ModelParams, { geometry }: Box) {
   const hinged = getParam(params, "hingeMounts") >= 0.5;
   const knuckleRadius = geometry.hingeKnuckleDiameter / 2;
   const hingeY = outerRadius + knuckleRadius + geometry.hingeGap;
+  const latch = hinged && getParam(params, "magnetLatch") >= 0.5 ? getLatch(params, geometry, outerRadius) : null;
   const maxY = hinged ? hingeY + knuckleRadius : outerRadius;
   return {
     discRadius,
@@ -144,9 +152,27 @@ export function getSandpaperBoxSpec(params: ModelParams, { geometry }: Box) {
     hingeY,
     hingeZ: outerRadius + geometry.hingeGap / 2,
     hingeXs: [-1, 1].map((side) => side * (length / 2 - geometry.hingeInset)),
-    minY: -outerRadius,
+    latch,
+    minY: latch ? latch.tipY : -outerRadius,
     maxY,
-    width: outerRadius + maxY,
+    width: maxY - (latch ? latch.tipY : -outerRadius),
+  };
+}
+
+/** One magnet in a lip on the front of each half, opposite the hinge. */
+function getLatch(params: ModelParams, geometry: Box["geometry"], outerRadius: number) {
+  const diameter = getParam(params, "magnetDiameter");
+  const height = getParam(params, "magnetThickness");
+  const magnet = { id: 0, label: "Latch magnet", kind: "magnet", diameter, height } satisfies Hardware;
+  const pocketRadius = (diameter + STARTING_GAP.magnet) / 2;
+  const lipRadius = pocketRadius + geometry.latchWall;
+  const centerY = -(outerRadius + pocketRadius + 0.4);
+  return {
+    magnet,
+    lipRadius,
+    centerY,
+    tipY: centerY - lipRadius,
+    thickness: getPocketDepth(magnet) + geometry.latchFloor,
   };
 }
 type Spec = ReturnType<typeof getSandpaperBoxSpec>;
@@ -234,7 +260,81 @@ function buildHalf(scope: CsgScope, spec: Spec, { geometry }: Box, half: "base" 
     }
   }
   const body = subtractAll(scope, shell, cutters);
-  return spec.hinged ? addHinge(scope, spec, geometry, body, half) : body;
+  const lipped = spec.latch ? addLatch(scope, spec, spec.latch, geometry, body, half) : body;
+  return spec.hinged ? addHinge(scope, spec, geometry, lipped, half) : lipped;
+}
+
+/** A lip at the front rim with a magnet pocket in its top, on a 45° web. */
+function addLatch(
+  scope: CsgScope,
+  spec: Spec,
+  latch: NonNullable<Spec["latch"]>,
+  geometry: Box["geometry"],
+  body: Manifold,
+  half: "base" | "lid",
+) {
+  const { outerRadius, rim, length } = spec;
+  const { lipRadius, centerY, thickness, magnet } = latch;
+  const thumb = half === "lid" ? geometry.latchThumb : 0;
+  const plan: Frame = { origin: [0, 0, rim], u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] };
+  const reach = lipRadius + thumb - centerY;
+  // Down the web at 45° to where it is safely inside the curving wall.
+  let drop = thickness;
+  while (reach - (drop - thickness) > Math.sqrt(outerRadius ** 2 - drop ** 2) - 0.8) drop += 0.25;
+  const root = lipRadius + 5;
+  const top: Vec2[] = [
+    [root, -outerRadius + 0.8],
+    [-root, -outerRadius + 0.8],
+    ...Array.from({ length: 49 }, (_, i): Vec2 => {
+      const angle = Math.PI * (1 + i / 48);
+      return [lipRadius * Math.cos(angle), centerY - thumb + lipRadius * Math.sin(angle)];
+    }),
+  ];
+  const webY = -Math.sqrt(outerRadius ** 2 - drop ** 2) + 0.8;
+  const foot: Vec2[] = [[root, webY + 0.1], [-root, webY + 0.1], [-root, webY], [root, webY]];
+  const lip = hullInFrame(scope, plan, [
+    { outline: top, w: 0 },
+    { outline: top, w: -thickness },
+    { outline: foot, w: -drop },
+  ]);
+  const pocket = hardwarePocket(scope, { ...plan, origin: [0, centerY, rim] }, magnet, { through: length });
+  // A deep lip on a small box would reach through the curved wall.
+  const core = extrudeInFrame(scope, profileFrame(rim), arc(outerRadius - 0.6, 0, 360 - 360 / SEGMENTS), -length / 2, length / 2);
+  return subtractAll(scope, unionAll(scope, [body, subtractAll(scope, lip, [core])]), pocket);
+}
+
+/** Just the two lips, cut off flat below the pocket, to try the magnets in. */
+export function createSandpaperBoxLatchTestGeometries(params: ModelParams, model: Box) {
+  const spec = getSandpaperBoxSpec(params, model);
+  const { latch, outerRadius, rim } = spec;
+  if (!latch) return [];
+  return (["base", "lid"] as const).map((half) =>
+    withCsg((csg, scope) => {
+      const reach = 2 * latch.lipRadius + model.geometry.latchThumb + 4;
+      const box = scope.track(csg.Manifold.cube([2 * latch.lipRadius + 10, reach, latch.thickness]));
+      const keep = scope.track(box.translate(-latch.lipRadius - 5, -outerRadius - reach + 2, rim - latch.thickness));
+      const piece = scope.track(buildHalf(scope, spec, model, half).intersect(keep));
+      return {
+        key: `latch-${half}`,
+        geometry: manifoldToGeometry(scope.track(piece.translate(0, outerRadius, latch.thickness - rim))),
+      };
+    }),
+  );
+}
+
+/** Both magnets where they sit in the closed box: the base's, then the lid's. */
+export function createSandpaperBoxPlacedMagnets(params: ModelParams, model: Box, openDegrees = 0) {
+  const spec = getSandpaperBoxSpec(params, model);
+  const { latch, rim } = spec;
+  if (!latch) return [];
+  return ["base", "lid"].map((half) =>
+    withCsg((csg, scope) => {
+      const { diameter, height } = latch.magnet;
+      const magnet = scope.track(csg.Manifold.cylinder(height, diameter / 2, diameter / 2, 48));
+      const seated = scope.track(magnet.translate(0, latch.centerY, rim - getPocketDepth(latch.magnet)));
+      return manifoldToGeometry(half === "base" ? seated : hangLid(scope, spec, seated, openDegrees));
+    }),
+  );
 }
 
 function addHinge(scope: CsgScope, spec: Spec, geometry: Box["geometry"], body: Manifold, half: "base" | "lid") {
@@ -451,42 +551,79 @@ export const sandpaperBoxPin = {
   flat: 0.9,
 };
 
+const pinGrip = (geometry: Box["geometry"]) =>
+  3 * geometry.hingeKnuckleWidth + 2 * geometry.hingeGap + sandpaperBoxPin.play;
+
 /**
- * Snap pins that replace the metal hinge pin, each lying on its flat with the
+ * A snap pin that replaces a metal hinge pin, lying on its flat with the
  * layers along its length. The barbs spring out past the far knuckle; squeeze
  * them to take the pin out. X is 0 at the near knuckle's outer face.
  */
-export function createSandpaperBoxPinGeometries({ geometry }: Pick<Box, "geometry">) {
-  const { headWidth, headLength, play, barbDiameter, barbLength, flex, slit, flat } = sandpaperBoxPin;
-  const grip = 3 * geometry.hingeKnuckleWidth + 2 * geometry.hingeGap + play;
+function buildPin(scope: CsgScope, geometry: Box["geometry"], diameter: number, notches = 0) {
+  const csg = getCsg();
+  const { headWidth, headLength, barbDiameter, barbLength, flex, slit, flat } = sandpaperBoxPin;
+  const grip = pinGrip(geometry);
   const along: Frame = { origin: [0, 0, flat], u: [0, 1, 0], v: [0, 0, 1], w: [1, 0, 0] };
-  const circle = (r: number, y = 0) => arc(r, 0, 360 - 360 / SEGMENTS).map(([a, b]): Vec2 => [a + y, b]);
+  // Coarser than the box: finer facets leave slivers on a part this small.
+  const circle = (r: number, y = 0) =>
+    Array.from({ length: 48 }, (_, i): Vec2 => [y + r * Math.sin((i * Math.PI) / 24), r * Math.cos((i * Math.PI) / 24)]);
+  const block = (x0: number, x1: number, y0: number, y1: number, z0 = -5, z1 = 10) =>
+    scope.track(scope.track(csg.Manifold.cube([x1 - x0, y1 - y0, z1 - z0])).translate(x0, y0, z0));
+  const shank = extrudeInFrame(scope, along, circle(diameter / 2), -headLength / 2, grip + 0.5);
+  const gap = [
+    block(grip - slit, grip + barbLength + 1, -flex, flex),
+    scope.track(scope.track(csg.Manifold.cylinder(20, flex, flex, 24, true)).translate(grip - slit, 0, 0)),
+  ];
+  const barbs = [-1, 1].map((side) => {
+    const barb = hullInFrame(scope, along, [
+      { outline: circle(barbDiameter / 2, side * flex), w: grip },
+      { outline: circle(barbDiameter / 2, side * flex), w: grip + 1 },
+      { outline: circle(0.9, side * flex), w: grip + barbLength },
+    ]);
+    return scope.track(barb.intersect(side > 0 ? block(0, 99, 0, 9) : block(0, 99, -9, 0)));
+  });
+  const head = block(-headLength, 0, -headWidth / 2, headWidth / 2, 0, flat + 1.5);
+  const marks = Array.from({ length: notches }, (_, i) => {
+    const y = (i - (notches - 1) / 2) * 2;
+    return block(-headLength - 1, -headLength + 0.8, y - 0.5, y + 0.5);
+  });
+  return subtractAll(scope, unionAll(scope, [shank, head, ...barbs]), [...gap, ...marks, block(-9, 99, -9, 9, -5, 0)]);
+}
+
+/** The three marked pins of the pin test. */
+export function createSandpaperBoxPinGeometries({ geometry }: Pick<Box, "geometry">) {
   return sandpaperBoxPinSizes.map(({ key, notches, diameter }) =>
-    withCsg((csg, scope) => {
-      const block = (x0: number, x1: number, y0: number, y1: number, z0 = -5, z1 = 10) =>
-        scope.track(scope.track(csg.Manifold.cube([x1 - x0, y1 - y0, z1 - z0])).translate(x0, y0, z0));
-      const shank = extrudeInFrame(scope, along, circle(diameter / 2), -headLength / 2, grip + 0.5);
-      const gap = [
-        block(grip - slit, grip + barbLength + 1, -flex, flex),
-        scope.track(scope.track(csg.Manifold.cylinder(20, flex, flex, 24, true)).translate(grip - slit, 0, 0)),
-      ];
-      const barbs = [-1, 1].map((side) => {
-        const barb = hullInFrame(scope, along, [
-          { outline: circle(barbDiameter / 2, side * flex), w: grip },
-          { outline: circle(barbDiameter / 2, side * flex), w: grip + 1 },
-          { outline: circle(0.9, side * flex), w: grip + barbLength },
-        ]);
-        return scope.track(barb.intersect(side > 0 ? block(0, 99, 0, 9) : block(0, 99, -9, 0)));
-      });
-      const head = block(-headLength, 0, -headWidth / 2, headWidth / 2, 0, flat + 1.5);
-      const marks = Array.from({ length: notches }, (_, i) => {
-        const y = (i - (notches - 1) / 2) * 2;
-        return block(-headLength - 1, -headLength + 0.8, y - 0.5, y + 0.5);
-      });
-      const pin = subtractAll(scope, unionAll(scope, [shank, head, ...barbs]), [...gap, ...marks, block(-9, 99, -9, 9, -5, 0)]);
-      return { key, geometry: manifoldToGeometry(pin) };
+    withCsg((_csg, scope) => ({ key, geometry: manifoldToGeometry(buildPin(scope, geometry, diameter, notches)) })),
+  );
+}
+
+/** Both pins where they sit in the closed box, heads toward its ends. */
+export function createSandpaperBoxPlacedPins(params: ModelParams, model: Box) {
+  const spec = getSandpaperBoxSpec(params, model);
+  if (!spec.hinged) return [];
+  return spec.hingeXs.map((x) =>
+    withCsg((_csg, scope) => {
+      const pin = buildPin(scope, model.geometry, getParam(params, "snapPinDiameter"));
+      const centered = scope.track(pin.translate(-pinGrip(model.geometry) / 2, 0, -sandpaperBoxPin.flat));
+      const turned = x < 0 ? centered : scope.track(centered.rotate(0, 0, 180));
+      return manifoldToGeometry(scope.track(turned.translate(x, spec.hingeY, spec.hingeZ)));
     }),
   );
+}
+
+/** What a lid needs, in print position. Without hinges it is a loose cover and needs no pins. */
+export function createSandpaperBoxLidPartGeometries(params: ModelParams, model: Box) {
+  const spec = getSandpaperBoxSpec(params, model);
+  return withCsg((_csg, scope) => [
+    { key: "lid", geometry: manifoldToGeometry(buildHalf(scope, spec, model, "lid")), quantity: 1 },
+    ...(spec.hinged
+      ? [{
+          key: "hinge-pin",
+          geometry: manifoldToGeometry(buildPin(scope, model.geometry, getParam(params, "snapPinDiameter"))),
+          quantity: spec.hingeXs.length,
+        }]
+      : []),
+  ]);
 }
 
 /** Turn a lid from print position to closed, then open about the hinge pin. */
@@ -501,10 +638,12 @@ function hangLid(scope: CsgScope, { hingeY, hingeZ }: Spec, half: Manifold, open
 export function createSandpaperBoxPrintSet(params: ModelParams, model: Box) {
   return [
     ...createSandpaperBoxPartGeometries(params, model),
+    ...createSandpaperBoxLidPartGeometries(params, model),
     { key: "fit-test", geometry: createSandpaperBoxFitTestGeometry(params, model), quantity: 1 },
     { key: "lid-test", geometry: createSandpaperBoxLidTestGeometry(params, model), quantity: 1 },
     ...createSandpaperBoxQuickTestGeometries(params, model).map((part) => ({ ...part, quantity: 1 })),
     ...createSandpaperBoxPinGeometries(model).map((part) => ({ ...part, quantity: 1 })),
+    ...createSandpaperBoxLatchTestGeometries(params, model).map((part) => ({ ...part, quantity: 1 })),
   ];
 }
 
@@ -583,6 +722,12 @@ export function createSandpaperBoxPreviewParts(
       // See through the closed lid to the discs.
       material: open ? LID_LOOK : { ...LID_LOOK, opacity: 0.4, depthWrite: false },
     });
+    createSandpaperBoxPlacedPins(params, model).forEach((geometry, index) =>
+      parts.push({ key: `hinge-pin-${index + 1}`, geometry, material: "accent" }),
+    );
+    createSandpaperBoxPlacedMagnets(params, model, open ? LID_PREVIEW_DEGREES : 0).forEach((geometry, index) =>
+      parts.push({ key: `magnet-${index + 1}`, geometry, material: { color: "#c9ccd1", roughness: 0.3, metalness: 0.9 } }),
+    );
   }
   return parts;
 }
@@ -678,8 +823,14 @@ export function getSandpaperBoxAuditValue(
     case "lidReady":
       return row(
         spec.hinged
-          ? `Base has knuckles for two ${geometry.hingePinDiameter.toFixed(1)} mm hinge holes; the lid is preview only`
-          : "No hinge knuckles; a hinged lid would need a new base",
+          ? `Two hinges: ${getParam(params, "snapPinDiameter").toFixed(1)} mm snap pins in ${geometry.hingePinDiameter.toFixed(1)} mm holes`
+          : "No hinge knuckles; the lid is a loose cover",
+      );
+    case "latch":
+      return row(
+        spec.latch
+          ? `Two ${spec.latch.magnet.diameter} × ${spec.latch.magnet.height} mm magnets, one in each front lip`
+          : "No magnet latch; the lid's weight keeps it shut",
       );
     case "bedFit": {
       const room = geometry.bedSize - 2 * geometry.bedMargin;
@@ -689,7 +840,7 @@ export function getSandpaperBoxAuditValue(
       );
     }
     case "printOrientation":
-      return row("Base flat side down, dividers flat; no supports");
+      return row("Base and lid flat side down, dividers and pins flat; no supports");
     default:
       return row("Unsupported audit check", false);
   }
