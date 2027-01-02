@@ -161,6 +161,13 @@ const RULES: Partial<Record<ModelConfig["viewer"], PartRule[]>> = {
     { match: /^mount-/, id: "mounts", label: "Mounting screws", kind: "hardware", finish: "steel", explode: [0, 0, 0.2] },
     { match: /^adjuster-/, id: "adjusters", label: "Adjusting screws", kind: "hardware", finish: "steel", explode: [0, 0, 0.3] },
   ],
+  "compact-wall-bracket-v1": [
+    { match: /^(adjustable-body|right-bracket)$/, id: "brackets", label: "Brackets", kind: "printed" },
+    { match: /^shelf$/, id: "shelf", label: "Shelf", kind: "wood", explode: [0, 0, 0.3] },
+    { match: /^wall-screw-/, id: "wall-screws", label: "Wall screws", kind: "hardware", finish: "steel", explode: [0, -0.35, 0] },
+    { match: /^shelf-screw-/, id: "shelf-screws", label: "Shelf screws", kind: "hardware", finish: "steel", explode: [0, 0, -0.25] },
+    { match: /^wall$/, id: "wall", label: "Wall", kind: "reference", explode: [0, 0.3, 0] },
+  ],
   "weighted-paper-towel-holder-v1": [
     { match: /^sand-fill-preview$/, id: "sand", label: "Sand fill", kind: "reference", finish: "sand", explode: [0.6, 0, 0] },
     { match: /./, id: "holder", label: "Holder", kind: "printed" },

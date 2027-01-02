@@ -92,11 +92,11 @@ const partSets = {
   "fence-miter-jig-v1": "createFenceMiterJigPartGeometries",
   "miter-box-v1": "createMiterBoxPartGeometries",
   "sawstop-miter-runner-v1": "createSawStopMiterRunnerPartGeometries",
+  "compact-wall-bracket-v1": "createCompactWallBracketPartGeometries",
   "push-stick-set-v1": "createPushStickSetPartGeometries",
 };
 const singleParts = {
   "door-lock-adapter-v1": "createDoorLockAdapterGeometry",
-  "compact-wall-bracket-v1": "createCompactWallBracketGeometry",
   "drill-bit-holder-v1": "createDrillBitHolderGeometry",
   "metric-nut-knob-v1": "createMetricNutKnobGeometry",
   "pipe-clamp-bed-v1": "createPipeClampBedPrintGeometry",

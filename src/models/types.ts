@@ -115,13 +115,24 @@ export type DoorLockAdapterGeometry = {
 
 export type CompactWallBracketGeometry = {
   mainAxis: { x: number; y: number; z: number };
-  bevelSegments: number;
-  sourceSpan: number;
-  sourceRise: number;
-  sourceDepth: number;
-  sourceBaseThickness: number;
-  sourceDiagonalThickness: number;
-  sourceHasBoltBores: false;
+  bedSize: number;
+  bedMargin: number;
+  /** Added to the flanges where they meet the truss. */
+  rootFade: number;
+  /** Bare flange past each end of the brace. */
+  toe: number;
+  toeRadius: number;
+  cornerRadius: number;
+  windowRadius: number;
+  /** From the end of a leg to its last screw. */
+  tipInset: number;
+  /** Between the other flange and the nearest screw head, for the driver. */
+  cornerClearance: number;
+  /** Least plastic beside a screw head. */
+  minimumSeatMargin: number;
+  /** Preview only. */
+  studSpacing: number;
+  wallScrewLength: number;
 };
 
 export type ConcentricTubeJigGeometry = {
@@ -467,6 +478,7 @@ export type DoorLockAdapterModelDefinition = BaseModelDefinition & {
 export type CompactWallBracketModelDefinition = BaseModelDefinition & {
   viewer: "compact-wall-bracket-v1";
   geometry: CompactWallBracketGeometry;
+  presets: { label: string; caption: string; values: ModelParams }[];
   twoUpStl: {
     fileName: string;
     url: string;

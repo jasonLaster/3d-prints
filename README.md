@@ -36,7 +36,7 @@ Current models:
 - `compact-wall-bracket`
   - STLs: `public/models/compact-wall-bracket/compact-wall-bracket-*.stl`
   - Config: `public/models/compact-wall-bracket/model.json`
-  - Retained source: `models/compact-wall-bracket/reference/obj_4_Corpo_04_(2).stl`
+  - Source of the earlier bracket, no longer used: `models/compact-wall-bracket/reference/obj_4_Corpo_04_(2).stl`
   - Audit script: `models/compact-wall-bracket/audit.mjs`
   - Source generator: `models/compact-wall-bracket/generate-source.mjs`
 - `miter-box`
