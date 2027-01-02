@@ -14,6 +14,7 @@ import { jointSampler } from "./definitions/jointSampler";
 import { pushStickSet } from "./definitions/pushStickSet";
 import { keyholeLevelingTabs } from "./definitions/keyholeLevelingTabs";
 import { metricNutKnob } from "./definitions/metricNutKnob";
+import { miterBox } from "./definitions/miterBox";
 import { miterRunnerWedge } from "./definitions/miterRunnerWedge";
 import { miterSledBracket } from "./definitions/miterSledBracket";
 import { paperTowelHolder } from "./definitions/paperTowelHolder";
@@ -61,6 +62,7 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
   { definition: routerTenonJig, models: ["router-tenon-jig"] },
   { definition: bandsawSled, models: ["bandsaw-sled"] },
   { definition: miterSledBracket, models: ["miter-sled-bracket"] },
+  { definition: miterBox, models: ["miter-box"] },
   { definition: keyholeLevelingTabs, models: ["keyhole-leveling-tabs"] },
   { definition: taperShimJig, models: ["taper-shim-jig"] },
   { definition: angledDrillGuide, models: ["angled-drill-guide"] },

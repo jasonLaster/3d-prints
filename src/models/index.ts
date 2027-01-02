@@ -26,6 +26,14 @@ export type {
   MiterSledBracketPreviewPart,
   MiterSledBracketSpec,
 } from "./miterSledBracket";
+export {
+  createMiterBoxGaugeGeometry,
+  createMiterBoxGeometry,
+  createMiterBoxPartGeometries,
+  createMiterBoxPreviewParts,
+  getMiterBoxSpec,
+} from "./miterBox";
+export type { MiterBoxModelDefinition } from "./miterBox";
 export { initCsg, isCsgReady } from "./csg";
 
 export {

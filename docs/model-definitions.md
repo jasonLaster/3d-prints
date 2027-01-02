@@ -27,6 +27,17 @@ that every config parameter has a kind and that the catalog is up to date.
 `static-contract.spec.ts` also pins the number of catalog models and the audit
 checks of each `viewer`, so add the new model there.
 
+Other places that need an entry for a new model:
+
+- `src/models/index.ts`: export the geometry functions.
+- `scripts/slice/parts.mjs`: name the function that builds the printed parts, then
+  run `npm run slice -- <id>`.
+- `src/workbench/parts.ts`: label the preview parts, if it has any.
+- `README.md` and `docs/testing-and-audit-coverage.md`.
+
+In browser tests, a `toggle` is a checkbox behind its label: click the label text.
+Run a new spec with a short `--timeout` first, so a wrong selector fails quickly.
+
 `tests/fixtures/spacer/` is a complete small example. The registry spec adds it
 to the running app with one registry line and uses its controls, link and export.
 

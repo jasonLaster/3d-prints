@@ -248,6 +248,18 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
       noFit: "No named fit: this is a snap clip, so the hook undercut and wall flex set how it feels. Use its own fit coupon.",
     },
   },
+  "miter-box": {
+    workClearance: {
+      meaning: "total",
+      detail: "added to the channel width",
+      noFit: "No named fit: the work is held against one wall, so this gap does not guide it.",
+    },
+    bladeClearance: {
+      meaning: "total",
+      detail: "added to the saw kerf to get the slot width",
+      noFit: "No named fit: this is a steel saw in a plastic slot. Use the model's own blade gauge.",
+    },
+  },
   "router-mortise-jig": {
     templateWiggle: {
       meaning: "total",
