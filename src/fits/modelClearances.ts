@@ -167,6 +167,13 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
       noFit: "Loose storage slots, not a joint.",
     },
   },
+  "fence-miter-jig": {
+    fenceClearance: {
+      meaning: "total",
+      detail: "channel width minus the fence's widest reading",
+      noFit: "Fences vary along their length. Use the jig's own fit gauge.",
+    },
+  },
   "router-sled-riser-leg": {
     keyClearance: {
       meaning: "total",
@@ -246,6 +253,18 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
       meaning: "diametral",
       detail: "added to the pipe diameter",
       noFit: "No named fit: this is a snap clip, so the hook undercut and wall flex set how it feels. Use its own fit coupon.",
+    },
+  },
+  "miter-box": {
+    workClearance: {
+      meaning: "total",
+      detail: "added to the channel width",
+      noFit: "No named fit: the work is held against one wall, so this gap does not guide it.",
+    },
+    bladeClearance: {
+      meaning: "total",
+      detail: "added to the saw kerf to get the slot width",
+      noFit: "No named fit: this is a steel saw in a plastic slot. Use the model's own blade gauge.",
     },
   },
   "router-mortise-jig": {

@@ -694,6 +694,57 @@
       ]
     },
     {
+      "id": "miter-box",
+      "name": "Parametric Miter Box",
+      "configUrl": "/models/miter-box/model.json",
+      "purpose": "saws",
+      "tagline": "A hand-saw guide sized to your work and your saw.",
+      "images": [
+        {
+          "url": "/models/miter-box/images/scene.webp?v=73cd8096",
+          "thumbUrl": "/models/miter-box/images/scene-small.webp?v=c6b7fec5",
+          "kind": "photo",
+          "caption": "On the bench",
+          "alt": "Orange printed miter box with saw slots in both walls on a workbench"
+        },
+        {
+          "url": "/models/miter-box/images/in-use.webp?v=ff263277",
+          "thumbUrl": "/models/miter-box/images/in-use-small.webp?v=0db96259",
+          "kind": "photo",
+          "caption": "With cut trim",
+          "alt": "Orange miter box beside short lengths of mitered oak trim"
+        },
+        {
+          "url": "/models/miter-box/images/studio.webp?v=f61f4c04",
+          "thumbUrl": "/models/miter-box/images/studio-small.webp?v=7058a13e",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Parametric Miter Box, studio render"
+        },
+        {
+          "url": "/models/miter-box/images/back.webp?v=0c3fafda",
+          "thumbUrl": "/models/miter-box/images/back-small.webp?v=218ce8c5",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Parametric Miter Box, from the back"
+        },
+        {
+          "url": "/models/miter-box/images/above.webp?v=02a6b296",
+          "thumbUrl": "/models/miter-box/images/above-small.webp?v=9bb52636",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Parametric Miter Box, from above"
+        },
+        {
+          "url": "/models/miter-box/images/exploded.webp?v=f99c0be1",
+          "thumbUrl": "/models/miter-box/images/exploded-small.webp?v=8685e349",
+          "kind": "render",
+          "caption": "Exploded view",
+          "alt": "Parametric Miter Box, exploded view"
+        }
+      ]
+    },
+    {
       "id": "keyhole-leveling-tabs",
       "name": "Keyhole Leveling Tabs",
       "configUrl": "/models/keyhole-leveling-tabs/model.json",
@@ -1160,6 +1211,57 @@
           "kind": "render",
           "caption": "From above",
           "alt": "Thin-Rip Push Stick Set, from above"
+        }
+      ]
+    },
+    {
+      "id": "fence-miter-jig",
+      "name": "Fence-Riding Miter Jig",
+      "configUrl": "/models/fence-miter-jig/model.json",
+      "purpose": "saws",
+      "tagline": "Holds a board on end to cut points sharper than 45°.",
+      "images": [
+        {
+          "url": "/models/fence-miter-jig/images/scene.webp?v=81ffa156",
+          "thumbUrl": "/models/fence-miter-jig/images/scene-small.webp?v=5d61a226",
+          "kind": "photo",
+          "caption": "In the shop",
+          "alt": "Orange printed fence jig standing on a workbench"
+        },
+        {
+          "url": "/models/fence-miter-jig/images/in-use.webp?v=5fb41ef4",
+          "thumbUrl": "/models/fence-miter-jig/images/in-use-small.webp?v=b65d63c8",
+          "kind": "photo",
+          "caption": "Close up",
+          "alt": "Orange fence jig beside boards with sharp pointed ends"
+        },
+        {
+          "url": "/models/fence-miter-jig/images/studio.webp?v=b54a8359",
+          "thumbUrl": "/models/fence-miter-jig/images/studio-small.webp?v=b4cd6cd6",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Fence-Riding Miter Jig, studio render"
+        },
+        {
+          "url": "/models/fence-miter-jig/images/back.webp?v=36f3e8a5",
+          "thumbUrl": "/models/fence-miter-jig/images/back-small.webp?v=605e3022",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Fence-Riding Miter Jig, from the back"
+        },
+        {
+          "url": "/models/fence-miter-jig/images/above.webp?v=8aaf4752",
+          "thumbUrl": "/models/fence-miter-jig/images/above-small.webp?v=12482a37",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Fence-Riding Miter Jig, from above"
+        },
+        {
+          "url": "/models/fence-miter-jig/images/exploded.webp?v=e66afb5f",
+          "thumbUrl": "/models/fence-miter-jig/images/exploded-small.webp?v=549003ec",
+          "kind": "render",
+          "caption": "Exploded view",
+          "alt": "Fence-Riding Miter Jig, exploded view"
         }
       ]
     },

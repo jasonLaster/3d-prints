@@ -26,6 +26,14 @@ export type {
   MiterSledBracketPreviewPart,
   MiterSledBracketSpec,
 } from "./miterSledBracket";
+export {
+  createMiterBoxGaugeGeometry,
+  createMiterBoxGeometry,
+  createMiterBoxPartGeometries,
+  createMiterBoxPreviewParts,
+  getMiterBoxSpec,
+} from "./miterBox";
+export type { MiterBoxModelDefinition } from "./miterBox";
 export { initCsg, isCsgReady } from "./csg";
 
 export {
@@ -181,6 +189,8 @@ export { buildJointPieces, createJointSamplerGeometry, getJointSamplerSpec, JOIN
 export type { JointSamplerModelDefinition } from "./jointSampler";
 export { createPushStickSetPartGeometries, CUTOUT, cutoutCenters, getPushStickSetSpec, getThicknessLabel } from "./pushStickSet";
 export type { PushStickSetModelDefinition } from "./pushStickSet";
+export { createFenceMiterJigGeometry, createFenceMiterJigPartGeometries, getFenceMiterJigSpec } from "./fenceMiterJig";
+export type { FenceMiterJigModelDefinition } from "./fenceMiterJig";
 export { buildFootPiece, buildRiserLeg, createRouterSledRiserLegPartGeometries, getRouterSledRiserLegSpec, getSpacerStack } from "./routerSledRiserLeg";
 export type { RouterSledRiserLegModelDefinition } from "./routerSledRiserLeg";
 export { buildRunner, createSawStopMiterRunnerPartGeometries, getCouponLayout, getSawStopMiterRunnerSpec } from "./sawStopMiterRunner";
@@ -222,6 +232,7 @@ export {
 } from "./sandpaperBoxUpright";
 export type { SandpaperBoxUprightModelDefinition } from "./sandpaperBoxUpright";
 export { getHardware, HARDWARE } from "../parts/hardware";
+export { changeParam, getEditLimits } from "./parameters";
 export { getDefaultParams, getParam, getParameter } from "./shared";
 export type {
   AuditItem,
@@ -231,6 +242,8 @@ export type {
   ModelParams,
   NumberLimits,
 } from "./types";
+
+export { getPrintDefinition };
 
 export function buildAuditItems(
   params: ModelParams,

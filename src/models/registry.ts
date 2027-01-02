@@ -5,6 +5,7 @@ import { bandsawSled } from "./definitions/bandsawSled";
 import { compactWallBracket } from "./definitions/compactWallBracket";
 import { concentricTubeJig } from "./definitions/concentricTubeJig";
 import { diningTable } from "./definitions/diningTable";
+import { fenceMiterJig } from "./definitions/fenceMiterJig";
 import { doorLockAdapter } from "./definitions/doorLockAdapter";
 import { drillBitHolder } from "./definitions/drillBitHolder";
 import { hardwareFitGauge } from "./definitions/hardwareFitGauge";
@@ -14,6 +15,7 @@ import { jointSampler } from "./definitions/jointSampler";
 import { pushStickSet } from "./definitions/pushStickSet";
 import { keyholeLevelingTabs } from "./definitions/keyholeLevelingTabs";
 import { metricNutKnob } from "./definitions/metricNutKnob";
+import { miterBox } from "./definitions/miterBox";
 import { miterRunnerWedge } from "./definitions/miterRunnerWedge";
 import { miterSledBracket } from "./definitions/miterSledBracket";
 import { paperTowelHolder } from "./definitions/paperTowelHolder";
@@ -61,6 +63,7 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
   { definition: routerTenonJig, models: ["router-tenon-jig"] },
   { definition: bandsawSled, models: ["bandsaw-sled"] },
   { definition: miterSledBracket, models: ["miter-sled-bracket"] },
+  { definition: miterBox, models: ["miter-box"] },
   { definition: keyholeLevelingTabs, models: ["keyhole-leveling-tabs"] },
   { definition: taperShimJig, models: ["taper-shim-jig"] },
   { definition: angledDrillGuide, models: ["angled-drill-guide"] },
@@ -71,6 +74,7 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
   { definition: sandpaperBoxMesh, models: ["sandpaper-box-mesh"] },
   { definition: sandpaperBoxUpright, models: ["sandpaper-box-upright"] },
   { definition: pushStickSet, models: ["push-stick-set"] },
+  { definition: fenceMiterJig, models: ["fence-miter-jig"] },
   { definition: slabJigLeg, models: ["slab-jig-leg"] },
   { definition: routerSledRiserLeg, models: ["router-sled-riser-leg"] },
   { definition: sawStopMiterRunner, models: ["sawstop-miter-runner"] },

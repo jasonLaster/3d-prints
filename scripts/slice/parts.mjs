@@ -19,7 +19,7 @@ export const readJson = file => JSON.parse(fs.readFileSync(file, "utf8"));
 export function loadCatalog() {
   return readJson(path.join(publicDir, "models/index.json")).models.map(entry => {
     const configPath = path.join(publicDir, entry.configUrl);
-    return { id: entry.id, model: readJson(configPath), dir: path.join(publicDir, "models", entry.id) };
+    return { id: entry.id, configPath, model: readJson(configPath), dir: path.join(publicDir, "models", entry.id) };
   });
 }
 
@@ -89,6 +89,8 @@ const partSets = {
   "sandpaper-box-mesh-v1": "createSandpaperBoxMeshPrintSet",
   "sandpaper-box-upright-v1": "createSandpaperBoxUprightPrintSet",
   "router-sled-riser-leg-v1": "createRouterSledRiserLegPartGeometries",
+  "fence-miter-jig-v1": "createFenceMiterJigPartGeometries",
+  "miter-box-v1": "createMiterBoxPartGeometries",
   "sawstop-miter-runner-v1": "createSawStopMiterRunnerPartGeometries",
   "push-stick-set-v1": "createPushStickSetPartGeometries",
 };

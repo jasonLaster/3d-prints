@@ -1,0 +1,363 @@
+{
+  "id": "miter-box",
+  "name": "Parametric Miter Box",
+  "subtitle": "Hand-saw guide sized to your work and your saw",
+  "description": "A channel that holds a strip of wood while slots in both walls guide a hand saw. Set the size of the work, the kerf of the saw and the cut angles; the box works out where the slots go and how long it must be. The work sits on a raised platform with a sawdust gutter along each wall, and the saw finishes its cut in the platform. Two countersunk holes fasten it to a bench. A small gauge with five slot widths finds the right fit for the saw first.",
+  "viewer": "miter-box-v1",
+  "stl": {
+    "fileName": "miter-box-box.stl",
+    "sourceName": "procedural-miter-box.stl",
+    "units": "mm",
+    "url": "/models/miter-box/miter-box-box.stl"
+  },
+  "export": {
+    "filePrefix": "miter-box"
+  },
+  "parts": [
+    {
+      "key": "box",
+      "label": "Miter box",
+      "quantity": 1,
+      "fileName": "miter-box-box.stl",
+      "url": "/models/miter-box/miter-box-box.stl"
+    },
+    {
+      "key": "blade-gauge",
+      "label": "Blade slot gauge",
+      "quantity": 1,
+      "fileName": "miter-box-blade-gauge.stl",
+      "url": "/models/miter-box/miter-box-blade-gauge.stl"
+    }
+  ],
+  "geometry": {
+    "mainAxis": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "bedSize": 256,
+    "bedMargin": 4,
+    "gutterWidth": 3,
+    "minimumWeb": 12,
+    "endMargin": 15,
+    "slotLeadIn": 0.8,
+    "minimumFloorUnderCut": 3,
+    "minimumFloorUnderHead": 2,
+    "headRecess": 0.5,
+    "screwSlotMargin": 3,
+    "screwEndMargin": 5,
+    "gaugeClearances": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5
+    ],
+    "gaugeStation": 14,
+    "gaugeHeight": 22,
+    "gaugeSlotDepth": 14
+  },
+  "parameters": [
+    {
+      "key": "workWidth",
+      "label": "Widest work",
+      "group": "Work",
+      "statusLabel": "Work width",
+      "default": 50.8,
+      "limits": {
+        "min": 15,
+        "max": 150,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "workHeight",
+      "label": "Tallest work",
+      "group": "Work",
+      "statusLabel": "Work height",
+      "default": 38.1,
+      "limits": {
+        "min": 8,
+        "max": 100,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "workClearance",
+      "label": "Channel clearance (total)",
+      "group": "Work",
+      "statusLabel": "Channel clearance",
+      "default": 0.5,
+      "limits": {
+        "min": 0,
+        "max": 2,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "miterAngle",
+      "label": "Miter angle",
+      "group": "Cuts",
+      "statusLabel": "Miter",
+      "default": 45,
+      "limits": {
+        "min": 10,
+        "max": 60,
+        "step": 0.01
+      }
+    },
+    {
+      "key": "squareCut",
+      "label": "Square cut slot",
+      "group": "Cuts",
+      "statusLabel": "Square cut",
+      "default": 1,
+      "limits": {
+        "min": 0,
+        "max": 1,
+        "step": 1
+      }
+    },
+    {
+      "key": "extraCut",
+      "label": "Extra angle slot",
+      "group": "Cuts",
+      "statusLabel": "Extra slot",
+      "default": 0,
+      "limits": {
+        "min": 0,
+        "max": 1,
+        "step": 1
+      }
+    },
+    {
+      "key": "extraAngle",
+      "label": "Extra angle",
+      "group": "Cuts",
+      "statusLabel": "Extra angle",
+      "default": 22.5,
+      "limits": {
+        "min": -60,
+        "max": 60,
+        "step": 0.01
+      }
+    },
+    {
+      "key": "slotLayout",
+      "label": "Slot layout (0 side by side, 1 crossed)",
+      "group": "Cuts",
+      "statusLabel": "Layout",
+      "default": 0,
+      "limits": {
+        "min": 0,
+        "max": 1,
+        "step": 1
+      }
+    },
+    {
+      "key": "bladeKerf",
+      "label": "Saw kerf",
+      "group": "Saw",
+      "statusLabel": "Kerf",
+      "default": 1,
+      "limits": {
+        "min": 0.3,
+        "max": 3,
+        "step": 0.05
+      }
+    },
+    {
+      "key": "bladeClearance",
+      "label": "Blade clearance (total)",
+      "group": "Saw",
+      "statusLabel": "Blade clearance",
+      "default": 0.3,
+      "limits": {
+        "min": 0.05,
+        "max": 1,
+        "step": 0.05
+      }
+    },
+    {
+      "key": "cutDepth",
+      "label": "Cut depth into platform",
+      "group": "Saw",
+      "statusLabel": "Cut depth",
+      "default": 1.5,
+      "limits": {
+        "min": 0.5,
+        "max": 5,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "boxLength",
+      "label": "Box length",
+      "group": "Box",
+      "statusLabel": "Length",
+      "default": 200,
+      "limits": {
+        "min": 80,
+        "max": 248,
+        "step": 1
+      }
+    },
+    {
+      "key": "wallThickness",
+      "label": "Wall thickness",
+      "group": "Box",
+      "statusLabel": "Wall",
+      "default": 8,
+      "limits": {
+        "min": 5,
+        "max": 15,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "guideHeight",
+      "label": "Wall height above work",
+      "group": "Box",
+      "statusLabel": "Guide height",
+      "default": 6,
+      "limits": {
+        "min": 0,
+        "max": 30,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "floorThickness",
+      "label": "Floor thickness",
+      "group": "Box",
+      "statusLabel": "Floor",
+      "default": 4,
+      "limits": {
+        "min": 2,
+        "max": 12,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "platformHeight",
+      "label": "Platform height",
+      "group": "Box",
+      "statusLabel": "Platform",
+      "default": 3,
+      "limits": {
+        "min": 1,
+        "max": 8,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "screwHoles",
+      "label": "Countersunk screw holes",
+      "group": "Mounting",
+      "statusLabel": "Screw holes",
+      "default": 1,
+      "limits": {
+        "min": 0,
+        "max": 1,
+        "step": 1
+      }
+    },
+    {
+      "key": "screwDiameter",
+      "label": "Screw hole diameter",
+      "group": "Mounting",
+      "statusLabel": "Screw hole",
+      "default": 4.5,
+      "limits": {
+        "min": 2.5,
+        "max": 6.5,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "headDiameter",
+      "label": "Screw head diameter",
+      "group": "Mounting",
+      "statusLabel": "Screw head",
+      "default": 9,
+      "limits": {
+        "min": 5,
+        "max": 13,
+        "step": 0.1
+      }
+    }
+  ],
+  "audit": {
+    "toleranceMm": 0.05,
+    "dimensionTargets": [
+      "The default channel takes work up to 2 in wide and 1 1/2 in tall, with 0.5 mm of side clearance.",
+      "The default slots are 45° left, square and 45° right, each 1.3 mm wide for a 1 mm kerf.",
+      "The default box is 200 mm long, 67.3 mm wide and 51.1 mm tall.",
+      "The work rests 7 mm above the bench and the saw stops 1.5 mm into that platform.",
+      "Two 4.5 mm holes with 9 mm countersinks sit on the centerline, one near each end."
+    ],
+    "invariants": [
+      "Cut every slot through both walls at the same angle, so the saw is guided on both sides of the work.",
+      "Measure angles from a square cut and keep the left and right miter slots mirror images.",
+      "Stop every slot above the underside, leaving one connected floor.",
+      "Leave at least the minimum web of wall between slots, and lengthen the box when the slots need it.",
+      "Keep the platform clear of both walls so sawdust cannot hold the work off them.",
+      "Keep screw heads below the platform surface and clear of every slot.",
+      "Print base down with no supports."
+    ],
+    "checks": [
+      {
+        "key": "workFit",
+        "label": "Work size"
+      },
+      {
+        "key": "cutAngles",
+        "label": "Cut angles"
+      },
+      {
+        "key": "slotLayout",
+        "label": "Slot layout"
+      },
+      {
+        "key": "slotWidth",
+        "label": "Slot width"
+      },
+      {
+        "key": "bladeWander",
+        "label": "Blade wander"
+      },
+      {
+        "key": "sawDepth",
+        "label": "Saw depth needed"
+      },
+      {
+        "key": "cutThrough",
+        "label": "Cut into platform"
+      },
+      {
+        "key": "mounting",
+        "label": "Mounting holes"
+      },
+      {
+        "key": "boxEnvelope",
+        "label": "Box envelope"
+      },
+      {
+        "key": "printFit",
+        "label": "P2S bed fit"
+      },
+      {
+        "key": "printOrientation",
+        "label": "Recommended print orientation"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "audit",
+      "path": "models/miter-box/audit.mjs",
+      "command": "npm run audit -- miter-box",
+      "description": "Measures the slot angles and widths, channel, platform, screw holes, closed topology and bed fit from the committed STLs."
+    }
+  ]
+}

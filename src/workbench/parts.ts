@@ -63,6 +63,20 @@ const RULES: Partial<Record<ModelConfig["viewer"], PartRule[]>> = {
     { match: /^retainer-nut-/, id: "retainer-nuts", label: "M3 nuts", kind: "hardware", finish: "steel", explode: [0, 0, 0.25] },
     { match: /^retainer-/, id: "retainer-screws", label: "M3 rail screws", kind: "hardware", finish: "steel", explode: [0, -0.55, 0] },
   ],
+  "fence-miter-jig-v1": [
+    { match: /^adjustable-body$/, id: "jig", label: "Jig", kind: "printed" },
+    { match: /^wood-backer$/, id: "backer", label: "Wood backer", kind: "wood", explode: [0, 0.35, 0] },
+    { match: /^workpiece$/, id: "workpiece", label: "Board being cut", kind: "wood", explode: [0, 0.8, 0] },
+    { match: /^backer-screw-/, id: "screws", label: "Backer screws", kind: "hardware", finish: "steel", explode: [0, -0.35, 0] },
+    { match: /^saw-blade$/, id: "blade", label: "Saw blade", kind: "reference", finish: "steel" },
+    { match: /^rip-fence$/, id: "fence", label: "Rip fence", kind: "reference", finish: "steel", explode: [0, 0, -0.4] },
+    { match: /^saw-table$/, id: "table", label: "Saw table", kind: "reference", finish: "steel", explode: [0, 0, -0.5] },
+  ],
+  "miter-box-v1": [
+    { match: /^adjustable-body$/, id: "box", label: "Miter box", kind: "printed" },
+    { match: /^workpiece$/, id: "work", label: "Workpiece", kind: "wood", explode: [0, 0, 0.4] },
+    { match: /^saw-blade$/, id: "saw", label: "Saw blade", kind: "reference", finish: "steel", explode: [0, 0, 0.8] },
+  ],
   "bandsaw-sled-v1": [
     { match: /^(adjustable-body|right-bracket)$/, id: "brackets", label: "Fence brackets", kind: "printed" },
     { match: /lock-knob$/, id: "lock-knobs", label: "Lock knobs", kind: "printed", explode: [0, 0, 0.32] },

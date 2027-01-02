@@ -2611,6 +2611,7 @@ html.dark .panel-section:nth-child(even) {
 .bandsaw-material-legend .bracket-blue { background: #4a628c; }
 .bandsaw-material-legend .rail-blue { background: #86b6e4; }
 .bandsaw-material-legend .steel { background: #16191d; }
+.bandsaw-material-legend .blade { background: #8fa3b3; }
 .bandsaw-material-legend .brass { background: #b9892f; }
 
 @media (max-width: 720px) {

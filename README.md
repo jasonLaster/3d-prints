@@ -44,6 +44,11 @@ Current models:
   - Config: `public/models/taper-shim-jig/model.json`
   - Audit script: `models/taper-shim-jig/audit.mjs`
   - Source generator: `models/taper-shim-jig/generate-source.mjs`
+- `miter-box`
+  - STL: `public/models/miter-box/miter-box-box.stl`
+  - Config: `public/models/miter-box/model.json`
+  - Audit script: `models/miter-box/audit.mjs`
+  - Source generator: `models/miter-box/generate-source.mjs`
 - `angled-drill-guide`
   - STL: `public/models/angled-drill-guide/angled-drill-guide.stl`
   - Config: `public/models/angled-drill-guide/model.json`
@@ -70,6 +75,12 @@ Current models:
   - Config: `public/models/push-stick-set/model.json`
   - Audit script: `models/push-stick-set/audit.mjs`
   - Source generator: `models/push-stick-set/generate-source.mjs`
+- `fence-miter-jig`
+  - Rides the rip fence and holds a board on end, so the blade tilt becomes the angle of the point.
+  - STLs: `public/models/fence-miter-jig/fence-miter-jig-*.stl`
+  - Config: `public/models/fence-miter-jig/model.json`
+  - Audit script: `models/fence-miter-jig/audit.mjs`
+  - Source generator: `models/fence-miter-jig/generate-source.mjs`
 - `drill-bit-holder`
   - STL: `public/models/drill-bit-holder/drill-bit-holder.stl`
   - Config: `public/models/drill-bit-holder/model.json`
@@ -138,6 +149,19 @@ Current models:
 
 The model JSON owns the display name, STL URL, parameter definitions, audit
 checks, dimension invariants, and associated scripts for that print.
+
+## Measuring And Improving Models
+
+```bash
+npm run eval -- --catalog                   # rank models by sizes that break
+npm run eval -- drill-bit-holder            # time, plastic, audit, mesh and sizes
+npm run eval -- drill-bit-holder --start    # begin a climb from a clean commit
+npm run eval -- drill-bit-holder --goal time --note "steeper walls"
+```
+
+Each attempt is accepted, rejected or sent back for review, against fixed rules in
+`scripts/eval/judge.mjs`. Strength and printed fit are not measured. The agent skills
+in `.claude/skills/` (`print-eval`, `print-hill-climb`, `blender-check`) use it.
 
 ## Slicing And Print Projects
 
