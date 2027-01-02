@@ -113,8 +113,8 @@ const solidBox: PrintDefinition<SandpaperBoxModelDefinition> = {
       parameter: "dividerRise",
       label: "Divider height",
       at: (params, config) => {
-        const { dividerXs, dividerRise, rim } = getSandpaperBoxSpec(params, config);
-        return [dividerXs[dividerXs.length - 1], 0, rim + dividerRise];
+        const { dividerXs, dividerRise, dividerSink, rim } = getSandpaperBoxSpec(params, config);
+        return [dividerXs[dividerXs.length - 1], 0, rim - dividerSink + dividerRise];
       },
     },
   ],

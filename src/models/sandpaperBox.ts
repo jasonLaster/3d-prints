@@ -170,6 +170,8 @@ export function getSandpaperBoxSpec(params: ModelParams, { geometry }: Box) {
     dividerXs,
     dividerRadius: ribRadius - geometry.dividerEdgeGap,
     dividerRise: getParam(params, "dividerRise"),
+    /** Without rails under the slots, a divider stands this much lower, on the floor. */
+    dividerSink: geometry.mesh ? geometry.dividerEdgeGap : 0,
     compartments,
     hinged,
     knuckleRadius,
@@ -878,11 +880,9 @@ export function createSandpaperBoxMeshPrintSet(params: ModelParams, model: Box) 
 /** Dividers where they sit in the box. */
 export function createSandpaperBoxPlacedDividers(params: ModelParams, model: Box) {
   const spec = getSandpaperBoxSpec(params, model);
-  // Without rails under the slots, a divider stands on the floor.
-  const sink = model.geometry.mesh ? model.geometry.dividerEdgeGap : 0;
   return spec.dividerXs.map((x) =>
     withCsg((_csg, scope) =>
-      manifoldToGeometry(placeDivider(scope, spec, model, profileFrame(spec.rim - sink, x - spec.dividerThickness / 2))),
+      manifoldToGeometry(placeDivider(scope, spec, model, profileFrame(spec.rim - spec.dividerSink, x - spec.dividerThickness / 2))),
     ),
   );
 }
