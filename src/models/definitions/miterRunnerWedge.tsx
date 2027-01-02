@@ -36,7 +36,7 @@ function Attribution() {
   return (
     <p>
       Based on{" "}
-      <a href="https://makerworld.com/en/models/1619057" target="_blank" rel="noreferrer">
+      <a href="https://makerworld.com/en/models/1619057" style={{ color: "var(--accent)" }} target="_blank" rel="noreferrer">
         Adjustable Width Miter Track Runner
       </a>{" "}
       by Claymuh on MakerWorld. The runner is redrawn from that design, and the wedge is resized to fit your slot.
