@@ -1,21 +1,18 @@
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
-import type { Id } from "../convex/_generated/dataModel";
 import type { RenderMode, ThemeChoice, ThemeMode } from "./appTypes";
 import { type BrochurePersistence, type SavedBrochure, getBrochureClientId } from "./brochure";
 import { HoverBrochurePanel } from "./components/HoverBrochurePanel";
 import { DesignChecks } from "./inspector/DesignChecks";
 import { type ChecksState, Inspector } from "./inspector/Inspector";
-import type { SavedLibraryVersion } from "./LibraryPanel";
 import {
   clearLinkParams,
   getInitialUnit,
   readLinkParams,
-  writeParamsToUrl,
   writeUrlState,
 } from "./links";
 import { buildAuditItems } from "./models";
 import type { AssemblyMode, CoreViewMode, InspectorProps } from "./models/definition";
-import { changeParam, openSavedParams } from "./models/parameters";
+import { changeParam } from "./models/parameters";
 import { getPrintDefinition } from "./models/registry";
 import { getDefaultParams } from "./models/shared";
 import type { LengthUnit } from "./models/types";
@@ -73,10 +70,6 @@ export default function App({
   const [isLibraryDrawerOpen, setIsLibraryDrawerOpen] = useState(false);
   const isCompact = useMediaQuery("(max-width: 1240px)");
   const isMobile = useMediaQuery("(max-width: 840px)");
-  const [version, setVersion] = useState<{ id: Id<"versions">; title: string } | null>(
-    // Set when the library opened a saved version.
-    () => window.history.state?.version ?? null,
-  );
   const viewerRef = useRef<ModelViewerHandle>(null);
 
   const library = useModelLibrary((config) => {
@@ -156,26 +149,8 @@ export default function App({
     clearLinkParams(url);
     window.history.replaceState(null, "", url);
 
-    setVersion(null);
     openParams(null);
     library.openModel(modelId);
-  };
-
-  const openVersion = (saved: SavedLibraryVersion) => {
-    const url = new URL(window.location.href);
-    url.searchParams.set("model", saved.modelKey);
-    url.searchParams.set("unit", saved.unit);
-    url.searchParams.delete("theme");
-    url.searchParams.delete("brochure");
-    writeParamsToUrl(url, saved.modelKey, saved.params, saved.unit);
-    window.history.replaceState(null, "", url);
-
-    setUnit(saved.unit);
-    setVersion({ id: saved._id, title: saved.title });
-    if (model.id === saved.modelKey) {
-      openParams(openSavedParams(definition, model, saved.params));
-    }
-    library.selectModel(saved.modelKey);
   };
 
   const viewProps = { assemblyMode, config: model, coreViewMode, params, unit };
@@ -212,26 +187,19 @@ export default function App({
       }
     >
       <WorkspaceHeader
-        activeVersionId={version?.id ?? null}
-        activeVersionTitle={version?.title ?? null}
-        convexEnabled={convexEnabled}
         definition={definition}
-        exportFileName={definition.export.fileName(params, model)}
         model={model}
-        onCreateStlBlob={() => viewerRef.current?.getStlBlob() ?? null}
         onExport={() => viewerRef.current?.exportStl()}
         onExportExtra={(index) => viewerRef.current?.exportExtra(index)}
         onOpenNavigation={() => setIsLibraryDrawerOpen(true)}
         onRenderModeChange={setRenderMode}
-        onSavedVersion={(id, title) => setVersion({ id, title })}
         onShowOriginalChange={setShowOriginal}
-        onThemeChange={onThemeChoice}
+        onThemeChoice={onThemeChoice}
         params={params}
         renderMode={renderMode}
         showNavigationTrigger={isCompact}
         showOriginal={showOriginal}
-        theme={theme}
-        unit={unit}
+        themeChoice={themeChoice}
       />
 
       <div className="app-shell">
@@ -244,7 +212,6 @@ export default function App({
           />
         ) : null}
         <WorkspaceLibrarySidebar
-          activeVersionId={version?.id ?? null}
           brochures={savedBrochures}
           convexEnabled={convexEnabled}
           designChecks={
@@ -270,15 +237,12 @@ export default function App({
           }}
           models={catalog.models}
           onOpenModel={openModel}
-          onOpenVersion={openVersion}
-          onThemeChoice={onThemeChoice}
           onToggleCollapsed={() =>
             isCompact
               ? setIsLibraryDrawerOpen(false)
               : setIsLibraryCollapsed((current) => !current)
           }
           selectedModelId={selectedModelId}
-          themeChoice={themeChoice}
         />
 
         {!isLibraryCollapsed && !isCompact ? (

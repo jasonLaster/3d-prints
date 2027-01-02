@@ -234,13 +234,10 @@ has a page at `/m/<id>` with a gallery, a 3D view, print details and downloads, 
 opens in the editor at `/?model=<id>`. Gallery images come from Blender and Codex; see
 `docs/model-images.md` and the `publish-model` skill.
 
-In the editor, saved versions or forks are scoped to the selected model.
-Saved versions and forks are backed by Convex through the Vercel Marketplace
-integration. The schema and functions live in `convex/`, and the workspace
-actions menu saves generated STL snapshots plus parameter state.
-
-See `docs/convex-library.md` for the storage model, user flows, local setup, and
-Vercel deployment command.
+A design is kept by its link: the address holds the model, the unit and every parameter.
+Convex, through the Vercel Marketplace integration, stores generated brochures. Its
+schema in `convex/` also holds versions saved by an earlier release, which the app no
+longer shows. See `docs/convex-library.md`.
 
 ## Development
 

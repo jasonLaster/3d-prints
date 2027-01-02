@@ -11,18 +11,23 @@ Convex stores two kinds of library records:
 
 Generated STL snapshots are stored in Convex File Storage. A saved version contains both the parameter snapshot and, when the viewer has finished loading, a generated STL snapshot for download.
 
-## User Flows
+## Saved Versions
 
-- Save: uploads the current generated STL to Convex Storage and inserts a `versions` record with model id, params, unit, current theme metadata, and file name.
-- Fork: creates a new version with `source: "fork"` and links to the active saved version when one is open.
-- Open: rehydrates a saved version into the viewer by restoring model, unit, params, URL state, and active version id while preserving the current local theme preference.
-- Selected-model sidebar view: shows saved versions and forks scoped to the active model, plus direct generated-STL links when available.
+The app has no Save, Fork or saved-versions list. A design is kept by its link, which holds the
+model, the unit and every parameter. Versions and forks from an earlier release stay in the
+database untouched, and the functions that list and write them still exist:
+
+- Save: stored the generated STL and a `versions` record with model id, params, unit, theme and file name.
+- Fork: stored a new version with `source: "fork"` and a link to its parent.
+
+`openSavedParams` in `src/models/parameters.ts` still turns such a record into current parameters,
+in case one has to be recovered.
 
 Arbitrary STL upload is intentionally not supported yet. It would require model metadata capture, viewer routing, parameter schema authoring, audit setup, and safer file validation beyond the current saved-version workflow.
 
 ## Local Development
 
-The React app enables Convex only when `VITE_CONVEX_URL` is present and `VITE_DISABLE_CONVEX` is not `true`. Without a connected runtime, or when Convex returns an error, the model sidebar and workspace actions menu render a persistence-offline note so the catalog and model viewer stay usable.
+The React app enables Convex only when `VITE_CONVEX_URL` is present and `VITE_DISABLE_CONVEX` is not `true`. Without a connected runtime, or when Convex returns an error, the brochure panel shows an offline note, and the catalog and model viewer stay usable.
 
 For connected local development, run Convex and copy the generated URL into `.env.local`:
 
@@ -50,5 +55,4 @@ Convex deploys the backend first, then injects the deployment URL into the Vite 
 
 - `convex/schema.ts` defines `models` and `versions`.
 - `convex/library.ts` owns generated-STL upload URLs, catalog seeding, saved versions, forks, and library listing.
-- `src/LibraryPanel.tsx` owns the Convex Save and Fork controls plus shared library messaging.
-- `src/App.tsx` opens saved versions, `src/workspace/WorkspaceLibrarySidebar.tsx` owns the model sidebar, and `src/viewer/ModelViewer.tsx` generates the STL blob.
+- `src/workspace/WorkspaceLibrarySidebar.tsx` owns the model sidebar.

@@ -34,7 +34,6 @@ function Root() {
   }
   if (!catalog) return <LoadingShell message={error || "Loading model library"} />;
   const shared = {
-    convexEnabled,
     models: catalog.models,
     onQueryChange: setQuery,
     onThemeChoice: setThemeChoice,

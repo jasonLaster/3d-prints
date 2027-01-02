@@ -33,8 +33,6 @@ import { OrientationCube, ViewerToolRail } from "./ViewerChrome";
 export type ModelViewerHandle = {
   /** The printed parts at the current settings, one STL each. */
   getPrintFiles: () => PrintFile[];
-  /** All printed geometry in one STL. This is what a saved version stores. */
-  getStlBlob: () => Blob | null;
   /** Download what the main Export button offers. */
   exportStl: () => void;
   /** Download one of the definition's `export.extras`. */
@@ -159,7 +157,6 @@ export const ModelViewer = forwardRef<ModelViewerHandle, ModelViewerProps>(
       ref,
       () => ({
         getPrintFiles,
-        getStlBlob: () => printFiles()?.combined().blob ?? null,
         exportStl: () => downloadPrintFiles(printFiles()?.primary() ?? []),
         exportExtra: (index) => downloadPrintFiles(printFiles()?.extra(index) ?? []),
         captureBrochureViews,

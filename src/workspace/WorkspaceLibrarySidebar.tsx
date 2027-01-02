@@ -1,17 +1,13 @@
 import { House, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import type { Id } from "../../convex/_generated/dataModel";
-import type { ThemeChoice } from "../appTypes";
 import type { SavedBrochure } from "../brochure";
-import type { SavedLibraryVersion } from "../LibraryPanel";
 import type { CatalogEntry } from "../library/catalog";
 import { ModelIndex } from "../library/ModelIndex";
 import { libraryHref, linkTo } from "../library/route";
-import { SavedVersions, WorkspaceSavedBrochures } from "./SavedWork";
+import { WorkspaceSavedBrochures } from "./SavedWork";
 import "../library/library.css";
 
 export type WorkspaceLibrarySidebarProps = {
-  activeVersionId: Id<"versions"> | null;
   brochures?: SavedBrochure[];
   convexEnabled: boolean;
   designChecks: ReactNode | null;
@@ -19,19 +15,15 @@ export type WorkspaceLibrarySidebarProps = {
   isCompactOpen: boolean;
   models: CatalogEntry[];
   selectedModelId: string;
-  themeChoice: ThemeChoice;
   /** Only for models that have brochures. */
   onGenerateBrochure?: () => void;
   onOpenModel: (modelId: string) => void;
   onOpenBrochure: (brochure: SavedBrochure) => void;
-  onOpenVersion: (version: SavedLibraryVersion) => void;
-  onThemeChoice: (choice: ThemeChoice) => void;
   onToggleCollapsed: () => void;
 };
 
 /** The library's model index, framed as a panel of the editor. */
 export function WorkspaceLibrarySidebar({
-  activeVersionId,
   brochures,
   convexEnabled,
   designChecks,
@@ -39,12 +31,9 @@ export function WorkspaceLibrarySidebar({
   isCompactOpen,
   models,
   selectedModelId,
-  themeChoice,
   onGenerateBrochure,
   onOpenModel,
   onOpenBrochure,
-  onOpenVersion,
-  onThemeChoice,
   onToggleCollapsed,
 }: WorkspaceLibrarySidebarProps) {
   const [query, setQuery] = useState("");
@@ -97,7 +86,6 @@ export function WorkspaceLibrarySidebar({
         models={models}
         onOpenModel={onOpenModel}
         onQueryChange={setQuery}
-        onThemeChoice={onThemeChoice}
         panels={
           designChecks || onGenerateBrochure ? (
             <div className="workspace-index-panels">
@@ -120,16 +108,7 @@ export function WorkspaceLibrarySidebar({
           ) : null
         }
         query={query}
-        savedVersions={
-          <SavedVersions
-            activeVersionId={activeVersionId}
-            convexEnabled={convexEnabled}
-            modelId={selectedModelId}
-            onOpenVersion={onOpenVersion}
-          />
-        }
         shown={isCompactOpen}
-        themeChoice={themeChoice}
       />
     </aside>
   );
