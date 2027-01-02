@@ -5,6 +5,7 @@ import type { ScenePart } from "./definition";
 import { createMiterRunnerWedgeGeometry, getMiterRunnerWedgeSpec } from "./miterRunnerWedge";
 import type { MiterRunnerWedgeModelDefinition, ModelParams } from "./types";
 
+// Based on Claymuh's "Adjustable Width Miter Track Runner" (makerworld.com/en/models/1619057).
 // The runner that the wedge is glued to, drawn from the faces and edges of
 // reference/Main Part.step. Sizes are the source's own, in its frame: x across
 // the slot, y along it, z up from the slot floor. On screen X runs along the slot.
