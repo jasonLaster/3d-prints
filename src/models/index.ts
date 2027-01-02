@@ -232,6 +232,7 @@ export {
 } from "./sandpaperBoxUpright";
 export type { SandpaperBoxUprightModelDefinition } from "./sandpaperBoxUpright";
 export { getHardware, HARDWARE } from "../parts/hardware";
+export { changeParam, getEditLimits } from "./parameters";
 export { getDefaultParams, getParam, getParameter } from "./shared";
 export type {
   AuditItem,
@@ -241,6 +242,8 @@ export type {
   ModelParams,
   NumberLimits,
 } from "./types";
+
+export { getPrintDefinition };
 
 export function buildAuditItems(
   params: ModelParams,

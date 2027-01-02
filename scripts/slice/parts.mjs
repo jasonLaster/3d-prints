@@ -19,7 +19,7 @@ export const readJson = file => JSON.parse(fs.readFileSync(file, "utf8"));
 export function loadCatalog() {
   return readJson(path.join(publicDir, "models/index.json")).models.map(entry => {
     const configPath = path.join(publicDir, entry.configUrl);
-    return { id: entry.id, model: readJson(configPath), dir: path.join(publicDir, "models", entry.id) };
+    return { id: entry.id, configPath, model: readJson(configPath), dir: path.join(publicDir, "models", entry.id) };
   });
 }
 

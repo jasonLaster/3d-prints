@@ -150,6 +150,19 @@ Current models:
 The model JSON owns the display name, STL URL, parameter definitions, audit
 checks, dimension invariants, and associated scripts for that print.
 
+## Measuring And Improving Models
+
+```bash
+npm run eval -- --catalog                   # rank models by sizes that break
+npm run eval -- drill-bit-holder            # time, plastic, audit, mesh and sizes
+npm run eval -- drill-bit-holder --start    # begin a climb from a clean commit
+npm run eval -- drill-bit-holder --goal time --note "steeper walls"
+```
+
+Each attempt is accepted, rejected or sent back for review, against fixed rules in
+`scripts/eval/judge.mjs`. Strength and printed fit are not measured. The agent skills
+in `.claude/skills/` (`print-eval`, `print-hill-climb`, `blender-check`) use it.
+
 ## Slicing And Print Projects
 
 Each catalog model has three print files next to its `model.json`:
