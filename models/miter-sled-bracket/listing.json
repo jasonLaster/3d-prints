@@ -27,5 +27,6 @@
       "elevation": 24,
       "explode": 0.35
     }
-  ]
+  ],
+  "motion": {"kind": "push", "at": [30, 45], "zoom": 1.6}
 }

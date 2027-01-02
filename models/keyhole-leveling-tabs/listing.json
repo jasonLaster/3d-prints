@@ -17,5 +17,6 @@
       "alt": "Small terracotta tab beside the keyhole slot of a picture frame",
       "scene": "Macro shot lying on the wooden back of a picture frame next to a metal keyhole hanger plate, small spirit level blurred behind."
     }
-  ]
+  ],
+  "motion": {"kind": "push", "at": [54, 38], "zoom": 1.5}
 }

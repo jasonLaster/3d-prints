@@ -25,5 +25,6 @@
       "azimuth": 35,
       "elevation": -32
     }
-  ]
+  ],
+  "motion": {"kind": "push", "at": [50, 42], "zoom": 1.45}
 }

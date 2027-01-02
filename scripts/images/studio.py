@@ -260,16 +260,64 @@ def set_sweep(scene, objects, points, azimuth, ground):
     return place
 
 
-def render_clip(scene, place, clip, output):
+def there_and_back(progress):
+    """0 at rest, 1 in the long middle, 0 again: a loop with soft starts and stops."""
+    t = min(1, min(progress, 1 - progress) / 0.38)
+    return t * t * t * (t * (6 * t - 15) + 10)
+
+
+def set_clip(scene, objects, shot, size):
+    """Lights and movement of a clip. Returns a function that poses it at 0 to 1.
+
+    `turn` rotates the part by that many degrees, a full step of its symmetry. `rise`
+    lifts the camera to that elevation and back. `spread` pulls the parts of an assembly
+    apart and together again. Without any of them a strip of light crosses the part.
+    """
+    azimuth, elevation, fill = shot["azimuth"], shot["elevation"], shot.get("fill", 0.74)
+    points = corners(objects)
+    ground = points[:, 2].min()
+    place_strip = set_sweep(scene, objects, points, azimuth, ground)
+    kind = next((key for key in ("turn", "rise", "spread") if key in shot), "light")
+    if kind == "light":
+        frame(scene, points, azimuth, elevation, fill)
+        return lambda progress: place_strip((progress + 0.5) % 1)
+    # A light that stands still, a little to the left, models the part while it moves.
+    place_strip(0.3)
+    bpy.data.objects["Fill"].data.energy *= 2.5
+    low, high = points.min(0), points.max(0)
+    center = Vector(((low[0] + high[0]) / 2, (low[1] + high[1]) / 2, 0))
+    home = [item.matrix_world.copy() for item, _ in objects]
+
+    def pose(progress):
+        amount = there_and_back(progress)
+        if kind == "turn":
+            angle = Matrix.Rotation(math.radians(shot["turn"] * progress), 4, "Z")
+            around = Matrix.Translation(center) @ angle @ Matrix.Translation(-center)
+            for (item, _), start in zip(objects, home):
+                item.matrix_world = around @ start
+        if kind == "spread":
+            for (item, direction), start in zip(objects, home):
+                item.matrix_world = Matrix.Translation(direction * size * shot["spread"] * amount) @ start
+        if kind != "turn" or not scene.camera:
+            bpy.context.view_layer.update()
+            if scene.camera:
+                bpy.data.objects.remove(scene.camera)
+            up = elevation + (shot["rise"] - elevation) * amount if kind == "rise" else elevation
+            frame(scene, corners(objects) if kind == "spread" else points, azimuth, up, fill)
+
+    return pose
+
+
+def render_clip(scene, pose, clip, output):
     """`output`.png as the poster, and numbered frames in the directory `output`."""
-    # The poster is the first frame: the light is in the middle there.
-    place(0.5)
+    # The poster is the first frame, so that a card can start to move without a jump.
+    pose(0)
     render(scene, f"{output}.png")
     scene.render.resolution_x, scene.render.resolution_y = clip["width"], clip["height"]
     scene.cycles.samples = 24
     scene.cycles.max_bounces = 3
-    for index in range(clip["frames"]):
-        place((index / clip["frames"] + 0.5) % 1)
+    for index in clip.get("only") or range(clip["frames"]):
+        pose(index / clip["frames"])
         render(scene, os.path.join(output, f"{index:03}.png"))
 
 
@@ -308,9 +356,8 @@ def main():
             points = corners([pair for pair in objects if pair[0].name in focus] if focus else model)
             azimuth, elevation = shot["azimuth"], shot["elevation"]
             if "clip" in shot:
-                place = set_sweep(scene, objects, points, azimuth, corners(objects)[:, 2].min())
-                frame(scene, points, azimuth, elevation, shot.get("fill", 0.74))
-                render_clip(scene, place, shot["clip"], shot["output"])
+                pose = set_clip(scene, objects, shot, size)
+                render_clip(scene, pose, shot["clip"], shot["output"])
                 print(f"RENDERED {job['id']} {shot['name']} {time.time() - started:.1f}s", flush=True)
                 continue
             set_stage(scene, points, azimuth, elevation > 0, corners(objects)[:, 2].min())

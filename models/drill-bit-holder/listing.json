@@ -18,5 +18,6 @@
       "alt": "Green drill bit holder with seven bits on a shop shelf",
       "scene": "On an oak wall shelf with one twist drill bit in each of the seven holes, smallest to largest, each bit close to the diameter of its hole, a pegboard with hand tools blurred behind."
     }
-  ]
+  ],
+  "motion": {"kind": "travel", "from": [25, 35], "to": [68, 30], "zoom": 1.3}
 }

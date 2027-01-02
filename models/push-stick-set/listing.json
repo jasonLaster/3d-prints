@@ -22,5 +22,6 @@
       "alt": "Push stick set in its rack beside freshly ripped thin walnut strips",
       "scene": "The rack with all four push sticks on a maple workbench next to a neat bundle of freshly ripped thin walnut strips, fine sawdust, warm window light."
     }
-  ]
+  ],
+  "motion": {"kind": "travel", "from": [30, 55], "to": [70, 38], "zoom": 1.3}
 }

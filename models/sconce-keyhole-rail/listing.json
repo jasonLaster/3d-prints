@@ -38,5 +38,6 @@
       "elevation": 14,
       "explode": 0.9
     }
-  ]
+  ],
+  "motion": {"kind": "travel", "from": [25, 50], "to": [72, 42], "zoom": 1.6}
 }

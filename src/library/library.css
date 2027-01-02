@@ -207,42 +207,60 @@
 .is-wide .render-frame { --frame: 316px; height: var(--frame); }
 .is-related .render-frame { height: 212px; }
 .render-frame :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
-.render-frame video { position: absolute; inset: 0; }
 
-/* Photos drift very slowly while they are on screen. Neighbours go different ways. */
-.is-drifting img { animation: drift 16s ease-in-out infinite alternate paused; }
-.is-drifting.is-moving img { animation-play-state: running; }
-.model-card { --from: scale(1.02); --to: scale(1.1) translate(-2.5%, -1.5%); }
-.model-card:nth-child(4n + 2) { --from: scale(1.1) translate(2.5%, 1%); --to: scale(1.03); }
-.model-card:nth-child(4n + 3) { --from: scale(1.07) translate(-2.5%, 0); --to: scale(1.07) translate(2.5%, 0); }
-.model-card:nth-child(4n) { --from: scale(1.1) translate(-1%, 2%); --to: scale(1.04) translate(1%, -1%); }
-@keyframes drift { from { transform: var(--from); } to { transform: var(--to); } }
-
-/* A wide card shows little more than half the height of its photo, so it pans over the rest. */
+/* Cards stand still. Only the one under the pointer moves. photoMotion.ts moves the photos. */
+.render-frame video { position: absolute; inset: 0; opacity: 0; transition: opacity 400ms ease; }
+.is-moving video { opacity: 1; }
+.is-photo img { transform-origin: 0 0; }
+/* A wide card shows little more than half the height of its photo. Moving can show the rest. */
 @media (min-width: 761px) {
-  .is-wide .is-drifting img {
-    --hidden: calc(var(--frame) - 100%);
-    --from: translateY(calc(var(--hidden) * 0.08));
-    --to: translateY(calc(var(--hidden) * 0.68));
+  .is-wide .is-photo img {
     height: auto;
     aspect-ratio: 4 / 3;
-    transform: translateY(calc(var(--hidden) / 2));
+    transform: translateY(calc((var(--frame) - 100%) / 2));
   }
 }
 
-/* A soft light crosses a photo when it comes into view, and again on hover. */
-.is-drifting::after {
+/* Focus: blur around the part. */
+.has-focus::after {
   position: absolute;
-  inset: -20% 0;
-  background: linear-gradient(105deg, transparent 25%, rgb(255 236 205 / 55%) 50%, transparent 75%);
+  inset: 0;
+  backdrop-filter: blur(5px) brightness(0.82);
   content: "";
-  mix-blend-mode: soft-light;
+  mask: radial-gradient(ellipse 46% 52% at var(--x) var(--y), transparent 62%, #000 100%);
+  opacity: 0;
   pointer-events: none;
-  transform: translateX(-100%);
+  transition: opacity 500ms ease;
 }
-.is-drifting.is-moving::after { animation: light-pass 2.4s ease-in-out 300ms; }
-.model-card:hover .is-drifting.is-moving::after { transform: translateX(100%); transition: transform 1.6s ease-in-out; }
-@keyframes light-pass { to { transform: translateX(100%); } }
+.has-focus.is-moving::after { opacity: 1; transition-duration: 1.6s; }
+
+/* Daylight: shade falls over the room, except where sun comes through a moving window. */
+.has-daylight img { transition: filter 900ms ease; }
+.has-daylight.is-moving img { filter: brightness(1.07) saturate(1.06); transition-duration: 1.6s; }
+.window-light {
+  position: absolute;
+  inset: 0;
+  filter: blur(5px);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms ease;
+}
+.window-light > span {
+  position: absolute;
+  inset: -80%;
+  background: #7d7c8c;
+  /* Everything minus the panes, which are where the columns cross the rows. */
+  mask:
+    linear-gradient(#000 0 0),
+    repeating-linear-gradient(90deg, #000 0 11%, transparent 11% 12.5%, #000 12.5% 23.5%, transparent 23.5% 40%),
+    repeating-linear-gradient(#000 0 16%, transparent 16% 18%);
+  mask-composite: subtract, intersect;
+  transform: translateX(-14%) skew(-26deg, 7deg);
+  transition: transform 0s 700ms;
+}
+.is-moving .window-light { opacity: 1; transition-duration: 1.4s; }
+.is-moving .window-light > span { transform: translateX(6%) skew(-16deg, 7deg); transition: transform 8s cubic-bezier(0.3, 0.3, 0.4, 1); }
 
 .model-card h3 {
   margin-top: 16px;

@@ -7,6 +7,9 @@
       "configUrl": "/models/paper-towel-holder/model.json",
       "purpose": "home",
       "tagline": "A weighted, ribbed holder that keeps the roll covered.",
+      "motion": {
+        "kind": "daylight"
+      },
       "images": [
         {
           "url": "/models/paper-towel-holder/images/scene.webp?v=8ef36695",
@@ -102,6 +105,18 @@
       "configUrl": "/models/simple-box/model.json",
       "purpose": "home",
       "tagline": "A clean desk box with dividers you can move.",
+      "motion": {
+        "kind": "travel",
+        "from": [
+          32,
+          30
+        ],
+        "to": [
+          72,
+          46
+        ],
+        "zoom": 1.7
+      },
       "images": [
         {
           "url": "/models/simple-box/images/scene.webp?v=b7223765",
@@ -146,6 +161,13 @@
       "configUrl": "/models/door-lock-adapter/model.json",
       "purpose": "home",
       "tagline": "A replacement sleeve that gets an old lock turning again.",
+      "motion": {
+        "kind": "focus",
+        "at": [
+          47,
+          48
+        ]
+      },
       "images": [
         {
           "url": "/models/door-lock-adapter/images/scene.webp?v=b0804ed5",
@@ -190,6 +212,9 @@
       "configUrl": "/models/compact-wall-bracket/model.json",
       "purpose": "home",
       "tagline": "A triangulated shelf bracket in three sizes, printed as a pair.",
+      "motion": {
+        "kind": "daylight"
+      },
       "images": [
         {
           "url": "/models/compact-wall-bracket/images/scene.webp?v=912e5d93",
@@ -242,6 +267,18 @@
       "purpose": "storage",
       "featured": true,
       "tagline": "One row for seven bits, or any list you type in.",
+      "motion": {
+        "kind": "travel",
+        "from": [
+          25,
+          35
+        ],
+        "to": [
+          68,
+          30
+        ],
+        "zoom": 1.3
+      },
       "images": [
         {
           "url": "/models/drill-bit-holder/images/scene.webp?v=11128ac5",
@@ -286,6 +323,14 @@
       "configUrl": "/models/metric-nut-knob/model.json",
       "purpose": "drilling",
       "tagline": "Six-lobe star knob that captures an M8 nut.",
+      "motion": {
+        "kind": "push",
+        "at": [
+          42,
+          28
+        ],
+        "zoom": 1.5
+      },
       "images": [
         {
           "url": "/models/metric-nut-knob/images/scene.webp?v=997afa68",
@@ -331,9 +376,9 @@
       "purpose": "drilling",
       "tagline": "The same M8 knob with a 40 mm grip.",
       "clip": {
-        "url": "/models/metric-nut-knob-large-grip/images/clip.mp4?v=2f904069",
-        "posterUrl": "/models/metric-nut-knob-large-grip/images/clip.webp?v=56e5a440",
-        "posterThumbUrl": "/models/metric-nut-knob-large-grip/images/clip-small.webp?v=4934fb97",
+        "url": "/models/metric-nut-knob-large-grip/images/clip.mp4?v=b7792257",
+        "posterUrl": "/models/metric-nut-knob-large-grip/images/clip.webp?v=4c6ef756",
+        "posterThumbUrl": "/models/metric-nut-knob-large-grip/images/clip-small.webp?v=c2997946",
         "alt": "Metric Nut Knob — Large Grip under a moving light"
       },
       "images": [
@@ -380,6 +425,18 @@
       "configUrl": "/models/metric-nut-knob-three-lobe/model.json",
       "purpose": "drilling",
       "tagline": "Three deep lobes for a firmer turn on M8.",
+      "motion": {
+        "kind": "travel",
+        "from": [
+          28,
+          72
+        ],
+        "to": [
+          52,
+          25
+        ],
+        "zoom": 1.45
+      },
       "images": [
         {
           "url": "/models/metric-nut-knob-three-lobe/images/scene.webp?v=f33fb5b7",
@@ -425,6 +482,18 @@
       "purpose": "drilling",
       "featured": true,
       "tagline": "Level work support that snaps onto 3/4 in pipe clamps.",
+      "motion": {
+        "kind": "travel",
+        "from": [
+          15,
+          30
+        ],
+        "to": [
+          78,
+          58
+        ],
+        "zoom": 1.35
+      },
       "images": [
         {
           "url": "/models/pipe-clamp-bed/images/scene.webp?v=f066f784",
@@ -469,6 +538,18 @@
       "configUrl": "/models/miter-runner-wedge/model.json",
       "purpose": "saws",
       "tagline": "Two printed halves, glued up to the width of your miter slot.",
+      "motion": {
+        "kind": "travel",
+        "from": [
+          38,
+          75
+        ],
+        "to": [
+          72,
+          20
+        ],
+        "zoom": 1.7
+      },
       "images": [
         {
           "url": "/models/miter-runner-wedge/images/scene.webp?v=841ae74d",
@@ -528,6 +609,18 @@
       "purpose": "router",
       "featured": true,
       "tagline": "Flat deck and swap-in templates for centered mortises.",
+      "motion": {
+        "kind": "travel",
+        "from": [
+          56,
+          20
+        ],
+        "to": [
+          56,
+          68
+        ],
+        "zoom": 1.15
+      },
       "images": [
         {
           "url": "/models/router-mortise-jig/images/scene.webp?v=eac333ed",
@@ -593,6 +686,13 @@
       "configUrl": "/models/router-tenon-jig/model.json",
       "purpose": "router",
       "tagline": "Square-shouldered tenons, centered by turning the board.",
+      "motion": {
+        "kind": "focus",
+        "at": [
+          50,
+          62
+        ]
+      },
       "images": [
         {
           "url": "/models/router-tenon-jig/images/scene.webp?v=f180b448",
@@ -665,6 +765,18 @@
       "configUrl": "/models/bandsaw-sled/model.json",
       "purpose": "saws",
       "tagline": "Wood sled with printed brackets that lock the fence square.",
+      "motion": {
+        "kind": "travel",
+        "from": [
+          25,
+          40
+        ],
+        "to": [
+          60,
+          58
+        ],
+        "zoom": 1.7
+      },
       "images": [
         {
           "url": "/models/bandsaw-sled/images/scene.webp?v=b8210c41",
@@ -716,6 +828,14 @@
       "configUrl": "/models/miter-sled-bracket/model.json",
       "purpose": "saws",
       "tagline": "Sets a wood fence at 45° to the runner and registers itself.",
+      "motion": {
+        "kind": "push",
+        "at": [
+          30,
+          45
+        ],
+        "zoom": 1.6
+      },
       "images": [
         {
           "url": "/models/miter-sled-bracket/images/scene.webp?v=d47d3fd7",
@@ -767,6 +887,14 @@
       "configUrl": "/models/miter-box/model.json",
       "purpose": "saws",
       "tagline": "A hand-saw guide sized to your work and your saw.",
+      "motion": {
+        "kind": "push",
+        "at": [
+          42,
+          50
+        ],
+        "zoom": 1.7
+      },
       "images": [
         {
           "url": "/models/miter-box/images/scene.webp?v=73cd8096",
@@ -818,6 +946,14 @@
       "configUrl": "/models/keyhole-leveling-tabs/model.json",
       "purpose": "home",
       "tagline": "Tiny inserts that level a hanging frame by 1/32 in.",
+      "motion": {
+        "kind": "push",
+        "at": [
+          54,
+          38
+        ],
+        "zoom": 1.5
+      },
       "images": [
         {
           "url": "/models/keyhole-leveling-tabs/images/scene.webp?v=bb98031b",
@@ -862,6 +998,14 @@
       "configUrl": "/models/angled-drill-guide/model.json",
       "purpose": "drilling",
       "tagline": "Drills a clean 45° hole, with flat lands to clamp.",
+      "motion": {
+        "kind": "push",
+        "at": [
+          50,
+          42
+        ],
+        "zoom": 1.45
+      },
       "images": [
         {
           "url": "/models/angled-drill-guide/images/scene.webp?v=8d495f31",
@@ -965,9 +1109,9 @@
       "featured": true,
       "tagline": "One pocket at five gaps, to see which fits your printer.",
       "clip": {
-        "url": "/models/hardware-fit-gauge/images/clip.mp4?v=96315157",
-        "posterUrl": "/models/hardware-fit-gauge/images/clip.webp?v=a0d4c7d9",
-        "posterThumbUrl": "/models/hardware-fit-gauge/images/clip-small.webp?v=eec91a9f",
+        "url": "/models/hardware-fit-gauge/images/clip.mp4?v=f36e0835",
+        "posterUrl": "/models/hardware-fit-gauge/images/clip.webp?v=c57d313d",
+        "posterThumbUrl": "/models/hardware-fit-gauge/images/clip-small.webp?v=8c475ce7",
         "alt": "Hardware Fit Gauge under a moving light"
       },
       "images": [
@@ -1014,6 +1158,14 @@
       "configUrl": "/models/joint-sampler/model.json",
       "purpose": "calibration",
       "tagline": "Try a dovetail, T-slot or gusset before you design with it.",
+      "motion": {
+        "kind": "push",
+        "at": [
+          30,
+          45
+        ],
+        "zoom": 1.5
+      },
       "images": [
         {
           "url": "/models/joint-sampler/images/scene.webp?v=cb5c658f",
@@ -1059,9 +1211,9 @@
       "purpose": "storage",
       "tagline": "Sanding discs on edge, sorted by grit, under a hinged lid.",
       "clip": {
-        "url": "/models/sandpaper-box-upright/images/clip.mp4?v=c0c1bcfa",
-        "posterUrl": "/models/sandpaper-box-upright/images/clip.webp?v=359216cf",
-        "posterThumbUrl": "/models/sandpaper-box-upright/images/clip-small.webp?v=9c4e275e",
+        "url": "/models/sandpaper-box-upright/images/clip.mp4?v=e505e445",
+        "posterUrl": "/models/sandpaper-box-upright/images/clip.webp?v=29044ca4",
+        "posterThumbUrl": "/models/sandpaper-box-upright/images/clip-small.webp?v=fb603b6f",
         "alt": "Sandpaper Disc Box under a moving light"
       },
       "images": [
@@ -1116,6 +1268,18 @@
       "purpose": "saws",
       "featured": true,
       "tagline": "Push sticks from 1/8 to 1 in thick, with TPU feet and a rack.",
+      "motion": {
+        "kind": "travel",
+        "from": [
+          30,
+          55
+        ],
+        "to": [
+          70,
+          38
+        ],
+        "zoom": 1.3
+      },
       "images": [
         {
           "url": "/models/push-stick-set/images/scene.webp?v=e8c2acc6",
@@ -1160,6 +1324,14 @@
       "configUrl": "/models/fence-miter-jig/model.json",
       "purpose": "saws",
       "tagline": "Holds a board on end to cut points sharper than 45°.",
+      "motion": {
+        "kind": "push",
+        "at": [
+          55,
+          52
+        ],
+        "zoom": 1.35
+      },
       "images": [
         {
           "url": "/models/fence-miter-jig/images/scene.webp?v=28e755c2",
@@ -1218,6 +1390,18 @@
       "configUrl": "/models/slab-jig-leg/model.json",
       "purpose": "router",
       "tagline": "Printed leg that carries SBR20 rails for flattening slabs.",
+      "motion": {
+        "kind": "travel",
+        "from": [
+          22,
+          40
+        ],
+        "to": [
+          76,
+          58
+        ],
+        "zoom": 1.6
+      },
       "images": [
         {
           "url": "/models/slab-jig-leg/images/scene.webp?v=e7849fcd",
@@ -1262,6 +1446,18 @@
       "configUrl": "/models/router-sled-riser-leg/model.json",
       "purpose": "router",
       "tagline": "Sled leg that stacks spacers for boards from 1/2 to 3 in.",
+      "motion": {
+        "kind": "travel",
+        "from": [
+          25,
+          40
+        ],
+        "to": [
+          58,
+          58
+        ],
+        "zoom": 1.35
+      },
       "images": [
         {
           "url": "/models/router-sled-riser-leg/images/scene.webp?v=a83c0ab8",
@@ -1313,6 +1509,18 @@
       "configUrl": "/models/sawstop-miter-runner/model.json",
       "purpose": "saws",
       "tagline": "T-slot sled runner with side springs you set by screw.",
+      "motion": {
+        "kind": "travel",
+        "from": [
+          32,
+          75
+        ],
+        "to": [
+          72,
+          20
+        ],
+        "zoom": 1.35
+      },
       "images": [
         {
           "url": "/models/sawstop-miter-runner/images/scene.webp?v=b25f03de",
@@ -1413,6 +1621,14 @@
       "configUrl": "/models/sconce-keyhole-bracket/model.json",
       "purpose": "home",
       "tagline": "Hides inside a wood wall light and drops onto one screw.",
+      "motion": {
+        "kind": "push",
+        "at": [
+          42,
+          48
+        ],
+        "zoom": 1.6
+      },
       "images": [
         {
           "url": "/models/sconce-keyhole-bracket/images/scene.webp?v=3548248b",
@@ -1464,6 +1680,18 @@
       "configUrl": "/models/sconce-keyhole-rail/model.json",
       "purpose": "home",
       "tagline": "Hidden keyhole rail whose wall buttons forgive a missed hole.",
+      "motion": {
+        "kind": "travel",
+        "from": [
+          25,
+          50
+        ],
+        "to": [
+          72,
+          42
+        ],
+        "zoom": 1.6
+      },
       "images": [
         {
           "url": "/models/sconce-keyhole-rail/images/scene.webp?v=1154e6a9",
@@ -1515,6 +1743,9 @@
       "configUrl": "/models/sconce-french-cleat/model.json",
       "purpose": "home",
       "tagline": "One long hidden cleat with stops, for a wood wall light.",
+      "motion": {
+        "kind": "daylight"
+      },
       "images": [
         {
           "url": "/models/sconce-french-cleat/images/scene.webp?v=af976be3",

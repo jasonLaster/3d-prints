@@ -10,6 +10,18 @@ export type CatalogImage = {
   alt: string;
 };
 
+type Point = [x: number, y: number];
+/** How a card's photo moves under the pointer. Points are in percent of the photo. */
+export type PhotoMotion =
+  /** Moves in on a detail. */
+  | { kind: "push"; at: Point; zoom: number }
+  /** Moves in on one end of a long part and follows it to the other. */
+  | { kind: "travel"; from: Point; to: Point; zoom: number }
+  /** Everything but the part goes out of focus. */
+  | { kind: "focus"; at: Point }
+  /** The room dims and sun through a window crosses it. */
+  | { kind: "daylight" };
+
 /** A short silent loop that a card plays instead of its photo. */
 export type CatalogClip = { url: string; posterUrl: string; posterThumbUrl: string; alt: string };
 
@@ -23,6 +35,7 @@ export type CatalogEntry = {
   featured?: boolean;
   tagline?: string;
   clip?: CatalogClip;
+  motion?: PhotoMotion;
   images?: CatalogImage[];
 };
 export type ModelCatalog = { version: number; models: CatalogEntry[] };

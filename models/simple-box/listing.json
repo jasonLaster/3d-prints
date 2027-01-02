@@ -17,5 +17,6 @@
       "alt": "Warm white divided box sorting small items",
       "scene": "On a linen surface seen from slightly above, its compartments holding spools of thread, buttons and a tape measure without print."
     }
-  ]
+  ],
+  "motion": {"kind": "travel", "from": [32, 30], "to": [72, 46], "zoom": 1.7}
 }

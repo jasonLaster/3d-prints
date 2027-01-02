@@ -158,6 +158,7 @@ export function describeListing(entry) {
     purpose: listing.purpose,
     ...(listing.featured && { featured: true }),
     tagline: listing.tagline,
+    ...(listing.motion && { motion: listing.motion }),
     ...(listing.clip && fs.existsSync(path.join(imagesDir(entry.id), "clip.mp4")) && {
       clip: {
         url: urlOf("clip.mp4"),

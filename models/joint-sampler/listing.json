@@ -17,5 +17,6 @@
       "alt": "Yellow dovetail sampler pieces beside a caliper",
       "scene": "The pieces arranged as shown on a dark gray cutting mat, a steel caliper beside them, raking light on the dovetails."
     }
-  ]
+  ],
+  "motion": {"kind": "push", "at": [30, 45], "zoom": 1.5}
 }

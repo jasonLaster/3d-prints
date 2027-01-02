@@ -38,5 +38,6 @@
       "elevation": 24,
       "explode": 0.6
     }
-  ]
+  ],
+  "motion": {"kind": "daylight"}
 }
