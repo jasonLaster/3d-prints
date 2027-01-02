@@ -185,6 +185,8 @@ export { createFenceMiterJigGeometry, createFenceMiterJigPartGeometries, getFenc
 export type { FenceMiterJigModelDefinition } from "./fenceMiterJig";
 export { buildFootPiece, buildRiserLeg, createRouterSledRiserLegPartGeometries, getRouterSledRiserLegSpec, getSpacerStack } from "./routerSledRiserLeg";
 export type { RouterSledRiserLegModelDefinition } from "./routerSledRiserLeg";
+export { buildRunner, createSawStopMiterRunnerPartGeometries, getCouponLayout, getSawStopMiterRunnerSpec } from "./sawStopMiterRunner";
+export type { SawStopMiterRunnerModelDefinition } from "./sawStopMiterRunner";
 export { applySlabJigLegMorph, getSlabJigLegBedFit } from "./slabJigLeg";
 export type { SlabJigLegModelDefinition } from "./slabJigLeg";
 export { withCsg } from "./csg";

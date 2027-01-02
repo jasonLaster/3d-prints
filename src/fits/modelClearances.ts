@@ -187,6 +187,13 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
       },
     },
   },
+  "sawstop-miter-runner": {
+    runningClearance: {
+      meaning: "total",
+      detail: "slot width minus the solid bar, before the springs are adjusted",
+      noFit: "The springs take up the play, so this only has to let the bar in. Use the runner's own fit coupon.",
+    },
+  },
   "metric-nut-knob": knob,
   "metric-nut-knob-large-grip": knob,
   "metric-nut-knob-three-lobe": knob,

@@ -140,6 +140,11 @@
       "id": "router-sled-riser-leg",
       "name": "Adjustable Router Sled Leg",
       "configUrl": "/models/router-sled-riser-leg/model.json"
+    },
+    {
+      "id": "sawstop-miter-runner",
+      "name": "SawStop Miter Slot Runner",
+      "configUrl": "/models/sawstop-miter-runner/model.json"
     }
   ]
 }
