@@ -1,0 +1,202 @@
+{
+  "id": "sconce-keyhole-bracket",
+  "name": "Sconce Keyhole Bracket",
+  "subtitle": "Hidden drop-on L bracket for a wall light",
+  "description": "L bracket for hanging a wood wall light with nothing showing. One leg screws to the inside of the end return. The other lies against the wall and drops over an anchored screw through a teardrop keyhole, with a ramp that pulls the light to the wall on the way down. The keyhole runs both ways, so the same part fits the left and right ends.",
+  "viewer": "sconce-bracket-v1",
+  "stl": {
+    "fileName": "sconce-keyhole-bracket-bracket.stl",
+    "sourceName": "procedural-sconce-keyhole-bracket.stl",
+    "units": "mm",
+    "url": "/models/sconce-keyhole-bracket/sconce-keyhole-bracket-bracket.stl"
+  },
+  "export": {
+    "filePrefix": "sconce-keyhole-bracket"
+  },
+  "parts": [
+    {
+      "key": "bracket",
+      "label": "Bracket",
+      "quantity": 2,
+      "fileName": "sconce-keyhole-bracket-bracket.stl",
+      "url": "/models/sconce-keyhole-bracket/sconce-keyhole-bracket-bracket.stl"
+    },
+    {
+      "key": "screw-gauge",
+      "label": "Screw gauge",
+      "quantity": 1,
+      "fileName": "sconce-keyhole-bracket-screw-gauge.stl",
+      "url": "/models/sconce-keyhole-bracket/sconce-keyhole-bracket-screw-gauge.stl"
+    }
+  ],
+  "geometry": {
+    "mainAxis": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "oakLegThickness": 4.5,
+    "gusset": 6,
+    "endChamfer": 1,
+    "oakScrew": {
+      "shaft": 3.5,
+      "hole": 3.9,
+      "head": 7.2,
+      "headDegrees": 82,
+      "wallGap": 10.5,
+      "endGap": 8,
+      "edgeGap": 8
+    },
+    "oakCover": 2.5,
+    "light": {
+      "face": 76.2,
+      "depth": 82.55,
+      "channel": 20
+    },
+    "keyhole": {
+      "thickness": 5.2,
+      "rampRise": 1,
+      "rampStart": 4,
+      "rampEnd": 9,
+      "headRoom": 1.5,
+      "entryGap": 0.9,
+      "minimumDrop": 10,
+      "edge": 5,
+      "grip": 0.2,
+      "gauge": {
+        "width": 34,
+        "depth": 24
+      }
+    }
+  },
+  "parameters": [
+    {
+      "key": "sconceLength",
+      "label": "Light length",
+      "group": "Your light",
+      "default": 762,
+      "limits": {
+        "min": 300,
+        "max": 1500,
+        "step": 1
+      }
+    },
+    {
+      "key": "oakThickness",
+      "label": "End return thickness",
+      "group": "Your light",
+      "default": 12.7,
+      "limits": {
+        "min": 9.5,
+        "max": 25.4,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "height",
+      "label": "Bracket height",
+      "group": "Bracket",
+      "default": 36,
+      "limits": {
+        "min": 34,
+        "max": 60,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "legDepth",
+      "label": "Oak leg length",
+      "group": "Bracket",
+      "default": 40,
+      "limits": {
+        "min": 32,
+        "max": 70,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "wallScrewHead",
+      "label": "#8 pan screw head",
+      "group": "Wall screw",
+      "default": 8.2,
+      "limits": {
+        "min": 7.4,
+        "max": 9.5,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "wallScrewShank",
+      "label": "Screw shank",
+      "group": "Wall screw",
+      "default": 4.2,
+      "limits": {
+        "min": 3.5,
+        "max": 5,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "sidePlay",
+      "label": "Side play, total",
+      "group": "Wall screw",
+      "default": 0.8,
+      "limits": {
+        "min": 0.4,
+        "max": 1.4,
+        "step": 0.1
+      }
+    }
+  ],
+  "audit": {
+    "toleranceMm": 0.05,
+    "dimensionTargets": [
+      "The slot is 5 mm wide for a 4.2 mm #8 shank, so each screw can be 0.4 mm off to either side.",
+      "The light drops 10 mm from the round opening to its seat, and the plastic under the head rises 1 mm on the way.",
+      "The screw gauge is 5 mm thick, 0.2 mm less than the seat, so the last of the drop is snug.",
+      "The brackets are 36 mm tall, to pass between two 20 mm light channels in a 3 in face.",
+      "1/2 in #6 screws go 8.2 mm into 1/2 in oak and leave 4.5 mm in front of the tip."
+    ],
+    "invariants": [
+      "Keep the keyhole the same both ways up, so one part fits either end.",
+      "Never come through the outside of the oak: screws stop 2.5 mm short of it.",
+      "Keep the whole bracket in front of the wall and inside the end return.",
+      "Print without supports, with the layers running through the corner of the L.",
+      "Keep a straight path for a screwdriver to every oak screw."
+    ],
+    "checks": [
+      {
+        "key": "hidden",
+        "label": "Hidden inside the light"
+      },
+      {
+        "key": "oakScrews",
+        "label": "Oak screws"
+      },
+      {
+        "key": "wallSeat",
+        "label": "Hold on the wall"
+      },
+      {
+        "key": "tightening",
+        "label": "Pull to the wall"
+      },
+      {
+        "key": "spacing",
+        "label": "Wall screw spacing"
+      },
+      {
+        "key": "printOrientation",
+        "label": "Print orientation"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "audit",
+      "path": "models/sconce-keyhole-bracket/audit.mjs",
+      "command": "npm run audit -- sconce-keyhole-bracket",
+      "description": "Hangs the bracket on a solid model of the wall screw or plate, and checks the drop, the pull to the wall, the screws, and overhangs at every limit."
+    }
+  ]
+}

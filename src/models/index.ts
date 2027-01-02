@@ -198,6 +198,10 @@ export { buildRunner, createSawStopMiterRunnerPartGeometries, createSawStopMiter
 export type { SawStopMiterRunnerModelDefinition } from "./sawStopMiterRunner";
 export { applySlabJigLegMorph, getSlabJigLegBedFit } from "./slabJigLeg";
 export type { SlabJigLegModelDefinition } from "./slabJigLeg";
+export { buildLightCleat, buildWallCleat, createSconceFrenchCleatPartGeometries, getSconceFrenchCleatSpec } from "./sconceFrenchCleat";
+export type { SconceFrenchCleatModelDefinition } from "./sconceFrenchCleat";
+export { buildSconceBracket, buildScrewGauge, createSconceBracketPartGeometries, getSconceBracketSpec } from "./sconceBracket";
+export type { SconceBracketModelDefinition } from "./sconceBracket";
 export { withCsg } from "./csg";
 export {
   createSandpaperBoxDividerGeometry,

@@ -1341,6 +1341,108 @@
           "alt": "SawStop Miter Slot Runner, screwed to a sled, from below"
         }
       ]
+    },
+    {
+      "id": "sconce-keyhole-bracket",
+      "name": "Sconce Keyhole Bracket",
+      "configUrl": "/models/sconce-keyhole-bracket/model.json",
+      "purpose": "home",
+      "tagline": "Hides inside a wood wall light and drops onto one screw.",
+      "images": [
+        {
+          "url": "/models/sconce-keyhole-bracket/images/scene.webp?v=3548248b",
+          "thumbUrl": "/models/sconce-keyhole-bracket/images/scene-small.webp?v=b3785374",
+          "kind": "photo",
+          "caption": "On the bench",
+          "alt": "Terracotta L bracket with a keyhole screwed to a short piece of white oak"
+        },
+        {
+          "url": "/models/sconce-keyhole-bracket/images/in-use.webp?v=ad2e3682",
+          "thumbUrl": "/models/sconce-keyhole-bracket/images/in-use-small.webp?v=9d8335f9",
+          "kind": "photo",
+          "caption": "With the oak",
+          "alt": "Terracotta keyhole bracket on a white oak end piece in front of a plaster wall"
+        },
+        {
+          "url": "/models/sconce-keyhole-bracket/images/studio.webp?v=3fbe8c7d",
+          "thumbUrl": "/models/sconce-keyhole-bracket/images/studio-small.webp?v=4e9879ea",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Sconce Keyhole Bracket, studio render"
+        },
+        {
+          "url": "/models/sconce-keyhole-bracket/images/back.webp?v=239631a5",
+          "thumbUrl": "/models/sconce-keyhole-bracket/images/back-small.webp?v=b20b746f",
+          "kind": "render",
+          "caption": "From inside the light",
+          "alt": "Sconce Keyhole Bracket, from inside the light"
+        },
+        {
+          "url": "/models/sconce-keyhole-bracket/images/above.webp?v=86e81952",
+          "thumbUrl": "/models/sconce-keyhole-bracket/images/above-small.webp?v=b96c6f41",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Sconce Keyhole Bracket, from above"
+        },
+        {
+          "url": "/models/sconce-keyhole-bracket/images/exploded.webp?v=e72d605b",
+          "thumbUrl": "/models/sconce-keyhole-bracket/images/exploded-small.webp?v=04431ee8",
+          "kind": "render",
+          "caption": "Exploded view",
+          "alt": "Sconce Keyhole Bracket, exploded view"
+        }
+      ]
+    },
+    {
+      "id": "sconce-french-cleat",
+      "name": "Sconce French Cleat",
+      "configUrl": "/models/sconce-french-cleat/model.json",
+      "purpose": "home",
+      "tagline": "One long hidden cleat with stops, for a wood wall light.",
+      "images": [
+        {
+          "url": "/models/sconce-french-cleat/images/scene.webp?v=af976be3",
+          "thumbUrl": "/models/sconce-french-cleat/images/scene-small.webp?v=c34d408c",
+          "kind": "photo",
+          "caption": "On the bench",
+          "alt": "Terracotta French cleat with brass and steel screws under a piece of white oak"
+        },
+        {
+          "url": "/models/sconce-french-cleat/images/in-use.webp?v=7c039bf5",
+          "thumbUrl": "/models/sconce-french-cleat/images/in-use-small.webp?v=b505771f",
+          "kind": "photo",
+          "caption": "With the oak",
+          "alt": "Terracotta French cleat holding a piece of white oak in front of a plaster wall"
+        },
+        {
+          "url": "/models/sconce-french-cleat/images/studio.webp?v=676edb59",
+          "thumbUrl": "/models/sconce-french-cleat/images/studio-small.webp?v=a7ae75b3",
+          "kind": "render",
+          "caption": "From inside the light",
+          "alt": "Sconce French Cleat, from inside the light"
+        },
+        {
+          "url": "/models/sconce-french-cleat/images/back.webp?v=5a5dd2ee",
+          "thumbUrl": "/models/sconce-french-cleat/images/back-small.webp?v=5d2941f0",
+          "kind": "render",
+          "caption": "From the wall",
+          "alt": "Sconce French Cleat, from the wall"
+        },
+        {
+          "url": "/models/sconce-french-cleat/images/above.webp?v=95bf4488",
+          "thumbUrl": "/models/sconce-french-cleat/images/above-small.webp?v=3ca10a70",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Sconce French Cleat, from above"
+        },
+        {
+          "url": "/models/sconce-french-cleat/images/exploded.webp?v=a9dc5e41",
+          "thumbUrl": "/models/sconce-french-cleat/images/exploded-small.webp?v=858316c0",
+          "kind": "render",
+          "caption": "Exploded view",
+          "alt": "Sconce French Cleat, exploded view"
+        }
+      ]
     }
   ]
 }

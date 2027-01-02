@@ -26,6 +26,8 @@ import { routerTenonJig } from "./definitions/routerTenonJig";
 import { sandpaperBox, sandpaperBoxMesh } from "./definitions/sandpaperBox";
 import { sandpaperBoxUpright } from "./definitions/sandpaperBoxUpright";
 import { sawStopMiterRunner } from "./definitions/sawStopMiterRunner";
+import { sconceBracket } from "./definitions/sconceBracket";
+import { sconceFrenchCleat } from "./definitions/sconceFrenchCleat";
 import { simpleBox } from "./definitions/simpleBox";
 import { slabJigLeg } from "./definitions/slabJigLeg";
 import { taperShimJig } from "./definitions/taperShimJig";
@@ -75,6 +77,8 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
   { definition: slabJigLeg, models: ["slab-jig-leg"] },
   { definition: routerSledRiserLeg, models: ["router-sled-riser-leg"] },
   { definition: sawStopMiterRunner, models: ["sawstop-miter-runner"] },
+  { definition: sconceBracket, models: ["sconce-keyhole-bracket"] },
+  { definition: sconceFrenchCleat, models: ["sconce-french-cleat"] },
   { definition: concentricTubeJig, models: [], retired: ["concentric-tube-jig"] },
   { definition: taperShimJig, models: [], retired: ["taper-shim-jig"] },
   // The upright box still uses this model's code for its slots, dividers and pins.

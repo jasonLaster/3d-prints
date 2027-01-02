@@ -127,6 +127,18 @@ Current models:
   - Audit script: `models/sawstop-miter-runner/audit.mjs`
   - Source generator: `models/sawstop-miter-runner/generate-source.mjs`
   - Test prints: `models/sawstop-miter-runner/generate-tests.mjs`
+- `sconce-keyhole-bracket`
+  - Hidden L bracket that drops a wood wall light onto one screw per end.
+  - STLs: `public/models/sconce-keyhole-bracket/sconce-keyhole-bracket-*.stl`
+  - Config: `public/models/sconce-keyhole-bracket/model.json`
+  - Audit script: `models/sconce-keyhole-bracket/audit.mjs`
+  - Source generator: `models/sconce-keyhole-bracket/generate-source.mjs`
+- `sconce-french-cleat`
+  - One long hidden French cleat for a wood wall light, with end stops.
+  - STLs: `public/models/sconce-french-cleat/sconce-french-cleat-*.stl`
+  - Config: `public/models/sconce-french-cleat/model.json`
+  - Audit script: `models/sconce-french-cleat/audit.mjs`
+  - Source generator: `models/sconce-french-cleat/generate-source.mjs`
 - `sandpaper-box-upright`
   - STLs: `public/models/sandpaper-box-upright/sandpaper-box-upright-*.stl`
   - Config: `public/models/sandpaper-box-upright/model.json`
