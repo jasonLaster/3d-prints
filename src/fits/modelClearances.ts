@@ -154,6 +154,18 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
       noFit: "Loose storage slots, not a joint.",
     },
   },
+  "router-sled-riser-leg": {
+    keyClearance: {
+      meaning: "total",
+      detail: "socket size minus the key, in both directions",
+      fit: {
+        joint: "flat-tongue",
+        factor: 1,
+        engagedLengthMm: (params) => getParam(params, "legThickness"),
+        caveat: "The key is boxed in on all four sides, and the leg's key prints on its side. Try one shoe and one spacer first.",
+      },
+    },
+  },
   "metric-nut-knob": knob,
   "metric-nut-knob-large-grip": knob,
   "metric-nut-knob-three-lobe": knob,

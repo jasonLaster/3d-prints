@@ -62,6 +62,8 @@ slide, for other materials, or for any other joint. Every other value is a defau
 | Router mortise `workpieceWiggle` | Total, set by sliding the jaws | None |
 | Router tenon `tenonAllowance` | Total extra wood, so more is tighter | None |
 | Sandpaper box `slotClearance` | Total | Flat tongue |
+| Adjustable sled leg `keyClearance` | Total, both directions | Flat tongue |
+| Push stick `footClearance`, `slotClearance` | Per side | None |
 | Keyhole tabs `clearance` | Minimum gap for checks and limits | None |
 
 `src/fits/modelClearances.ts` holds this mapping. A test fails if a catalog model adds

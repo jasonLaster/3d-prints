@@ -54,6 +54,10 @@ the app clamps every value again, twice, so dependent limits settle.
 Links are permanent. Do not rename a parameter key without adding the old name
 to `link.aliases`.
 
+Write limits in `model.json` as exact numbers: 76.2, not 76.19999. A maximum just under
+3 in makes the link value `3` read as an old millimeter link. A parameter named like
+`...Clearance` also needs an entry in `src/fits/modelClearances.ts`.
+
 Parameters with a `group` in the config appear under that heading. For controls
 the kinds do not cover, set `inspector.Controls` or `inspector.AfterControls`.
 

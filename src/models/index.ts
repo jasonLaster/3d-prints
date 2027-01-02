@@ -181,6 +181,8 @@ export { buildJointPieces, createJointSamplerGeometry, getJointSamplerSpec, JOIN
 export type { JointSamplerModelDefinition } from "./jointSampler";
 export { createPushStickSetPartGeometries, CUTOUT, cutoutCenters, getPushStickSetSpec, getThicknessLabel } from "./pushStickSet";
 export type { PushStickSetModelDefinition } from "./pushStickSet";
+export { buildFootPiece, buildRiserLeg, createRouterSledRiserLegPartGeometries, getRouterSledRiserLegSpec, getSpacerStack } from "./routerSledRiserLeg";
+export type { RouterSledRiserLegModelDefinition } from "./routerSledRiserLeg";
 export { applySlabJigLegMorph, getSlabJigLegBedFit } from "./slabJigLeg";
 export type { SlabJigLegModelDefinition } from "./slabJigLeg";
 export { withCsg } from "./csg";
