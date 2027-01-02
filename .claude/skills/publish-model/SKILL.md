@@ -31,9 +31,9 @@ The reference is `docs/model-images.md`. Run everything from the repository root
    - the scene is a safe and possible use of the part
    Never publish a photo you have not opened. To redo one, make its `scene` more specific
    and run `npm run images -- <id> --only <key> --force`.
-   A model with ribs, grooves or engraving can also have a card clip: a strip of light runs
-   over the real part. Add `clip` to the listing, see "Motion on the cards" in
-   `docs/model-images.md`. Look at several frames, and keep clips to one or two per group.
+   Then choose how the card moves on hover: `motion` for the photo, or a rendered `clip`.
+   See "Motion on the cards" in `docs/model-images.md`. Pick it for what the picture shows,
+   make it differ from the cards next to it, and hover it in a browser before shipping.
 6. **Slice.** `npm run slice -- <id>` when the geometry or print settings changed.
 7. **Check.** `npm run images -- --check`, `npm run build`, and
    `npx playwright test model-registry library`.

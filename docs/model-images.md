@@ -22,8 +22,9 @@ The library and the model pages load no Three.js or model code until someone ope
 - `renders`: optional. Changes a Blender shot by `key` (`azimuth`, `elevation`, `fill`),
   adds one, or drops one with `"skip": true`. `"explode": 0.5` pulls the parts apart.
 
+- `motion`: optional. How the lead photo moves on hover. See "Motion on the cards".
 - `clip`: optional, such as `{ "azimuth": 31, "elevation": 20, "fill": 0.8 }`. The card
-  then plays a short loop instead of showing the lead photo. See "Motion on the cards".
+  then shows its first frame instead of the lead photo, and plays it on hover. See "Motion on the cards".
 
 ### Showing a part where it is used
 
@@ -64,19 +65,36 @@ so a changed shape cannot ship with an old picture.
 
 ## Motion on the cards
 
-Cards move only while they are on screen, and not at all when the device asks for reduced
-motion. There are two kinds, both without labels, because cards are small:
+Cards stand still. Only the card under the pointer, or with keyboard focus, moves: a page
+where every card moves is jarring. Nothing moves on a touch screen or when the device asks
+for reduced motion, so the still picture must work by itself. No labels: cards are small.
 
-- **Photos** drift slowly (a pan or a zoom), and a soft light crosses them once when they
-  appear and again on hover. This is CSS in `src/library/library.css` and needs no files.
-- **Clips** are rendered: the part stands still in a dark room while a strip of light runs
-  over it. Add `clip` to the listing and run `npm run images -- <id> --only clip`. It makes
-  `clip.mp4` (about 5 seconds, 100 to 200 KB) and its poster, which is also the first frame.
-  It needs `ffmpeg` and takes 2 to 3 minutes of Blender.
+Choose the movement for what the picture shows. The same effect on every card looks cheap,
+so neighbours should differ. Photos take a `motion`, with points in percent of the photo:
 
-Use a clip where the light shows something: ribs, grooves, engraving or rounded lobes. Flat
-parts only wash out. A jig that makes sense only on its machine keeps its photo. One or two
-per group is enough, or the dark cards stop standing out.
+| `motion` | What happens | Good for |
+| --- | --- | --- |
+| `{ "kind": "travel", "from": [38, 75], "to": [72, 20], "zoom": 1.7 }` | Moves in on one end and follows the part to the other | Long parts, or two details |
+| `{ "kind": "push", "at": [30, 45], "zoom": 1.6 }` | Moves in on a detail | One small feature |
+| `{ "kind": "focus", "at": [47, 48] }` | Everything around the point blurs | Compact, upright parts. It cuts into long ones |
+| `{ "kind": "daylight" }` | Sun through a window crosses the room | Things on a wall or a counter |
+
+Without `motion` the card moves in on the middle. Wide cards crop the photo, so use a zoom of
+about 1.3 there. The code is in `src/library/photoMotion.ts` and `library.css`.
+
+A `clip` replaces the photo with a loop of the real part in a dark room. It takes a camera
+(`azimuth`, `elevation`, `fill`) and one movement:
+
+| Key | What happens | Good for |
+| --- | --- | --- |
+| none | A strip of light crosses the part | Ribs, grooves, rounded edges |
+| `"turn": 60` | Turns by one step of its symmetry, so the loop has no end | Knobs and other round parts |
+| `"rise": 72` | The camera rises to that elevation and returns | Holes and engraving on top |
+| `"spread": 0.34` | The assembly comes apart and closes again | Parts hidden inside |
+
+`npm run images -- <id> --only clip` makes `clip.mp4` (about 5 seconds, 100 to 200 KB) and its
+poster, which is also the first frame. It needs `ffmpeg` and 2 to 5 minutes of Blender. A jig
+that makes sense only on its machine keeps its photo.
 
 ## Checking photos
 

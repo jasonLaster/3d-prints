@@ -59,5 +59,6 @@
         "workpiece"
       ]
     }
-  ]
+  ],
+  "motion": {"kind": "push", "at": [55, 52], "zoom": 1.35}
 }

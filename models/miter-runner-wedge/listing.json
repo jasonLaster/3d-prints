@@ -57,5 +57,6 @@
       "elevation": 36,
       "fill": 0.7
     }
-  ]
+  ],
+  "motion": {"kind": "travel", "from": [38, 75], "to": [72, 20], "zoom": 1.7}
 }

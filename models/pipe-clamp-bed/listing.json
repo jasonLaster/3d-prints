@@ -30,5 +30,6 @@
       "azimuth": 35,
       "elevation": -32
     }
-  ]
+  ],
+  "motion": {"kind": "travel", "from": [15, 30], "to": [78, 58], "zoom": 1.35}
 }

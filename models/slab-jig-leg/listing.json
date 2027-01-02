@@ -17,5 +17,6 @@
       "alt": "Blue printed leg beside two supported steel linear rails",
       "scene": "On a maple workbench beside two polished supported linear rails and a few socket-head bolts, not assembled, cool window light."
     }
-  ]
+  ],
+  "motion": {"kind": "travel", "from": [22, 40], "to": [76, 58], "zoom": 1.6}
 }

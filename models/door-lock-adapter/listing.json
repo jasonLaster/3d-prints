@@ -17,5 +17,6 @@
       "alt": "Small white tubular adapter with a square collar",
       "scene": "Close-up on a folded gray cloth beside an old brass door knob, shallow depth of field."
     }
-  ]
+  ],
+  "motion": {"kind": "focus", "at": [47, 48]}
 }
