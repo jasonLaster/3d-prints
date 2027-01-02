@@ -225,6 +225,17 @@ test("model JSON files satisfy the stricter catalog schema contract", () => {
       "bedFit",
       "printOrientation",
     ],
+    "fluted-cable-box-v1": [
+      "envelope",
+      "interior",
+      "flutes",
+      "wall",
+      "cableSlots",
+      "lidFit",
+      "lidOverhang",
+      "bedFit",
+      "printOrientation",
+    ],
     "miter-box-v1": [
       "workFit",
       "cutAngles",

@@ -126,6 +126,13 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
       }),
     },
   },
+  "fluted-cable-box": {
+    lidClearance: {
+      meaning: "per side",
+      detail: "gap between the lid's insert and the wall, where the flutes are deepest",
+      noFit: "The lid drops in and does not slide. Use the box's own lid fit test.",
+    },
+  },
   "sandpaper-box-upright": {
     slotClearance: {
       meaning: "total",

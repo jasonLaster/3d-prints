@@ -95,6 +95,10 @@ const RULES: Partial<Record<ModelConfig["viewer"], PartRule[]>> = {
     { match: /^oak-screw-/, id: "oak-screws", label: "Oak screws", kind: "hardware", finish: "brass", explode: [0.4, 0, 0] },
     { match: /^wall-screw/, id: "wall-screw", label: "Wall screw", kind: "hardware", finish: "steel", explode: [0, 0.4, 0] },
   ],
+  "fluted-cable-box-v1": [
+    { match: /^adjustable-body$/, id: "box", label: "Box", kind: "printed" },
+    { match: /^lid$/, id: "lid", label: "Lid", kind: "printed", explode: [0, 0, 0.35] },
+  ],
   "miter-box-v1": [
     { match: /^adjustable-body$/, id: "box", label: "Miter box", kind: "printed" },
     { match: /^workpiece$/, id: "work", label: "Workpiece", kind: "wood", explode: [0, 0, 0.4] },

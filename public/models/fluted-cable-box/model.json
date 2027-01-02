@@ -1,0 +1,242 @@
+{
+  "id": "fluted-cable-box",
+  "name": "Fluted Cable Box",
+  "subtitle": "Round-ended box for desk cables",
+  "description": "A slim box that hides spare cable on a desk or shelf. Soft flutes run all the way around its round-ended body, a smooth lid lifts off, and a slot at each end lets cables out. Attribution: inspired by “[riffle cable box]” by [B3D]. It began as a resize of that design and was then redrawn here with other sizes, softer flutes and two different cable slots. B3D was not involved and has not endorsed it.",
+  "viewer": "fluted-cable-box-v1",
+  "stl": {
+    "fileName": "fluted-cable-box-box.stl",
+    "sourceName": "procedural-fluted-cable-box.stl",
+    "units": "mm",
+    "url": "/models/fluted-cable-box/fluted-cable-box-box.stl"
+  },
+  "export": {
+    "filePrefix": "fluted-cable-box"
+  },
+  "geometry": {
+    "mainAxis": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "floorThickness": 2.4,
+    "lidTop": 2.4,
+    "lidOverhang": 1.2,
+    "lidChamfer": 0.5,
+    "insertHeight": 4.5,
+    "insertWall": 1.6,
+    "maximumSlotShare": 0.5,
+    "maximumFluteShare": 0.3,
+    "samplesPerFlute": 12,
+    "capSegments": 96,
+    "bedLimit": 250,
+    "testLength": 70,
+    "testHeight": 12
+  },
+  "parts": [
+    {
+      "key": "box",
+      "label": "Box",
+      "quantity": 1,
+      "fileName": "fluted-cable-box-box.stl",
+      "url": "/models/fluted-cable-box/fluted-cable-box-box.stl"
+    },
+    {
+      "key": "lid",
+      "label": "Lid",
+      "quantity": 1,
+      "fileName": "fluted-cable-box-lid.stl",
+      "url": "/models/fluted-cable-box/fluted-cable-box-lid.stl"
+    }
+  ],
+  "parameters": [
+    {
+      "key": "length",
+      "label": "Length",
+      "group": "Box",
+      "statusLabel": "Length",
+      "default": 209.55,
+      "limits": {
+        "min": 80,
+        "max": 250,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "width",
+      "label": "Width",
+      "group": "Box",
+      "statusLabel": "Width",
+      "default": 50.8,
+      "limits": {
+        "min": 35,
+        "max": 150,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "height",
+      "label": "Height, lid on",
+      "group": "Box",
+      "statusLabel": "Height",
+      "default": 76.2,
+      "limits": {
+        "min": 35,
+        "max": 150,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "wallThickness",
+      "label": "Wall thickness",
+      "group": "Box",
+      "default": 1.6,
+      "limits": {
+        "min": 1.2,
+        "max": 3,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "fluteDepth",
+      "label": "Flute depth",
+      "group": "Flutes",
+      "default": 1.2,
+      "limits": {
+        "min": 0,
+        "max": 2,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "fluteSpacing",
+      "label": "Flute spacing",
+      "group": "Flutes",
+      "default": 5.6,
+      "limits": {
+        "min": 4,
+        "max": 14,
+        "step": 0.2
+      }
+    },
+    {
+      "key": "lidClearance",
+      "label": "Lid clearance (per side)",
+      "group": "Lid",
+      "default": 0.4,
+      "limits": {
+        "min": 0.2,
+        "max": 0.8,
+        "step": 0.05
+      }
+    },
+    {
+      "key": "wideSlotWidth",
+      "label": "Wide slot width",
+      "group": "Cable slots",
+      "default": 9.525,
+      "limits": {
+        "min": 3,
+        "max": 40,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "wideSlotBottom",
+      "label": "Wide slot bottom",
+      "group": "Cable slots",
+      "default": 18.3,
+      "limits": {
+        "min": 6,
+        "max": 120,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "narrowSlotWidth",
+      "label": "Narrow slot width",
+      "group": "Cable slots",
+      "default": 4.7625,
+      "limits": {
+        "min": 3,
+        "max": 40,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "narrowSlotBottom",
+      "label": "Narrow slot bottom",
+      "group": "Cable slots",
+      "default": 18.3,
+      "limits": {
+        "min": 6,
+        "max": 120,
+        "step": 0.5
+      }
+    }
+  ],
+  "audit": {
+    "toleranceMm": 0.05,
+    "dimensionTargets": [
+      "The closed box is 8 1/4 × 2 × 3 in (209.55 × 50.8 × 76.2 mm).",
+      "82 flutes, 1.2 mm deep and close to 5.6 mm apart, go around the box.",
+      "The cable slots are 3/8 in and 3/16 in wide and start a quarter of the way up.",
+      "The lid's insert is 4.5 mm deep with 0.4 mm of clearance per side."
+    ],
+    "invariants": [
+      "Always fit a whole, even number of flutes, so the last one meets the first and both ends start in the bottom of a flute.",
+      "Keep the same wall thickness all the way around the flutes.",
+      "Keep the lid's insert a plain capsule, so the lid goes on either way round.",
+      "Keep both cable slots open at the top, with an opening at least as tall as it is wide under the lid's insert.",
+      "Print the box upright and the lid top face down without supports.",
+      "Credit [riffle cable box] by [B3D] as the inspiration.",
+      "Never describe the box as safe for a power supply or power strip."
+    ],
+    "checks": [
+      {
+        "key": "envelope",
+        "label": "Outside size"
+      },
+      {
+        "key": "interior",
+        "label": "Room inside"
+      },
+      {
+        "key": "flutes",
+        "label": "Flutes"
+      },
+      {
+        "key": "wall",
+        "label": "Wall"
+      },
+      {
+        "key": "cableSlots",
+        "label": "Cable slots"
+      },
+      {
+        "key": "lidFit",
+        "label": "Lid fit"
+      },
+      {
+        "key": "lidOverhang",
+        "label": "Lid edge"
+      },
+      {
+        "key": "bedFit",
+        "label": "Bed fit"
+      },
+      {
+        "key": "printOrientation",
+        "label": "Print orientation"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "audit",
+      "path": "models/fluted-cable-box/audit.mjs",
+      "command": "npm run audit -- fluted-cable-box",
+      "description": "Measures the box and lid STLs, checks that the flutes close evenly, tries the lid in both directions, measures both slots and every overhang, and builds the parts at their limits."
+    }
+  ]
+}

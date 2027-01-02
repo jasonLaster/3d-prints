@@ -8,6 +8,7 @@ import { diningTable } from "./definitions/diningTable";
 import { fenceMiterJig } from "./definitions/fenceMiterJig";
 import { doorLockAdapter } from "./definitions/doorLockAdapter";
 import { drillBitHolder } from "./definitions/drillBitHolder";
+import { flutedCableBox } from "./definitions/flutedCableBox";
 import { hardwareFitGauge } from "./definitions/hardwareFitGauge";
 import { hoverDiningTable } from "./definitions/hoverDiningTable";
 import { japandiTray } from "./definitions/japandiTray";
@@ -48,6 +49,7 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
   { definition: paperTowelHolder, models: ["paper-towel-holder"] },
   { definition: japandiTray, models: ["japandi-tray"] },
   { definition: simpleBox, models: ["simple-box"] },
+  { definition: flutedCableBox, models: ["fluted-cable-box"] },
   { definition: doorLockAdapter, models: ["door-lock-adapter"] },
   { definition: compactWallBracket, models: ["compact-wall-bracket"] },
   { definition: drillBitHolder, models: ["drill-bit-holder"] },
