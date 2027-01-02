@@ -180,45 +180,52 @@
     },
     {
       "id": "compact-wall-bracket",
-      "name": "Compact Wall Bracket",
+      "name": "Shelf Bracket",
       "configUrl": "/models/compact-wall-bracket/model.json",
       "purpose": "home",
-      "tagline": "A triangular bracket that prints two to a plate.",
+      "tagline": "A triangulated shelf bracket in three sizes, printed as a pair.",
       "images": [
         {
-          "url": "/models/compact-wall-bracket/images/scene.webp?v=091de890",
-          "thumbUrl": "/models/compact-wall-bracket/images/scene-small.webp?v=4db29f8a",
+          "url": "/models/compact-wall-bracket/images/scene.webp?v=912e5d93",
+          "thumbUrl": "/models/compact-wall-bracket/images/scene-small.webp?v=831b87c8",
           "kind": "photo",
-          "caption": "Before mounting",
-          "alt": "Warm white triangular bracket on an oak shelf board"
+          "caption": "On the wall",
+          "alt": "Oak shelf on a plaster wall, held up by two warm white triangular brackets"
         },
         {
-          "url": "/models/compact-wall-bracket/images/in-use.webp?v=85f3a235",
-          "thumbUrl": "/models/compact-wall-bracket/images/in-use-small.webp?v=8d0b0049",
+          "url": "/models/compact-wall-bracket/images/in-use.webp?v=a8f1ab3f",
+          "thumbUrl": "/models/compact-wall-bracket/images/in-use-small.webp?v=c051237f",
           "kind": "photo",
-          "caption": "In the room",
-          "alt": "Warm white triangular bracket standing on an oak table"
+          "caption": "In the kitchen",
+          "alt": "Oak shelf with jars on two warm white triangular brackets"
         },
         {
-          "url": "/models/compact-wall-bracket/images/studio.webp?v=47009866",
-          "thumbUrl": "/models/compact-wall-bracket/images/studio-small.webp?v=f39d3bdc",
+          "url": "/models/compact-wall-bracket/images/studio.webp?v=623fc12c",
+          "thumbUrl": "/models/compact-wall-bracket/images/studio-small.webp?v=7e07498a",
           "kind": "render",
           "caption": "Studio render",
-          "alt": "Compact Wall Bracket, studio render"
+          "alt": "Shelf Bracket, studio render"
         },
         {
-          "url": "/models/compact-wall-bracket/images/back.webp?v=3e51e73d",
-          "thumbUrl": "/models/compact-wall-bracket/images/back-small.webp?v=d25c97d9",
+          "url": "/models/compact-wall-bracket/images/back.webp?v=b3e6abf6",
+          "thumbUrl": "/models/compact-wall-bracket/images/back-small.webp?v=2db1edc3",
           "kind": "render",
           "caption": "From the back",
-          "alt": "Compact Wall Bracket, from the back"
+          "alt": "Shelf Bracket, from the back"
         },
         {
-          "url": "/models/compact-wall-bracket/images/above.webp?v=64aabcf2",
-          "thumbUrl": "/models/compact-wall-bracket/images/above-small.webp?v=e70f8b38",
+          "url": "/models/compact-wall-bracket/images/above.webp?v=d81b27f3",
+          "thumbUrl": "/models/compact-wall-bracket/images/above-small.webp?v=f155207e",
           "kind": "render",
-          "caption": "From above",
-          "alt": "Compact Wall Bracket, from above"
+          "caption": "From the front",
+          "alt": "Shelf Bracket, from the front"
+        },
+        {
+          "url": "/models/compact-wall-bracket/images/exploded.webp?v=94958ebc",
+          "thumbUrl": "/models/compact-wall-bracket/images/exploded-small.webp?v=65494a53",
+          "kind": "render",
+          "caption": "Exploded view",
+          "alt": "Shelf Bracket, exploded view"
         }
       ]
     },
