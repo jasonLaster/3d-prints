@@ -303,7 +303,7 @@ export function getSawStopMiterRunnerStatus(params: ModelParams, unit: LengthUni
   return [
     `${spec.width.toFixed(2)} mm wide · springs reach ${spec.widestSlot.toFixed(2)} mm`,
     `${formatLength(spec.length, unit)} long`,
-    `${spec.mounts.length} mounting ${spec.bolts ? "bolts" : "screws"} · ${spec.adjusters.length} adjusters`,
+    `${spec.mounts.length} mounting ${spec.bolts ? "bolts" : "screws"} · ${spec.adjusters.length} ${spec.adjusters.length === 1 ? "adjuster" : "adjusters"}`,
   ];
 }
 
