@@ -1,0 +1,282 @@
+{
+  "id": "fence-miter-jig",
+  "name": "Fence-Riding Miter Jig",
+  "subtitle": "Cuts points sharper than 45° by holding the board on end",
+  "description": "A saddle that slides along the rip fence and holds a board on end against a tall face, so the blade's tilt becomes the angle of the point: 30° of tilt cuts a 30° point, which a board lying flat cannot do on a saw that stops at 45°. The plastic stop starts above the blade's highest reach and carries a replaceable wood backer. It prints in one piece, standing on end, without supports.",
+  "viewer": "fence-miter-jig-v1",
+  "stl": {
+    "fileName": "fence-miter-jig-jig.stl",
+    "sourceName": "procedural-fence-miter-jig.stl",
+    "units": "mm",
+    "url": "/models/fence-miter-jig/fence-miter-jig-jig.stl"
+  },
+  "export": {
+    "filePrefix": "fence-miter-jig"
+  },
+  "parts": [
+    {
+      "key": "fit-gauge",
+      "label": "Fence fit gauge",
+      "quantity": 1,
+      "fileName": "fence-miter-jig-fit-gauge.stl",
+      "url": "/models/fence-miter-jig/fence-miter-jig-fit-gauge.stl"
+    },
+    {
+      "key": "jig",
+      "label": "Jig",
+      "quantity": 1,
+      "fileName": "fence-miter-jig-jig.stl",
+      "url": "/models/fence-miter-jig/fence-miter-jig-jig.stl"
+    }
+  ],
+  "geometry": {
+    "mainAxis": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "bedSize": 256,
+    "bedMargin": 4,
+    "bladeReach": 79.375,
+    "bladeDiameter": 254,
+    "bladeKerf": 3,
+    "bladeOffset": 0.5,
+    "stopStart": 85,
+    "stopDepth": 20,
+    "roofThickness": 10,
+    "legThickness": 9,
+    "topGap": 1.5,
+    "innerFillet": 12,
+    "cornerRadius": 3,
+    "endChamfer": 0.6,
+    "minimumClampHeight": 70,
+    "handleDepth": 34,
+    "handleWaist": 28,
+    "handleFlare": 6,
+    "handleChamfer": 4,
+    "handleInset": 22,
+    "screwHole": 4.6,
+    "screwHead": 9,
+    "screwInset": 16,
+    "screwLength": 31.75,
+    "gaugeClearances": [
+      0.2,
+      0.4,
+      0.6,
+      0.8,
+      1.0
+    ],
+    "gaugeStep": 9,
+    "gaugeThickness": 5,
+    "gaugeRoof": 12,
+    "gaugeLeg": 13
+  },
+  "parameters": [
+    {
+      "key": "bladeSide",
+      "label": "Fence side",
+      "group": "Your fence",
+      "default": 0,
+      "limits": {
+        "min": 0,
+        "max": 1,
+        "step": 1
+      }
+    },
+    {
+      "key": "fenceWidth",
+      "label": "Fence width",
+      "group": "Your fence",
+      "default": 101.6,
+      "limits": {
+        "min": 25,
+        "max": 140,
+        "step": 0.1
+      },
+      "statusLabel": "Fence"
+    },
+    {
+      "key": "fenceHeight",
+      "label": "Fence height",
+      "group": "Your fence",
+      "default": 66.675,
+      "limits": {
+        "min": 35,
+        "max": 110,
+        "step": 0.79375
+      }
+    },
+    {
+      "key": "fenceClearance",
+      "label": "Fence fit",
+      "group": "Your fence",
+      "default": 0.6,
+      "limits": {
+        "min": 0,
+        "max": 2,
+        "step": 0.05
+      }
+    },
+    {
+      "key": "length",
+      "label": "Length along fence",
+      "group": "Jig",
+      "default": 150,
+      "limits": {
+        "min": 100,
+        "max": 220,
+        "step": 1
+      },
+      "statusLabel": "Length"
+    },
+    {
+      "key": "faceHeight",
+      "label": "Face height",
+      "group": "Jig",
+      "default": 190,
+      "limits": {
+        "min": 150,
+        "max": 248,
+        "step": 1
+      }
+    },
+    {
+      "key": "faceThickness",
+      "label": "Face thickness",
+      "group": "Jig",
+      "default": 12,
+      "limits": {
+        "min": 8,
+        "max": 20,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "handleHeight",
+      "label": "Handle height",
+      "group": "Jig",
+      "default": 95,
+      "limits": {
+        "min": 80,
+        "max": 120,
+        "step": 1
+      }
+    },
+    {
+      "key": "stopProtrusion",
+      "label": "Stop width",
+      "group": "Stop and backer",
+      "default": 25.4,
+      "limits": {
+        "min": 16,
+        "max": 50,
+        "step": 0.79375
+      }
+    },
+    {
+      "key": "boardThickness",
+      "label": "Wood backer thickness",
+      "group": "Stop and backer",
+      "default": 19.05,
+      "limits": {
+        "min": 15,
+        "max": 25.4,
+        "step": 0.79375
+      }
+    },
+    {
+      "key": "bladeTilt",
+      "label": "Blade tilt",
+      "group": "Cut preview",
+      "default": 30,
+      "limits": {
+        "min": 15,
+        "max": 45,
+        "step": 1
+      }
+    },
+    {
+      "key": "stockThickness",
+      "label": "Board thickness",
+      "group": "Cut preview",
+      "default": 19.05,
+      "limits": {
+        "min": 6.35,
+        "max": 50.8,
+        "step": 0.79375
+      }
+    }
+  ],
+  "audit": {
+    "toleranceMm": 0.05,
+    "dimensionTargets": [
+      "The default fence is a SawStop Industrial T-Glide with both face plates: 101.6 mm (4 in) wide from SawStop's listed 3 in tube and two 1/2 in panels, and an estimated 66.7 mm (2 5/8 in) high. Neither has been measured on the saw.",
+      "The channel is the fence width plus 0.6 mm, and leaves 1.5 mm above the fence.",
+      "The jig is 150 mm long with a 190 mm tall, 12 mm thick face.",
+      "The plastic stop starts 85 mm above the table; the blade reaches 79.4 mm (3 1/8 in) at most.",
+      "The stop is 25.4 mm wide and 20 mm deep, with two countersunk 4.6 mm holes at 101 and 174 mm.",
+      "The fit gauge has 0.2, 0.4, 0.6, 0.8 and 1.0 mm steps, marked 20 to 100."
+    ],
+    "invariants": [
+      "Keep all plastic and metal out of the blade's path at every tilt: the blade leans away from the face, and the stop and its screws sit above the blade's highest reach.",
+      "Ride on the table, not on top of the fence.",
+      "Print standing on the operator's end: the stop and handle start on the bed and nothing overhangs.",
+      "Only the wood backer and the board may meet the blade.",
+      "The two hands are mirror images."
+    ],
+    "checks": [
+      {
+        "key": "fenceFit",
+        "label": "Fence fit"
+      },
+      {
+        "key": "ridesTable",
+        "label": "Rides on table"
+      },
+      {
+        "key": "bladePath",
+        "label": "Blade path"
+      },
+      {
+        "key": "screwClearance",
+        "label": "Screws above blade"
+      },
+      {
+        "key": "stockReach",
+        "label": "Blade gets through"
+      },
+      {
+        "key": "backer",
+        "label": "Wood backer"
+      },
+      {
+        "key": "clampRoom",
+        "label": "Clamping room"
+      },
+      {
+        "key": "handle",
+        "label": "Handle"
+      },
+      {
+        "key": "bedFit",
+        "label": "P2S bed fit"
+      },
+      {
+        "key": "fitGauge",
+        "label": "Fit gauge"
+      },
+      {
+        "key": "printOrientation",
+        "label": "Recommended print orientation"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "audit",
+      "path": "models/fence-miter-jig/audit.mjs",
+      "command": "npm run audit -- fence-miter-jig",
+      "description": "Checks the committed STLs, the channel and gauge widths, that plastic stays out of the blade's path at every tilt, overhangs, and the bed fit at every limit."
+    }
+  ]
+}

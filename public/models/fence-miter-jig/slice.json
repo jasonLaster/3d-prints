@@ -1,0 +1,62 @@
+{
+  "modelId": "fence-miter-jig",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "172a0c5f7f42e53fada57955479f849f5c9fefd7c2122301f6a5d19bce7acd35",
+  "params": {
+    "bladeSide": 0,
+    "fenceWidth": 101.6,
+    "fenceHeight": 66.675,
+    "fenceClearance": 0.6,
+    "length": 150,
+    "faceHeight": 190,
+    "faceThickness": 12,
+    "handleHeight": 95,
+    "stopProtrusion": 25.4,
+    "boardThickness": 19.05,
+    "bladeTilt": 30,
+    "stockThickness": 19.05
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Tough+",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 3,
+    "infillPercent": 15,
+    "supports": false,
+    "notes": [
+      "Print the fit gauge by itself first and set the fence fit before printing the jig.",
+      "The jig stands on its operator end. No supports."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 20349,
+      "grams": 314.31,
+      "parts": [
+        "jig",
+        "fit-gauge"
+      ]
+    }
+  ],
+  "seconds": 20349,
+  "grams": 314.31,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Tough+. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "fence-miter-jig.3mf"
+}
