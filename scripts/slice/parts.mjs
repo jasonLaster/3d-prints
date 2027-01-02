@@ -92,6 +92,8 @@ const partSets = {
   "fence-miter-jig-v1": "createFenceMiterJigPartGeometries",
   "miter-box-v1": "createMiterBoxPartGeometries",
   "sawstop-miter-runner-v1": "createSawStopMiterRunnerPartGeometries",
+  "sconce-french-cleat-v1": "createSconceFrenchCleatPartGeometries",
+  "sconce-bracket-v1": "createSconceBracketPartGeometries",
   "push-stick-set-v1": "createPushStickSetPartGeometries",
 };
 const singleParts = {

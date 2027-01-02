@@ -1,0 +1,36 @@
+{
+  "purpose": "home",
+  "tagline": "Hides inside a wood wall light and drops onto one screw.",
+  "filament": {
+    "*": "#c56b4a"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "On the bench",
+      "alt": "Terracotta L bracket with a keyhole screwed to a short piece of white oak",
+      "scene": "The assembly as shown, resting on a maple workbench beside a pencil and two loose brass wood screws, soft daylight."
+    },
+    {
+      "key": "in-use",
+      "caption": "With the oak",
+      "alt": "Terracotta keyhole bracket on a white oak end piece in front of a plaster wall",
+      "scene": "The assembly as shown, standing on an oak table in front of a pale plaster wall, soft side light that shows the keyhole."
+    }
+  ],
+  "renders": [
+    {
+      "key": "back",
+      "caption": "From inside the light",
+      "azimuth": 128,
+      "elevation": 24
+    },
+    {
+      "key": "exploded",
+      "caption": "Exploded view",
+      "azimuth": 55,
+      "elevation": 28,
+      "explode": 0.4
+    }
+  ]
+}

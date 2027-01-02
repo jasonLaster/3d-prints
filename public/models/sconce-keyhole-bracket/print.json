@@ -1,0 +1,12 @@
+{
+  "parts": [
+    "bracket",
+    "screw-gauge"
+  ],
+  "walls": 4,
+  "infillPercent": 25,
+  "notes": [
+    "Brackets stand on end, as placed. No supports.",
+    "4 walls make the legs nearly solid. Do not go below 3."
+  ]
+}

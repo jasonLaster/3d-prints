@@ -350,6 +350,23 @@ test("model JSON files satisfy the stricter catalog schema contract", () => {
       "bedFit",
       "printOrientation",
     ],
+    "sconce-bracket-v1": [
+      "hidden",
+      "oakScrews",
+      "wallSeat",
+      "tightening",
+      "spacing",
+      "printOrientation",
+    ],
+    "sconce-french-cleat-v1": [
+      "openingFit",
+      "lightScrews",
+      "wallScrews",
+      "hook",
+      "stops",
+      "bedFit",
+      "printOrientation",
+    ],
     "fence-miter-jig-v1": [
       "fenceFit",
       "ridesTable",

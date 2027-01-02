@@ -1,0 +1,12 @@
+{
+  "parts": [
+    "wall-cleat",
+    "light-cleat"
+  ],
+  "walls": 4,
+  "infillPercent": 25,
+  "notes": [
+    "Both halves lie flat, as placed. No supports.",
+    "4 walls or more: the screws and the hook pull on the shell."
+  ]
+}

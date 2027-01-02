@@ -72,6 +72,19 @@ const RULES: Partial<Record<ModelConfig["viewer"], PartRule[]>> = {
     { match: /^rip-fence$/, id: "fence", label: "Rip fence", kind: "reference", finish: "steel", explode: [0, 0, -0.4] },
     { match: /^saw-table$/, id: "table", label: "Saw table", kind: "reference", finish: "steel", explode: [0, 0, -0.5] },
   ],
+  "sconce-french-cleat-v1": [
+    { match: /^adjustable-body$/, id: "wall-cleat", label: "Wall half", kind: "printed" },
+    { match: /^light-cleat$/, id: "light-cleat", label: "Light half", kind: "printed", explode: [0, 0.12, 0.12] },
+    { match: /^oak-top$/, id: "oak", label: "Top board (cut away)", kind: "wood", explode: [0, 0.12, 0.28] },
+    { match: /^light-screw-/, id: "light-screws", label: "Light screws", kind: "hardware", finish: "brass", explode: [0, 0.02, 0.02] },
+    { match: /^wall-screw/, id: "wall-screws", label: "Wall screws", kind: "hardware", finish: "steel", explode: [0, 0.1, 0] },
+  ],
+  "sconce-bracket-v1": [
+    { match: /^adjustable-body$/, id: "bracket", label: "Bracket", kind: "printed" },
+    { match: /^oak-return$/, id: "oak", label: "Oak end return", kind: "wood", explode: [-0.5, 0, 0] },
+    { match: /^oak-screw-/, id: "oak-screws", label: "Oak screws", kind: "hardware", finish: "brass", explode: [0.4, 0, 0] },
+    { match: /^wall-screw/, id: "wall-screw", label: "Wall screw", kind: "hardware", finish: "steel", explode: [0, 0.4, 0] },
+  ],
   "miter-box-v1": [
     { match: /^adjustable-body$/, id: "box", label: "Miter box", kind: "printed" },
     { match: /^workpiece$/, id: "work", label: "Workpiece", kind: "wood", explode: [0, 0, 0.4] },

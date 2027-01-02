@@ -1,0 +1,42 @@
+{
+  "purpose": "home",
+  "tagline": "One long hidden cleat with stops, for a wood wall light.",
+  "filament": {
+    "*": "#c56b4a"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "On the bench",
+      "alt": "Terracotta French cleat with brass and steel screws under a piece of white oak",
+      "scene": "The assembly as shown, resting on a maple workbench beside a pencil, soft daylight."
+    },
+    {
+      "key": "in-use",
+      "caption": "With the oak",
+      "alt": "Terracotta French cleat holding a piece of white oak in front of a plaster wall",
+      "scene": "The assembly as shown, standing on an oak table in front of a pale plaster wall, soft side light."
+    }
+  ],
+  "renders": [
+    {
+      "key": "studio",
+      "caption": "From inside the light",
+      "azimuth": 150,
+      "elevation": 30
+    },
+    {
+      "key": "back",
+      "caption": "From the wall",
+      "azimuth": -28,
+      "elevation": 16
+    },
+    {
+      "key": "exploded",
+      "caption": "Exploded view",
+      "azimuth": 150,
+      "elevation": 24,
+      "explode": 0.6
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "modelId": "sconce-french-cleat",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "bb06effb50c48340958f3401dfe25d45cc20409ee7e8df791227cf7820eb7255",
+  "params": {
+    "gapHeight": 38.1,
+    "topThickness": 12.7,
+    "length": 240,
+    "sidePlay": 1,
+    "wallScrewHead": 8.4,
+    "wallScrewShank": 4.2
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Tough+",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 4,
+    "infillPercent": 25,
+    "supports": false,
+    "notes": [
+      "Both halves lie flat, as placed. No supports.",
+      "4 walls or more: the screws and the hook pull on the shell."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 5033,
+      "grams": 60.36,
+      "parts": [
+        "wall-cleat",
+        "light-cleat"
+      ]
+    }
+  ],
+  "seconds": 5033,
+  "grams": 60.36,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Tough+. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "sconce-french-cleat.3mf"
+}

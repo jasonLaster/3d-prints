@@ -1,0 +1,198 @@
+{
+  "id": "sconce-french-cleat",
+  "name": "Sconce French Cleat",
+  "subtitle": "Hidden cleat with end stops for a wall light",
+  "description": "Two-piece French cleat that hides in the open back of a wood wall light. One half screws up into the underside of the light's top board at 45°, so a driver reaches it through the back. The other half screws to the wall and has a stop at each end, so the light cannot slide sideways.",
+  "viewer": "sconce-french-cleat-v1",
+  "stl": {
+    "fileName": "sconce-french-cleat-wall-cleat.stl",
+    "sourceName": "procedural-sconce-french-cleat.stl",
+    "units": "mm",
+    "url": "/models/sconce-french-cleat/sconce-french-cleat-wall-cleat.stl"
+  },
+  "export": {
+    "filePrefix": "sconce-french-cleat"
+  },
+  "parts": [
+    {
+      "key": "wall-cleat",
+      "label": "Wall half with stops",
+      "quantity": 1,
+      "fileName": "sconce-french-cleat-wall-cleat.stl",
+      "url": "/models/sconce-french-cleat/sconce-french-cleat-wall-cleat.stl"
+    },
+    {
+      "key": "light-cleat",
+      "label": "Light half",
+      "quantity": 1,
+      "fileName": "sconce-french-cleat-light-cleat.stl",
+      "url": "/models/sconce-french-cleat/sconce-french-cleat-light-cleat.stl"
+    }
+  ],
+  "geometry": {
+    "mainAxis": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "wedge": 7,
+    "hookRoot": 6,
+    "flange": 5,
+    "tip": 1,
+    "ridge": {
+      "start": 10,
+      "size": 7,
+      "flat": 3,
+      "front": 28,
+      "frontThickness": 4
+    },
+    "liftRoom": 1.5,
+    "maximumPlateHeight": 34,
+    "stop": {
+      "width": 8,
+      "topGap": 1.2
+    },
+    "lightScrew": {
+      "hole": 3.9,
+      "shaft": 3.5,
+      "head": 7.2,
+      "headDegrees": 82,
+      "endGap": 14,
+      "count": 4
+    },
+    "woodCover": 2.5,
+    "wallScrew": {
+      "headDegrees": 82,
+      "headRoom": 0.2,
+      "holeRoom": 0.2,
+      "levelTravel": 1.5,
+      "web": 1.5,
+      "endGap": 12,
+      "count": 5
+    },
+    "bedSize": 256,
+    "bedMargin": 4
+  },
+  "parameters": [
+    {
+      "key": "gapHeight",
+      "label": "Opening height in the back",
+      "group": "Your light",
+      "default": 38.1,
+      "limits": {
+        "min": 34,
+        "max": 90,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "topThickness",
+      "label": "Top board thickness",
+      "group": "Your light",
+      "default": 12.7,
+      "limits": {
+        "min": 12.7,
+        "max": 25.4,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "length",
+      "label": "Cleat length",
+      "group": "Cleat",
+      "default": 240,
+      "limits": {
+        "min": 150,
+        "max": 248,
+        "step": 1
+      }
+    },
+    {
+      "key": "sidePlay",
+      "label": "Side play, total",
+      "group": "Cleat",
+      "default": 1,
+      "limits": {
+        "min": 0.4,
+        "max": 3,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "wallScrewHead",
+      "label": "#8 flat screw head",
+      "group": "Wall screws",
+      "default": 8.4,
+      "limits": {
+        "min": 7.4,
+        "max": 9.5,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "wallScrewShank",
+      "label": "Screw shank",
+      "group": "Wall screws",
+      "default": 4.2,
+      "limits": {
+        "min": 3.5,
+        "max": 5,
+        "step": 0.1
+      }
+    }
+  ],
+  "audit": {
+    "toleranceMm": 0.05,
+    "dimensionTargets": [
+      "The wall half is 240 mm long, under the 256 mm bed.",
+      "Both halves fit a 1 1/2 in opening, with the 7 mm of lift it takes to hang the light.",
+      "The light's half is 223 mm long and has 0.5 mm of play to each side between the stops.",
+      "1 in #6 screws at 45° leave about 3 mm of wood above their tips in a 1/2 in top board."
+    ],
+    "invariants": [
+      "Keep a straight path for a screwdriver to every light screw through the open back.",
+      "Let the 45° faces touch before anything else does.",
+      "Keep every wall screw head below the plate's face.",
+      "Never come through the top of the light: screws stop at least 2.5 mm short.",
+      "Keep both halves in one piece on the P2S bed and print them without supports."
+    ],
+    "checks": [
+      {
+        "key": "openingFit",
+        "label": "Fits the opening"
+      },
+      {
+        "key": "lightScrews",
+        "label": "Screws into the light"
+      },
+      {
+        "key": "wallScrews",
+        "label": "Wall screws"
+      },
+      {
+        "key": "hook",
+        "label": "Hook"
+      },
+      {
+        "key": "stops",
+        "label": "End stops"
+      },
+      {
+        "key": "bedFit",
+        "label": "P2S bed fit"
+      },
+      {
+        "key": "printOrientation",
+        "label": "Print orientation"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "audit",
+      "path": "models/sconce-french-cleat/audit.mjs",
+      "command": "npm run audit -- sconce-french-cleat",
+      "description": "Hangs the light's half on the wall half inside a model of the light, and checks the lift, the stops, screws, driver access and overhangs at every limit."
+    }
+  ]
+}
