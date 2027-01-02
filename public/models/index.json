@@ -112,6 +112,11 @@
       "configUrl": "/models/sandpaper-box/model.json"
     },
     {
+      "id": "sandpaper-box-mesh",
+      "name": "Mesh Sandpaper Disc Box",
+      "configUrl": "/models/sandpaper-box-mesh/model.json"
+    },
+    {
       "id": "push-stick-set",
       "name": "Thin-Rip Push Stick Set",
       "configUrl": "/models/push-stick-set/model.json"
