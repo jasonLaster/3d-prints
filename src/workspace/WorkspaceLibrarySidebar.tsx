@@ -4,6 +4,7 @@ import type { SavedBrochure } from "../brochure";
 import type { CatalogEntry } from "../library/catalog";
 import { ModelIndex } from "../library/ModelIndex";
 import { libraryHref, linkTo } from "../library/route";
+import { SiteName } from "../library/SiteName";
 import { WorkspaceSavedBrochures } from "./SavedWork";
 import "../library/library.css";
 
@@ -70,7 +71,7 @@ export function WorkspaceLibrarySidebar({
       className={`workspace-library-sidebar${isCompactOpen ? " compact-open" : ""}`}
     >
       <div className="workspace-library-topbar">
-        <a {...linkTo(libraryHref())}>3D Prints</a>
+        <SiteName />
         <button
           aria-label="Collapse model library"
           className="library-collapse-button"

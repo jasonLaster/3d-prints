@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <style>.ink { fill: #111111 } @media (prefers-color-scheme: dark) { .ink { fill: #ffffff } }</style>
+  <rect width="12" height="6" rx="1" fill="#ff6419"/>
+  <rect class="ink" y="9" width="18" height="6" rx="1"/>
+  <rect class="ink" y="18" width="24" height="6" rx="1"/>
+</svg>

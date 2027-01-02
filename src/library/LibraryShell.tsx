@@ -4,6 +4,7 @@ import { ThemeControl } from "../workspace/ThemeControl";
 import type { CatalogEntry } from "./catalog";
 import { ModelIndex } from "./ModelIndex";
 import { libraryHref, linkTo } from "./route";
+import { SiteName } from "./SiteName";
 import "./library.css";
 
 const REPOSITORY = "https://github.com/jasonLaster/3d-prints";
@@ -57,7 +58,7 @@ export function LibraryShell({
   return (
     <div className="library-page">
       <header className="site-header">
-        <a className="site-name" {...linkTo(libraryHref())}>3D Prints</a>
+        <SiteName />
         <SiteAbout />
         <nav aria-label="Sections" className="site-nav">
           <a {...linkTo(libraryHref("saws"))}>Workshop</a>

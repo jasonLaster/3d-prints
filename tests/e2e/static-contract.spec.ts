@@ -1206,3 +1206,28 @@ test("Convex library persistence is documented and wired to Vercel builds", () =
   expect(packageJson.scripts["build:vercel"]).toContain("VITE_CONVEX_URL");
   expect(vercelJson.buildCommand).toBe("npm run build:vercel");
 });
+
+test("the page's icons and share image exist at their stated sizes", () => {
+  const html = readText(path.join(root, "index.html"));
+  const publicFile = (url: string) => fs.readFileSync(path.join(root, "public", url));
+  for (const icon of ["/favicon.ico", "/favicon.svg", "/apple-touch-icon.png"]) {
+    expect(html).toContain(`href="${icon}"`);
+    expect(publicFile(icon).length, icon).toBeGreaterThan(0);
+  }
+  const share = new URL(html.match(/og:image" content="([^"]+)"/)![1]);
+  const size = (png: Buffer) => [png.readUInt32BE(16), png.readUInt32BE(20)];
+  expect(size(publicFile("/apple-touch-icon.png"))).toEqual([180, 180]);
+  expect(size(publicFile(share.pathname))).toEqual([1200, 630]);
+});
+
+test("the mark is the same drawing everywhere", () => {
+  const bars = (file: string) =>
+    [...readText(path.join(root, file)).matchAll(/<rect[^>]*>/g)].map(([rect]) =>
+      ["y", "width", "height"].map((name) => Number(rect.match(new RegExp(`\\b${name}="(\\d+)"`))?.[1] ?? 0)));
+  const mark = bars("public/brand/mark.svg");
+  expect(mark).toEqual([[0, 12, 6], [9, 18, 6], [18, 24, 6]]);
+  for (const file of ["public/brand/mark-dark.svg", "public/brand/logo.svg", "public/brand/logo-dark.svg",
+    "public/favicon.svg", "src/library/SiteName.tsx"]) {
+    expect(bars(file), file).toEqual(mark);
+  }
+});

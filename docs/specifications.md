@@ -24,7 +24,7 @@ This document defines the product and engineering contract for the 3D Prints app
 
 - The root route `/` opens the default model workspace and writes `model=<model-id>` into the URL.
 - The workspace left sidebar lists the catalog models. Its model search stays in place while they scroll.
-- The library and model pages have a sticky header: the site name, a short description with a README link, the Workshop and Home sections, and, at the top right, GitHub and the theme. On a phone the description moves to the library page and the sections to Browse.
+- The library and model pages have a sticky header: the mark and site name (`docs/brand.md`), a short description with a README link, the Workshop and Home sections, and, at the top right, GitHub and the theme. On a phone the description moves to the library page and the sections to Browse.
 - Opening a catalog model from the sidebar moves the app into that model by setting `model=<model-id>` in the URL.
 - The workspace contains a global header, a collapsible and resizable model sidebar, the 3D viewer, and a collapsible and resizable right parameter inspector.
 - Model selection lives in the left sidebar; the dashboard route is not part of the default product surface.

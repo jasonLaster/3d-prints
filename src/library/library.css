@@ -31,7 +31,11 @@
 }
 .site-header a { white-space: nowrap; }
 .site-header a:hover, .site-about a { text-decoration: underline; text-underline-offset: 3px; }
-.site-name { font-size: 16px; font-weight: 600; letter-spacing: -0.3px; }
+/* The mark is 16 px, where its bars and gaps are whole pixels. */
+.site-name { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; letter-spacing: -0.3px; }
+.site-name svg { flex: none; }
+/* The header is an odd number of pixels inside its border, which would center the mark on a half pixel. */
+.site-header .site-name { position: relative; top: 0.5px; }
 .site-about { color: var(--muted); font-weight: 400; }
 .site-about a { color: var(--muted-strong); font-weight: 500; }
 .site-about a:hover { color: var(--foreground); }
@@ -491,6 +495,11 @@
   .group-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 18px; }
   .render-frame, .is-related .render-frame { height: 220px; }
   .is-wide .render-frame { --frame: 280px; }
+}
+
+/* The narrowest phones have room for the name only. */
+@media (max-width: 359px) {
+  .site-header .site-name svg { display: none; }
 }
 
 @media (max-width: 760px) {
