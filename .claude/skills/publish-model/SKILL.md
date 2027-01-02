@@ -14,6 +14,10 @@ The reference is `docs/model-images.md`. Run everything from the repository root
 3. **Renders first.** `npm run images -- <id> --renders-only`, then open
    `public/models/<id>/images/*.webp`. Fix a poor angle with `renders` in the listing. The
    photos copy these, so do not go on with a bad one.
+   - Wood, walls and screws in the preview need an entry in `src/workbench/parts.ts`.
+     Without one they render, and are listed, as printed plastic.
+   - Photos follow the `studio` render most closely. Pick the angle that shows every screw
+     and opening, such as from below for a shelf bracket.
 4. **Photos.** `npm run images -- <id>`. This runs `codex exec` with image generation on
    the signed-in Codex account, about 40 seconds per photo. Run it in the background for
    more than two models. If you are Codex, run the same command rather than calling
