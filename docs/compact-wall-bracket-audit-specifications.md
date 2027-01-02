@@ -15,8 +15,6 @@ The model id is still `compact-wall-bracket`, so old links and saved versions op
 | Screws | Three per flange, two of them side by side | Three in the wall, two in the shelf, in one line |
 | Print orientation | Standing on a flange | Lying on the truss |
 
-`models/compact-wall-bracket/reference/` still holds the source STL of the earlier bracket. Nothing uses it now.
-
 ## Geometry contract
 
 - Two flanges meet at the shelf's back corner. A brace joins their ends, and a strut runs from the corner to the middle of the brace.
