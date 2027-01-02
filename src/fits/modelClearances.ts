@@ -2,6 +2,7 @@ import { getAngledDrillGuideSpec, type AngledDrillGuideModelDefinition } from ".
 import { getMetricNutKnobSpec } from "../models/metricNutKnob";
 import { getMiterRunnerWedgeSpec } from "../models/miterRunnerWedge";
 import { getMiterSledBracketSpec } from "../models/miterSledBracket";
+import { getRouterSledRiserLegSpec, type RouterSledRiserLegModelDefinition } from "../models/routerSledRiserLeg";
 import { getSandpaperBoxSpec, type SandpaperBoxModelDefinition } from "../models/sandpaperBox";
 import { getParam } from "../models/shared";
 import type {
@@ -161,8 +162,9 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
       fit: {
         joint: "flat-tongue",
         factor: 1,
-        engagedLengthMm: (params) => getParam(params, "legThickness"),
-        caveat: "The key is boxed in on all four sides, and the leg's key prints on its side. Try one shoe and one spacer first.",
+        engagedLengthMm: (params, model) =>
+          getRouterSledRiserLegSpec(params, narrow<RouterSledRiserLegModelDefinition>(model, "router-sled-riser-leg-v1")).keyLength,
+        caveat: "The key is boxed in on all four sides, and the leg's socket prints on its side. Try one shoe and one spacer first.",
       },
     },
   },
