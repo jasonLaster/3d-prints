@@ -61,7 +61,7 @@ export {
 } from "./doorLockAdapter";
 export {
   createCompactWallBracketGeometry,
-  createCompactWallBracketTwoUpGeometries,
+  createCompactWallBracketPartGeometries,
   getCompactWallBracketSpec,
   updateCompactWallBracketGuide,
 } from "./compactWallBracket";

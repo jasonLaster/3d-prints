@@ -1,21 +1,46 @@
 {
   "purpose": "home",
-  "tagline": "A triangular bracket that prints two to a plate.",
+  "tagline": "A triangulated shelf bracket in three sizes, printed as a pair.",
   "filament": {
     "*": "#ece8df"
   },
   "photos": [
     {
       "key": "scene",
-      "caption": "Before mounting",
-      "alt": "Warm white triangular bracket on an oak shelf board",
-      "scene": "Lying on an oak shelf board on a workbench with two wood screws and a pencil beside it, soft daylight."
+      "caption": "On the wall",
+      "alt": "Oak shelf on a plaster wall, held up by two warm white triangular brackets",
+      "scene": "The assembly as shown, mounted on a sage green plaster wall in a calm living room, seen from below and to one side like the first image. Both wall flanges sit flat against the wall, the back edge of the oak shelf touches the wall, and three books and a small ceramic bowl stand on top. Each bracket is a triangle with one strut from its corner to the middle of its brace, so it has two openings. Its wall flange has three round-head screws in one vertical line, two near the top and one at the bottom, and its shelf flange has two. The long screw shanks are hidden inside the wall."
     },
     {
       "key": "in-use",
-      "caption": "In the room",
-      "alt": "Warm white triangular bracket standing on an oak table",
-      "scene": "Standing upright on its edge on an oak table in front of a pale plaster wall, a small potted plant blurred behind."
+      "caption": "In the kitchen",
+      "alt": "Oak shelf with jars on two warm white triangular brackets",
+      "scene": "The assembly as shown, mounted on a muted blue kitchen wall, seen from slightly below the shelf. Both wall flanges sit flat against the wall, the back edge of the oak shelf touches the wall, and four small glass jars of dry pasta stand on top. Each bracket is a triangle with one strut from its corner to the middle of its brace, so it has two openings. Its wall flange has three round-head screws in one vertical line, two near the top and one at the bottom, and its shelf flange has two. The long screw shanks are hidden inside the wall."
+    }
+  ],
+  "renders": [
+    {
+      "key": "studio",
+      "azimuth": -35,
+      "elevation": -24
+    },
+    {
+      "key": "back",
+      "azimuth": -150,
+      "elevation": 18
+    },
+    {
+      "key": "above",
+      "caption": "From the front",
+      "azimuth": 33,
+      "elevation": 10
+    },
+    {
+      "key": "exploded",
+      "caption": "Exploded view",
+      "azimuth": 30,
+      "elevation": 8,
+      "explode": 0.3
     }
   ]
 }

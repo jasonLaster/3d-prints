@@ -100,14 +100,13 @@ Adjustable Miter Runner Wedge:
 - Export the current geometry broad-face-down at Z = 0; the 240.084127 mm length must fit the 250 mm safe build span.
 - See `docs/miter-runner-wedge-audit-specifications.md` for the evidence brief, exact equations, measured coordinates, proof views, and physical-fit gate.
 
-Compact Wall Bracket:
+Shelf Bracket (`compact-wall-bracket`):
 
-- The retained source body measures 190.9188 × 25.6 × 99.9285 mm and contains no bolt bores or countersinks.
-- The default remake reduces only the outer span and rise to 115 × 60.2 mm while retaining the full 25.6 mm body depth, 10 mm base rail, and 6.4 mm diagonal/web minimums.
-- Plate size, edge margin, and pair gap remain editable. The default two-up layout is 235 × 60.2 mm on a 250 mm square usable plate with 5 mm requested edge margins.
-- Single and two-up STLs print broad-face-down at Z = 0. The two-up file contains two separate manifold bracket shells.
-- The fit and strength checks are geometric screens, not load certification; the actual slicer profile, material, layer bonding, attachment, fasteners, and installed proof load govern use.
-- See `docs/compact-wall-bracket-audit-specifications.md` for source custody, selective-scaling, print-layout, and audit details.
+- Two flanges, a brace and a corner strut, in 127, 177.8 and 215.9 mm presets. It replaces a bracket without screw holes and keeps its model id.
+- Prints lying on the truss, without supports, so the load runs along the layers. Left and right are mirror images that nest on one plate.
+- Three wall and two shelf screws per bracket, on flat seats and all reachable with a straight driver.
+- No load rating: it has not been load tested, and the app must keep saying so.
+- See `docs/compact-wall-bracket-audit-specifications.md` for the reference, credit and checks.
 
 Taper Shim Jig, 45° Drill Guide, Backgammon Checker, Hardware Fit Gauge and Joint Sampler:
 
