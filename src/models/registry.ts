@@ -28,6 +28,7 @@ import { sandpaperBoxUpright } from "./definitions/sandpaperBoxUpright";
 import { sawStopMiterRunner } from "./definitions/sawStopMiterRunner";
 import { sconceBracket } from "./definitions/sconceBracket";
 import { sconceFrenchCleat } from "./definitions/sconceFrenchCleat";
+import { sconceKeyholeRail } from "./definitions/sconceKeyholeRail";
 import { simpleBox } from "./definitions/simpleBox";
 import { slabJigLeg } from "./definitions/slabJigLeg";
 import { taperShimJig } from "./definitions/taperShimJig";
@@ -78,6 +79,7 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
   { definition: routerSledRiserLeg, models: ["router-sled-riser-leg"] },
   { definition: sawStopMiterRunner, models: ["sawstop-miter-runner"] },
   { definition: sconceBracket, models: ["sconce-keyhole-bracket"] },
+  { definition: sconceKeyholeRail, models: ["sconce-keyhole-rail"] },
   { definition: sconceFrenchCleat, models: ["sconce-french-cleat"] },
   { definition: concentricTubeJig, models: [], retired: ["concentric-tube-jig"] },
   { definition: taperShimJig, models: [], retired: ["taper-shim-jig"] },

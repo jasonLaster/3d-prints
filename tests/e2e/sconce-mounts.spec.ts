@@ -7,14 +7,26 @@ import {
   getParameterLimits,
   getSconceBracketSpec,
   getSconceFrenchCleatSpec,
+  getSconceKeyholeRailSpec,
   type SconceBracketModelDefinition,
   type SconceFrenchCleatModelDefinition,
+  type SconceKeyholeRailModelDefinition,
 } from "../../src/models";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const load = (id: string) => JSON.parse(fs.readFileSync(path.join(root, `public/models/${id}/model.json`), "utf8"));
 const bracket = load("sconce-keyhole-bracket") as SconceBracketModelDefinition;
 const cleat = load("sconce-french-cleat") as SconceFrenchCleatModelDefinition;
+const rail = load("sconce-keyhole-rail") as SconceKeyholeRailModelDefinition;
+
+test("more room to miss needs a taller opening", () => {
+  const defaults = getDefaultParams(rail);
+  const spec = getSconceKeyholeRailSpec(defaults, rail);
+  // 5 flange + 0.5 gap + 21 button, 10.8 of lift and 0.5 to spare.
+  expect(spec.neededGap).toBeCloseTo(37.8, 6);
+  expect(getParameterLimits(rail, defaults, "wiggle").max).toBeCloseTo(3.7, 6);
+  expect(getParameterLimits(rail, { ...defaults, gapHeight: 60 }, "wiggle").max).toBe(8);
+});
 
 test("keyhole spacing follows the light and the screws stay inside the oak", () => {
   const defaults = getDefaultParams(bracket);
@@ -43,6 +55,7 @@ test("the cleat fits its opening and its stops leave only the play asked for", (
 for (const { model, query, status, button } of [
   { model: bracket, query: "sconceLength=700", status: "Wall screws 642.4 mm apart", button: "Export part STLs" },
   { model: cleat, query: "gapHeight=50", status: "Fits a 50.0 mm opening", button: "Export both cleat STLs" },
+  { model: rail, query: "spacing=180", status: "Each can miss by 3.5 mm in any direction", button: "Export all part STLs" },
 ]) {
   test(`${model.id} opens from a link and exports its parts`, async ({ page }) => {
     await page.goto(`/?model=${model.id}&unit=mm&${query}`);

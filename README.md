@@ -133,6 +133,12 @@ Current models:
   - Config: `public/models/sconce-keyhole-bracket/model.json`
   - Audit script: `models/sconce-keyhole-bracket/audit.mjs`
   - Source generator: `models/sconce-keyhole-bracket/generate-source.mjs`
+- `sconce-keyhole-rail`
+  - Two hidden keyhole brackets on one rail, with sliding wall buttons and a spacer to set them.
+  - STLs: `public/models/sconce-keyhole-rail/sconce-keyhole-rail-*.stl`
+  - Config: `public/models/sconce-keyhole-rail/model.json`
+  - Audit script: `models/sconce-keyhole-rail/audit.mjs`
+  - Source generator: `models/sconce-keyhole-rail/generate-source.mjs`
 - `sconce-french-cleat`
   - One long hidden French cleat for a wood wall light, with end stops.
   - STLs: `public/models/sconce-french-cleat/sconce-french-cleat-*.stl`

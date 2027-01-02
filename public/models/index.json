@@ -1324,6 +1324,43 @@
       ]
     },
     {
+      "id": "sconce-keyhole-rail",
+      "name": "Sconce Keyhole Rail",
+      "configUrl": "/models/sconce-keyhole-rail/model.json",
+      "purpose": "home",
+      "tagline": "Hidden keyhole rail whose wall buttons forgive a missed hole.",
+      "images": [
+        {
+          "url": "/models/sconce-keyhole-rail/images/studio.webp?v=c94e1f22",
+          "thumbUrl": "/models/sconce-keyhole-rail/images/studio-small.webp?v=86fea46e",
+          "kind": "render",
+          "caption": "From inside the light",
+          "alt": "Sconce Keyhole Rail, from inside the light"
+        },
+        {
+          "url": "/models/sconce-keyhole-rail/images/back.webp?v=b1535a11",
+          "thumbUrl": "/models/sconce-keyhole-rail/images/back-small.webp?v=d007fc22",
+          "kind": "render",
+          "caption": "From the wall",
+          "alt": "Sconce Keyhole Rail, from the wall"
+        },
+        {
+          "url": "/models/sconce-keyhole-rail/images/above.webp?v=dbb5986c",
+          "thumbUrl": "/models/sconce-keyhole-rail/images/above-small.webp?v=709593a3",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Sconce Keyhole Rail, from above"
+        },
+        {
+          "url": "/models/sconce-keyhole-rail/images/exploded.webp?v=2822c0d8",
+          "thumbUrl": "/models/sconce-keyhole-rail/images/exploded-small.webp?v=ebb7184f",
+          "kind": "render",
+          "caption": "Exploded view",
+          "alt": "Sconce Keyhole Rail, exploded view"
+        }
+      ]
+    },
+    {
       "id": "sconce-french-cleat",
       "name": "Sconce French Cleat",
       "configUrl": "/models/sconce-french-cleat/model.json",

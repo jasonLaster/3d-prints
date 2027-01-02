@@ -199,6 +199,8 @@ export { applySlabJigLegMorph, getSlabJigLegBedFit } from "./slabJigLeg";
 export type { SlabJigLegModelDefinition } from "./slabJigLeg";
 export { buildLightCleat, buildWallCleat, createSconceFrenchCleatPartGeometries, getSconceFrenchCleatSpec } from "./sconceFrenchCleat";
 export type { SconceFrenchCleatModelDefinition } from "./sconceFrenchCleat";
+export { buildButton, buildMarker, buildRail, buildSpacer, createSconceKeyholeRailPartGeometries, getSconceKeyholeRailSpec } from "./sconceKeyholeRail";
+export type { SconceKeyholeRailModelDefinition } from "./sconceKeyholeRail";
 export { buildSconceBracket, buildScrewGauge, createSconceBracketPartGeometries, getSconceBracketSpec } from "./sconceBracket";
 export type { SconceBracketModelDefinition } from "./sconceBracket";
 export { withCsg } from "./csg";

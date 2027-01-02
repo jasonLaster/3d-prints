@@ -79,6 +79,14 @@ const RULES: Partial<Record<ModelConfig["viewer"], PartRule[]>> = {
     { match: /^light-screw-/, id: "light-screws", label: "Light screws", kind: "hardware", finish: "brass", explode: [0, 0.02, 0.02] },
     { match: /^wall-screw/, id: "wall-screws", label: "Wall screws", kind: "hardware", finish: "steel", explode: [0, 0.1, 0] },
   ],
+  "sconce-keyhole-rail-v1": [
+    { match: /^adjustable-body$/, when: (params) => params.view >= 0.5, id: "spacer", label: "Spacer", kind: "printed", explode: [0, 0.18, 0] },
+    { match: /^adjustable-body$/, id: "rail", label: "Rail with two brackets", kind: "printed", explode: [0, 0, 0.14] },
+    { match: /^button-/, id: "buttons", label: "Wall buttons", kind: "printed" },
+    { match: /^oak-top$/, id: "oak", label: "Top board (cut away)", kind: "wood", explode: [0, 0, 0.3] },
+    { match: /^light-screw-/, id: "light-screws", label: "Light screws", kind: "hardware", finish: "brass", explode: [0, -0.05, 0.05] },
+    { match: /^wall-screw-/, id: "wall-screws", label: "Wall screws", kind: "hardware", finish: "steel", explode: [0, 0.08, 0] },
+  ],
   "sconce-bracket-v1": [
     { match: /^adjustable-body$/, id: "bracket", label: "Bracket", kind: "printed" },
     { match: /^oak-return$/, id: "oak", label: "Oak end return", kind: "wood", explode: [-0.5, 0, 0] },
