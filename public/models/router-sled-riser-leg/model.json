@@ -1,0 +1,280 @@
+{
+  "id": "router-sled-riser-leg",
+  "name": "Adjustable Router Sled Leg",
+  "subtitle": "SBR20 rail leg with stacking spacers for 1/2 to 3 in boards",
+  "description": "Router sled leg that changes height with stacked spacers. Set the board thickness, from 1/2 to 3 in, and it shows which of the 1/4, 1/2, 3/4 and 1 in spacers go under each rail. The spacers key into each other and one M8 bolt per foot clamps the stack. The router sets the final depth.",
+  "viewer": "router-sled-riser-leg-v1",
+  "stl": {
+    "fileName": "router-sled-riser-leg-leg.stl",
+    "sourceName": "procedural-router-sled-riser-leg.stl",
+    "units": "mm",
+    "url": "/models/router-sled-riser-leg/router-sled-riser-leg-leg.stl"
+  },
+  "fitCouponStl": {
+    "url": "/models/slab-jig-leg/slab-jig-leg-rail-fit-coupons.stl",
+    "fileName": "slab-jig-leg-rail-fit-coupons.stl"
+  },
+  "export": {
+    "filePrefix": "router-sled-riser-leg"
+  },
+  "parts": [
+    {
+      "key": "leg",
+      "label": "Leg",
+      "quantity": 2,
+      "fileName": "router-sled-riser-leg-leg.stl",
+      "url": "/models/router-sled-riser-leg/router-sled-riser-leg-leg.stl"
+    },
+    {
+      "key": "shoe",
+      "label": "Shoe",
+      "quantity": 4,
+      "fileName": "router-sled-riser-leg-shoe.stl",
+      "url": "/models/router-sled-riser-leg/router-sled-riser-leg-shoe.stl"
+    },
+    {
+      "key": "spacer-1-4",
+      "label": "1/4 in spacer",
+      "quantity": 4,
+      "fileName": "router-sled-riser-leg-spacer-1-4.stl",
+      "url": "/models/router-sled-riser-leg/router-sled-riser-leg-spacer-1-4.stl"
+    },
+    {
+      "key": "spacer-1-2",
+      "label": "1/2 in spacer",
+      "quantity": 4,
+      "fileName": "router-sled-riser-leg-spacer-1-2.stl",
+      "url": "/models/router-sled-riser-leg/router-sled-riser-leg-spacer-1-2.stl"
+    },
+    {
+      "key": "spacer-3-4",
+      "label": "3/4 in spacer",
+      "quantity": 4,
+      "fileName": "router-sled-riser-leg-spacer-3-4.stl",
+      "url": "/models/router-sled-riser-leg/router-sled-riser-leg-spacer-3-4.stl"
+    },
+    {
+      "key": "spacer-1",
+      "label": "1 in spacer",
+      "quantity": 4,
+      "fileName": "router-sled-riser-leg-spacer-1.stl",
+      "url": "/models/router-sled-riser-leg/router-sled-riser-leg-spacer-1.stl"
+    }
+  ],
+  "geometry": {
+    "mainAxis": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "lowestRail": 19.05,
+    "shoeHeight": 10,
+    "spacers": [
+      6.35,
+      12.7,
+      19.05,
+      25.4
+    ],
+    "barHeight": 20.5,
+    "rail": {
+      "shaft": 20,
+      "shaftCenter": 27,
+      "baseWidth": 45,
+      "baseThickness": 5,
+      "neckWidth": 19
+    },
+    "railFits": [
+      {
+        "label": "Snug",
+        "radial": 0.2,
+        "planar": 0.1
+      },
+      {
+        "label": "Medium",
+        "radial": 0.4,
+        "planar": 0.2
+      },
+      {
+        "label": "Loose",
+        "radial": 0.6,
+        "planar": 0.35
+      }
+    ],
+    "endWall": 7,
+    "shaftWall": 8,
+    "fillet": 6,
+    "edgeChamfer": 1,
+    "footOuter": 24,
+    "footInner": 54,
+    "footCorner": 8,
+    "shoeChamfer": 2,
+    "boltX": 40,
+    "boltHardwareId": 31,
+    "nutHardwareId": 24,
+    "boltHeadRecess": 0.7,
+    "boltHeadGap": 0.3,
+    "washerThickness": 1.6,
+    "washerDiameter": 16,
+    "boltReserve": 1,
+    "boltLengths": [
+      60,
+      80,
+      100
+    ],
+    "keyWidth": 12,
+    "keyDepth": 3,
+    "keyRoom": 0.5,
+    "minimumWall": 4,
+    "bedSize": 256,
+    "bedMargin": 4
+  },
+  "parameters": [
+    {
+      "key": "boardThickness",
+      "label": "Board thickness",
+      "group": "Height",
+      "statusLabel": "Board",
+      "default": 38.1,
+      "limits": {
+        "min": 12.7,
+        "max": 76.2,
+        "step": 1.5875
+      }
+    },
+    {
+      "key": "boardGap",
+      "label": "Least gap above board",
+      "group": "Height",
+      "default": 6.35,
+      "limits": {
+        "min": 0,
+        "max": 25.4,
+        "step": 1.5875
+      }
+    },
+    {
+      "key": "railSpacing",
+      "label": "Rail spacing",
+      "group": "Leg",
+      "statusLabel": "Rails",
+      "default": 195.592,
+      "limits": {
+        "min": 160,
+        "max": 240,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "legThickness",
+      "label": "Leg thickness",
+      "group": "Leg",
+      "default": 30,
+      "limits": {
+        "min": 20,
+        "max": 50,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "footWidth",
+      "label": "Foot width along rails",
+      "group": "Leg",
+      "default": 50,
+      "limits": {
+        "min": 40,
+        "max": 80,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "railFit",
+      "label": "Rail fit",
+      "group": "Fit",
+      "default": 1,
+      "limits": {
+        "min": 0,
+        "max": 2,
+        "step": 1
+      }
+    },
+    {
+      "key": "keyClearance",
+      "label": "Key clearance",
+      "group": "Fit",
+      "default": 0.4,
+      "limits": {
+        "min": 0.1,
+        "max": 0.8,
+        "step": 0.05
+      }
+    }
+  ],
+  "audit": {
+    "toleranceMm": 0.05,
+    "dimensionTargets": [
+      "With no spacers the rails sit 3/4 in (19.05 mm) above the bench; with all four they sit 3 1/4 in (82.55 mm) above it.",
+      "The 1/4, 1/2, 3/4 and 1 in spacers reach every 1/4 in step from 0 to 2 1/2 in.",
+      "The rails are 195.592 mm apart, as on the printed SBR20 leg.",
+      "The medium rail slot has a 20.8 mm shaft opening and a 45.4 × 5.4 mm base opening.",
+      "Each 12 × 30 mm key is 3 mm deep in a 3.5 mm socket with 0.4 mm play."
+    ],
+    "invariants": [
+      "Keep at least the chosen gap between the board and the rails for every board from 1/2 to 3 in.",
+      "Change height only with spacers; board thickness never changes a printed part.",
+      "Stack faces carry the load: keys stop short of the socket floor.",
+      "Keep the bolt clear of the rail slot and through every piece of the stack.",
+      "Keep the socket inside the foot when the leg thickness or foot width changes.",
+      "Keep the rail slot and spacing interchangeable with the SBR20 leg."
+    ],
+    "checks": [
+      {
+        "key": "spacerStack",
+        "label": "Spacer stack"
+      },
+      {
+        "key": "boardClearance",
+        "label": "Board clearance"
+      },
+      {
+        "key": "heightRange",
+        "label": "Height range"
+      },
+      {
+        "key": "boltLength",
+        "label": "Clamp bolt"
+      },
+      {
+        "key": "boltTip",
+        "label": "Bolt tip"
+      },
+      {
+        "key": "railFit",
+        "label": "Rail slot fit"
+      },
+      {
+        "key": "keyJoint",
+        "label": "Key joint"
+      },
+      {
+        "key": "minimumWalls",
+        "label": "Minimum floors"
+      },
+      {
+        "key": "bedFit",
+        "label": "P2S bed fit"
+      },
+      {
+        "key": "printOrientation",
+        "label": "Print orientation"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "audit",
+      "path": "models/router-sled-riser-leg/audit.mjs",
+      "command": "npm run audit -- router-sled-riser-leg",
+      "description": "Assembles every stack and checks heights, seating, play, bolt path and bed fit with solids."
+    }
+  ]
+}

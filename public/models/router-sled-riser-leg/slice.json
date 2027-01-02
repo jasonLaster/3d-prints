@@ -1,0 +1,85 @@
+{
+  "modelId": "router-sled-riser-leg",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "ca26c4fa1d0e273471b7a91d35b07ce7e9c7e950d274ecf4c1844aed947c2b78",
+  "params": {
+    "boardThickness": 38.1,
+    "boardGap": 6.35,
+    "railSpacing": 195.592,
+    "legThickness": 30,
+    "footWidth": 50,
+    "railFit": 1,
+    "keyClearance": 0.4
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Tough+",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 3,
+    "infillPercent": 15,
+    "supports": false,
+    "notes": [
+      "The full kit for one sled: 2 legs, 4 shoes and 4 of each spacer.",
+      "Print one shoe and one 1/4 in spacer first to check the key fit.",
+      "Spacers print with the top face on the bed and the key up. Use the same settings for all four of a size so they come out the same height.",
+      "3 walls and 15% infill: the stack is only squeezed. 4 walls and 25% takes about 3 h and 200 g more."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 22294,
+      "grams": 286.02,
+      "parts": [
+        "leg",
+        "leg-2",
+        "spacer-1-4",
+        "spacer-1-2",
+        "shoe",
+        "shoe-2",
+        "shoe-3",
+        "shoe-4"
+      ]
+    },
+    {
+      "seconds": 24978,
+      "grams": 332.26,
+      "parts": [
+        "spacer-1-4-2",
+        "spacer-1-4-3",
+        "spacer-1-4-4",
+        "spacer-1-2-2",
+        "spacer-1-2-3",
+        "spacer-1-2-4",
+        "spacer-3-4",
+        "spacer-3-4-2",
+        "spacer-3-4-3",
+        "spacer-3-4-4",
+        "spacer-1",
+        "spacer-1-2",
+        "spacer-1-3",
+        "spacer-1-4"
+      ]
+    }
+  ],
+  "seconds": 47272,
+  "grams": 618.28,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 1587,
+    "supportGrams": 8.5
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Tough+. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "router-sled-riser-leg.3mf"
+}
