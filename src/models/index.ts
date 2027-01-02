@@ -179,7 +179,7 @@ export { createHardwareFitGaugeGeometry, getHardwareFitGaugeSpec } from "./hardw
 export type { HardwareFitGaugeModelDefinition } from "./hardwareFitGauge";
 export { buildJointPieces, createJointSamplerGeometry, getJointSamplerSpec, JOINT } from "./jointSampler";
 export type { JointSamplerModelDefinition } from "./jointSampler";
-export { createPushStickSetPartGeometries, getPushStickSetSpec, getThicknessLabel } from "./pushStickSet";
+export { createPushStickSetPartGeometries, CUTOUT, cutoutCenters, getPushStickSetSpec, getThicknessLabel } from "./pushStickSet";
 export type { PushStickSetModelDefinition } from "./pushStickSet";
 export { withCsg } from "./csg";
 export {

@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { definePrint, lengths, lengthsWith } from "../definition";
 import {
   createPushStickCaddyGeometry,
+  CUTOUT,
   createPushStickSetPartGeometries,
   createPushStickSetPreviewParts,
   getPushStickPreviewPoint,
@@ -22,9 +23,24 @@ export const pushStickSet = definePrint<PushStickSetModelDefinition>({
   viewer: "push-stick-set-v1",
   kernels: ["csg"],
   parameters: {
-    ...lengthsWith({ fine: true }, "thinThickness", "mediumThickness", "thickThickness"),
+    ...lengthsWith({ fine: true }, "thinThickness", "mediumThickness", "thickThickness", "extraThickness"),
     ...lengths("stickLength", "bodyHeight", "handleHeight", "footHeight", "hookDepth", "caddyDepth"),
     handleLean: { kind: "angle" },
+    cutouts: {
+      kind: "choice",
+      name: "Cutout shape",
+      title: "Cutouts",
+      style: "segmented",
+      options: [
+        { value: CUTOUT.none, label: "Solid" },
+        { value: CUTOUT.hexagons, label: "Honeycomb" },
+        { value: CUTOUT.circles, label: "Circles" },
+        { value: CUTOUT.windows, label: "Windows" },
+      ],
+      hint: "Windows save the most plastic at about the same print time. Honeycomb and circles look lighter but add walls around every hole, so they print slower.",
+    },
+    cutoutSize: { kind: "length", hidden: (params) => [CUTOUT.none, CUTOUT.windows].includes(getParam(params, "cutouts") as 0 | 3) },
+    edgeRound: { kind: "length", fine: true, hint: "Rounds both faces' edges for the hand. Thin sticks are limited to leave a flat band mid-edge; the sole stays square for the foot." },
     ...lengthsWith({ fine: true, decimalInches: true, fineMetric: true }, "footClearance", "slotClearance"),
   },
   limits: getPushStickSetParameterLimits,
@@ -82,7 +98,7 @@ export const pushStickSet = definePrint<PushStickSetModelDefinition>({
   export: {
     fileName: (params, config) => {
       const mm = (key: string) => compactNumber(getParam(params, key));
-      return `${config.export.filePrefix}-${mm("thinThickness")}-${mm("mediumThickness")}-${mm("thickThickness")}-L${mm("stickLength")}-fit-${mm("footClearance")}.stl`;
+      return `${config.export.filePrefix}-${mm("thinThickness")}-${mm("mediumThickness")}-${mm("thickThickness")}-${mm("extraThickness")}-L${mm("stickLength")}-fit-${mm("footClearance")}.stl`;
     },
     parts: createPushStickSetPartGeometries,
     label: "Export sticks, feet, rack & coupon STLs",
@@ -91,8 +107,8 @@ export const pushStickSet = definePrint<PushStickSetModelDefinition>({
     notes: {
       title: "Print set & use",
       items: [
-        "PLA: three push sticks, printed flat, and the rack, base down",
-        "TPU (95A): three feet, printed flat, in the same thickness as their sticks",
+        "PLA: four push sticks, printed flat, and the rack, base down",
+        "TPU (95A): four feet, printed flat, in the same thickness as their sticks",
         "Print first: the fit coupon in PLA and the thin foot in TPU",
         "No supports anywhere",
       ],
@@ -100,7 +116,7 @@ export const pushStickSet = definePrint<PushStickSetModelDefinition>({
         "Press a tab of the thin TPU foot into each coupon socket. Keep the clearance that goes in by thumb and does not fall out, and set Foot fit to it.",
         "Lay each foot under its stick and press the tabs in sideways, heel hook at the handle end.",
         "Rest the sole on the stock and hook the heel over its trailing end. Grip the handle and push forward and down.",
-        "Replace the foot when the blade has nicked it. Keep a spare of each in the rack's wide slot.",
+        "Replace the foot when the blade has nicked it.",
         "Store the sticks standing on their soles in the rack, or hang them by the hole in the handle.",
       ],
       paragraphs: [
