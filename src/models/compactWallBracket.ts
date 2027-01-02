@@ -232,6 +232,8 @@ export function getCompactWallBracketPoint(params: ModelParams, model: CompactWa
   return toWorld(useFrame(getCompactWallBracketSpec(params, model), model, "left"), point);
 }
 
+/** Not the shared metal, which draws in front and would show the shanks through the wall. */
+const STEEL: MaterialSpec = { color: "#8b9198", roughness: 0.45, metalness: 0.7 };
 const WALL: MaterialSpec = { color: { light: "#e9e6df", dark: "#4b5058" }, roughness: 0.95, metalness: 0 };
 
 export function createCompactWallBracketPreviewParts(params: ModelParams, model: CompactWallBracketModelDefinition): ScenePart[] {
@@ -252,8 +254,8 @@ export function createCompactWallBracketPreviewParts(params: ModelParams, model:
   const screws = (["left", "right"] as const).flatMap((hand, index) => {
     const frame = useFrame(spec, model, hand);
     return [
-      ...spec.wallScrews.map((y, i) => ({ key: `wall-screw-${index * 3 + i + 1}`, material: "metal", geometry: screw(frame, wallAxis(spec, y), g.wallScrewLength) })),
-      ...spec.shelfScrews.map((x, i) => ({ key: `shelf-screw-${index * 2 + i + 1}`, material: "metal", geometry: screw(frame, shelfAxis(spec, x), spec.shelfScrewMax) })),
+      ...spec.wallScrews.map((y, i) => ({ key: `wall-screw-${index * 3 + i + 1}`, material: STEEL, geometry: screw(frame, wallAxis(spec, y), g.wallScrewLength) })),
+      ...spec.shelfScrews.map((x, i) => ({ key: `shelf-screw-${index * 2 + i + 1}`, material: STEEL, geometry: screw(frame, shelfAxis(spec, x), spec.shelfScrewMax) })),
     ];
   });
   return [
