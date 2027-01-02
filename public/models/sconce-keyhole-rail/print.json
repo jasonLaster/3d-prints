@@ -1,0 +1,14 @@
+{
+  "parts": [
+    "rail",
+    "button",
+    "spacer",
+    "marker"
+  ],
+  "walls": 4,
+  "infillPercent": 20,
+  "notes": [
+    "Everything lies flat, as placed. No supports.",
+    "4 walls or more: the brackets and buttons carry the light."
+  ]
+}

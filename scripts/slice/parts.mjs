@@ -94,6 +94,7 @@ const partSets = {
   "miter-runner-wedge-v1": "createMiterRunnerPartGeometries",
   "sawstop-miter-runner-v1": "createSawStopMiterRunnerPartGeometries",
   "sconce-french-cleat-v1": "createSconceFrenchCleatPartGeometries",
+  "sconce-keyhole-rail-v1": "createSconceKeyholeRailPartGeometries",
   "sconce-bracket-v1": "createSconceBracketPartGeometries",
   "compact-wall-bracket-v1": "createCompactWallBracketPartGeometries",
   "push-stick-set-v1": "createPushStickSetPartGeometries",

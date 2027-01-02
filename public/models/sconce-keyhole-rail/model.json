@@ -1,0 +1,239 @@
+{
+  "id": "sconce-keyhole-rail",
+  "name": "Sconce Keyhole Rail",
+  "subtitle": "Two hidden keyhole brackets on one rail, with a spacer to set the wall screws",
+  "description": "Hidden mount for a wood wall light, with room for drilling errors. Two keyhole brackets sit on one rail under the light's top board, so their spacing is printed in. They drop over two round wall buttons that turn and slide on their screws, and a spacer bar marks the holes and then holds both buttons in place while you tighten them.",
+  "viewer": "sconce-keyhole-rail-v1",
+  "stl": {
+    "fileName": "sconce-keyhole-rail-rail.stl",
+    "sourceName": "procedural-sconce-keyhole-rail.stl",
+    "units": "mm",
+    "url": "/models/sconce-keyhole-rail/sconce-keyhole-rail-rail.stl"
+  },
+  "export": {
+    "filePrefix": "sconce-keyhole-rail"
+  },
+  "parts": [
+    {
+      "key": "rail",
+      "label": "Rail with two brackets",
+      "quantity": 1,
+      "fileName": "sconce-keyhole-rail-rail.stl",
+      "url": "/models/sconce-keyhole-rail/sconce-keyhole-rail-rail.stl"
+    },
+    {
+      "key": "button",
+      "label": "Wall button",
+      "quantity": 2,
+      "fileName": "sconce-keyhole-rail-button.stl",
+      "url": "/models/sconce-keyhole-rail/sconce-keyhole-rail-button.stl"
+    },
+    {
+      "key": "spacer",
+      "label": "Spacer",
+      "quantity": 1,
+      "fileName": "sconce-keyhole-rail-spacer.stl",
+      "url": "/models/sconce-keyhole-rail/sconce-keyhole-rail-spacer.stl"
+    },
+    {
+      "key": "marker",
+      "label": "Hole marker",
+      "quantity": 2,
+      "fileName": "sconce-keyhole-rail-marker.stl",
+      "url": "/models/sconce-keyhole-rail/sconce-keyhole-rail-marker.stl"
+    }
+  ],
+  "geometry": {
+    "mainAxis": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "flange": 5,
+    "ridge": {
+      "start": 10,
+      "size": 7,
+      "flat": 3,
+      "front": 28,
+      "frontThickness": 4
+    },
+    "railEnd": 25,
+    "tab": {
+      "sideWidth": 7.5,
+      "thickness": 5.5,
+      "rampRise": 1.2,
+      "rampTop": 1.5,
+      "rampHeight": 7,
+      "belowCenter": 2.5,
+      "gusset": 4,
+      "gussetWidth": 4.5
+    },
+    "button": {
+      "rim": 2.5,
+      "cap": 3.6,
+      "wall": 2.2,
+      "topGap": 0.5,
+      "grip": 0.1,
+      "holeRoom": 0.2,
+      "headRoom": 0.2,
+      "headDegrees": 82
+    },
+    "slotPlay": {
+      "snug": 0.4,
+      "loose": 2
+    },
+    "liftRoom": 0.5,
+    "spacer": {
+      "thickness": 8,
+      "play": 0.3,
+      "edge": 6,
+      "window": 6,
+      "markHole": 3.6
+    },
+    "lightScrew": {
+      "hole": 3.9,
+      "shaft": 3.5,
+      "head": 7.2,
+      "headDegrees": 82,
+      "tabGap": 6,
+      "count": 4
+    },
+    "woodCover": 2.5,
+    "bedSize": 256,
+    "bedMargin": 4
+  },
+  "parameters": [
+    {
+      "key": "view",
+      "label": "Shown step",
+      "group": "View",
+      "default": 0,
+      "limits": {
+        "min": 0,
+        "max": 1,
+        "step": 1
+      }
+    },
+    {
+      "key": "gapHeight",
+      "label": "Opening height in the back",
+      "group": "Your light",
+      "default": 38.1,
+      "limits": {
+        "min": 38.1,
+        "max": 90,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "topThickness",
+      "label": "Top board thickness",
+      "group": "Your light",
+      "default": 12.7,
+      "limits": {
+        "min": 12.7,
+        "max": 25.4,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "spacing",
+      "label": "Bracket spacing",
+      "group": "Rail",
+      "default": 170,
+      "limits": {
+        "min": 120,
+        "max": 198,
+        "step": 1
+      }
+    },
+    {
+      "key": "wiggle",
+      "label": "Room to miss, each way",
+      "group": "Wall screws",
+      "default": 3.5,
+      "limits": {
+        "min": 2,
+        "max": 8,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "wallScrewHead",
+      "label": "#8 flat screw head",
+      "group": "Wall screws",
+      "default": 8.4,
+      "limits": {
+        "min": 7.4,
+        "max": 9.2,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "wallScrewShank",
+      "label": "Screw shank",
+      "group": "Wall screws",
+      "default": 4.2,
+      "limits": {
+        "min": 3.5,
+        "max": 4.6,
+        "step": 0.1
+      }
+    }
+  ],
+  "audit": {
+    "toleranceMm": 0.05,
+    "dimensionTargets": [
+      "The brackets are 170 mm apart on a 220 mm rail, under the 256 mm bed.",
+      "Each wall screw can miss its mark by 3.5 mm in any direction.",
+      "Lifting the light on takes 37.8 mm of a 1 1/2 in opening.",
+      "One slot has 0.4 mm of side play and the other 2 mm."
+    ],
+    "invariants": [
+      "Keep both brackets on one part, so that nothing can change their spacing.",
+      "Keep the spacer's cups at the same spacing as the brackets.",
+      "Let a button reach any point inside its circle by turning and sliding.",
+      "Keep a straight path for a screwdriver to every screw.",
+      "Keep every wall screw head below the button's face.",
+      "Print without supports, on the P2S bed."
+    ],
+    "checks": [
+      {
+        "key": "openingFit",
+        "label": "Fits the opening"
+      },
+      {
+        "key": "wiggle",
+        "label": "Room to miss"
+      },
+      {
+        "key": "capture",
+        "label": "Lead-in"
+      },
+      {
+        "key": "hold",
+        "label": "Hold on the wall"
+      },
+      {
+        "key": "lightScrews",
+        "label": "Screws into the light"
+      },
+      {
+        "key": "bedFit",
+        "label": "P2S bed fit"
+      },
+      {
+        "key": "printOrientation",
+        "label": "Print orientation"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "audit",
+      "path": "models/sconce-keyhole-rail/audit.mjs",
+      "command": "npm run audit -- sconce-keyhole-rail",
+      "description": "Moves the wall screws off their marks, sets the buttons with the spacer, and hangs the rail on them, at every corner of the limits."
+    }
+  ]
+}

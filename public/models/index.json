@@ -1429,6 +1429,57 @@
       ]
     },
     {
+      "id": "sconce-keyhole-rail",
+      "name": "Sconce Keyhole Rail",
+      "configUrl": "/models/sconce-keyhole-rail/model.json",
+      "purpose": "home",
+      "tagline": "Hidden keyhole rail whose wall buttons forgive a missed hole.",
+      "images": [
+        {
+          "url": "/models/sconce-keyhole-rail/images/scene.webp?v=1154e6a9",
+          "thumbUrl": "/models/sconce-keyhole-rail/images/scene-small.webp?v=553fd737",
+          "kind": "photo",
+          "caption": "On the bench",
+          "alt": "Terracotta keyhole rail on two round buttons under a piece of white oak"
+        },
+        {
+          "url": "/models/sconce-keyhole-rail/images/in-use.webp?v=4104ca08",
+          "thumbUrl": "/models/sconce-keyhole-rail/images/in-use-small.webp?v=90eecbeb",
+          "kind": "photo",
+          "caption": "With the oak",
+          "alt": "Terracotta keyhole rail holding a piece of white oak in front of a plaster wall"
+        },
+        {
+          "url": "/models/sconce-keyhole-rail/images/studio.webp?v=f752fe55",
+          "thumbUrl": "/models/sconce-keyhole-rail/images/studio-small.webp?v=1af01f3d",
+          "kind": "render",
+          "caption": "From inside the light",
+          "alt": "Sconce Keyhole Rail, from inside the light"
+        },
+        {
+          "url": "/models/sconce-keyhole-rail/images/back.webp?v=b7292fb2",
+          "thumbUrl": "/models/sconce-keyhole-rail/images/back-small.webp?v=f96b3496",
+          "kind": "render",
+          "caption": "From the wall",
+          "alt": "Sconce Keyhole Rail, from the wall"
+        },
+        {
+          "url": "/models/sconce-keyhole-rail/images/above.webp?v=3ddff3bc",
+          "thumbUrl": "/models/sconce-keyhole-rail/images/above-small.webp?v=4a6fc89f",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Sconce Keyhole Rail, from above"
+        },
+        {
+          "url": "/models/sconce-keyhole-rail/images/exploded.webp?v=698e2e95",
+          "thumbUrl": "/models/sconce-keyhole-rail/images/exploded-small.webp?v=58898ffc",
+          "kind": "render",
+          "caption": "Exploded view",
+          "alt": "Sconce Keyhole Rail, exploded view"
+        }
+      ]
+    },
+    {
       "id": "sconce-french-cleat",
       "name": "Sconce French Cleat",
       "configUrl": "/models/sconce-french-cleat/model.json",

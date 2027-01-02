@@ -22,6 +22,9 @@ The reference is `docs/model-images.md`. Run everything from the repository root
    the signed-in Codex account, about 40 seconds per photo. Run it in the background for
    more than two models. If you are Codex, run the same command rather than calling
    `image_gen` yourself, so that the stamps are written.
+   Photos copy cached renders. After a temporary change to the listing or `model.json`, such
+   as a one-off view, run `npm run images -- <id> --force` once it is undone. Do not run
+   browser tests at the same time: this command rewrites the catalog they read.
 5. **Look at every photo** next to `studio.webp` and `back.webp`:
    - same number and position of holes, lobes, slots, screws and parts
    - same proportions and colours, and no invented mechanism or text
