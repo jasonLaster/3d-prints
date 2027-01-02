@@ -22,6 +22,8 @@
   --accent-fill: #6259eb;
   --accent-soft: #efeefd;
   --accent-foreground: #ffffff;
+  /* The orange layer of the mark, in both themes. Not for controls or text. */
+  --brand: #ff6419;
   --danger: #b91c1c;
   --success: #16a34a;
   --warning: #d97706;

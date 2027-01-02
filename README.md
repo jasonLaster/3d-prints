@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-dark.svg" />
+  <img alt="" height="32" src="public/brand/logo.svg" />
+</picture>
+
 # 3D Prints
 
 Parametric 3D print workspace with Sculta WebAssembly previews and mesh checks, React controls and interactive Three.js cameras.
@@ -264,6 +269,8 @@ npm run test:e2e
 npm run verify
 npm run build:vercel
 ```
+
+`docs/brand.md` covers the logo, colors and type.
 
 `docs/model-definitions.md` explains how models are described and how to add one.
 

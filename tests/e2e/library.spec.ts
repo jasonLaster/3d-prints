@@ -143,6 +143,9 @@ test("the header and the model search stay in place, and jumps land below them",
   const sidebar = page.getByRole("complementary", { name: "Model navigation" });
   const box = async (locator: Locator) => (await locator.boundingBox())!;
   await expect(header.getByText("Parametric 3D-printable models.")).toBeVisible();
+  const mark = await header.getByRole("link", { name: "3D Prints" }).locator("svg").boundingBox();
+  expect(mark, "whole pixels keep the bars sharp").toMatchObject({ width: 16, height: 16 });
+  expect([mark!.x % 1, mark!.y % 1]).toEqual([0, 0]);
   await expect(header.getByRole("link", { name: "README" })).toHaveAttribute("href", `${REPOSITORY}#readme`);
   await expect(header.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", REPOSITORY);
   await expect(header.getByRole("radiogroup", { name: "Theme" })).toBeVisible();
