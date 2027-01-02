@@ -39,3 +39,10 @@ comparing them with a fresh `--renders-only --force` run.
 - Do not ask for a part to be installed inside something, for hands, or for a running
   machine: those are where the generator changes the shape.
 - State that bought tools are unbranded.
+- Leave the machine out if the part does not need it. A bandsaw came back with a drill
+  bit for a blade. Write "No machines in the picture."
+- Spell out engraved text: "The numbers read 00, 10 and 20, with no decimal points."
+- Avoid white or pale grey filament for small parts: they wash out in the renders.
+
+For exploded views, start at `"explode": 0.3` to `0.6`. At 1, most assemblies drift too
+far apart to read.
