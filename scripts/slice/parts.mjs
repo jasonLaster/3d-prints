@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import * as THREE from "three";
 import { STLExporter } from "three/examples/jsm/exporters/STLExporter.js";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
+import { cleanTriangles } from "../../src/cleanTriangles.mjs";
 import { prepareSolidExport, solidStl } from "../../src/solidExport.mjs";
 
 export const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -51,18 +52,10 @@ export function loadModelCode() {
   })();
 }
 
-// Matches createCleanExportGeometry in src/viewer/exportStl.ts: drop zero-area triangles.
+// Matches createCleanExportGeometry in src/viewer/exportStl.ts.
 function cleanMesh(geometry) {
   const source = geometry.index ? geometry.toNonIndexed() : geometry;
-  const { array } = source.getAttribute("position");
-  const kept = [];
-  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-  for (let i = 0; i < array.length; i += 9) {
-    a.fromArray(array, i);
-    b.fromArray(array, i + 3).sub(a);
-    c.fromArray(array, i + 6).sub(a);
-    if (b.cross(c).lengthSq() > 1e-12) kept.push(...array.slice(i, i + 9));
-  }
+  const kept = cleanTriangles(source.getAttribute("position").array);
   const clean = new THREE.BufferGeometry();
   clean.setAttribute("position", new THREE.Float32BufferAttribute(kept, 3));
   clean.computeVertexNormals();
