@@ -264,6 +264,7 @@ test("model JSON files satisfy the stricter catalog schema contract", () => {
       "dividerFit",
       "sections",
       "lidReady",
+      "latch",
       "bedFit",
       "printOrientation",
     ],

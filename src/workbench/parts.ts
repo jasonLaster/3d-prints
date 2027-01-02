@@ -116,7 +116,9 @@ const RULES: Partial<Record<ModelConfig["viewer"], PartRule[]>> = {
     { match: /^adjustable-body$/, id: "base", label: "Base", kind: "printed" },
     { match: /^divider-/, id: "dividers", label: "Dividers", kind: "printed", explode: [0, 0, 0.45] },
     { match: /^discs-/, id: "discs", label: "Sandpaper", kind: "reference", finish: "sand", explode: [0, 0, 1.1] },
-    { match: /^lid$/, id: "lid", label: "Future lid", kind: "reference", finish: "plastic", explode: [0, 0, 1.7] },
+    { match: /^lid$/, id: "lid", label: "Lid", kind: "printed", explode: [0, 0, 1.7] },
+    { match: /^hinge-pin-/, id: "hinge-pins", label: "Hinge pins", kind: "printed", explode: [0, 0.6, 0] },
+    { match: /^magnet-/, id: "magnets", label: "Latch magnets", kind: "hardware", finish: "steel", explode: [0, -0.3, 0.3] },
   ],
   "weighted-paper-towel-holder-v1": [
     { match: /^sand-fill-preview$/, id: "sand", label: "Sand fill", kind: "reference", finish: "sand", explode: [0.6, 0, 0] },

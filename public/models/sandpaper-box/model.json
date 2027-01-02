@@ -2,7 +2,7 @@
   "id": "sandpaper-box",
   "name": "Sandpaper Disc Box",
   "subtitle": "Movable dividers for 6-inch discs",
-  "description": "A half-cylinder trough that holds 6-inch sanding discs on edge like records. Dividers drop into slots between ribs along the sides, so each grit gets as much room as it needs. Open on top for now, with hinge knuckles ready for a matching lid.",
+  "description": "A half-cylinder trough that holds 6-inch sanding discs on edge like records. Dividers drop into slots between ribs along the sides, so each grit gets as much room as it needs. Use it open on top, or add the matching lid on two snap-in hinge pins, held shut by a pair of magnets.",
   "viewer": "sandpaper-box-v1",
   "stl": {
     "fileName": "sandpaper-box-base.stl",
@@ -27,6 +27,20 @@
       "quantity": 4,
       "fileName": "sandpaper-box-divider.stl",
       "url": "/models/sandpaper-box/sandpaper-box-divider.stl"
+    },
+    {
+      "key": "lid",
+      "label": "Lid",
+      "quantity": 1,
+      "fileName": "sandpaper-box-lid.stl",
+      "url": "/models/sandpaper-box/sandpaper-box-lid.stl"
+    },
+    {
+      "key": "hinge-pin",
+      "label": "Hinge pin",
+      "quantity": 2,
+      "fileName": "sandpaper-box-hinge-pin.stl",
+      "url": "/models/sandpaper-box/sandpaper-box-hinge-pin.stl"
     },
     {
       "key": "fit-test",
@@ -83,6 +97,20 @@
       "quantity": 1,
       "fileName": "sandpaper-box-pin-3.stl",
       "url": "/models/sandpaper-box/sandpaper-box-pin-3.stl"
+    },
+    {
+      "key": "latch-base",
+      "label": "Magnet lip test: base",
+      "quantity": 1,
+      "fileName": "sandpaper-box-latch-base.stl",
+      "url": "/models/sandpaper-box/sandpaper-box-latch-base.stl"
+    },
+    {
+      "key": "latch-lid",
+      "label": "Magnet lip test: lid",
+      "quantity": 1,
+      "fileName": "sandpaper-box-latch-lid.stl",
+      "url": "/models/sandpaper-box/sandpaper-box-latch-lid.stl"
     }
   ],
   "geometry": {
@@ -105,6 +133,9 @@
     "hingeKnuckleWidth": 12,
     "hingeGap": 0.4,
     "hingeInset": 28,
+    "latchWall": 2,
+    "latchFloor": 1.2,
+    "latchThumb": 3,
     "bedSize": 256,
     "bedMargin": 4
   },
@@ -312,6 +343,54 @@
         "max": 1,
         "step": 1
       }
+    },
+    {
+      "key": "snapPinDiameter",
+      "label": "Snap pin diameter",
+      "group": "Lid",
+      "statusLabel": "Snap pin",
+      "default": 3,
+      "limits": {
+        "min": 2.6,
+        "max": 3.2,
+        "step": 0.1
+      }
+    },
+    {
+      "key": "magnetLatch",
+      "label": "Magnet latch",
+      "group": "Lid",
+      "statusLabel": "Latch",
+      "default": 1,
+      "limits": {
+        "min": 0,
+        "max": 1,
+        "step": 1
+      }
+    },
+    {
+      "key": "magnetDiameter",
+      "label": "Magnet diameter",
+      "group": "Lid",
+      "statusLabel": "Magnet",
+      "default": 8,
+      "limits": {
+        "min": 5,
+        "max": 12,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "magnetThickness",
+      "label": "Magnet thickness",
+      "group": "Lid",
+      "statusLabel": "Magnet thickness",
+      "default": 3,
+      "limits": {
+        "min": 1,
+        "max": 5,
+        "step": 0.5
+      }
     }
   ],
   "audit": {
@@ -319,7 +398,7 @@
     "dimensionTargets": [
       "Discs are 152.4 mm (6 in) and the opening between the ribs is 10 mm wider.",
       "The base is 240 mm long and fits a 256 mm P2S bed with 4 mm to spare on each side.",
-      "Slots are 3.0 mm wide for a 2.4 mm divider, every 10 mm.",
+      "Slots are 2.8 mm wide for a 2.4 mm divider, every 10 mm.",
       "Two default dividers fit on one plate."
     ],
     "invariants": [
@@ -328,7 +407,8 @@
       "No two dividers share a slot.",
       "The base and dividers print without supports.",
       "The closed lid clears the base, dividers and discs, and swings open to lie on the bench.",
-      "The full lid is never part of an export; only a short test slice of it is."
+      "The lid prints flat side down without supports, and both snap pins hold it at every angle.",
+      "The magnets in the two front lips line up when the lid is closed, and the lips clear each other."
     ],
     "checks": [
       {
@@ -353,7 +433,11 @@
       },
       {
         "key": "lidReady",
-        "label": "Ready for a lid"
+        "label": "Lid hinge"
+      },
+      {
+        "key": "latch",
+        "label": "Lid latch"
       },
       {
         "key": "bedFit",

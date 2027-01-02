@@ -27,15 +27,15 @@ test("dividers never share a slot and push their neighbors", () => {
   expect(Math.min(...spec.compartments.map(({ width }) => width))).toBeGreaterThan(0);
 });
 
-test("previews the lid but exports only the base and a divider", async ({ page }) => {
+test("exports the base and a divider, and the lid with its pin separately", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/?model=sandpaper-box&unit=mm&dividerSlot1=6");
   await expect(page.getByRole("heading", { name: "Sandpaper Disc Box" })).toBeVisible();
   const viewer = page.locator("[data-assembly-mode]");
-  await expect(viewer).toHaveAttribute("data-assembly-mode", "assembled");
+  await expect(viewer).toHaveAttribute("data-assembly-mode", "lid-open");
   const lid = page.getByRole("group", { name: "Box preview" });
-  for (const [name, mode] of [["Empty", "box"], ["Lid open", "lid-open"], ["Lid closed", "lid"]]) {
+  for (const [name, mode] of [["Empty", "box"], ["Filled", "assembled"], ["Lid open", "lid-open"], ["Lid closed", "lid"]]) {
     await lid.getByRole("button", { name }).click();
     await expect(viewer).toHaveAttribute("data-assembly-mode", mode);
   }
@@ -50,5 +50,22 @@ test("previews the lid but exports only the base and a divider", async ({ page }
     "sandpaper-box-disc-152.4-length-240-pitch-10-base.stl",
     "sandpaper-box-disc-152.4-length-240-pitch-10-divider.stl",
   ]);
+
+  // The menu stays open after an export.
+  names.length = 0;
+  await page.getByRole("button", { name: /Export lid & hinge pin/ }).first().click();
+  await expect.poll(() => names.length).toBe(2);
+  expect(names.sort()).toEqual([
+    "sandpaper-box-disc-152.4-length-240-pitch-10-hinge-pin.stl",
+    "sandpaper-box-disc-152.4-length-240-pitch-10-lid.stl",
+  ]);
+
+  // Turning the latch off hides the magnet sizes.
+  await page.keyboard.press("Escape");
+  const diameter = page.getByRole("slider", { name: "Magnet diameter" });
+  await expect(diameter).toBeVisible();
+  await page.getByText("Magnet lip to hold the lid shut", { exact: true }).click();
+  await expect(diameter).toHaveCount(0);
+  await expect(page).toHaveURL(/magnetLatch=0/);
   expect(errors).toEqual([]);
 });

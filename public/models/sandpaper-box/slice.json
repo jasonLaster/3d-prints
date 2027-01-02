@@ -1,7 +1,7 @@
 {
   "modelId": "sandpaper-box",
   "studioVersion": "02.06.00.51",
-  "inputHash": "73f74a47e2568a1ab909f0dc40d3e639e7dfe4323210d58277dabc447c8de31e",
+  "inputHash": "9753a252057b7dd62a7c6e5954bfc0cc61a05b1422a09a828c28c0b80ceba66e",
   "params": {
     "discDiameter": 152.4,
     "discGap": 5,
@@ -19,7 +19,11 @@
     "slotClearance": 0.4,
     "ribDepth": 3,
     "wallThickness": 2.4,
-    "hingeMounts": 1
+    "hingeMounts": 1,
+    "snapPinDiameter": 3,
+    "magnetLatch": 1,
+    "magnetDiameter": 8,
+    "magnetThickness": 3
   },
   "settings": {
     "printer": "Bambu Lab P2S 0.4 nozzle",
@@ -37,19 +41,29 @@
       "Print the base flat side down with the opening up, and the dividers flat.",
       "Print sandpaper-box-fit-test.3mf first: short slices of the base and lid, and one real divider.",
       "The long flat base can lift at the corners. Use a clean plate, and add a brim if it does.",
-      "The lid is preview only and is not in this project."
+      "The lid and its two hinge pins have their own plate. Skip it for an open box, or print just that plate from sandpaper-box-lid.3mf.",
+      "The base has a lip for an 8 × 3 mm magnet. Try yours in sandpaper-box-magnet-test.3mf first."
     ]
   },
   "plates": [
     {
-      "seconds": 31071,
-      "grams": 315.82,
+      "seconds": 18736,
+      "grams": 260.11,
+      "parts": [
+        "lid",
+        "hinge-pin",
+        "hinge-pin-2"
+      ]
+    },
+    {
+      "seconds": 31199,
+      "grams": 316.7,
       "parts": [
         "base"
       ]
     },
     {
-      "seconds": 5362,
+      "seconds": 5369,
       "grams": 70.17,
       "parts": [
         "divider",
@@ -57,16 +71,16 @@
       ]
     },
     {
-      "seconds": 5352,
-      "grams": 70.15,
+      "seconds": 5369,
+      "grams": 70.17,
       "parts": [
         "divider-3",
         "divider-4"
       ]
     }
   ],
-  "seconds": 41785,
-  "grams": 456.14,
+  "seconds": 60673,
+  "grams": 717.15,
   "unplaced": [],
   "supportCheck": {
     "floating": [],

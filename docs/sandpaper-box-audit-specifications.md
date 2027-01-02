@@ -3,7 +3,7 @@
 ## Purpose
 
 - Stores 6 in (152.4 mm) sanding discs on edge, sorted by grit, with dividers that move as stacks grow and shrink.
-- Version 1 prints the open base and dividers. The lid is previewed, never exported.
+- Works as an open box. The lid is optional, exports on its own and fits a base printed earlier.
 
 ## Geometry contract
 
@@ -14,11 +14,15 @@
 - Slots sit on an even pitch centered on the box, at least one pitch from each end wall.
 - Divider positions are preview settings. They never change an exported file.
 
-## Lid provision
+## Lid
 
-- The base has two hinges of two knuckles each, with 3.4 mm holes for 3 mm pins or M3 screws.
-- The previewed lid is the same half shell without slots. Its knuckles fill the gaps between the base's.
-- The lid is real geometry, so its fit and swing are checked, but nothing about it has been printed. It has no latch.
+- The base has two hinges of two knuckles each, with 3.4 mm holes for printed snap pins, 3 mm rods or M3 screws.
+- The lid is the same half shell without slots. Its knuckles fill the gaps between the base's.
+- A snap pin has a flat head and two barbed prongs that close to pass the hole. Both pins are the same part; `snapPinDiameter` sets the shank, 3.0 mm by default.
+- The app opens with the lid on and open. The main print project includes the lid and two pins; `sandpaper-box-lid.3mf` holds only those. Neither the full lid nor a pin has been printed yet.
+- Each half has a small lip in the middle of the front rim with a pocket for one disc magnet, 8 × 3 mm by default. `magnetLatch` removes both lips. The lip stands on a 45° web, so it prints without supports.
+- The magnets sit 0.2 mm below the faces, so closed magnets are 0.8 mm apart and never touch. Glue them in with opposite poles facing. A hole behind each pocket lets a stuck magnet be pushed out.
+- The lid's lip sticks out 3 mm further than the base's, as a place to lift. The lid also closes on a base printed without a lip, but nothing holds it shut.
 
 ## Fit test
 
@@ -26,8 +30,10 @@
 
 `sandpaper-box-pin-test.3mf` holds three printed snap pins for the same hinge: one notch is 2.8 mm, two is 3.0 mm and three is 3.2 mm, for the 3.4 mm hole. They fit the knuckles of the quick test, the fit test and the full box. The pins have not been printed yet.
 
-`generate-fit-test.mjs` rebuilds all three and needs Bambu Studio.
+`sandpaper-box-magnet-test.3mf` holds just the two lips, cut off flat, to try the magnets in. The holding force has not been measured.
+
+`generate-fit-test.mjs` rebuilds all five projects and needs Bambu Studio.
 
 ## Checks
 
-`npm run audit -- sandpaper-box` builds six setups and tests them as solids: one divider in every slot, a straight lift out, discs over empty slots, the lid at steps through 180°, overhangs, bed fit, and the committed STLs.
+`npm run audit -- sandpaper-box` builds nine setups and tests them as solids: one divider in every slot, a straight lift out, discs over empty slots, the lid at steps through 180°, both snap pins at every step, the magnet pockets, overhangs, bed fit, and the committed STLs.
