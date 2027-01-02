@@ -39,3 +39,8 @@
 ## Printable STL checks
 
 - `npm run audit -- push-stick-set` confirms every committed STL matches the code, is a closed 2-manifold on Z = 0 and fits the bed. It checks each stick and foot share a thickness, that rays cross the cutouts, that each stick is thinner just inside its top edge by the roundover profile and full thickness a radius further in, that cutouts and roundovers save plastic against the solid sticks, the stick length, handle and hook heights, and measures with rays that each socket is exactly `2 × clearance / cos(flank)` wider than its tab, that the rack has one opening per stick, each its thickness plus the play, run out both ends, and leave the hook hanging past the rack.
+
+## MakerWorld package
+
+- `models/push-stick-set/makerworld/` holds the listing text, the OpenSCAD source for MakerWorld's customizer and the script that builds the upload folder. The audit checks that the OpenSCAD defaults and fixed sizes equal the model's; it does not render that file, which has not been run yet.
+- The handle and honeycomb look are inspired by naregj91's "Ergonomic Table Saw Pusher" on MakerWorld. Keep that credit in the listing.
