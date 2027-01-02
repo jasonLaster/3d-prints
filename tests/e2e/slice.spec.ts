@@ -48,8 +48,10 @@ for (const { id, dir, model } of catalog) {
     expect(config.sparse_infill_density).toBe(`${report.settings.infillPercent}%`);
     expect(config.enable_support).toBe(report.settings.supports ? "1" : "0");
     expect(config.curr_bed_type).toBe(report.settings.bed.name);
-    // Studio drops project overrides that are not listed here.
-    expect(config.different_settings_to_system[0]).toContain("wall_loops");
+    // Studio drops project overrides that are not listed here. Its own preset has 2 walls and 15% infill.
+    const overrides = (config.different_settings_to_system[0] ?? "").split(";");
+    expect(overrides.includes("wall_loops")).toBe(report.settings.walls !== 2);
+    expect(overrides.includes("sparse_infill_density")).toBe(report.settings.infillPercent !== 15);
     // Lost when a preset's include templates are skipped.
     expect(config.machine_start_gcode).toContain("P2S start gcode");
   });
