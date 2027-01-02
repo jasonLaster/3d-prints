@@ -38,7 +38,7 @@ export const MAX_DIVIDERS = 6;
 export const DIVIDER_SLOT_KEYS = Array.from({ length: MAX_DIVIDERS }, (_, i) => `dividerSlot${i + 1}`);
 
 export type SandpaperBoxModelDefinition = ModelConfig & {
-  viewer: "sandpaper-box-v1";
+  viewer: "sandpaper-box-v1" | "sandpaper-box-mesh-v1";
   geometry: {
     /** Half-width of the slot-free floor, so a disc cannot drop into a slot. */
     smoothFloorDegrees: number;
@@ -73,7 +73,25 @@ export type SandpaperBoxModelDefinition = ModelConfig & {
     latchThumb: number;
     bedSize: number;
     bedMargin: number;
+    /** Only in the open version: hexagon windows, and short fins instead of full ones. */
+    mesh?: MeshGeometry;
   };
+};
+type MeshGeometry = {
+  /** Slope of the flanks. Above 63° the slicer does not slow down for overhangs. */
+  flankDegrees: number;
+  /** Half-width of the solid strip the discs stand on. */
+  floorStrip: number;
+  /** Solid edge around the windows, and from the rim to the windows in each wall. */
+  edge: number;
+  baseRimBand: number;
+  lidRimBand: number;
+  endRimBand: number;
+  /** The upper fins reach this far below the rim. */
+  rimFinHeight: number;
+  /** The lower fins stand on the floor, end at this angle and flare out at the top. */
+  floorFinDegrees: number;
+  floorFinFlare: number;
 };
 type Box = SandpaperBoxModelDefinition;
 
@@ -134,6 +152,10 @@ export function getSandpaperBoxSpec(params: ModelParams, { geometry }: Box) {
     length,
     wall,
     pitch,
+    flank: geometry.mesh?.flankDegrees ?? 45,
+    /** Window width across the flats and the web between windows. 0 is a solid shell. */
+    meshCell: geometry.mesh ? getParam(params, "meshCell") : 0,
+    meshWeb: geometry.mesh ? getParam(params, "meshWeb") : 0,
     innerHalf,
     ribRadius,
     slotRadius,
@@ -199,14 +221,18 @@ function arc(radius: number, from: number, to: number): Vec2[] {
 const mirror = (outline: Vec2[]) => outline.map(([y, z]): Vec2 => [-y, z]).reverse();
 
 /**
- * Half of the cross-section, opening up: round above 45°, then straight 45°
- * flanks to a flat foot, so it cannot roll or overhang. Used inside and out,
- * which keeps the shell one wall thick.
+ * Half of the cross-section, opening up: round above the flank angle, then
+ * straight flanks to a flat foot, so it cannot roll or overhang. Used inside
+ * and out, which keeps the shell one wall thick.
  */
-function halfOutline(radius: number, foot: number): Vec2[] {
-  const reach = Math.SQRT2 * radius - foot;
-  return [...arc(radius, -90, -45), [-reach, -foot], [reach, -foot], ...arc(radius, 45, 90)];
+function halfOutline(radius: number, foot: number, flank: number): Vec2[] {
+  const reach = footReach(radius, foot, flank);
+  return [...arc(radius, -90, -flank), [-reach, -foot], [reach, -foot], ...arc(radius, flank, 90)];
 }
+
+/** Half-width of the flat foot. */
+const footReach = (radius: number, foot: number, flank: number) =>
+  flank === 45 ? Math.SQRT2 * radius - foot : (radius - foot * Math.cos(radians(flank))) / Math.sin(radians(flank));
 
 /**
  * The slots: a pair of fins for each one on both side walls, joined at the rim
@@ -226,7 +252,10 @@ function buildGuides(
   const plan: Frame = { origin: [0, 0, spec.rim], u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] };
   const both = (outline: Vec2[], from: number, to: number) =>
     [outline, mirror(outline)].map((side) => extrudeInFrame(scope, frame, side, from, to));
-  const fin: Vec2[] = [...arc(ribRadius, start, 90), ...intoWall(outer, 90, start)];
+  const { mesh } = geometry;
+  const fin: Vec2[] = mesh
+    ? rimFin(spec, mesh)
+    : [...arc(ribRadius, start, 90), ...intoWall(outer, 90, start, spec.flank)];
   // 45° underneath, so it prints without support.
   const cap: Vec2[] = [[ribRadius, -1.5], [outer, -1.5 - (outer - ribRadius)], [outer, 0], [ribRadius, 0]];
   const mouth = (sign: number, reach: number): Vec2[] =>
@@ -240,6 +269,13 @@ function buildGuides(
     const rib = pitch - width;
     const thickness = rib < 2 * geometry.finThickness + 1.2 ? rib / 2 + 0.01 : geometry.finThickness;
     added.push(...both(fin, x - half - thickness, x - half), ...both(fin, x + half, x + half + thickness));
+    if (mesh) {
+      const flare = Math.min(mesh.floorFinFlare, rib / 2 - thickness);
+      for (const side of [-1, 1]) {
+        const from = side > 0 ? x + half : x - half - thickness;
+        added.push(...both(floorFin(spec, mesh, start), from, from + thickness).map((part) => flareTop(scope, part, side * flare, spec, mesh)));
+      }
+    }
     for (const sign of [-1, 1]) {
       const slot = hullInFrame(scope, plan, [
         { outline: mouth(sign, half), w: -spec.rim / 2 },
@@ -257,13 +293,46 @@ function buildGuides(
   return subtractAll(scope, unionAll(scope, added), cutters);
 }
 
-/** The wall's own curve between two angles on one side: round, then the 45° flank. */
-function intoWall(radius: number, from: number, to: number): Vec2[] {
-  const flank = (degrees: number): Vec2 => {
-    const reach = radius / Math.cos(radians(45 - degrees));
+/** The open version's upper fin: short, and 45° underneath. */
+function rimFin({ ribRadius, slotRadius, wall }: Spec, { rimFinHeight }: MeshGeometry): Vec2[] {
+  const outer = slotRadius + wall / 2;
+  const below = (depth: number, radius: number) => 90 - (Math.asin(depth / radius) * 180) / Math.PI;
+  return [
+    ...arc(ribRadius, below(rimFinHeight, ribRadius), 90),
+    ...arc(outer, 90, below(rimFinHeight + outer - ribRadius, outer)),
+  ];
+}
+
+/** The open version's lower fin, standing in the corner of the floor outside the disc space. */
+function floorFin({ ribRadius, slotRadius, wall, flank }: Spec, mesh: MeshGeometry, start: number): Vec2[] {
+  const outer = slotRadius + wall / 2;
+  const floor = -(ribRadius + wall / 2);
+  const edge = arc(ribRadius, start, mesh.floorFinDegrees);
+  return [
+    ...edge,
+    intoWall(outer, 90, mesh.floorFinDegrees, flank).pop()!,
+    [footReach(outer, -floor, flank), floor],
+    [edge[0][0], floor],
+  ];
+}
+
+const FLARE_HEIGHT = 5;
+
+/** Leans the top of a lower fin away from its slot, to catch a divider that comes down at a slant. */
+function flareTop(scope: CsgScope, fin: Manifold, by: number, { rim, ribRadius }: Spec, mesh: MeshGeometry) {
+  const from = rim - ribRadius * Math.cos(radians(mesh.floorFinDegrees)) - FLARE_HEIGHT;
+  const [top, rest] = fin.splitByPlane([0, 0, 1], from).map((part) => scope.track(part));
+  const slope = by / FLARE_HEIGHT;
+  return unionAll(scope, [rest, scope.track(top.transform([1, 0, 0, 0, 0, 1, 0, 0, slope, 0, 1, 0, -slope * from, 0, 0, 1]))]);
+}
+
+/** The wall's own curve between two angles on one side: round, then the flank. */
+function intoWall(radius: number, from: number, to: number, flank: number): Vec2[] {
+  const onFlank = (degrees: number): Vec2 => {
+    const reach = radius / Math.cos(radians(flank - degrees));
     return [reach * Math.sin(radians(degrees)), -reach * Math.cos(radians(degrees))];
   };
-  return to < 45 ? [...arc(radius, from, 45), flank(to)] : arc(radius, from, to);
+  return to < flank ? [...arc(radius, from, flank), onFlank(to)] : arc(radius, from, to);
 }
 
 /** A low rail along each side, just below the slots. The dividers' ears rest on it. */
@@ -272,7 +341,7 @@ function buildRails(scope: CsgScope, spec: Spec, geometry: Box["geometry"], leng
   const top = geometry.smoothFloorDegrees;
   const bottom = top - (geometry.finThickness / ribRadius) * (180 / Math.PI);
   const outer = slotRadius + wall / 2;
-  const [high, low] = [top, bottom].map((degrees) => intoWall(outer, 90, degrees).pop()!);
+  const [high, low] = [top, bottom].map((degrees) => intoWall(outer, 90, degrees, spec.flank).pop()!);
   const outline: Vec2[] = [...arc(ribRadius, bottom, top), high, low];
   return [outline, mirror(outline)].map((side) =>
     extrudeInFrame(scope, profileFrame(spec.rim), side, -length / 2, length / 2),
@@ -280,13 +349,13 @@ function buildRails(scope: CsgScope, spec: Spec, geometry: Box["geometry"], leng
 }
 
 function buildShell(scope: CsgScope, spec: Spec, length: number) {
-  return extrudeInFrame(scope, profileFrame(spec.rim), halfOutline(spec.outerRadius, spec.rim), -length / 2, length / 2);
+  return extrudeInFrame(scope, profileFrame(spec.rim), halfOutline(spec.outerRadius, spec.rim, spec.flank), -length / 2, length / 2);
 }
 
 /** Everything inside the shell, past the rim. */
 function buildCavity(scope: CsgScope, spec: Spec, length: number) {
   const { slotRadius, ribRadius } = spec;
-  const outline: Vec2[] = [...halfOutline(slotRadius, ribRadius), [slotRadius, 1], [-slotRadius, 1]];
+  const outline: Vec2[] = [...halfOutline(slotRadius, ribRadius, spec.flank), [slotRadius, 1], [-slotRadius, 1]];
   return extrudeInFrame(scope, profileFrame(spec.rim), outline, -length / 2, length / 2);
 }
 
@@ -305,15 +374,101 @@ function buildLidRim(scope: CsgScope, spec: Spec, { lidRimBand: band }: Box["geo
  */
 function buildHalf(scope: CsgScope, spec: Spec, { geometry }: Box, half: "base" | "lid"): Manifold {
   const inner = 2 * spec.innerHalf;
-  const shell = subtractAll(scope, buildShell(scope, spec, spec.length), [buildCavity(scope, spec, inner)]);
+  const shell = subtractAll(scope, buildShell(scope, spec, spec.length), [
+    buildCavity(scope, spec, inner),
+    ...(geometry.mesh ? buildWindows(scope, spec, geometry, geometry.mesh, half) : []),
+  ]);
   const slots = Array.from({ length: spec.slotCount }, (_, i) => ({ x: spec.slotX(i + 1), width: spec.slotWidth }));
   const inside = half === "base"
-    ? [buildGuides(scope, spec, geometry, slots, inner + 0.5), ...buildRails(scope, spec, geometry, inner + 0.5)]
+    ? [
+        buildGuides(scope, spec, geometry, slots, inner + 0.5),
+        // Without rails, dividers stand on the floor strip.
+        ...(geometry.mesh ? [] : buildRails(scope, spec, geometry, inner + 0.5)),
+      ]
     : buildLidRim(scope, spec, geometry, inner + 0.5);
   const body = unionAll(scope, [shell, ...inside]);
   const lipped = spec.latch ? addLatch(scope, spec, spec.latch, geometry, body, half) : body;
   return spec.hinged ? addHinge(scope, spec, geometry, lipped, half) : lipped;
 }
+
+type Strip = { width: number; top: number; bottom: number };
+type Cell = { u: number; outline: Vec2[] };
+
+/**
+ * Hexagon windows that fill a strip, points up, with 45° sides to the points
+ * so they print without support. Cells stretch a little in both directions to
+ * come out even, with a web rather than a window in the middle.
+ */
+function hexagons({ width, top, bottom }: Strip, { meshCell, meshWeb: web }: Spec): Cell[] {
+  const height = top - bottom;
+  const columns = Math.max(2, 2 * Math.round((width + web) / (meshCell + web) / 2));
+  const pitch = (width + web) / columns;
+  const size = pitch - web;
+  // The sloped sides of two rows are one web apart.
+  const nest = size / 2 + (Math.SQRT2 - 0.5) * web;
+  const sideFor = (rows: number) => (height - size - (rows - 1) * nest) / rows;
+  const rows = Math.max(1, Math.round((height - size + nest) / (0.6 * size + nest)));
+  const side = sideFor(rows);
+  if (size < 4 || side < 0) return [];
+  return Array.from({ length: rows }, (_, row) => {
+    const middle = top - size / 2 - side / 2 - row * (side + nest);
+    const count = row % 2 ? columns - 1 : columns;
+    return Array.from({ length: count }, (_, i): Cell => {
+      const u = (i - (count - 1) / 2) * pitch;
+      const [x, y] = [size / 2, side / 2];
+      const points: Vec2[] = [[0, y + x], [-x, y], [-x, -y], [0, -y - x], [x, -y], [x, y]];
+      return { u, outline: points.map(([a, b]): Vec2 => [u + a, middle + b]) };
+    });
+  }).flat();
+}
+
+/** Cutters for the hexagon windows in the floor, both side walls and both ends. */
+function buildWindows(scope: CsgScope, spec: Spec, geometry: Box["geometry"], mesh: MeshGeometry, half: "base" | "lid") {
+  const { rim, outerRadius, slotRadius, ribRadius, innerHalf, wall, flank, length, latch } = spec;
+  const width = 2 * (innerHalf - mesh.edge);
+  const top = rim - (half === "base" ? mesh.baseRimBand : mesh.lidRimBand);
+  const foot = footReach(slotRadius, ribRadius, flank) - mesh.edge;
+  const cutters: Manifold[] = [];
+
+  // Floor: both sides of the strip the discs stand on, clear of the lower fins.
+  const finStart = ribRadius * Math.sin(radians(geometry.smoothFloorDegrees)) - 1;
+  const plan: Frame = { origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] };
+  for (const { outline } of hexagons({ width, top: half === "base" ? Math.min(foot, finStart) : foot, bottom: mesh.floorStrip }, spec)) {
+    cutters.push(...[outline, mirrorV(outline)].map((cell) => extrudeInFrame(scope, plan, cell, -1, wall + 0.5)));
+  }
+
+  // Sides, cut straight across so every layer of a web has the same width.
+  const bottom = half === "base" ? rim - ribRadius * Math.cos(radians(mesh.floorFinDegrees)) : wall + mesh.edge;
+  const hinges = spec.hinged ? spec.hingeXs : [];
+  const hingeDepth = Math.SQRT2 * spec.knuckleRadius + spec.hingeY - outerRadius + 3;
+  const pads = {
+    [-1]: latch ? [{ x: 0, reach: latch.lipRadius + 6, low: rim - latchDrop(spec, latch, geometry, half) - 2 }] : [],
+    1: hinges.map((x) => ({ x, reach: 1.5 * geometry.hingeKnuckleWidth + geometry.hingeGap + 1, low: rim - hingeDepth })),
+  };
+  for (const side of [-1, 1] as const) {
+    const frame: Frame = { origin: [0, 0, 0], u: [1, 0, 0], v: [0, 0, 1], w: [0, side, 0] };
+    for (const { u, outline } of hexagons({ width, top, bottom }, spec)) {
+      const peak = outline[0][1];
+      // Lower a window under a hinge or the magnet lip. Its roof falls away at 45°.
+      const limit = Math.min(peak, ...pads[side].map(({ x, reach, low }) => low + Math.max(0, Math.abs(u - x) - reach)));
+      const half = outline[5][0] - u;
+      const shoulder = limit - half;
+      const floor = outline[2][1];
+      if (shoulder < floor) continue;
+      const lowered = outline.map(([a, b], i): Vec2 => [a, i === 0 ? limit : i === 1 || i === 5 ? shoulder : b]);
+      cutters.push(extrudeInFrame(scope, frame, lowered, 20, 2 * outerRadius));
+    }
+  }
+
+  // Ends, trimmed to the curve of the walls. Only the bottoms get trimmed.
+  const inside = extrudeInFrame(scope, profileFrame(rim), halfOutline(slotRadius - mesh.edge, ribRadius - mesh.edge, flank), -length, length);
+  const ends = hexagons({ width: 2 * (slotRadius - mesh.edge), top: rim - mesh.endRimBand, bottom: wall + mesh.edge }, spec)
+    .map(({ outline }) => extrudeInFrame(scope, profileFrame(0), outline, -length, length));
+  if (ends.length) cutters.push(scope.track(unionAll(scope, ends).intersect(inside)));
+  return cutters;
+}
+
+const mirrorV = (outline: Vec2[]) => outline.map(([u, v]): Vec2 => [u, -v]).reverse();
 
 /** A lip at the front rim with a magnet pocket in its top, on a 45° web. */
 function addLatch(
@@ -328,10 +483,7 @@ function addLatch(
   const { lipRadius, centerY, thickness, magnet } = latch;
   const thumb = half === "lid" ? geometry.latchThumb : 0;
   const plan: Frame = { origin: [0, 0, rim], u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] };
-  const reach = lipRadius + thumb - centerY;
-  // Down the web at 45° to where it is safely inside the curving wall.
-  let drop = thickness;
-  while (reach - (drop - thickness) > Math.sqrt(outerRadius ** 2 - drop ** 2) - 0.8) drop += 0.25;
+  const drop = latchDrop(spec, latch, geometry, half);
   const root = lipRadius + 5;
   const top: Vec2[] = [
     [root, -outerRadius + 0.8],
@@ -350,6 +502,15 @@ function addLatch(
   ]);
   const pocket = hardwarePocket(scope, { ...plan, origin: [0, centerY, rim] }, magnet, { through: length });
   return subtractAll(scope, unionAll(scope, [body, subtractAll(scope, lip, [buildCore(scope, spec)])]), pocket);
+}
+
+/** Down the lip's web at 45° to where it is safely inside the curving wall. */
+function latchDrop({ outerRadius }: Spec, latch: NonNullable<Spec["latch"]>, geometry: Box["geometry"], half: "base" | "lid") {
+  const { lipRadius, centerY, thickness } = latch;
+  const reach = lipRadius + (half === "lid" ? geometry.latchThumb : 0) - centerY;
+  let drop = thickness;
+  while (reach - (drop - thickness) > Math.sqrt(outerRadius ** 2 - drop ** 2) - 0.8) drop += 0.25;
+  return drop;
 }
 
 /** Just the two lips, cut off flat below the pocket, to try the magnets in. */
