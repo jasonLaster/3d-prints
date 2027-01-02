@@ -172,6 +172,13 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
       noFit: "The springs take up the play, so this only has to let the bar in. Use the runner's own fit coupon.",
     },
   },
+  "sconce-keyhole-rail": {
+    wiggle: {
+      meaning: "per side",
+      detail: "how far a wall screw can sit from the middle of its button's slot",
+      noFit: "This is room for drilling errors. Tightening the screw takes it up.",
+    },
+  },
   "metric-nut-knob": knob,
   "metric-nut-knob-large-grip": knob,
   "metric-nut-knob-three-lobe": knob,

@@ -1,0 +1,42 @@
+{
+  "purpose": "home",
+  "tagline": "Hidden keyhole rail whose wall buttons forgive a missed hole.",
+  "filament": {
+    "*": "#c56b4a"
+  },
+  "photos": [
+    {
+      "key": "scene",
+      "caption": "On the bench",
+      "alt": "Terracotta keyhole rail on two round buttons under a piece of white oak",
+      "scene": "The assembly as shown, resting on a maple workbench beside a pencil, soft daylight."
+    },
+    {
+      "key": "in-use",
+      "caption": "With the oak",
+      "alt": "Terracotta keyhole rail holding a piece of white oak in front of a plaster wall",
+      "scene": "The assembly as shown, standing on an oak table in front of a pale plaster wall, soft side light."
+    }
+  ],
+  "renders": [
+    {
+      "key": "studio",
+      "caption": "From inside the light",
+      "azimuth": 150,
+      "elevation": 12
+    },
+    {
+      "key": "back",
+      "caption": "From the wall",
+      "azimuth": -28,
+      "elevation": 16
+    },
+    {
+      "key": "exploded",
+      "caption": "Exploded view",
+      "azimuth": 150,
+      "elevation": 14,
+      "explode": 0.9
+    }
+  ]
+}

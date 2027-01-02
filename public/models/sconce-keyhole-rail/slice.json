@@ -1,0 +1,61 @@
+{
+  "modelId": "sconce-keyhole-rail",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "f6715c8a5ba5898ca67e8fd8546b3646d93f9882010072a06fe4f7e3c0f1fec3",
+  "params": {
+    "view": 0,
+    "gapHeight": 38.1,
+    "topThickness": 12.7,
+    "spacing": 170,
+    "wiggle": 3.5,
+    "wallScrewHead": 8.4,
+    "wallScrewShank": 4.2
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Tough+",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 4,
+    "infillPercent": 20,
+    "supports": false,
+    "notes": [
+      "Everything lies flat, as placed. No supports.",
+      "4 walls or more: the brackets and buttons carry the light."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 5857,
+      "grams": 59.74,
+      "parts": [
+        "spacer",
+        "rail",
+        "button",
+        "button-2",
+        "marker",
+        "marker-2"
+      ]
+    }
+  ],
+  "seconds": 5857,
+  "grams": 59.74,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Tough+. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "sconce-keyhole-rail.3mf"
+}
