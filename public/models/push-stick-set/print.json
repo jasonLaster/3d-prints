@@ -3,12 +3,15 @@
     "stick-thin",
     "stick-medium",
     "stick-thick",
+    "stick-extra",
     "caddy",
     "fit-coupon"
   ],
+  "walls": 3,
+  "infillPercent": 20,
   "notes": [
-    "The sticks, rack and fit coupon are PLA. The three feet are TPU 95A and are left out of this project: print them from their own STLs with the TPU profile.",
-    "Print the coupon and the thin foot first and press a tab into each socket to choose the foot fit.",
-    "Sticks lie flat; the rack prints base down. No supports."
+    "The sticks, rack and fit coupon are PLA. The four feet are TPU 95A and are left out of this project: print them from their own STLs with the TPU profile.",
+    "3 walls and 20% infill: a push stick carries light loads. The default honeycomb slices at about 7 h 51 m and 298 g; Windows brings it to about 6 h 27 m and 297 g.",
+    "Print the coupon and the thin foot first and press a tab into each socket to choose the foot fit."
   ]
 }

@@ -85,9 +85,11 @@ export const sandpaperBox = definePrint<SandpaperBoxModelDefinition>({
     materials: { body: { color: "#5f7f9e" }, accent: { color: "#e8e4da" } },
     guide: updateSandpaperBoxGuide,
   },
-  initialAssemblyMode: "assembled",
+  initialAssemblyMode: "lid-open",
   camera: {
-    target: (_params, _config, { height }) => new THREE.Vector3(0, 0, height * 0.8),
+    // Leaves room above the box for the open lid.
+    target: (_params, _config, { height }) => new THREE.Vector3(0, 0, height * 1.6),
+    iso: ({ distance }) => [distance * 0.62, -distance * 1.0, distance * 0.95],
     fitWidth: true,
   },
   thumbnail: { body: () => ({ color: "#5f7f9e" }) },

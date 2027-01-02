@@ -276,5 +276,5 @@ for (const { key, stl } of built) {
   check(stl.equals(fs.readFileSync(path.join(dir, fileName))), `${fileName} matches the app's geometry`);
 }
 const project = readJson(path.join(path.dirname(configPath), "print.json"));
-check(!project.parts.includes("lid"), "the main print project stays base and dividers; the lid has its own");
+check(["base", "divider", "lid", "hinge-pin"].every((key) => project.parts.includes(key)), "the main print project holds the whole box");
 process.exit(failed ? 1 : 0);

@@ -15,14 +15,15 @@ import type {
   NumberLimits,
 } from "./types";
 
-// Three flat table-saw push sticks (1/8, 1/4 and 1/2 in thick by default), each
+// Four flat table-saw push sticks (1/8, 1/4, 1/2 and 1 in thick by default), each
 // the same thickness all the way up so the whole stick fits between the blade
 // and the fence. Each is a long, low body that tapers to a point at the toe,
 // with a solid post handle at the heel: it leans a little toward the toe, pinches
 // at the waist and flares into a flat-topped pommel that fills the palm. The sole is a separate TPU foot with
 // a heel hook; it presses into the stick sideways through puzzle dovetails, so a
-// chewed foot is swapped without tools. A low slotted rack holds the sticks
-// standing on their soles, long side horizontal, plus a spare foot of each size.
+// chewed foot is swapped without tools. Honeycomb or round cutouts save plastic,
+// and the faces' edges can be rounded over for the hand. A low slotted rack holds
+// the sticks standing on their soles, long side horizontal.
 //
 // Stick coordinates (mm), as printed: X along the stick (toe at 0, heel at L),
 // Y up from the sole (the hook reaches below 0), Z through the thickness.
@@ -56,6 +57,13 @@ export type PushStickSetModelDefinition = ModelConfig & {
     tabInset: number;
     tabSpacing: number;
     minimumWall: number;
+    /** Solid border kept around the outline, sockets, label and hang hole. */
+    cutoutRim: number;
+    /** Narrowest plastic between two cutouts. */
+    cutoutWeb: number;
+    /** Frame left around large windows, at the rim, sockets, label and hang hole. */
+    windowFrame: number;
+    windowCorner: number;
     /** How far the toe sticks out past the front of the rack. */
     frontOverhang: number;
     /** Rack end kept clear of the heel hook. */
@@ -85,11 +93,15 @@ export const STICKS = [
   { key: "thin", param: "thinThickness", name: "Thin" },
   { key: "medium", param: "mediumThickness", name: "Medium" },
   { key: "thick", param: "thickThickness", name: "Thick" },
+  { key: "extra", param: "extraThickness", name: "Extra thick" },
 ] as const;
 
-/** "1/8" for sizes on a 1/16 in grid, whole millimeters otherwise. Engraved on the stick. */
+export const CUTOUT = { none: 0, hexagons: 1, circles: 2, windows: 3 } as const;
+
+/** "1/8" or "1" for sizes on a 1/16 in grid, whole millimeters otherwise. Engraved on the stick. */
 export function getThicknessLabel(thickness: number) {
   const sixteenths = Math.round((thickness / INCH) * 16);
+  if (sixteenths > 0 && sixteenths % 16 === 0 && Math.abs((sixteenths / 16) * INCH - thickness) < 0.05) return String(sixteenths / 16);
   if (sixteenths > 0 && sixteenths < 16 && Math.abs((sixteenths / 16) * INCH - thickness) < 0.05) {
     let [top, bottom] = [sixteenths, 16];
     while (top % 2 === 0) [top, bottom] = [top / 2, bottom / 2];
@@ -110,9 +122,14 @@ export function getPushStickSetSpec(params: ModelParams, { geometry: g }: PushSt
   const footClearance = getParam(params, "footClearance");
   const caddyDepth = getParam(params, "caddyDepth");
   const slotClearance = getParam(params, "slotClearance");
+  const cutouts = Math.round(getParam(params, "cutouts"));
+  const cutoutSize = getParam(params, "cutoutSize");
+  const edgeRound = getParam(params, "edgeRound");
   const sticks = STICKS.map((stick) => {
     const thickness = getParam(params, stick.param);
-    return { ...stick, thickness, label: getThicknessLabel(thickness) };
+    // Leave a flat band through the middle of each edge, at least 0.6 mm.
+    const round = Math.max(0, Math.min(edgeRound, thickness / 2 - 0.3));
+    return { ...stick, thickness, label: getThicknessLabel(thickness), round };
   });
 
   // Dovetail tabs along the foot, evenly spaced between the insets.
@@ -148,13 +165,11 @@ export function getPushStickSetSpec(params: ModelParams, { geometry: g }: PushSt
   const labelY = (socketTop + bodyHeight) / 2;
   const labelX = taper + 12;
 
-  // Rack: open-ended slots hold the sticks standing on their soles. The toe
+  // Rack: one open-ended slot per stick, standing on its sole. The toe
   // overhangs the front and the hook hangs past the back, below the slot floor.
   const rackLength = length - g.frontOverhang - g.hookLength - g.rearMargin;
   const slotFloor = hookDepth + g.caddyFloor;
-  const slotWidths = sticks.map(({ thickness }) => thickness + 2 * slotClearance);
-  const spareWidth = sticks.reduce((sum, { thickness }) => sum + thickness, 0) + 2 * slotClearance;
-  const widths = [...slotWidths, spareWidth];
+  const widths = sticks.map(({ thickness }) => thickness + 2 * slotClearance);
   const caddyWidth = widths.reduce((sum, w) => sum + w, 0) + 2 * g.caddyWall + (widths.length - 1) * g.caddyDivider;
   const caddyHeight = slotFloor + caddyDepth;
   const baseLength = rackLength;
@@ -183,6 +198,9 @@ export function getPushStickSetSpec(params: ModelParams, { geometry: g }: PushSt
     caddyDepth,
     slotClearance,
     sticks,
+    cutouts,
+    cutoutSize,
+    edgeRound,
     tabStations,
     socketTop,
     handle: { top, rearTop, frontTop, frontBase, grip, hangHole },
@@ -244,7 +262,7 @@ function circle([cx, cy]: Vec2, radius: number, segments = 48): Vec2[] {
   });
 }
 
-function stickSection(scope: CsgScope, spec: PushStickSetSpec, g: PushStickSetModelDefinition["geometry"]) {
+function stickOutline(scope: CsgScope, spec: PushStickSetSpec, g: PushStickSetModelDefinition["geometry"]) {
   const { CrossSection } = getCsg();
   const { length: L, footHeight: fh, bodyHeight: S, handle, taper } = spec;
   const heelTop: Vec2 = [L, S];
@@ -275,9 +293,116 @@ function stickSection(scope: CsgScope, spec: PushStickSetSpec, g: PushStickSetMo
   const body = scope.track(scope.track(clipped.offset(-g.cornerRadius, "Round", 2, 48)).offset(g.cornerRadius, "Round", 2, 48));
   // Square the bottom corners again so the foot meets the stick flush.
   const bottom = scope.track(new CrossSection([rectangle(0, fh, L, fh + g.cornerRadius + 0.01)]));
-  const hang = scope.track(new CrossSection([circle(handle.hangHole, g.hangHoleDiameter / 2)]));
-  const sockets = spec.tabStations.map((x) => socketSection(scope, spec, g, x, spec.footClearance));
-  return scope.track(CrossSection.difference([scope.track(body.add(bottom)), hang, ...sockets]));
+  return scope.track(body.add(bottom));
+}
+
+/** Label box, centered on the engraving, for keeping cutouts clear of it. */
+function labelBox(spec: PushStickSetSpec, margin: number): Vec2[] {
+  const chars = Math.max(...spec.sticks.map(({ label }) => label.length));
+  const half = (chars * 2.8 + (chars - 1) * 1.4) / 2 + margin;
+  return rectangle(spec.labelX - half, spec.labelY - 2.5 - margin, spec.labelX + half, spec.labelY + 2.5 + margin);
+}
+
+/** Pointy-top hexagon: flat sides left and right, so rows of them tile in a honeycomb. */
+function hexagon([cx, cy]: Vec2, acrossFlats: number): Vec2[] {
+  const r = acrossFlats / Math.sqrt(3);
+  return Array.from({ length: 6 }, (_, i) => [cx + r * Math.cos(Math.PI / 6 + (Math.PI / 3) * i), cy + r * Math.sin(Math.PI / 6 + (Math.PI / 3) * i)]);
+}
+
+/**
+ * Whole cutouts that fit inside the outline, clear of the rim, sockets, label and
+ * hang hole. Flat-topped hexagons (or circles) on a honeycomb grid, so every web
+ * between neighbors is the same width. One row is centered on the body band.
+ */
+const cutoutCache = new Map<string, { centers: Vec2[]; shapes: Vec2[][] }>();
+
+export function cutoutCenters(spec: PushStickSetSpec, g: PushStickSetModelDefinition["geometry"]): { centers: Vec2[]; shapes: Vec2[][] } {
+  if (spec.cutouts === CUTOUT.none) return { centers: [], shapes: [] };
+  const { sticks: _sticks, bodyTopAt: _bodyTopAt, ...shape } = spec;
+  const key = JSON.stringify([shape, g]);
+  const cached = cutoutCache.get(key);
+  if (cached) return cached;
+  const result = withCsg((_csg, scope) => {
+    const { CrossSection } = getCsg();
+    const rim = g.cutoutRim;
+    const keepOut = [
+      ...spec.tabStations.map((x) => scope.track(socketSection(scope, spec, g, x, spec.footClearance).offset(rim, "Round", 2, 32))),
+      scope.track(new CrossSection([labelBox(spec, rim / 2)])),
+      scope.track(new CrossSection([circle(spec.handle.hangHole, g.hangHoleDiameter / 2 + rim)])),
+    ];
+    const inner = scope.track(stickOutline(scope, spec, g).offset(-rim, "Round", 2, 48));
+    const region = scope.track(CrossSection.difference([inner, ...keepOut]));
+    if (spec.cutouts === CUTOUT.windows) {
+      // A few large openings: the outline and keep-outs grown to the frame width, corners rounded.
+      const frame = g.windowFrame;
+      const wide = [
+        ...spec.tabStations.map((x) => scope.track(socketSection(scope, spec, g, x, spec.footClearance).offset(frame, "Round", 2, 32))),
+        scope.track(new CrossSection([labelBox(spec, frame / 2)])),
+        scope.track(new CrossSection([circle(spec.handle.hangHole, g.hangHoleDiameter / 2 + frame)])),
+      ];
+      const open = scope.track(CrossSection.difference([scope.track(stickOutline(scope, spec, g).offset(-frame, "Round", 2, 48)), ...wide]));
+      const c = g.windowCorner;
+      const rounded = scope.track(scope.track(scope.track(open.offset(-c, "Round", 2, 48)).offset(c, "Round", 2, 48)).simplify(0.01));
+      // Drop slivers too small to matter.
+      const shapes = rounded.decompose().map((piece) => scope.track(piece)).filter((piece) => piece.area() > 40).flatMap((piece) => piece.toPolygons());
+      return { centers: shapes.map((poly) => poly[0]), shapes };
+    }
+    const size = spec.cutoutSize;
+    const pitch = size + g.cutoutWeb;
+    // One regular grid over the whole face: rows pitch·√3/2 apart, alternate
+    // rows offset half a pitch, so every web is the same width. A row sits on
+    // the middle of the body band and a column on the stick's midpoint.
+    const rowStep = (pitch * Math.sqrt(3)) / 2;
+    const y0 = (spec.footHeight + spec.bodyHeight) / 2;
+    const x0 = spec.length / 2;
+    const cellArea = spec.cutouts === CUTOUT.circles ? (Math.PI * size * size) / 4 : (Math.sqrt(3) / 2) * size * size;
+    const centers: Vec2[] = [];
+    const shapes: Vec2[][] = [];
+    const rows = Math.ceil(spec.handleHeight / rowStep) + 1;
+    const cols = Math.ceil(spec.length / pitch) + 1;
+    for (let row = -rows; row <= rows; row += 1) {
+      const y = y0 + row * rowStep;
+      if (y < spec.footHeight - size || y > spec.handleHeight + size) continue;
+      for (let col = -cols; col <= cols; col += 1) {
+        const x = x0 + (col + (Math.abs(row) % 2) / 2) * pitch;
+        if (x < -size || x > spec.length + size) continue;
+        const cell = scope.track(new CrossSection([spec.cutouts === CUTOUT.circles ? circle([x, y], size / 2, 32) : hexagon([x, y], size)]));
+        if (spec.cutouts === CUTOUT.circles) {
+          // Circles stay whole; a clipped circle reads as a mistake.
+          if (scope.track(cell.subtract(region)).area() < 1e-3) {
+            centers.push([x, y]);
+            shapes.push(...cell.toPolygons());
+          }
+          continue;
+        }
+        // Hexagons are clipped to the border like a cut honeycomb. Round the cut
+        // corners and drop pieces too small or thin to print cleanly.
+        const clipped = scope.track(cell.intersect(region));
+        if (clipped.area() < 0.2 * cellArea) continue;
+        const c = g.cutoutWeb / 2;
+        const clean = scope.track(scope.track(scope.track(clipped.offset(-c, "Round", 2, 24)).offset(c, "Round", 2, 24)).simplify(0.01));
+        // Keep each piece only if it is a good share of a cell and at least 3 mm across.
+        const pieces = clean
+          .decompose()
+          .map((piece) => scope.track(piece))
+          .filter((piece) => piece.area() >= 0.35 * cellArea && !scope.track(piece.offset(-1.5, "Round", 2, 12)).isEmpty());
+        if (pieces.length === 0) continue;
+        centers.push([x, y]);
+        shapes.push(...pieces.flatMap((piece) => piece.toPolygons()));
+      }
+    }
+    return { centers, shapes };
+  });
+  if (cutoutCache.size > 32) cutoutCache.clear();
+  cutoutCache.set(key, result);
+  return result;
+}
+
+/** The stick's face: outline less the hang hole, whose edge the roundover softens. */
+function stickFace(scope: CsgScope, spec: PushStickSetSpec, g: PushStickSetModelDefinition["geometry"]) {
+  const { CrossSection } = getCsg();
+  const hang = scope.track(new CrossSection([circle(spec.handle.hangHole, g.hangHoleDiameter / 2)]));
+  return scope.track(stickOutline(scope, spec, g).subtract(hang));
 }
 
 function footSection(scope: CsgScope, spec: PushStickSetSpec, g: PushStickSetModelDefinition["geometry"]) {
@@ -297,9 +422,45 @@ function extrude(scope: CsgScope, section: CrossSection, thickness: number): Man
   return scope.track(Manifold.extrude(section, thickness));
 }
 
-function buildStick(scope: CsgScope, spec: PushStickSetSpec, g: PushStickSetModelDefinition["geometry"], index: number) {
-  const { thickness, label } = spec.sticks[index];
-  return subtractAll(scope, extrude(scope, stickSection(scope, spec, g), thickness), engrave(scope, label, spec.labelX, spec.labelY, thickness));
+/**
+ * Round the face edges over with radius r: stacked slabs, each the face inset by
+ * the quarter-circle at its height (about 0.25 mm per slab, near the layer
+ * height). The bottom edge stays square so the foot meets it flush, and the
+ * sockets are cut afterward at full size.
+ */
+function roundedFace(scope: CsgScope, spec: PushStickSetSpec, face: CrossSection, thickness: number, r: number): Manifold {
+  if (r < 0.05) return extrude(scope, face, thickness);
+  const { CrossSection } = getCsg();
+  const { length: L, footHeight: fh } = spec;
+  // Extend below the sole line before insetting, then trim back, so the bottom edge stays full.
+  const extended = scope.track(face.add(scope.track(new CrossSection([rectangle(0, fh - r - 1, L, fh + 0.5)]))));
+  const keep = scope.track(new CrossSection([rectangle(-1, fh, L + 1, spec.handleHeight + 1)]));
+  const steps = Math.min(10, Math.max(2, Math.ceil(r / 0.25)));
+  const slabs: Manifold[] = [];
+  for (let i = 0; i < steps; i += 1) {
+    const z0 = (r * i) / steps;
+    const z1 = (r * (i + 1)) / steps;
+    const rise = r - (z0 + z1) / 2;
+    const inset = r - Math.sqrt(Math.max(0, r * r - rise * rise));
+    // Simplify so near-collinear offset points do not leave sliver triangles.
+    const slab = scope.track(scope.track(scope.track(extended.offset(-inset, "Round", 2, 48)).intersect(keep)).simplify(0.005));
+    slabs.push(scope.track(extrude(scope, slab, z1 - z0).translate(0, 0, z0)));
+    slabs.push(scope.track(extrude(scope, slab, z1 - z0).translate(0, 0, thickness - z1)));
+  }
+  slabs.push(scope.track(extrude(scope, face, thickness - 2 * r).translate(0, 0, r)));
+  return unionAll(scope, slabs);
+}
+
+function buildStick(scope: CsgScope, spec: PushStickSetSpec, g: PushStickSetModelDefinition["geometry"], index: number, shapes: Vec2[][]) {
+  const { Manifold } = getCsg();
+  const { thickness, label, round } = spec.sticks[index];
+  const body = roundedFace(scope, spec, stickFace(scope, spec, g), thickness, round);
+  // Cutouts and sockets go straight through with square edges, so the webs keep
+  // their full width on both faces.
+  const through = (section: CrossSection) => scope.track(Manifold.extrude(section, thickness + 2).translate(0, 0, -1));
+  const sockets = spec.tabStations.map((x) => through(socketSection(scope, spec, g, x, spec.footClearance)));
+  const cutters = shapes.length ? [through(scope.track(new (getCsg().CrossSection)(shapes)))] : [];
+  return subtractAll(scope, body, [...sockets, ...cutters, ...engrave(scope, label, spec.labelX, spec.labelY, thickness)]);
 }
 
 function buildFoot(scope: CsgScope, spec: PushStickSetSpec, g: PushStickSetModelDefinition["geometry"], index: number) {
@@ -355,7 +516,8 @@ const geometryOf = (build: (scope: CsgScope) => Manifold) => withCsg((_csg, scop
 
 export function createPushStickGeometry(params: ModelParams, model: PushStickSetModelDefinition, index: number) {
   const spec = getPushStickSetSpec(params, model);
-  return geometryOf((scope) => buildStick(scope, spec, model.geometry, index));
+  const { shapes } = cutoutCenters(spec, model.geometry);
+  return geometryOf((scope) => buildStick(scope, spec, model.geometry, index, shapes));
 }
 
 export function createPushStickFootGeometry(params: ModelParams, model: PushStickSetModelDefinition, index: number) {
@@ -520,9 +682,24 @@ export function getPushStickSetAuditValue(check: AuditCheckDefinition, params: M
         : warn(`${f(wall)} above the sockets · raise the body`);
     }
     case "caddySlots":
-      return pass(
-        `${spec.openings.length - 1} open-ended slots ${f(spec.caddyDepth)} deep · ${spec.slotClearance.toFixed(2)} mm play per side · spare-foot slot ${f(spec.openings[spec.openings.length - 1].width)} wide`,
-      );
+      return pass(`${spec.openings.length} open-ended slots ${f(spec.caddyDepth)} deep · ${spec.slotClearance.toFixed(2)} mm play per side`);
+    case "cutouts": {
+      if (spec.cutouts === CUTOUT.none) return pass("Solid sticks");
+      const { centers } = cutoutCenters(spec, g);
+      if (spec.cutouts === CUTOUT.windows) {
+        return centers.length > 0 ? pass(`${centers.length} windows per stick · ${f(g.windowFrame)} frame`) : warn("No windows fit · lengthen the stick or raise the body");
+      }
+      const kind = spec.cutouts === CUTOUT.circles ? "circles" : "hexagons";
+      return centers.length > 0
+        ? pass(`${centers.length} ${f(spec.cutoutSize)} ${kind} per stick · ${f(g.cutoutWeb)} webs · ${f(g.cutoutRim)} solid rim`)
+        : warn(`No ${f(spec.cutoutSize)} ${kind} fit · make them smaller`);
+    }
+    case "edgeRound": {
+      if (spec.edgeRound < 0.05) return pass("Square edges");
+      const clamped = spec.sticks.filter(({ round }) => round < spec.edgeRound - EPSILON);
+      const text = `${f(spec.edgeRound)} roundover on both faces`;
+      return pass(clamped.length ? `${text} · ${clamped.map(({ label, round }) => `${label} limited to ${f(round)}`).join(", ")}` : text);
+    }
     case "caddyEnvelope":
       return pass(`${f(spec.baseLength)} × ${f(spec.baseWidth)} base · ${f(spec.caddyHeight)} tall · sticks overhang ${f(g.frontOverhang)} at the toe`);
     case "bedFit":

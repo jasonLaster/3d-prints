@@ -33,9 +33,9 @@ test("exports the base and a divider, and the lid with its pin separately", asyn
   await page.goto("/?model=sandpaper-box&unit=mm&dividerSlot1=6");
   await expect(page.getByRole("heading", { name: "Sandpaper Disc Box" })).toBeVisible();
   const viewer = page.locator("[data-assembly-mode]");
-  await expect(viewer).toHaveAttribute("data-assembly-mode", "assembled");
+  await expect(viewer).toHaveAttribute("data-assembly-mode", "lid-open");
   const lid = page.getByRole("group", { name: "Box preview" });
-  for (const [name, mode] of [["Empty", "box"], ["Lid open", "lid-open"], ["Lid closed", "lid"]]) {
+  for (const [name, mode] of [["Empty", "box"], ["Filled", "assembled"], ["Lid open", "lid-open"], ["Lid closed", "lid"]]) {
     await lid.getByRole("button", { name }).click();
     await expect(viewer).toHaveAttribute("data-assembly-mode", mode);
   }

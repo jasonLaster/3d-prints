@@ -19,7 +19,7 @@
 - The base has two hinges of two knuckles each, with 3.4 mm holes for printed snap pins, 3 mm rods or M3 screws.
 - The lid is the same half shell without slots. Its knuckles fill the gaps between the base's.
 - A snap pin has a flat head and two barbed prongs that close to pass the hole. Both pins are the same part; `snapPinDiameter` sets the shank, 3.0 mm by default.
-- `sandpaper-box-lid.3mf` holds the full-size lid and two pins. Neither the full lid nor a pin has been printed yet.
+- The app opens with the lid on and open. The main print project includes the lid and two pins; `sandpaper-box-lid.3mf` holds only those. Neither the full lid nor a pin has been printed yet.
 - Each half has a small lip in the middle of the front rim with a pocket for one disc magnet, 8 × 3 mm by default. `magnetLatch` removes both lips. The lip stands on a 45° web, so it prints without supports.
 - The magnets sit 0.2 mm below the faces, so closed magnets are 0.8 mm apart and never touch. Glue them in with opposite poles facing. A hole behind each pocket lets a stuck magnet be pushed out.
 - The lid's lip sticks out 3 mm further than the base's, as a place to lift. The lid also closes on a base printed without a lip, but nothing holds it shut.

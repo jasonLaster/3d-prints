@@ -1,15 +1,19 @@
 {
   "modelId": "push-stick-set",
   "studioVersion": "02.06.00.51",
-  "inputHash": "254d283447789c3ba2e315933ad5cc6863bb58cbc414a887ef826178bbe2a45d",
+  "inputHash": "1c57bf4fc3110b3ecb24bef60b81b86e9758cbc128dcbfe351ec258a35248d78",
   "params": {
     "thinThickness": 3.175,
     "mediumThickness": 6.35,
     "thickThickness": 12.7,
+    "extraThickness": 25.4,
     "stickLength": 240,
     "bodyHeight": 30,
     "handleHeight": 135,
     "handleLean": 12,
+    "cutouts": 1,
+    "cutoutSize": 16,
+    "edgeRound": 2,
     "footHeight": 8,
     "hookDepth": 6,
     "footClearance": 0.05,
@@ -25,36 +29,43 @@
       "name": "Textured PEI Plate",
       "temperature": 55
     },
-    "walls": 5,
-    "infillPercent": 40,
+    "walls": 3,
+    "infillPercent": 20,
     "supports": false,
     "notes": [
-      "The sticks, rack and fit coupon are PLA. The three feet are TPU 95A and are left out of this project: print them from their own STLs with the TPU profile.",
-      "Print the coupon and the thin foot first and press a tab into each socket to choose the foot fit.",
-      "Sticks lie flat; the rack prints base down. No supports."
+      "The sticks, rack and fit coupon are PLA. The four feet are TPU 95A and are left out of this project: print them from their own STLs with the TPU profile.",
+      "3 walls and 20% infill: a push stick carries light loads. The default honeycomb slices at about 7 h 51 m and 298 g; Windows brings it to about 6 h 27 m and 297 g.",
+      "Print the coupon and the thin foot first and press a tab into each socket to choose the foot fit."
     ]
   },
   "plates": [
     {
-      "seconds": 11286,
-      "grams": 177.51,
+      "seconds": 5675,
+      "grams": 41.52,
       "parts": [
-        "caddy",
         "stick-thin",
+        "stick-medium",
         "fit-coupon"
       ]
     },
     {
-      "seconds": 8135,
-      "grams": 113.48,
+      "seconds": 14773,
+      "grams": 131.69,
       "parts": [
-        "stick-medium",
-        "stick-thick"
+        "stick-thick",
+        "stick-extra"
+      ]
+    },
+    {
+      "seconds": 7804,
+      "grams": 124.72,
+      "parts": [
+        "caddy"
       ]
     }
   ],
-  "seconds": 19421,
-  "grams": 290.99,
+  "seconds": 28252,
+  "grams": 297.93,
   "unplaced": [],
   "supportCheck": {
     "floating": [],
