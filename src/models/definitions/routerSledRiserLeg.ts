@@ -99,7 +99,7 @@ export const routerSledRiserLeg = definePrint<RouterSledRiserLegModelDefinition>
       steps: [
         "Set the board thickness to see which spacers go under each rail.",
         "Push a bolt up through a shoe so its head sits in the pocket.",
-        "Stack the spacers on it, keys down, then the leg. Use the same spacers under all four feet.",
+        "Stack the spacers on it, flat side down, then the leg. Use the same spacers under all four feet.",
         "Add the washer and nut and tighten until snug; more only squashes the plastic. Set the final depth with the router.",
       ],
       paragraphs: [
