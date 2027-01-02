@@ -17,5 +17,6 @@
       "alt": "Terracotta fluted checker on dark walnut",
       "scene": "Macro shot of one single checker on a dark walnut table, raking light that shows the round dish and the fine flutes."
     }
-  ]
+  ],
+  "clip": {"azimuth": 20, "elevation": 32, "fill": 0.66}
 }

@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useRef } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import type { ThemeChoice } from "../appTypes";
 import { type CatalogEntry, formatCount, groupByPurpose, searchModels } from "./catalog";
 import { libraryHref, linkTo, modelHref } from "./route";
@@ -46,7 +46,8 @@ export function ModelIndex({
   const found = useMemo(() => searchModels(models, query), [models, query]);
   const groups = useMemo(() => groupByPurpose(found), [found]);
 
-  useEffect(() => {
+  // Before the first paint, so that a quick key press is not lost.
+  useLayoutEffect(() => {
     const focusSearch = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
       if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;

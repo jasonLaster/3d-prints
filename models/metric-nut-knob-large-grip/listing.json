@@ -29,5 +29,6 @@
       "azimuth": 35,
       "elevation": -32
     }
-  ]
+  ],
+  "clip": {"azimuth": 30, "elevation": 30, "fill": 0.66}
 }

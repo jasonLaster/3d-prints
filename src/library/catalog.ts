@@ -10,6 +10,9 @@ export type CatalogImage = {
   alt: string;
 };
 
+/** A short silent loop that a card plays instead of its photo. */
+export type CatalogClip = { url: string; posterUrl: string; posterThumbUrl: string; alt: string };
+
 /** One entry of public/models/index.json, which scripts/catalog.mjs writes. */
 export type CatalogEntry = {
   id: string;
@@ -19,6 +22,7 @@ export type CatalogEntry = {
   /** Listed first in its group, often on a wide card. */
   featured?: boolean;
   tagline?: string;
+  clip?: CatalogClip;
   images?: CatalogImage[];
 };
 export type ModelCatalog = { version: number; models: CatalogEntry[] };

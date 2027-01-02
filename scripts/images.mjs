@@ -1,4 +1,4 @@
-// Gallery images of the catalog models: Blender renders and Codex photos.
+// Gallery images of the catalog models: Blender renders, Codex photos and card clips.
 //   npm run images -- <id...>        make what is missing or out of date
 //   npm run images -- --check        list it, and exit with 1 if there is any
 //   npm run images -- <id> --only scene --force    make one image again
@@ -11,7 +11,7 @@ import { parseArgs } from "node:util";
 import { renderStudio } from "./images/blender.mjs";
 import { exportParts } from "./images/geometry.mjs";
 import {
-  expectedStamps, findStaleImages, getReferences, getRenders, getVariant, IMAGE_SIZE, imagesDir, publicDir, readJson,
+  CLIP, expectedStamps, findStaleImages, getClip, getReferences, getRenders, getVariant, IMAGE_SIZE, imagesDir, publicDir, readJson,
   readListing, readStamps, removeUnlistedImages, root, THUMB_WIDTH, writeStamps,
 } from "./images/listing.mjs";
 import { checkCodex, makePhoto } from "./images/photos.mjs";
@@ -73,9 +73,10 @@ async function makeImages() {
       entry, listing,
       directory: path.join(workDir, entry.id),
       renders: getRenders(listing).filter(({ key }) => wanted.has(key)),
+      clip: wanted.has("clip") ? getClip(listing) : undefined,
       photos: options["renders-only"] ? [] : listing.photos.filter(({ key }) => wanted.has(key)),
     };
-  }).filter(({ renders, photos }) => renders.length || photos.length);
+  }).filter(({ clip, renders, photos }) => clip || renders.length || photos.length);
   if (!plans.length) return console.log("All images are up to date.");
   if (plans.some(({ photos }) => photos.length)) checkCodex();
 
@@ -123,6 +124,7 @@ async function makeImages() {
     const shots = getRenders(plan.listing).filter(
       ({ key }) => plan.renders.some((shot) => shot.key === key) || needed.some((file) => file.endsWith(`/${key}.png`)),
     );
+    if (plan.clip) shots.push(plan.clip);
     if (!shots.length) {
       queuePhotos(plan);
       continue;
@@ -135,13 +137,14 @@ async function makeImages() {
       await exportParts(plan.entry.configUrl, parts, JSON.parse(variant));
       jobs.push({
         plan, id, parts, filament: plan.listing.filament,
-        shots: group.map((shot) => ({ ...shot, name: shot.key, output: path.join(plan.directory, `${shot.key}.png`) })),
+        shots: group.map((shot) => ({ ...shot, name: shot.key, output: path.join(plan.directory, shot.clip ? shot.key : `${shot.key}.png`) })),
       });
     }
   }
   if (jobs.length) {
     await renderStudio(jobs.map(({ plan: _plan, ...job }) => job), workDir, (id, key, time) => {
       const { plan } = jobs.find((candidate) => candidate.id === id);
+      if (key === "clip") encodeClip(plan);
       publish(plan.entry, key, path.join(plan.directory, `${key}.png`));
       console.log(`  render  ${plan.entry.id} ${key} ${time}`);
       plan.left -= 1;
@@ -153,6 +156,16 @@ async function makeImages() {
     console.error(`\n${failures.length} photos failed. Run the command again to retry them.`);
     process.exitCode = 1;
   }
+}
+
+/** Blender's frames as a small silent film. */
+function encodeClip({ directory, entry }) {
+  fs.mkdirSync(imagesDir(entry.id), { recursive: true });
+  execFileSync("ffmpeg", [
+    "-v", "error", "-y", "-framerate", String(CLIP.fps), "-i", path.join(directory, "clip/%03d.png"),
+    "-an", "-c:v", "libx264", "-preset", "veryslow", "-crf", "25", "-pix_fmt", "yuv420p",
+    "-movflags", "+faststart", path.join(imagesDir(entry.id), "clip.mp4"),
+  ]);
 }
 
 /** Save the web copies and remember what they were made from. */
