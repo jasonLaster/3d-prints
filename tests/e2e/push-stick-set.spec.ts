@@ -91,9 +91,9 @@ test("couples the body, foot, handle and rack limits", () => {
 test("lays out cutouts that stay whole and keep their webs", () => {
   const params = getDefaultParams(model);
   const { cutoutWeb } = model.geometry;
-  expect(params.cutouts).toBe(CUTOUT.windows);
+  expect(params.cutouts).toBe(CUTOUT.hexagons);
   expect(cutoutCenters(getPushStickSetSpec({ ...params, cutouts: CUTOUT.none }, model), model.geometry).centers).toHaveLength(0);
-  expect(cutoutCenters(getPushStickSetSpec(params, model), model.geometry).shapes.length).toBeGreaterThanOrEqual(1);
+  expect(cutoutCenters(getPushStickSetSpec({ ...params, cutouts: CUTOUT.windows }, model), model.geometry).shapes.length).toBeGreaterThanOrEqual(1);
   for (const cutouts of [CUTOUT.hexagons, CUTOUT.circles]) {
     const spec = getPushStickSetSpec({ ...params, cutouts, cutoutSize: 8 }, model);
     const { centers } = cutoutCenters(spec, model.geometry);
@@ -129,9 +129,10 @@ test("renders, audits, edits, and exports the push stick set", async ({ page }) 
   await expect(page.getByText("Foot dovetails")).toBeVisible();
   await expect(page.getByText("Every part fits the 256 mm bed")).toBeVisible();
 
-  await page.getByRole("button", { name: "Honeycomb" }).click();
-  await expect.poll(() => new URL(page.url()).searchParams.get("cutouts")).toBe("1");
   await expect(page.getByText(/hexagons per stick/)).toBeVisible();
+  await page.getByRole("button", { name: "Windows" }).click();
+  await expect.poll(() => new URL(page.url()).searchParams.get("cutouts")).toBe("3");
+  await expect(page.getByText(/windows per stick/)).toBeVisible();
   await page.getByLabel("Thin stick thickness in inches").fill("3/16");
   await expect.poll(() => new URL(page.url()).searchParams.get("thinThickness")).toBe("0.1875");
   await expect(page.getByTestId("viewer-status")).toContainText("Sticks 3/16 in");

@@ -2,7 +2,7 @@
   "id": "push-stick-set",
   "name": "Thin-Rip Push Stick Set",
   "subtitle": "1/8, 1/4, 1/2 and 1 in push sticks with post handles, press-in TPU feet and a rack",
-  "description": "Four flat table-saw push sticks, 1/8, 1/4, 1/2 and 1 in thick all the way up, so each one passes between the blade and the fence on a rip that narrow. Each has a long, low body that rides the stock and tapers to a point at the toe, and a solid post handle at the heel that leans toward the toe and flares into a flat-topped pommel, with a hole for hanging. Large windows (or a honeycomb or circles) save plastic, and the face edges are rounded over for the hand. The size is engraved on the body. The sole is a separate TPU foot with a heel hook that presses into the stick sideways through puzzle dovetails, so a foot the blade has chewed is replaced in seconds. A low slotted rack holds the four sticks standing on their soles, long side horizontal, and a fit coupon sets the press fit for your printer.",
+  "description": "Four flat table-saw push sticks, 1/8, 1/4, 1/2 and 1 in thick all the way up, so each one passes between the blade and the fence on a rip that narrow. Each has a long, low body that rides the stock and tapers to a point at the toe, and a solid post handle at the heel that leans toward the toe and flares into a flat-topped pommel, with a hole for hanging. A honeycomb (or large windows, or circles) saves plastic, and the face edges are rounded over for the hand. The size is engraved on the body. The sole is a separate TPU foot with a heel hook that presses into the stick sideways through puzzle dovetails, so a foot the blade has chewed is replaced in seconds. A low slotted rack holds the four sticks standing on their soles, long side horizontal, and a fit coupon sets the press fit for your printer.",
   "viewer": "push-stick-set-v1",
   "stl": {
     "fileName": "push-stick-set-caddy.stl",
@@ -110,7 +110,7 @@
     "tabSpacing": 90,
     "minimumWall": 5,
     "cutoutRim": 3.5,
-    "cutoutWeb": 2.5,
+    "cutoutWeb": 1.7,
     "windowFrame": 7,
     "windowCorner": 4,
     "frontOverhang": 30,
@@ -234,7 +234,7 @@
       "label": "Cutouts",
       "group": "Comfort and weight",
       "statusLabel": "Cutouts",
-      "default": 3,
+      "default": 1,
       "limits": {
         "min": 0,
         "max": 3,
@@ -246,10 +246,10 @@
       "label": "Cutout size",
       "group": "Comfort and weight",
       "statusLabel": "Cutout",
-      "default": 8,
+      "default": 16,
       "limits": {
-        "min": 5,
-        "max": 20,
+        "min": 6,
+        "max": 24,
         "step": 0.5
       }
     },
@@ -336,7 +336,7 @@
       "Three dovetail tabs at 30, 120 and 210 mm have an 8 mm neck widening to 14 mm over 7 mm; the sockets are 0.05 mm larger per side.",
       "The rack is 186 mm long with open-ended slots 18 mm deep and 0.75 mm play per side; the toe overhangs 30 mm and the hook hangs past the back end.",
       "The fit coupon has sockets at 0.00, 0.05, 0.10 and 0.15 mm per side, marked 00, 05, 10 and 15.",
-      "Cutouts default to large windows with a 7 mm frame (honeycomb or circles optional, with 3.5 mm rims and 2.5 mm webs); edges round over 2 mm on both faces, limited on thin sticks to leave a 0.6 mm flat, and the sole stays square for the foot."
+      "Cutouts default to a regular 16 mm honeycomb clipped to a 3.5 mm rim, with 1.7 mm webs (four 0.42 mm lines) (large windows with a 7 mm frame, or whole circles, optional); edges round over 2 mm on both faces, limited on thin sticks to leave a 0.6 mm flat, and the sole stays square for the foot."
     ],
     "invariants": [
       "Keep each stick and its foot the same thickness from sole to handle so the whole stick passes between blade and fence.",

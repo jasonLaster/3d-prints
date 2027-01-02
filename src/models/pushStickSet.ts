@@ -303,9 +303,10 @@ function labelBox(spec: PushStickSetSpec, margin: number): Vec2[] {
   return rectangle(spec.labelX - half, spec.labelY - 2.5 - margin, spec.labelX + half, spec.labelY + 2.5 + margin);
 }
 
+/** Pointy-top hexagon: flat sides left and right, so rows of them tile in a honeycomb. */
 function hexagon([cx, cy]: Vec2, acrossFlats: number): Vec2[] {
   const r = acrossFlats / Math.sqrt(3);
-  return Array.from({ length: 6 }, (_, i) => [cx + r * Math.cos((Math.PI / 3) * i), cy + r * Math.sin((Math.PI / 3) * i)]);
+  return Array.from({ length: 6 }, (_, i) => [cx + r * Math.cos(Math.PI / 6 + (Math.PI / 3) * i), cy + r * Math.sin(Math.PI / 6 + (Math.PI / 3) * i)]);
 }
 
 /**
@@ -348,29 +349,49 @@ export function cutoutCenters(spec: PushStickSetSpec, g: PushStickSetModelDefini
     }
     const size = spec.cutoutSize;
     const pitch = size + g.cutoutWeb;
-    const dx = (pitch * Math.sqrt(3)) / 2;
-    // One row centered on the body band, so the long body gets a row of holes.
+    // One regular grid over the whole face: rows pitch·√3/2 apart, alternate
+    // rows offset half a pitch, so every web is the same width. A row sits on
+    // the middle of the body band and a column on the stick's midpoint.
+    const rowStep = (pitch * Math.sqrt(3)) / 2;
     const y0 = (spec.footHeight + spec.bodyHeight) / 2;
-    const outlineOf = (center: Vec2) => (spec.cutouts === CUTOUT.circles ? circle(center, size / 2, 32) : hexagon(center, size));
-    const fits = (candidate: Vec2[]) => scope.track(scope.track(new CrossSection([candidate])).subtract(region)).area() < 1e-3;
-    // Slide the grid along the stick and keep the placement that fits the most.
-    let best = { centers: [] as Vec2[], shapes: [] as Vec2[][] };
-    for (const shift of [0, 0.25, 0.5, 0.75]) {
-      const centers: Vec2[] = [];
-      const shapes: Vec2[][] = [];
-      for (let col = 0, x = rim + size / 2 + shift * 2 * dx; x < spec.length - rim; col += 1, x += dx) {
-        const offset = col % 2 ? pitch / 2 : 0;
-        for (let y = y0 + offset - pitch; y < spec.handleHeight - rim; y += pitch) {
-          const candidate = outlineOf([x, y]);
-          if (fits(candidate)) {
+    const x0 = spec.length / 2;
+    const cellArea = spec.cutouts === CUTOUT.circles ? (Math.PI * size * size) / 4 : (Math.sqrt(3) / 2) * size * size;
+    const centers: Vec2[] = [];
+    const shapes: Vec2[][] = [];
+    const rows = Math.ceil(spec.handleHeight / rowStep) + 1;
+    const cols = Math.ceil(spec.length / pitch) + 1;
+    for (let row = -rows; row <= rows; row += 1) {
+      const y = y0 + row * rowStep;
+      if (y < spec.footHeight - size || y > spec.handleHeight + size) continue;
+      for (let col = -cols; col <= cols; col += 1) {
+        const x = x0 + (col + (Math.abs(row) % 2) / 2) * pitch;
+        if (x < -size || x > spec.length + size) continue;
+        const cell = scope.track(new CrossSection([spec.cutouts === CUTOUT.circles ? circle([x, y], size / 2, 32) : hexagon([x, y], size)]));
+        if (spec.cutouts === CUTOUT.circles) {
+          // Circles stay whole; a clipped circle reads as a mistake.
+          if (scope.track(cell.subtract(region)).area() < 1e-3) {
             centers.push([x, y]);
-            shapes.push(candidate);
+            shapes.push(...cell.toPolygons());
           }
+          continue;
         }
+        // Hexagons are clipped to the border like a cut honeycomb. Round the cut
+        // corners and drop pieces too small or thin to print cleanly.
+        const clipped = scope.track(cell.intersect(region));
+        if (clipped.area() < 0.2 * cellArea) continue;
+        const c = g.cutoutWeb / 2;
+        const clean = scope.track(scope.track(scope.track(clipped.offset(-c, "Round", 2, 24)).offset(c, "Round", 2, 24)).simplify(0.01));
+        // Keep each piece only if it is a good share of a cell and at least 3 mm across.
+        const pieces = clean
+          .decompose()
+          .map((piece) => scope.track(piece))
+          .filter((piece) => piece.area() >= 0.35 * cellArea && !scope.track(piece.offset(-1.5, "Round", 2, 12)).isEmpty());
+        if (pieces.length === 0) continue;
+        centers.push([x, y]);
+        shapes.push(...pieces.flatMap((piece) => piece.toPolygons()));
       }
-      if (centers.length > best.centers.length) best = { centers, shapes };
     }
-    return best;
+    return { centers, shapes };
   });
   if (cutoutCache.size > 32) cutoutCache.clear();
   cutoutCache.set(key, result);

@@ -11,7 +11,7 @@
   "infillPercent": 20,
   "notes": [
     "The sticks, rack and fit coupon are PLA. The four feet are TPU 95A and are left out of this project: print them from their own STLs with the TPU profile.",
-    "3 walls and 20% infill: a push stick carries light loads, and this cuts about a quarter of the time and plastic of the 5-wall, 40% default.",
+    "3 walls and 20% infill: a push stick carries light loads. The default honeycomb slices at about 7 h 51 m and 298 g; Windows brings it to about 6 h 27 m and 297 g.",
     "Print the coupon and the thin foot first and press a tab into each socket to choose the foot fit."
   ]
 }
