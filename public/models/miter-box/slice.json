@@ -1,0 +1,69 @@
+{
+  "modelId": "miter-box",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "ab6c8b76d4ec8de9510850f8a6d46e29a49cbcab4284bce2673b57049a25f1be",
+  "params": {
+    "workWidth": 50.8,
+    "workHeight": 38.1,
+    "workClearance": 0.5,
+    "miterAngle": 45,
+    "squareCut": 1,
+    "extraCut": 0,
+    "extraAngle": 22.5,
+    "slotLayout": 0,
+    "bladeKerf": 1,
+    "bladeClearance": 0.3,
+    "cutDepth": 1.5,
+    "boxLength": 200,
+    "wallThickness": 8,
+    "guideHeight": 6,
+    "floorThickness": 4,
+    "platformHeight": 3,
+    "screwHoles": 1,
+    "screwDiameter": 4.5,
+    "headDiameter": 9
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Tough+",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 3,
+    "infillPercent": 15,
+    "supports": false,
+    "notes": [
+      "Print the box base down, as it loads. It needs no supports.",
+      "Print miter-box-blade-gauge.stl first and set the blade clearance from it. The gauge is left out of this project.",
+      "The long flat base can lift at the corners. Use a clean plate, and add a brim if it does."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 10118,
+      "grams": 123.02,
+      "parts": [
+        "box"
+      ]
+    }
+  ],
+  "seconds": 10118,
+  "grams": 123.02,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Tough+. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "miter-box.3mf"
+}

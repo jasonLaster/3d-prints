@@ -44,6 +44,11 @@ Current models:
   - Config: `public/models/taper-shim-jig/model.json`
   - Audit script: `models/taper-shim-jig/audit.mjs`
   - Source generator: `models/taper-shim-jig/generate-source.mjs`
+- `miter-box`
+  - STL: `public/models/miter-box/miter-box-box.stl`
+  - Config: `public/models/miter-box/model.json`
+  - Audit script: `models/miter-box/audit.mjs`
+  - Source generator: `models/miter-box/generate-source.mjs`
 - `angled-drill-guide`
   - STL: `public/models/angled-drill-guide/angled-drill-guide.stl`
   - Config: `public/models/angled-drill-guide/model.json`

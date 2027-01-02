@@ -1,0 +1,12 @@
+{
+  "parts": [
+    "box"
+  ],
+  "walls": 3,
+  "infillPercent": 15,
+  "notes": [
+    "Print the box base down, as it loads. It needs no supports.",
+    "Print miter-box-blade-gauge.stl first and set the blade clearance from it. The gauge is left out of this project.",
+    "The long flat base can lift at the corners. Use a clean plate, and add a brim if it does."
+  ]
+}
