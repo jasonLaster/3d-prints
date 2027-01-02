@@ -1,0 +1,16 @@
+{
+  "parts": [
+    "base",
+    "divider",
+    "lid",
+    "hinge-pin"
+  ],
+  "walls": 3,
+  "infillPercent": 15,
+  "notes": [
+    "Print the base and lid flat side down with the opening up, and the dividers and pins flat.",
+    "The webs are thin. Let the plate cool before you lift the base or lid, and start from the corners.",
+    "The open mesh does not keep dust out.",
+    "The base has a lip for an 8 × 3 mm magnet. Try yours in the solid box's sandpaper-box-magnet-test.3mf first."
+  ]
+}

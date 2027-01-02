@@ -143,6 +143,24 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
       },
     },
   },
+  "sandpaper-box-mesh": {
+    slotClearance: {
+      meaning: "total",
+      detail: "slot width minus the divider's thickness",
+      fit: {
+        joint: "flat-tongue",
+        factor: 1,
+        // Each ear is held by the short fins at the rim and at the floor.
+        engagedLengthMm: (params, model) => {
+          const box = narrow<SandpaperBoxModelDefinition>(model, "sandpaper-box-mesh-v1");
+          const { rimFinHeight, floorFinDegrees } = box.geometry.mesh!;
+          const lower = (getSandpaperBoxSpec(params, box).slotRadius * (floorFinDegrees - box.geometry.smoothFloorDegrees) * Math.PI) / 180;
+          return rimFinHeight + lower;
+        },
+        caveat: "Dividers move often, so prefer a loose fit. A long box can also warp a little.",
+      },
+    },
+  },
   "push-stick-set": {
     footClearance: {
       meaning: "per side",

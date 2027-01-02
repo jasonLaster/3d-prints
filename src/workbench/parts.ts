@@ -42,6 +42,15 @@ export const PART_KIND_LABELS: Record<PartKind, string> = {
 
 const KIND_ORDER: PartKind[] = ["printed", "wood", "hardware", "reference"];
 
+const SANDPAPER_BOX_RULES: PartRule[] = [
+  { match: /^adjustable-body$/, id: "base", label: "Base", kind: "printed" },
+  { match: /^divider-/, id: "dividers", label: "Dividers", kind: "printed", explode: [0, 0, 0.45] },
+  { match: /^discs-/, id: "discs", label: "Sandpaper", kind: "reference", finish: "sand", explode: [0, 0, 1.1] },
+  { match: /^lid$/, id: "lid", label: "Lid", kind: "printed", explode: [0, 0, 1.7] },
+  { match: /^hinge-pin-/, id: "hinge-pins", label: "Hinge pins", kind: "printed", explode: [0, 0.6, 0] },
+  { match: /^magnet-/, id: "magnets", label: "Latch magnets", kind: "hardware", finish: "steel", explode: [0, -0.3, 0.3] },
+];
+
 const RULES: Partial<Record<ModelConfig["viewer"], PartRule[]>> = {
   "miter-sled-bracket-v1": [
     { match: /^adjustable-body$/, id: "bracket", label: "Bracket", kind: "printed" },
@@ -112,14 +121,8 @@ const RULES: Partial<Record<ModelConfig["viewer"], PartRule[]>> = {
     { match: /^(adjustable-body|stacking-lip|divider-\d+)$/, id: "body", label: "Box", kind: "printed" },
     { match: /^(lid|upper)-/, id: "assembly", label: "Lid or stacked box", kind: "printed", explode: [0, 0, 0.35] },
   ],
-  "sandpaper-box-v1": [
-    { match: /^adjustable-body$/, id: "base", label: "Base", kind: "printed" },
-    { match: /^divider-/, id: "dividers", label: "Dividers", kind: "printed", explode: [0, 0, 0.45] },
-    { match: /^discs-/, id: "discs", label: "Sandpaper", kind: "reference", finish: "sand", explode: [0, 0, 1.1] },
-    { match: /^lid$/, id: "lid", label: "Lid", kind: "printed", explode: [0, 0, 1.7] },
-    { match: /^hinge-pin-/, id: "hinge-pins", label: "Hinge pins", kind: "printed", explode: [0, 0.6, 0] },
-    { match: /^magnet-/, id: "magnets", label: "Latch magnets", kind: "hardware", finish: "steel", explode: [0, -0.3, 0.3] },
-  ],
+  "sandpaper-box-v1": SANDPAPER_BOX_RULES,
+  "sandpaper-box-mesh-v1": SANDPAPER_BOX_RULES,
   "router-sled-riser-leg-v1": [
     { match: /^adjustable-body$/, id: "leg", label: "Leg", kind: "printed", explode: [0, 0, 0.45] },
     { match: /^shoe-/, id: "shoes", label: "Shoes", kind: "printed" },
