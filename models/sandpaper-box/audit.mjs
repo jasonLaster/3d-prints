@@ -1,5 +1,6 @@
 // Tests the box as solids: fit, movement, overhangs and the saved STLs. Uses
-// real boolean overlaps, not the numbers the geometry code reports.
+// real boolean overlaps, not the numbers the geometry code reports. The mesh
+// box runs the same checks, plus its own.
 import fs from "node:fs";
 import path from "node:path";
 import Module from "manifold-3d-v4";
@@ -10,6 +11,7 @@ const configPath = path.resolve(
 );
 const model = readJson(configPath);
 const defaults = defaultParams(model);
+const mesh = model.geometry.mesh;
 const code = await loadModelCode();
 const { Manifold, Mesh } = await Module().then((module) => (module.setup(), module));
 let failed = false;
@@ -38,10 +40,10 @@ function solid(geometry) {
 }
 const overlap = (a, b) => a.intersect(b).volume();
 const size = ({ min, max }) => max.map((value, i) => value - min[i]);
-const disc = (spec, x, thickness = 1, z = 0) =>
+const disc = (spec, x, thickness = 1, z = 0, y = 0) =>
   Manifold.cylinder(thickness, spec.discRadius, spec.discRadius, 128, true)
     .rotate(0, 90, 0)
-    .translate(x, 0, spec.rim - spec.ribRadius + spec.discRadius + z);
+    .translate(x, y, spec.rim - spec.ribRadius + spec.discRadius + z);
 /** Largest downward-facing area that is off the plate and flatter than 45°. */
 function overhang(geometry) {
   const { array } = geometry.getAttribute("position");
@@ -55,6 +57,57 @@ function overhang(geometry) {
   return area;
 }
 
+/** What only the open version can get wrong. */
+function checkMesh({ name, spec, base, params, first, tag }) {
+  const box = (from, to) => Manifold.cube(to.map((value, i) => value - from[i])).translate(from);
+  const full = (part, region) => part.intersect(region).volume() > region.volume() * 0.999;
+  const lid = solid(code.createSandpaperBoxLidPartGeometries(params, model)[0].geometry);
+  const side = spec.ribRadius - spec.discRadius;
+  const strip = box([-spec.innerHalf, -side - 1.5, 0.01], [spec.innerHalf, side + 1.5, spec.wall - 0.01]);
+  check(full(base, strip) && full(lid, strip), tag("no holes in the floor strip, even where a disc pushed to one side stands"));
+  let sunk = 0;
+  for (let x = -spec.innerHalf + 0.5; x < spec.innerHalf; x += 11.3) {
+    for (const y of [-side, 0, side]) if (overlap(base, disc(spec, x, 1, -0.5, y)) < 1) sunk += 1;
+  }
+  check(sunk === 0, tag("a 1 mm disc is carried along the whole floor"));
+  // Solid shell: a thin layer inside the wall, where the hinges and lip join it.
+  const ring = (x0, x1, low, side) => {
+    const [r0, r1] = [spec.slotRadius + 0.2, spec.outerRadius - 0.2];
+    const tube = Manifold.cylinder(x1 - x0, r1, r1, 192).subtract(Manifold.cylinder(x1 - x0, r0, r0, 192));
+    return tube.rotate(0, 90, 0).translate(x0, 0, spec.rim)
+      .intersect(box([x0, side > 0 ? 0 : -2 * r1, low], [x1, side > 0 ? 2 * r1 : 0, spec.rim - 1]));
+  };
+  if (spec.hinged) {
+    const reach = 1.5 * model.geometry.hingeKnuckleWidth + model.geometry.hingeGap;
+    const low = spec.rim - Math.SQRT2 * spec.knuckleRadius - (spec.hingeY - spec.outerRadius) - 1.5;
+    check([base, lid].every((part) => spec.hingeXs.every((x) =>
+      full(part, ring(Math.max(x - reach, -spec.innerHalf), Math.min(x + reach, spec.innerHalf), low, 1)))), tag("the wall is solid behind the hinges"));
+  }
+  if (spec.latch) {
+    const { lipRadius } = spec.latch;
+    // The lip's web ends where the shape outside the shell does.
+    const shell = Manifold.cylinder(spec.length, spec.outerRadius + 0.05, spec.outerRadius + 0.05, 192, true).rotate(0, 90, 0).translate(0, 0, spec.rim);
+    check([base, lid].every((part) => {
+      const lip = part.intersect(box([-lipRadius - 5, -spec.outerRadius - 99, 0], [lipRadius + 5, -spec.outerRadius * 0.7, spec.rim])).subtract(shell);
+      const flank = spec.rim - spec.outerRadius * Math.cos((mesh.flankDegrees * Math.PI) / 180);
+      const low = Math.max(flank, lip.trimByPlane([0, 0, 1], flank).boundingBox().min[2]);
+      return full(part, ring(-lipRadius - 4, lipRadius + 4, low, -1));
+    }), tag("the wall is solid behind the magnet lip"));
+  }
+  // Coming down as slanted as the rim fins allow, a divider still enters the flared lower slots.
+  if (name === "default") {
+    const { leadInDepth, smoothFloorDegrees } = model.geometry;
+    const height = (degrees) => spec.rim - spec.ribRadius * Math.cos((degrees * Math.PI) / 180);
+    const lean = (Math.atan((spec.slotWidth - spec.dividerThickness) / (mesh.rimFinHeight - leadInDepth)) * 180) / Math.PI;
+    const pivot = [spec.dividerXs[0], 0, spec.rim - (mesh.rimFinHeight + leadInDepth) / 2];
+    const lift = height(mesh.floorFinDegrees) - height(smoothFloorDegrees) - 0.5;
+    const clash = [-1, 1].map((side) => overlap(base, first
+      .translate([0, 0, lift]).translate(pivot.map((value) => -value)).rotate(0, side * lean, 0).translate(pivot)
+      .trimByPlane([0, 0, -1], -(spec.rim - 2 * mesh.rimFinHeight))));
+    check(Math.max(...clash) < 1e-3, tag(`a divider slanted by ${lean.toFixed(1)}° still finds its lower slots`));
+  }
+}
+
 const SETUPS = {
   default: {},
   "shortest, 5 in discs": { discDiameter: 127, length: 120, dividerCount: 2 },
@@ -66,6 +119,11 @@ const SETUPS = {
   "no latch": { magnetLatch: 0 },
   "smallest magnets, thin wall": { magnetDiameter: 5, magnetThickness: 1, wallThickness: 2 },
   "largest magnets, thin wall, small discs": { discDiameter: 100, dividerRise: 30, magnetDiameter: 12, magnetThickness: 5, wallThickness: 2 },
+  ...(mesh && {
+    "smallest windows": { meshCell: 16, meshWeb: 2 },
+    "largest windows": { meshCell: 60, meshWeb: 8 },
+    "largest windows, short box": { meshCell: 60, meshWeb: 2, length: 120, dividerCount: 2, discDiameter: 127 },
+  }),
 };
 for (const [name, change] of Object.entries(SETUPS)) {
   const params = { ...defaults, ...change };
@@ -101,7 +159,7 @@ for (const [name, change] of Object.entries(SETUPS)) {
   }
   for (let lift = 2; lift <= spec.rim + 4; lift += 4) clash += overlap(base, first.translate(0, 0, lift));
   check(clash < 1e-3, tag(`divider fits all ${spec.slotCount} slots and lifts straight out`));
-  check(overlap(base, first.translate(0, 0, -0.7)) > 0.01, tag("divider rests on the slot ends"));
+  check(overlap(base, first.translate(0, 0, -0.7)) > 0.01, tag(`divider rests on the ${mesh ? "floor strip" : "slot ends"}`));
   // Dropped onto its rest, a divider must not turn out of its slots.
   check(overlap(base, first.translate(spec.pitch / 2, 0, 0)) > 1, tag("divider is held between slots"));
   // A disc nudged by hand into any position along the floor stays on the ribs.
@@ -111,6 +169,7 @@ for (const [name, change] of Object.entries(SETUPS)) {
     sunk += overlap(base, at) > 1 ? 0 : 1;
   }
   check(sunk === 0, tag("a disc over an empty slot still rests on the floor"));
+  if (mesh) checkMesh({ name, spec, base, params, first, tag });
 
   const contents = Manifold.union([...placed, ...spec.compartments.map(({ start, width }) => disc(spec, start + width / 2, width - 0.1, 0.02))]);
   check(overlap(base, contents) < 1e-3 + 0.5, tag("full sections of discs fit between the ribs"));
@@ -174,7 +233,38 @@ for (const [name, change] of Object.entries(SETUPS)) {
   }
 }
 
-{
+// At the default sizes, the mesh and solid boxes swap dividers, lids and pins.
+if (mesh) {
+  const other = readJson(path.join(import.meta.dirname, "../../public/models/sandpaper-box/model.json"));
+  const kinds = [[model, defaults, "mesh"], [other, defaultParams(other), "solid"]].map(([config, params, label]) => ({
+    label,
+    spec: code.getSandpaperBoxSpec(params, config),
+    base: solid(code.createSandpaperBoxGeometry(params, config)),
+    divider: solid(code.createSandpaperBoxPlacedDividers(params, config)[0]),
+    lid: (angle) => solid(code.createSandpaperBoxLidGeometry(params, config, angle)),
+    magnets: code.createSandpaperBoxPlacedMagnets(params, config).map(solid),
+    pins: Manifold.union(code.createSandpaperBoxPlacedPins(params, config).map(solid)),
+  }));
+  for (const [mine, theirs] of [kinds, [...kinds].reverse()]) {
+    // Line both boxes up at the rim, where the hinge is.
+    const up = mine.spec.rim - theirs.spec.rim;
+    const divider = theirs.divider.translate(-theirs.spec.dividerXs[0], 0, up);
+    // It may stand a little higher or lower than in its own box.
+    const clashAt = (slot, lift) => overlap(mine.base, divider.translate(mine.spec.slotX(slot), 0, lift));
+    const rest = Array.from({ length: 31 }, (_, i) => i / 10 - 1.5).find((lift) => clashAt(1, lift) < 1e-3);
+    let clash = 0;
+    for (let slot = 1; slot <= mine.spec.slotCount; slot += 1) clash += clashAt(slot, rest ?? 0);
+    check(rest !== undefined && rest > -1.5 && clash < 1e-3,
+      `a ${theirs.label} divider fits all ${mine.spec.slotCount} slots of the ${mine.label} box and comes to rest ${Math.abs(rest).toFixed(1)} mm ${rest < 0 ? "lower" : "higher"} than in its own`);
+    let swing = overlap(mine.base, theirs.pins.translate(0, 0, up));
+    for (let angle = 0; angle <= 175; angle += 5) swing += overlap(mine.base, theirs.lid(angle).translate(0, 0, up));
+    const off = mine.magnets[0].boundingBox().min.slice(0, 2).map((value, i) => Math.abs(value - theirs.magnets[1].boundingBox().min[i]));
+    check(swing < 1e-3 && Math.max(...off) < 0.05, `a ${theirs.label} lid and its pins fit the ${mine.label} base, and the magnets line up`);
+  }
+}
+
+// The mesh box has no test prints of its own: these are the solid box's.
+if (!mesh) {
   const spec = code.getSandpaperBoxSpec(defaults, model);
   const geometry = code.createSandpaperBoxFitTestGeometry(defaults, model);
   const test = solid(geometry);
@@ -267,7 +357,7 @@ function openEdges(geometry) {
 const pinSizes = Array.from({ length: 7 }, (_, i) => 2.6 + i / 10);
 const openPins = pinSizes.filter((snapPinDiameter) =>
   openEdges(code.createSandpaperBoxLidPartGeometries({ ...defaults, snapPinDiameter }, model)[1].geometry) > 0);
-const openTests = code.createSandpaperBoxPinGeometries(model).filter(({ geometry }) => openEdges(geometry) > 0);
+const openTests = mesh ? [] : code.createSandpaperBoxPinGeometries(model).filter(({ geometry }) => openEdges(geometry) > 0);
 check(openPins.length + openTests.length === 0, `every snap pin size is a clean closed mesh ${[...openPins, ...openTests.map(({ key }) => key)].join(" ")}`);
 
 const dir = path.dirname(configPath);

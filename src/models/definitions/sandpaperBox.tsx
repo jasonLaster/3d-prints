@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { SegmentedControl } from "../../inspector/SegmentedControl";
-import { definePrint, lengths, lengthsWith, type InspectorProps, type ParameterSpecs } from "../definition";
+import { definePrint, lengths, lengthsWith, type InspectorProps, type ParameterSpecs, type PrintDefinition } from "../definition";
 import {
   createSandpaperBoxFitTestGeometry,
   createSandpaperBoxGeometry,
@@ -26,6 +26,8 @@ import type { ModelParams } from "../types";
 import { compactNumber } from "./shared";
 
 const hasNoLatch = (params: ModelParams) => getParam(params, "hingeMounts") < 0.5 || getParam(params, "magnetLatch") < 0.5;
+
+const LID_EXPORT = "Export lid & hinge pin";
 
 /** Two dividers never share a slot; the one that moved pushes the others. */
 function settleDividers(params: ModelParams, movedKey?: string): ModelParams {
@@ -53,7 +55,7 @@ function LidPreview({ assemblyMode, onAssemblyModeChange }: InspectorProps<Sandp
   );
 }
 
-export const sandpaperBox = definePrint<SandpaperBoxModelDefinition>({
+const solidBox: PrintDefinition<SandpaperBoxModelDefinition> = {
   viewer: "sandpaper-box-v1",
   kernels: ["csg"],
   parameters: {
@@ -111,8 +113,8 @@ export const sandpaperBox = definePrint<SandpaperBoxModelDefinition>({
       parameter: "dividerRise",
       label: "Divider height",
       at: (params, config) => {
-        const { dividerXs, dividerRise, rim } = getSandpaperBoxSpec(params, config);
-        return [dividerXs[dividerXs.length - 1], 0, rim + dividerRise];
+        const { dividerXs, dividerRise, dividerSink, rim } = getSandpaperBoxSpec(params, config);
+        return [dividerXs[dividerXs.length - 1], 0, rim - dividerSink + dividerRise];
       },
     },
   ],
@@ -125,7 +127,7 @@ export const sandpaperBox = definePrint<SandpaperBoxModelDefinition>({
     label: "Export base & divider STLs",
     extras: [
       {
-        label: "Export lid & hinge pin",
+        label: LID_EXPORT,
         files: ({ params, config, baseName }) =>
           createSandpaperBoxLidPartGeometries(params, config).map(({ key, geometry }) => ({
             fileName: `${baseName}-${key}.stl`,
@@ -178,6 +180,35 @@ export const sandpaperBox = definePrint<SandpaperBoxModelDefinition>({
       ],
       paragraphs: [
         "Stand the discs on edge and drop a divider into whichever slot is next to the stack. Divider numbers below count slots from the left end. Moving a divider here only changes the preview, so you can plan a layout without reprinting.",
+      ],
+    },
+  },
+};
+
+export const sandpaperBox = definePrint(solidBox);
+
+/** The same box with hexagon windows. It shares everything but its mesh settings, test prints and notes. */
+export const sandpaperBoxMesh = definePrint<SandpaperBoxModelDefinition>({
+  ...solidBox,
+  viewer: "sandpaper-box-mesh-v1",
+  parameters: { ...solidBox.parameters, ...lengthsWith({ fine: true }, "meshCell", "meshWeb") },
+  export: {
+    ...solidBox.export,
+    extras: solidBox.export.extras?.filter(({ label }) => label === LID_EXPORT),
+  },
+  inspector: {
+    ...solidBox.inspector,
+    notes: {
+      title: "Print set",
+      items: [
+        "An open mesh does not keep dust out. For that, print the solid Sandpaper Disc Box",
+        "Print 1 base and 1 lid, flat side down, no supports, and 2 hinge pins, lying flat. A 3 mm rod or M3 × 40 screw also fits the hinge",
+        "Print 1 divider STL for each divider you want, flat on the plate",
+        "At the default sizes the dividers, lid and pins also fit the solid box, and the solid box's fit test, pin test and magnet test apply here",
+        "The latch needs 2 disc magnets, 8 × 3 mm unless you change the size. Glue one into the base lip. Let the other snap on to it, mark its outer face, and glue it into the lid lip marked face down in the pocket, so the two attract",
+      ],
+      paragraphs: [
+        "Discs stand on a solid strip along the middle of the floor, so thin ones cannot fall through. Window size is a target: windows stretch a little to fill each wall evenly. Larger windows print faster, smaller ones look more like a mesh.",
       ],
     },
   },

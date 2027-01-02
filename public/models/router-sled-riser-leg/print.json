@@ -1,10 +1,11 @@
 {
   "walls": 3,
-  "infillPercent": 15,
+  "infillPercent": 10,
   "notes": [
     "The full kit for one sled: 2 legs, 4 shoes and 4 of each spacer.",
     "Print one shoe and one 1/4 in spacer first to check the key fit.",
-    "Spacers print with the top face on the bed and the key up. Use the same settings for all four of a size so they come out the same height.",
-    "3 walls and 15% infill: the stack is only squeezed. 4 walls and 25% takes about 3 h and 200 g more."
+    "Spacers print flat side down, key up. Use the same settings for all four of a size so they come out the same height.",
+    "3 walls and 10% infill: the stack is only squeezed. 2 walls saves about 1 h and 60 g more but leaves less around the bolt.",
+    "You can print in stages: legs, shoes and the 1 in spacers cover boards up to 1 1/2 in."
   ]
 }

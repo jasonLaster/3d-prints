@@ -88,6 +88,9 @@ type Box = SandpaperBoxUprightModelDefinition;
 /** The same settings as the lying box sees them. */
 const asBox = (model: Box) => model as unknown as SandpaperBoxModelDefinition;
 
+/** Where the round sides turn into straight flanks, as on the lying box. */
+const FLANK = 45;
+
 type Slot = {
   x: number;
   /** Half the width at the bottom of the valley. */
@@ -154,7 +157,7 @@ const openTop = (outline: Vec2[], radius: number): Vec2[] => [...outline, [radiu
  */
 function buildValley(scope: CsgScope, spec: Spec, slot: Slot, radius: number, half: number, start: number, above = 0) {
   const { depth } = spec;
-  const shapes: ((r: number) => Vec2[])[] = [(r) => [[0, 0], ...intoWall(r, 90, start).reverse()]];
+  const shapes: ((r: number) => Vec2[])[] = [(r) => [[0, 0], ...intoWall(r, 90, start, FLANK).reverse()]];
   if (above) shapes.push((r) => [[0, -1], [r, -1], [r, above], [0, above]]);
   return shapes.flatMap((shape) => [0, 1].map((side) => {
     const [deep, shallow] = [radius, radius - depth].map((r) => bothSides(shape(r))[side]);
@@ -172,14 +175,14 @@ function buildHalf(scope: CsgScope, spec: Spec, model: Box, half: "base" | "lid"
   const { geometry } = model;
   const { ribRadius, slotRadius, outerRadius, wall, rim, minX, maxX, depth } = spec;
   const inside = minX + geometry.endWall;
-  const narrow = openTop(halfOutline(ribRadius, ribRadius), ribRadius);
+  const narrow = openTop(halfOutline(ribRadius, ribRadius, FLANK), ribRadius);
   const solids: Manifold[] = [];
   const cutters: Manifold[] = [];
   const added: Manifold[] = [];
   if (half === "base") {
     const start = geometry.smoothFloorDegrees;
     const skirt = start - (wall / slotRadius) * (180 / Math.PI);
-    solids.push(prism(scope, spec, halfOutline(ribRadius + wall, rim), minX, maxX));
+    solids.push(prism(scope, spec, halfOutline(ribRadius + wall, rim, FLANK), minX, maxX));
     cutters.push(prism(scope, spec, narrow, inside, maxX + 1));
     for (const slot of spec.slots) {
       // Keeps the wall equally thick on the slopes.
@@ -194,10 +197,10 @@ function buildHalf(scope: CsgScope, spec: Spec, model: Box, half: "base" | "lid"
     const cap: Vec2[] = [[ribRadius, -wall], [edge, -wall], [edge, 0], [ribRadius, 0]];
     solids.push(...[skin, cap].flatMap((outline) => bothSides(outline).map((side) => prism(scope, spec, side, minX, maxX))));
   } else {
-    const wide = openTop(halfOutline(slotRadius, ribRadius), slotRadius);
+    const wide = openTop(halfOutline(slotRadius, ribRadius, FLANK), slotRadius);
     // The open end steps in to cover the gap around the end plate.
     const step = maxX - geometry.endLand - depth;
-    solids.push(prism(scope, spec, halfOutline(outerRadius, rim), minX, maxX));
+    solids.push(prism(scope, spec, halfOutline(outerRadius, rim, FLANK), minX, maxX));
     cutters.push(
       prism(scope, spec, wide, inside, step),
       hullInFrame(scope, profileFrame(rim), [{ outline: wide, w: step }, { outline: narrow, w: step + depth }]),
@@ -365,7 +368,7 @@ function buildEndPlate(scope: CsgScope, spec: Spec, model: Box) {
   const { CrossSection, Manifold } = getCsg();
   const radius = spec.ribRadius - model.geometry.endPlateGap;
   const ears = dividerSection(scope, { ...spec, dividerRise: spec.dividerRadius }, asBox(model));
-  const lower = halfOutline(radius, radius);
+  const lower = halfOutline(radius, radius, FLANK);
   const face = scope.track(new CrossSection([[...lower, ...lower.map(([y, z]): Vec2 => [-y, -z])]]));
   const plate = scope.track(Manifold.extrude(scope.track(ears.add(face)), model.geometry.endPlateThickness));
   return plate;

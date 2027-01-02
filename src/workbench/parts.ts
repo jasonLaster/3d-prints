@@ -42,6 +42,15 @@ export const PART_KIND_LABELS: Record<PartKind, string> = {
 
 const KIND_ORDER: PartKind[] = ["printed", "wood", "hardware", "reference"];
 
+const SANDPAPER_BOX_RULES: PartRule[] = [
+  { match: /^adjustable-body$/, id: "base", label: "Base", kind: "printed" },
+  { match: /^divider-/, id: "dividers", label: "Dividers", kind: "printed", explode: [0, 0, 0.45] },
+  { match: /^discs-/, id: "discs", label: "Sandpaper", kind: "reference", finish: "sand", explode: [0, 0, 1.1] },
+  { match: /^lid$/, id: "lid", label: "Lid", kind: "printed", explode: [0, 0, 1.7] },
+  { match: /^hinge-pin-/, id: "hinge-pins", label: "Hinge pins", kind: "printed", explode: [0, 0.6, 0] },
+  { match: /^magnet-/, id: "magnets", label: "Latch magnets", kind: "hardware", finish: "steel", explode: [0, -0.3, 0.3] },
+];
+
 const RULES: Partial<Record<ModelConfig["viewer"], PartRule[]>> = {
   "miter-sled-bracket-v1": [
     { match: /^adjustable-body$/, id: "bracket", label: "Bracket", kind: "printed" },
@@ -112,22 +121,11 @@ const RULES: Partial<Record<ModelConfig["viewer"], PartRule[]>> = {
     { match: /^(adjustable-body|stacking-lip|divider-\d+)$/, id: "body", label: "Box", kind: "printed" },
     { match: /^(lid|upper)-/, id: "assembly", label: "Lid or stacked box", kind: "printed", explode: [0, 0, 0.35] },
   ],
-  "sandpaper-box-v1": [
-    { match: /^adjustable-body$/, id: "base", label: "Base", kind: "printed" },
-    { match: /^divider-/, id: "dividers", label: "Dividers", kind: "printed", explode: [0, 0, 0.45] },
-    { match: /^discs-/, id: "discs", label: "Sandpaper", kind: "reference", finish: "sand", explode: [0, 0, 1.1] },
-    { match: /^lid$/, id: "lid", label: "Lid", kind: "printed", explode: [0, 0, 1.7] },
-    { match: /^hinge-pin-/, id: "hinge-pins", label: "Hinge pins", kind: "printed", explode: [0, 0.6, 0] },
-    { match: /^magnet-/, id: "magnets", label: "Latch magnets", kind: "hardware", finish: "steel", explode: [0, -0.3, 0.3] },
-  ],
+  "sandpaper-box-v1": SANDPAPER_BOX_RULES,
+  "sandpaper-box-mesh-v1": SANDPAPER_BOX_RULES,
   "sandpaper-box-upright-v1": [
-    { match: /^adjustable-body$/, id: "base", label: "Base", kind: "printed" },
+    ...SANDPAPER_BOX_RULES,
     { match: /^end-plate$/, id: "end-plate", label: "End plate", kind: "printed", explode: [0.3, 0, 0] },
-    { match: /^divider-/, id: "dividers", label: "Dividers", kind: "printed", explode: [0, 0, 0.45] },
-    { match: /^discs-/, id: "discs", label: "Sandpaper", kind: "reference", finish: "sand", explode: [0, 0, 1.1] },
-    { match: /^lid$/, id: "lid", label: "Lid", kind: "printed", explode: [0, 0, 1.7] },
-    { match: /^hinge-pin-/, id: "hinge-pins", label: "Hinge pins", kind: "printed", explode: [0, 0.6, 0] },
-    { match: /^magnet-/, id: "magnets", label: "Latch magnets", kind: "hardware", finish: "steel", explode: [0, -0.3, 0.3] },
     { match: /-standing$/, id: "standing", label: "Halves on the bed", kind: "printed" },
     { match: /^bed$/, id: "bed", label: "Printer bed", kind: "reference" },
   ],

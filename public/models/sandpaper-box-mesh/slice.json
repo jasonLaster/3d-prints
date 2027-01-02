@@ -1,0 +1,99 @@
+{
+  "modelId": "sandpaper-box-mesh",
+  "studioVersion": "02.06.00.51",
+  "inputHash": "c0b89493b3fe750a12006cc419ba8c443b90e76be03ccddc1cb12cb6dfb54a6d",
+  "params": {
+    "discDiameter": 152.4,
+    "discGap": 5,
+    "length": 240,
+    "dividerCount": 4,
+    "dividerSlot1": 4,
+    "dividerSlot2": 9,
+    "dividerSlot3": 13,
+    "dividerSlot4": 18,
+    "dividerSlot5": 20,
+    "dividerSlot6": 22,
+    "dividerRise": 36,
+    "slotPitch": 10,
+    "dividerThickness": 2.4,
+    "slotClearance": 0.4,
+    "ribDepth": 3.3,
+    "wallThickness": 1.3,
+    "meshCell": 36,
+    "meshWeb": 3,
+    "hingeMounts": 1,
+    "snapPinDiameter": 3,
+    "magnetLatch": 1,
+    "magnetDiameter": 8,
+    "magnetThickness": 3
+  },
+  "settings": {
+    "printer": "Bambu Lab P2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL P2S",
+    "layerHeight": 0.2,
+    "filament": "Bambu PLA Tough+",
+    "bed": {
+      "name": "Textured PEI Plate",
+      "temperature": 55
+    },
+    "walls": 3,
+    "infillPercent": 15,
+    "supports": false,
+    "notes": [
+      "Print the base and lid flat side down with the opening up, and the dividers and pins flat.",
+      "The webs are thin. Let the plate cool before you lift the base or lid, and start from the corners.",
+      "The open mesh does not keep dust out.",
+      "The base has a lip for an 8 × 3 mm magnet. Try yours in the solid box's sandpaper-box-magnet-test.3mf first."
+    ]
+  },
+  "plates": [
+    {
+      "seconds": 9042,
+      "grams": 71.38,
+      "parts": [
+        "lid",
+        "hinge-pin",
+        "hinge-pin-2"
+      ]
+    },
+    {
+      "seconds": 13860,
+      "grams": 120.65,
+      "parts": [
+        "base"
+      ]
+    },
+    {
+      "seconds": 5369,
+      "grams": 70.37,
+      "parts": [
+        "divider",
+        "divider-2"
+      ]
+    },
+    {
+      "seconds": 5369,
+      "grams": 70.37,
+      "parts": [
+        "divider-3",
+        "divider-4"
+      ]
+    }
+  ],
+  "seconds": 33640,
+  "grams": 332.77,
+  "unplaced": [],
+  "supportCheck": {
+    "floating": [],
+    "supportSeconds": 0,
+    "supportGrams": 0
+  },
+  "warnings": [
+    {
+      "level": "notice",
+      "code": "bed_temperature_too_high_than_filament",
+      "message": "The 55 °C bed is at or above the 45 °C softening point of Bambu PLA Tough+. This is Bambu's own preset for this plate. Heat can soften filament before it reaches the nozzle and clog it, so consider opening the front door on long prints."
+    }
+  ],
+  "projectFile": "sandpaper-box-mesh.3mf"
+}
