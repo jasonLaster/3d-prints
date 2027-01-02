@@ -65,6 +65,7 @@ slide, for other materials, or for any other joint. Every other value is a defau
 | Upright sandpaper box `slotClearance` | Total, at the tips of the divider's ears | None |
 | SawStop runner `runningClearance` | Total, before its springs are adjusted | None: springs take up the play |
 | Sconce brackets `sidePlay` | Total, screw in slot | None: the play only makes room for drilling errors |
+| Sconce keyhole rail `wiggle` | Each way, wall screw in its button | None: tightening the screw takes it up |
 | Sconce French cleat `sidePlay` | Total, light half between the wall half's stops | None |
 | Adjustable sled leg `keyClearance` | Total, both directions | Flat tongue |
 | Push stick `footClearance`, `slotClearance` | Per side | None |
