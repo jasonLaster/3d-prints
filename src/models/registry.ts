@@ -22,6 +22,7 @@ import { routerMortiseJig } from "./definitions/routerMortiseJig";
 import { routerTenonJig } from "./definitions/routerTenonJig";
 import { sandpaperBox } from "./definitions/sandpaperBox";
 import { simpleBox } from "./definitions/simpleBox";
+import { slabJigLeg } from "./definitions/slabJigLeg";
 import { taperShimJig } from "./definitions/taperShimJig";
 
 /** A config file path is only needed when it is not `<id>/model.json`. */
@@ -65,6 +66,7 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
   { definition: jointSampler, models: ["joint-sampler"] },
   { definition: sandpaperBox, models: ["sandpaper-box"] },
   { definition: pushStickSet, models: ["push-stick-set"] },
+  { definition: slabJigLeg, models: ["slab-jig-leg"] },
   { definition: concentricTubeJig, models: [], retired: ["concentric-tube-jig"] },
   { definition: diningTable, models: [], retired: ["dining-table", "whisperer"] },
   {

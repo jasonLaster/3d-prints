@@ -134,6 +134,10 @@ export async function buildParts(model, params) {
       code.createSandChamberFloorGeometry(params, model),
     ], true) }];
   }
+  if (model.viewer === "slab-jig-leg-v1") {
+    code.applySlabJigLegMorph(body, base, params, model);
+    return [{ key: "body", quantity: 2, stl: stl([body]) }];
+  }
   if (model.viewer === "japandi-tray-v1" || model.viewer === "simple-box-v1") {
     code.applyTrayMorph(body, base, params, model);
     if (model.viewer === "japandi-tray-v1") return [{ key: "body", stl: stl([body]) }];

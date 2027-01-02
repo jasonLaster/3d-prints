@@ -142,6 +142,18 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
       },
     },
   },
+  "push-stick-set": {
+    footClearance: {
+      meaning: "per side",
+      detail: "gap square to each side of the foot's dovetail tabs",
+      noFit: "A TPU foot in a PLA socket. Use the push stick's own fit coupon.",
+    },
+    slotClearance: {
+      meaning: "per side",
+      detail: "gap on each side of a stick in its rack slot",
+      noFit: "Loose storage slots, not a joint.",
+    },
+  },
   "metric-nut-knob": knob,
   "metric-nut-knob-large-grip": knob,
   "metric-nut-knob-three-lobe": knob,

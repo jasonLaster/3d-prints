@@ -1,0 +1,115 @@
+{
+  "id": "slab-jig-leg",
+  "name": "Slab Flattening Jig Leg",
+  "subtitle": "SBR20 rail leg for a router sled, 40 mm under the rails",
+  "description": "Leg for a router sled that flattens slabs. Two legs hold a pair of supported SBR20 rails 40.4 mm above the bench, and the router carriage rides on the rails. This is the printed version: ndom91's Slab Flattening Jig leg (CC BY-SA), remixed from SBR12 to SBR20 rails.",
+  "viewer": "slab-jig-leg-v1",
+  "stl": {
+    "fileName": "slab-jig-leg.stl",
+    "sourceName": "LinearRailMount_Fat_40mm_SBR20.stl",
+    "units": "mm",
+    "url": "/models/slab-jig-leg/slab-jig-leg.stl"
+  },
+  "fitCouponStl": {
+    "url": "/models/slab-jig-leg/slab-jig-leg-rail-fit-coupons.stl",
+    "fileName": "slab-jig-leg-rail-fit-coupons.stl"
+  },
+  "export": {
+    "filePrefix": "slab-jig-leg"
+  },
+  "geometry": {
+    "mainAxis": {
+      "x": -35.29628478,
+      "y": 7.25,
+      "z": 0
+    },
+    "sourceLength": 259.989,
+    "sourceHeight": 84.898,
+    "sourceRailSpacing": 195.592,
+    "sourceThickness": 30,
+    "stretchHalf": 25,
+    "railBaseHeight": 40.4,
+    "shaftDiameter": 20,
+    "shaftOpening": 20.8,
+    "railBaseWidth": 45,
+    "railBaseOpening": [
+      45.4,
+      5.4
+    ],
+    "bedSize": 256,
+    "bedMargin": 4
+  },
+  "parameters": [
+    {
+      "key": "railSpacing",
+      "label": "Rail spacing",
+      "statusLabel": "Rails",
+      "default": 195.592,
+      "limits": {
+        "min": 160,
+        "max": 240,
+        "step": 0.5
+      }
+    },
+    {
+      "key": "thickness",
+      "label": "Leg thickness",
+      "default": 30,
+      "limits": {
+        "min": 20,
+        "max": 50,
+        "step": 0.5
+      }
+    }
+  ],
+  "audit": {
+    "toleranceMm": 0.05,
+    "dimensionTargets": [
+      "The default leg is the printed STL, byte for byte: 260.0 × 84.9 × 30.0 mm.",
+      "The rails are 195.592 mm apart, center to center.",
+      "The underside of each rail base is 40.4 mm above the lowest point of the feet, before 0.2 mm of fit clearance.",
+      "Each slot is the medium fit: a 20.8 mm shaft opening and a 45.4 × 5.4 mm base opening."
+    ],
+    "invariants": [
+      "Keep the default STL identical to the SBR20 leg that was printed.",
+      "Change rail spacing by stretching only the plain middle of the bridge; rail slots and feet keep their shape.",
+      "Change thickness by moving the top face only, so chamfers keep their size.",
+      "Keep the rail slots and the height under the rails fixed.",
+      "Keep the credit to ndom91 and the CC BY-SA license with the model."
+    ],
+    "checks": [
+      {
+        "key": "railSpacing",
+        "label": "Rail spacing"
+      },
+      {
+        "key": "railClearance",
+        "label": "Height under rails"
+      },
+      {
+        "key": "railFit",
+        "label": "Rail slot fit"
+      },
+      {
+        "key": "legEnvelope",
+        "label": "Leg size"
+      },
+      {
+        "key": "bedFit",
+        "label": "P2S bed fit"
+      },
+      {
+        "key": "printOrientation",
+        "label": "Print orientation"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "audit",
+      "path": "models/slab-jig-leg/audit.mjs",
+      "command": "npm run audit -- slab-jig-leg",
+      "description": "Measures the rail slots, spacing and height in the committed STL and checks the stretch."
+    }
+  ]
+}
