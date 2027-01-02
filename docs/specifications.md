@@ -134,25 +134,21 @@ Drill Bit Holder:
 
 Handheld Router Mortise Jig:
 
-- The printable set is one 220 × 120 mm guide plate plus two identical adjustable fence jaws; each jaw contains two blind M5 heat-set insert pockets.
-- The guide opening derives from `mortise + guide-bushing diameter − cutter diameter + total template wiggle room` on both axes.
-- Four common-mortise preset markers set 6 × 25, 8 × 30, 10 × 40, and 12 × 50 mm targets without hiding the underlying parameters.
-- Adjustment slots span 20–80 mm workpieces, with physical witness marks at 38, 50, 64, and 76 mm stock widths.
-- The router base, guide bushing, cutter, and sample stock are visible stand-ins in the assembled preview and are excluded from printable exports.
-- The two deck rails, two cross-stops, two under-deck jaws, positioning bridge, centering base, and two centering fences download as ten individual support-free STL files.
-- See `docs/router-mortise-jig-audit-specifications.md` for the full geometry, hardware, use, and audit contract.
+- One flat deck carries the router. Every screw head and washer sits below its surface.
+- The guide opening derives from `mortise + guide-bushing diameter − cutter diameter + play` on both axes, in a template that is swapped for each mortise size.
+- Two identical jaws slide on tongues in straight slots and take 20–80 mm stock, with a 5 mm scale at both ends of the deck.
+- Four common-mortise presets set 6 × 25, 8 × 30, 10 × 40, and 12 × 50 mm targets without hiding the underlying parameters.
+- The deck, template, jaw, and depth gauge download as separate support-free STL files. The router, bushing, bit, stock, and screws are preview-only.
+- See `docs/router-mortise-jig-audit-specifications.md` for the geometry, hardware, and audit.
 
 Handheld Router Tenon Jig:
 
-- The printable set is one 210 × 170 mm stepped base bridge, two adjustable cheek guides, and two adjustable edge guides; eight blind pockets receive M5 heat-set inserts.
-- Each external bearing-guide opening derives from `target tenon + total fit allowance − guide-bearing diameter + cutter diameter`.
-- Four common-tenon preset markers set 6 × 30 × 25, 8 × 40 × 30, 10 × 40 × 30, and 12 × 50 × 35 mm thickness × width × length targets without hiding the underlying parameters.
-- Physical witness marks cover 6, 8, 10, and 12 mm thicknesses and 30, 40, 50, and 60 mm widths.
-- One opposing guide pair seats in the recessed floor at a time, flush to the raised router-support platform; two M5 screws per guide prevent plate pivot.
-- The 150 mm auxiliary sub-base stand-in reaches the active guide and raised platform throughout the configured range, while geometry-only 75 N base and guide screens check deflection and comparative stress margin.
-- The router base, bearing bit, hose-band depth stop, heat-set inserts, finished tenon, and sample stock are visible stand-ins and excluded from printable exports.
-- The bridge and four guides download as five individual support-free STL files.
-- See `docs/router-tenon-jig-audit-specifications.md` for the full geometry, hardware, use, and audit contract.
+- The board lies flat under the deck with its end in a window. The window's near edge guides the bushing and sets the shoulder; the bit's depth sets the tenon's thickness.
+- Turning the board over centers the tenon. The same jaws hold it on edge for the short shoulders, and take 18–92 mm stock.
+- A printed stop sets the tenon's length and a stepped gauge sets both bit depths. Both follow the tenon and stock sizes.
+- Four common-tenon presets set 6 × 30 × 25, 8 × 40 × 30, 10 × 40 × 30, and 12 × 50 × 35 mm thickness × width × length targets without hiding the underlying parameters.
+- The deck, jaw, length stop, and depth gauge download as separate support-free STL files. The router, bushing, bit, stock, and screws are preview-only.
+- See `docs/router-tenon-jig-audit-specifications.md` for the geometry, hardware, and audit.
 
 Adjustable Fence Bandsaw Sled:
 
@@ -259,8 +255,8 @@ X-Hover Dining Table:
 - The generated STL snapshot used by Save/Fork follows the same geometry as Export.
 - Simple Box provides a separate lid export whose registration skirt uses the same wall-derived clearance contract as stacking.
 - X-Hover provides a routing-template STL-set export. Every file is flat, full-size, normalized to its own print origin, inside the selected square plate envelope, and uniquely names its template family and part index.
-- Handheld Router Mortise Jig export downloads three current-parameter STL files: guide plate, left fence jaw, and right fence jaw. Preview-only router and stock geometry is never exported.
-- Handheld Router Tenon Jig export downloads five current-parameter STL files: base bridge, left/right cheek guides, and front/rear edge guides. Preview-only router, bit, depth stop, hardware, and stock geometry is never exported.
+- Handheld Router Mortise Jig export downloads four current-parameter STL files: deck, template, jaw (print two), and depth gauge. Preview-only router, hardware, and stock geometry is never exported.
+- Handheld Router Tenon Jig export downloads four current-parameter STL files: deck, jaw (print two), length stop, and depth gauge. Preview-only router, hardware, and stock geometry is never exported.
 
 ## Accessibility And Responsiveness
 

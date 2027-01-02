@@ -103,32 +103,18 @@ export {
 export type { MiterRunnerWedgeSpec } from "./miterRunnerWedge";
 export { createMiterRunnerBodyGeometry, createMiterRunnerPartGeometries, createPlacedMiterRunnerWedgeGeometry } from "./miterRunnerBody";
 export {
-  createRouterMortiseJigFenceGeometry,
-  createRouterMortiseJigGuideGeometry,
+  createRouterMortiseJigDeckGeometry,
   createRouterMortiseJigPartGeometries,
   createRouterMortiseJigPreviewParts,
   getRouterMortiseJigSpec,
-  updateRouterMortiseJigGuide,
-} from "./routerMortiseJigPhoto";
-export type {
-  RouterMortiseJigPart,
-  RouterMortiseJigPreviewPart,
-  RouterMortiseJigSpec,
-} from "./routerMortiseJigPhoto";
+} from "./routerMortiseJig";
 export {
-  createRouterTenonJigBaseGeometry,
-  createRouterTenonJigCheekGuideGeometry,
-  createRouterTenonJigEdgeGuideGeometry,
+  createRouterTenonJigDeckGeometry,
   createRouterTenonJigPartGeometries,
   createRouterTenonJigPreviewParts,
   getRouterTenonJigSpec,
-  updateRouterTenonJigGuide,
 } from "./routerTenonJig";
-export type {
-  RouterTenonJigPart,
-  RouterTenonJigPreviewPart,
-  RouterTenonJigSpec,
-} from "./routerTenonJig";
+export { jawCenter, JIG, screwGrip } from "./routerJigParts";
 export {
   createBandsawSledBaseGeometry,
   createBandsawSledBracketGeometry,

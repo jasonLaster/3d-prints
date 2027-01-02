@@ -1,189 +1,114 @@
-import type { Object3D } from "three";
+import * as THREE from "three";
 import { formatLength } from "../../units";
-import { definePrint, lengths } from "../definition";
+import { definePrint, lengths, lengthsWith } from "../definition";
 import {
-  createRouterMortiseJigGuideGeometry,
+  createRouterMortiseJigDeckGeometry,
   createRouterMortiseJigPartGeometries,
   createRouterMortiseJigPreviewParts,
   getRouterMortiseJigAuditValue,
   getRouterMortiseJigDimensions,
-  getRouterMortiseJigGeometry,
+  getRouterMortiseJigHandle,
   getRouterMortiseJigParameterLimits,
   getRouterMortiseJigSpec,
   updateRouterMortiseJigGuide,
-} from "../routerMortiseJigPhoto";
+} from "../routerMortiseJig";
 import { getParam } from "../shared";
-import type { ModelParams, RouterMortiseJigModelDefinition } from "../types";
+import type { RouterMortiseJigModelDefinition } from "../types";
 import { compactNumber } from "./shared";
-
-const isCentering = (params: ModelParams) => getParam(params, "assemblyView") >= 1.5;
-
-const SETUPS = ["Main jig", "Positioning bridge", "Centering fixture"];
 
 export const routerMortiseJig = definePrint<RouterMortiseJigModelDefinition>({
   viewer: "router-mortise-jig-v1",
+  kernels: ["csg"],
   parameters: {
     assemblyView: {
       kind: "choice",
       style: "segmented",
-      name: "Mortise jig assembly setup",
+      name: "Mortise jig view",
       options: [
-        { value: 0, label: "Main jig" },
-        { value: 1, label: "Positioning" },
-        { value: 2, label: "Centering" },
+        { value: 0, label: "With router" },
+        { value: 1, label: "Jig only" },
       ],
-      hint: "Inspect the photographed main frame, positioning bridge, and vertical centering fixture.",
       linkedAsLength: true,
     },
-    ...lengths(
-      "mortiseWidth",
-      "mortiseLength",
-      "routerBitDiameter",
-      "guideBushingDiameter",
-      "templateWiggle",
-      "workpieceWidth",
-      "stockThickness",
-      "workpieceWiggle",
-      "railGap",
-      "plateThickness",
-      "stopThickness",
-      "jawDepth",
-      "insertPocketDiameter",
-      "insertDepth",
-      "railScrewLength",
-      "stopScrewLength",
-      "routerBaseDiameter",
-    ),
+    ...lengths("mortiseWidth", "mortiseLength", "mortiseDepth"),
+    ...lengthsWith({ fine: true, decimalInches: true, fineMetric: true }, "routerBitDiameter", "guideBushingDiameter"),
+    templateWiggle: { kind: "length", fine: true, decimalInches: true, fineMetric: true, hint: "Lets the bushing slide. It also makes the mortise this much bigger." },
+    routerBaseDiameter: { kind: "length", hint: "Preview only." },
+    workpieceWidth: { kind: "length", hint: "Preview only. The jaws slide to fit." },
+    stockThickness: { kind: "length", hint: "Preview only." },
+    ...lengths("deckThickness", "jawDepth"),
+    ...lengthsWith({ fine: true, decimalInches: true, fineMetric: true }, "templateClearance"),
   },
   presets: {
     title: "Common mortises",
     name: "Common mortise presets",
-    hint: "Quick starting points. Confirm the cutter, guide bushing, and a scrap cut before routing the workpiece.",
+    hint: "Starting points. Check your own bit and bushing, and cut a test in scrap first.",
     items: ({ presets }) =>
       presets.map(({ label, mortiseWidth, mortiseLength, routerBitDiameter }) => ({
         label,
-        caption: `${routerBitDiameter} mm cutter`,
+        caption: `${routerBitDiameter} mm bit`,
         values: { mortiseWidth, mortiseLength, routerBitDiameter },
       })),
   },
   limits: getRouterMortiseJigParameterLimits,
   dimensions: getRouterMortiseJigDimensions,
   audit: getRouterMortiseJigAuditValue,
-  status: (params, unit) => {
-    const width = getParam(params, "mortiseWidth");
-    const length = getParam(params, "mortiseLength");
-    const guideOffset = (size: number) =>
-      size +
-      getParam(params, "guideBushingDiameter") -
-      getParam(params, "routerBitDiameter") +
-      getParam(params, "templateWiggle");
+  status: (params, unit, config) => {
+    const spec = getRouterMortiseJigSpec(params, config);
+    const f = (value: number) => formatLength(value, unit);
     return [
-      `Mortise ${formatLength(width, unit)} × ${formatLength(length, unit)}`,
-      `Opening ${formatLength(guideOffset(width), unit)} × ${formatLength(guideOffset(length), unit)}`,
-      `Stock ${formatLength(getParam(params, "workpieceWidth"), unit)}`,
-      SETUPS[Math.round(getParam(params, "assemblyView"))],
-      "M5 heat-set inserts × 12",
+      `Mortise ${f(spec.width)} × ${f(spec.length)}`,
+      `Opening ${f(spec.openingWidth)} × ${f(spec.openingLength)}`,
+      `Stock ${f(spec.stock)}`,
+      `Bit out ${f(spec.projection)}`,
     ];
   },
-  viewerStatus: ({ params, unit }) => ({
-    before: [
-      `Router base stand-in ${formatLength(getParam(params, "routerBaseDiameter"), unit)} Ø · preview only`,
-    ],
-  }),
   scene: {
-    body: { create: createRouterMortiseJigGuideGeometry },
+    body: { create: createRouterMortiseJigDeckGeometry },
     parts: ({ params, config }) => createRouterMortiseJigPreviewParts(params, config),
-    partMaterials: { printed: "body", "printed-accent": "wood", knob: "accent" },
-    materials: { body: { color: "#eee5d2" } },
+    materials: { body: { color: "#4a7fb8" } },
     guide: updateRouterMortiseJigGuide,
   },
-  thumbnail: {
-    body: () => ({ color: "#eee5d2" }),
-    partMaterial: (material) =>
-      ({ "printed-accent": "workpiece", knob: "metal" } as const)[material],
+  camera: {
+    target: () => new THREE.Vector3(0, 0, 10),
+    fitWidth: true,
+    iso: ({ distance }) => [distance * 0.75, -distance * 0.95, distance * 0.85],
   },
+  thumbnail: { body: () => ({ color: "#4a7fb8" }) },
   handles: [
-    {
-      parameter: "workpieceWidth",
-      label: "Workpiece width",
-      at: (params, config) => {
-        const geometry = getRouterMortiseJigGeometry(config);
-        const front = -getParam(params, "workpieceWidth") / 2;
-        // The centering fixture holds the workpiece upright.
-        return isCentering(params)
-          ? [0, front, geometry.centeringBaseThickness + 110]
-          : [geometry.workpiecePreviewLength / 2, front, -getParam(params, "stockThickness") / 2];
-      },
-    },
-    {
-      parameter: "jawDepth",
-      label: "Fence depth",
-      when: (params) => !isCentering(params),
-      at: (params, config) => {
-        const { jawCenterY, jawDepth, jawLength } = getRouterMortiseJigSpec(params, config);
-        return [jawLength / 2, -jawCenterY, -jawDepth];
-      },
-    },
-    {
-      parameter: "plateThickness",
-      label: "Rail thickness",
-      when: (params) => !isCentering(params),
-      at: (params, config) => {
-        const { overallWidth, railThickness } = getRouterMortiseJigSpec(params, config);
-        return [20, -overallWidth / 2, railThickness];
-      },
-    },
-    {
-      parameter: "stopThickness",
-      label: "Stop thickness",
-      when: (params) => !isCentering(params),
-      at: (params, config) => {
-        const { railLength, railThickness, stopThickness } = getRouterMortiseJigSpec(params, config);
-        const { stopLength, stopWidth } = getRouterMortiseJigGeometry(config);
-        return [stopWidth / 2 + 5 - railLength / 2, -stopLength / 2, railThickness + stopThickness];
-      },
-    },
-    {
-      parameter: "railGap",
-      label: "Router opening",
-      when: (params) => !isCentering(params),
-      at: (params, config) => {
-        const { railGap, railThickness } = getRouterMortiseJigSpec(params, config);
-        return [-40, -railGap / 2, railThickness];
-      },
-    },
+    { parameter: "workpieceWidth", label: "Stock width", at: (params, config) => getRouterMortiseJigHandle("workpieceWidth", params, config) },
+    { parameter: "deckThickness", label: "Deck thickness", at: (params, config) => getRouterMortiseJigHandle("deckThickness", params, config) },
+    { parameter: "jawDepth", label: "Jaw depth", at: (params, config) => getRouterMortiseJigHandle("jawDepth", params, config) },
   ],
   export: {
     fileName: (params, config) => {
       const size = (key: string) => compactNumber(getParam(params, key));
-      return `${config.export.filePrefix}-${size("mortiseWidth")}x${size("mortiseLength")}-bit-${size("routerBitDiameter")}-bushing-${size("guideBushingDiameter")}-stock-${size("workpieceWidth")}.stl`;
+      return `${config.export.filePrefix}-${size("mortiseWidth")}x${size("mortiseLength")}-bit-${size("routerBitDiameter")}-bushing-${size("guideBushingDiameter")}.stl`;
     },
     parts: createRouterMortiseJigPartGeometries,
-    combined: ({ body, params, config }) => [
-      { geometry: body },
-      ...createRouterMortiseJigPartGeometries(params, config).map(
-        ({ geometry }, index) => ({
-          geometry,
-          place: (mesh: Object3D) =>
-            mesh.position.set((index % 5) * 285, Math.floor(index / 5) * 245, 0),
-        }),
-      ),
-    ],
-    label: "Export 10 individual STLs",
+    label: "Export deck, template, jaw & gauge STLs",
   },
   inspector: {
     notes: {
-      title: "Print set & hardware",
+      title: "Hardware & use",
       items: [
-        "2 deck-rail STLs + 2 cross-stop STLs",
-        "2 under-deck fence-jaw STLs",
-        "1 positioning-bridge STL",
-        "1 centering-base STL + 2 centering-fence STLs",
-        "12 M5 heat-set inserts",
-        "8 M5 × 18 mm rail/centering screws + 4 M5 × 16 mm stop screws with 32 mm washers",
+        "Print the jaw twice. For another mortise, print another template and depth gauge only",
+        "Jaws: 4 M5 × 25 mm socket-head screws, 4 M5 nuts, 4 wide M5 washers (15 mm, DIN 9021)",
+        "Template: 4 M4 × 12 mm flat-head screws, 4 M4 nuts",
+        "You need a trim router with a guide bushing, and a bench vise or two clamps",
+      ],
+      steps: [
+        "Press the M4 nuts into the underside of the deck and screw the template in. Slide an M5 nut into the side of each jaw hole.",
+        "Hang both jaws under the deck and leave their screws loose. Set each jaw's inner face to the mark for your stock width, at both ends of the deck.",
+        "Draw the middle of the mortise across the stock. Lay the jig on it and line the notches in the template up with your lines.",
+        "Close the vise on the jaws, with the stock between them. Then tighten the four screws.",
+        "Stand the depth gauge on the router's base and raise the bit to its top.",
+        "Start the router with the bit clear of the wood. Cut 3 to 5 mm deeper on each round, keep the bushing against the template, and clear the chips.",
+        "For a mortise that is exactly centered, turn the jig end for end and take a last light pass.",
       ],
       paragraphs: [
-        "Match screw length to thickness changes. Router, bushing, cutter, knobs, washers, screws, clamps, and sample stock are preview-only. Test all three setups on scrap and use shallow passes.",
+        "Each template fits one bushing and one bit, which are engraved on it. With another pair the mortise comes out a different size.",
+        "The jig has not been test printed yet. Cut the first mortise in scrap and measure it.",
       ],
     },
   },

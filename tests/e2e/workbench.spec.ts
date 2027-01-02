@@ -28,8 +28,8 @@ import { buildParts } from "../../src/workbench/parts";
 import { insideSlice, sectionPlane, sliceEdges, sliceGeometry } from "../../src/workbench/section";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-function loadModel<Config extends ModelConfig>(id: string, file = "model.json") {
-  return JSON.parse(fs.readFileSync(path.join(root, `public/models/${id}/${file}`), "utf8")) as Config;
+function loadModel<Config extends ModelConfig>(id: string) {
+  return JSON.parse(fs.readFileSync(path.join(root, `public/models/${id}/model.json`), "utf8")) as Config;
 }
 const bracketModel = loadModel<MiterSledBracketModelDefinition>("miter-sled-bracket");
 const holderModel = loadModel<DrillBitHolderModelDefinition>("drill-bit-holder");
@@ -173,8 +173,8 @@ test.describe("drag handles", () => {
   // Settings that change which handles there are or where they sit.
   const SETUPS: Record<string, ModelParams[]> = {
     "miter-sled-bracket": [{ bladeSide: 0 }, { bladeSide: 1 }],
-    "router-mortise-jig": [{ assemblyView: 0 }, { assemblyView: 1 }, { assemblyView: 2 }],
-    "router-tenon-jig": [{ activeGuidePair: 0 }, { activeGuidePair: 1 }],
+    "router-mortise-jig": [{ assemblyView: 0 }, { assemblyView: 1 }],
+    "router-tenon-jig": [{ activeGuidePair: 0 }, { activeGuidePair: 1 }, { assemblyView: 1 }],
     // The side nut slot, 4, has no handle: the nut sets its size.
     "joint-sampler": [{ joint: 1 }, { joint: 1, stopped: 1 }, { joint: 2 }, { joint: 3 }, { joint: 5 }],
     "simple-box": [{ dividerCount: 4 }, { dividerCount: 0, rotation: 1 }],
@@ -378,26 +378,20 @@ test("lists, selects, hides, and isolates parts", async ({ page }) => {
   await expect(panel.getByRole("button", { name: "Hide Plywood base" })).toBeVisible();
 });
 
-for (const [view, name, printed, rest] of [
-  [0, "main jig", ["Deck rails ×2", "Adjustable stops ×2", "Left fence", "Right fence"], ["Washers ×8", "M5 screws ×8", "Clamping knobs ×4"]],
-  [2, "centering fixture", ["Centering base", "Left centering fence", "Right centering fence"], ["Washers ×4", "M5 screws ×4", "Clamping knobs ×4"]],
-] as const) {
-  test(`names and counts the parts of the router ${name}`, () => {
-    const model = loadModel<RouterMortiseJigModelDefinition>("router-mortise-jig", "photo-model.json");
-    const params = { ...getDefaultParams(model), assemblyView: view };
-    const found = ["adjustable-body", ...createRouterMortiseJigPreviewParts(params, model).map((part) => part.key)].map(
-      (key) => ({ key, mesh: new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial()) }),
-    );
-    const parts = buildParts(found, model, params);
-    const labels = (kind: string) =>
-      parts.filter((part) => part.kind === kind).map((part) => part.label + (part.count > 1 ? ` ×${part.count}` : ""));
-    expect(labels("printed").sort()).toEqual([...printed].sort());
-    expect(labels("wood")).toEqual(["Workpiece"]);
-    expect(labels("hardware")).toEqual(expect.arrayContaining([...rest]));
-    // Every mesh is covered by a rule, so no raw mesh name reaches the list.
-    expect(parts.map((part) => part.label).filter((label) => /\d{2}/.test(label))).toEqual([]);
-  });
-}
+test("names and counts the parts of the router mortise jig", () => {
+  const model = loadModel<RouterMortiseJigModelDefinition>("router-mortise-jig");
+  const params = getDefaultParams(model);
+  const found = ["adjustable-body", ...createRouterMortiseJigPreviewParts(params, model).map((part) => part.key)].map(
+    (key) => ({ key, mesh: new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial()) }),
+  );
+  const parts = buildParts(found, model, params);
+  const labels = (kind: string) =>
+    parts.filter((part) => part.kind === kind).map((part) => part.label + (part.count > 1 ? ` ×${part.count}` : "")).sort();
+  expect(labels("printed")).toEqual(["Deck", "Left jaw", "Right jaw", "Template"]);
+  expect(labels("wood")).toEqual(["Workpiece"]);
+  expect(labels("hardware")).toEqual(["Jaw washers ×4", "M4 template screws ×4", "M5 jaw screws ×4"]);
+  expect(labels("reference")).toEqual(["Guide bushing", "Router", "Router bit"]);
+});
 
 test("hiding, cutting, and exploding never change the exported STL", async ({ page }) => {
   await open(page, "pipe-clamp-bed");

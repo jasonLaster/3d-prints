@@ -1,38 +1,43 @@
-# Photo-Matched Handheld Router Mortise Jig Audit Specifications
+# Handheld Router Mortise Jig
 
-This printable system follows the supplied workshop photos: two pale longitudinal deck rails, two tan crosswise adjustable end stops, a narrow center router path, a removable positioning bridge, and a separate vertical centering fixture. The router, guide bushing, cutter, workpiece, clamps, knobs, washers, and screws are preview-only stand-ins.
+One flat deck, a template that lifts out of it, and two jaws that grip the stock. It replaces a
+version with two loose rails, whose knobs stood above the surface the router had to slide on.
 
-## Router-opening contract
+## The opening
 
-The calculated travel on each axis is `mortise + guide-bushing outside diameter − cutter diameter + total wiggle room`. The 8 × 30 mm default mortise with a 6 mm cutter, 16 mm bushing, and 0.25 mm total diametral wiggle room requires 18.25 × 40.25 mm. The default 20 mm rail gap clears the required width, and dependent limits prevent the cutter from exceeding the mortise or the guide bushing from losing radial clearance.
+The opening on each axis is `mortise + guide-bushing outside diameter − cutter diameter + play`.
+Its corners have the bushing's radius. A 10 × 40 mm mortise with an 8 mm bit, a 16 mm bushing and
+0.2 mm play needs 18.2 × 48.2 mm. The play also ends up in the mortise, half on each side.
 
-Four preset markers cover 6 × 25, 8 × 30, 10 × 40, and 12 × 50 mm mortises. Stock-width references cover 38, 50, 64, and 76 mm.
+Each template has its mortise size, bushing and bit engraved, because it is only right for that pair.
+Center marks run down the walls of the opening to the stock.
 
-## Photo-matched assemblies
+## How it holds together
 
-- Main jig: two 260 × 100 × 10 mm deck rails, two 210 × 70 × 8 mm end stops, two 220 × 14 × 30 mm under-deck jaws, four stop knobs with 32 mm washers, a sample workpiece, and a 100 mm router-base stand-in.
-- Positioning setup: the main frame plus a removable 70 × 54 × 8 mm slotted bridge.
-- Centering setup: a 260 × 180 × 12 mm base, two 180 × 16 × 34 mm upright guides, vertical sample stock, and adjustable knob/washer fasteners.
+- **Deck**: 216 × 150 × 14 mm. All screw heads and washers sit 0.8 mm or more below its top.
+- **Jaws**: the same part twice. Two tongues on each run in straight slots, so a jaw cannot turn
+  away from the template. Each is clamped by two M5 × 25 mm socket-head screws with 15 mm DIN 9021
+  washers, into M5 nuts that slide in from the side. They take 20 to 80 mm stock.
+- **Scale**: marks for every 5 mm of stock width at both ends of the deck. The inner face of each
+  jaw lines up with its mark.
+- **Template**: sits on a 6 mm ledge, held by four M4 × 12 mm flat-head screws into nuts pressed in
+  from below. It stops 0.2 mm short of the stock, so that only the deck rests on it.
+- **Vise**: the vise squeezes the jaws onto the stock. The screws only keep the jaws where they are.
 
-Twelve M5 heat-set insert pockets are represented across the printable set. The default 7.2 mm pockets preserve 3.4 mm side walls in the 14 mm jaws. The 18 mm rail screws preserve 8 mm of nominal engagement through the 10 mm rails. Actual inserts, washers, and screws must be measured before printing.
+Turning the jig end for end and taking a last pass centers the mortise, even when the jaws are not
+set quite the same.
 
-## Stability and strength screen
+## What the audit measures
 
-The router-base overlap, minimum rail/slot webs, clamp ledge, insert walls, screw engagement, and assembly relationships are runtime audit checks. A conservative 150 N elastic rail screen at the defaults reports 0.010 mm calculated deflection and a 28.2× allowable-stress margin. This is a comparative design screen, not structural certification.
+`npm run audit -- router-mortise-jig` measures the committed STLs: the opening and the mortise it
+makes, the depth of the washer seats, and the depth gauge. It then puts the jig together at 20, 38
+and 80 mm stock and with 13 and 18 mm decks, and fails if two parts share any volume or a screw
+stands too high. Last, it builds every part at both ends of every setting.
 
-## Preview and export contract
+The router, bushing, bit, stock and screws are preview-only and are never exported.
 
-Export yields ten individual files using the current parameter state:
+## Not tested
 
-- left and right deck rails
-- front and rear adjustable stops
-- left and right under-deck fence jaws
-- positioning bridge
-- centering base
-- centering left and right guides
-
-Each STL must contain finite coordinates, no degenerate triangles, exactly two triangles per mesh edge, a watertight two-manifold shell, the configured envelope, and a flat Z = 0 print orientation. The M5 heat-set insert pockets face up in the recommended print orientation.
-
-## Shop-use boundary
-
-This model does not certify a router setup. Verify the actual cutter, bushing, base support, insert fit, screw length, workpiece clamping, and clearance with a scrap cut. Use shallow passes and follow the router and cutter manufacturers' instructions.
+Nobody has printed or routed with this jig yet. The strength of the deck, the grip of the jaws and
+the fit of the template are design choices, not measurements. Cut in scrap first, 3 to 5 mm deeper
+on each pass, and follow the limits of your router and bit.

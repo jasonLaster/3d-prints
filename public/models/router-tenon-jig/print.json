@@ -1,5 +1,8 @@
 {
+  "walls": 4,
+  "infillPercent": 20,
   "notes": [
-    "Print the base with its broad bottom face down, and the guides flat."
+    "Nothing needs supports. Print the deck and the jaws as they come.",
+    "The layer above each jaw nut is a short bridge. It can sag a little and still work."
   ]
 }

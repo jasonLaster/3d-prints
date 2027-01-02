@@ -1,51 +1,11 @@
-import type { Manifold, Vec2 } from "manifold-3d-v4";
+import type { Vec2 } from "manifold-3d-v4";
 import * as THREE from "three";
-import { extrudeInFrame, getCsg, hullInFrame, manifoldToGeometry, subtractAll, unionAll, withCsg, type CsgScope, type Frame } from "../../../src/models/csg";
+import { extrudeInFrame, subtractAll, unionAll, type CsgScope, type Frame } from "../../../src/models/csg";
 import { circle } from "../../../src/parts/pockets";
+import { box, boxGeometry, PLAN, place, rectangle, rod, solid, type PropPart } from "./solids";
 
-// Shop props for the studio renders, built to scale in mm so that a part can be
-// shown where it is used. They are plain on purpose, and carry no brand.
-
-export type PropPart = {
-  id: string;
-  /** How Blender paints it: see `finish` in studio.py. */
-  finish: "wood" | "ply" | "bench" | "steel" | "iron" | "aluminium" | "paint" | "black" | "clear" | "plastic";
-  color?: string;
-  geometry: THREE.BufferGeometry;
-};
-
-export const PLAN: Frame = { origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] };
 /** Sections across the saw (x, z), extruded along y. */
 const ALONG_Y: Frame = { origin: [0, 0, 0], u: [1, 0, 0], v: [0, 0, 1], w: [0, 1, 0] };
-
-export const solid = (build: (scope: CsgScope) => Manifold) => withCsg((_csg, scope) => manifoldToGeometry(build(scope)));
-export const rectangle = (x0: number, y0: number, x1: number, y1: number): Vec2[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-
-export function box(scope: CsgScope, [x0, y0, z0]: number[], [x1, y1, z1]: number[], ease = 0): Manifold {
-  if (!ease) return extrudeInFrame(scope, PLAN, rectangle(x0, y0, x1, y1), z0, z1);
-  const inset = rectangle(x0 + ease, y0 + ease, x1 - ease, y1 - ease);
-  const full = rectangle(x0, y0, x1, y1);
-  return hullInFrame(scope, PLAN, [{ outline: inset, w: z0 }, { outline: full, w: z0 + ease }, { outline: full, w: z1 - ease }, { outline: inset, w: z1 }]);
-}
-
-export const boxGeometry = (from: number[], to: number[], ease = 1) => solid((scope) => box(scope, from, to, ease));
-
-/** A round bar between two points. */
-export function rod(from: [number, number, number], to: [number, number, number], radius: number, endRadius = radius) {
-  const [a, b] = [new THREE.Vector3(...from), new THREE.Vector3(...to)];
-  const geometry = new THREE.CylinderGeometry(endRadius, radius, a.distanceTo(b), 48);
-  const turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
-  return geometry.applyQuaternion(turn).translate(...a.add(b).multiplyScalar(0.5).toArray());
-}
-
-/** Move and turn a whole set from its own frame into the model's. */
-export function place(parts: PropPart[], matrix: THREE.Matrix4): PropPart[] {
-  for (const part of parts) part.geometry.applyMatrix4(matrix);
-  return parts;
-}
-
-// --------------------------------------------------------------- Table saw
-
 const INCH = 25.4;
 export const SAW = {
   /** Slot centers from the blade: 5 1/2 in to the right one, 11 1/8 in apart. */
@@ -143,4 +103,9 @@ export function crosscutSled({ lift, y = 0 }: { lift: number; y?: number }): Pro
     { id: "sled-fence", finish: "wood", geometry: shifted([x0 + 15, y0 + 20, lift + thick], [x1 - 15, y0 + 58, lift + thick + 75], true) },
     { id: "sled-far-fence", finish: "wood", geometry: shifted([x0 + 60, y1 - 50, lift + thick], [x1 - 60, y1 - 15, lift + thick + 60]) },
   ];
+}
+
+/** A runner lies along x, so the saw turns a quarter to put its left slot there. */
+export function inLeftSlot(parts: PropPart[], tableZ: number, along = 0) {
+  return place(parts, new THREE.Matrix4().makeRotationZ(-Math.PI / 2).multiply(new THREE.Matrix4().makeTranslation(-SAW.leftSlot, -along, 0)).premultiply(new THREE.Matrix4().makeTranslation(0, 0, tableZ)));
 }

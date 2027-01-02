@@ -1,291 +1,114 @@
 import fs from "node:fs";
 import path from "node:path";
-import * as THREE from "three";
-import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
+import { gaps, overlap, readStl, toSolid } from "../../scripts/audit-solids.mjs";
+import { buildParts, defaultParams, loadModelCode, readJson } from "../../scripts/slice/parts.mjs";
 
-const configPath = path.resolve(process.argv[2] ?? "");
-const model = JSON.parse(fs.readFileSync(configPath, "utf8"));
-const root = path.resolve(path.dirname(configPath), "../../..");
-const parameter = (key) => model.parameters.find((entry) => entry.key === key);
-const assert = (condition, message) => {
-  console.log(`${condition ? "PASS" : "FAIL"} ${message}`);
-  if (!condition) process.exitCode = 1;
+const configPath = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, "../../public/models/router-tenon-jig/model.json"));
+const model = readJson(configPath);
+const p = defaultParams(model);
+const g = model.geometry;
+const code = await loadModelCode();
+let failed = false;
+const check = (ok, message) => {
+  console.log(`${ok ? "PASS" : "FAIL"} ${message}`);
+  if (!ok) failed = true;
+};
+const near = (a, b, tolerance = model.audit.toleranceMm) => Math.abs(a - b) <= tolerance;
+
+const parts = {};
+const built = new Map((await buildParts(model, p)).map(({ key, stl }) => [key, stl]));
+for (const { key, fileName } of model.parts) {
+  const bytes = fs.readFileSync(path.join(path.dirname(configPath), fileName));
+  parts[key] = readStl(bytes);
+  const solid = toSolid(parts[key]);
+  check(Buffer.compare(built.get(key), bytes) === 0, `${key} STL is up to date`);
+  check(solid.decompose().length === 1 && solid.volume() > 0, `${key} is one closed solid (${(solid.volume() / 1000).toFixed(1)} cm³)`);
+  check(near(parts[key].boundingBox.min.z, 0), `${key} rests on Z=0`);
+}
+const settle = (params) => {
+  const next = { ...params };
+  for (let pass = 0; pass < 3; pass += 1) {
+    for (const { key } of model.parameters) {
+      const { min, max } = code.getParameterLimits(model, next, key);
+      next[key] = Math.min(max, Math.max(min, next[key]));
+    }
+  }
+  return next;
 };
 
-function stlInfo(filePath) {
-  const input = fs.readFileSync(filePath);
-  const geometry = new STLLoader().parse(
-    input.buffer.slice(input.byteOffset, input.byteOffset + input.byteLength),
-  );
-  const source = geometry.index ? geometry.toNonIndexed() : geometry;
-  const position = source.getAttribute("position");
-  const edges = new Map();
-  const a = new THREE.Vector3();
-  const b = new THREE.Vector3();
-  const c = new THREE.Vector3();
-  const ab = new THREE.Vector3();
-  const ac = new THREE.Vector3();
-  let degenerate = 0;
-  const vertexKey = (index) =>
-    [position.getX(index), position.getY(index), position.getZ(index)]
-      .map((value) => value.toFixed(4))
-      .join(",");
-  for (let index = 0; index < position.count; index += 3) {
-    a.fromBufferAttribute(position, index);
-    b.fromBufferAttribute(position, index + 1);
-    c.fromBufferAttribute(position, index + 2);
-    if (ab.subVectors(b, a).cross(ac.subVectors(c, a)).lengthSq() <= 1e-10) {
-      degenerate += 1;
-    }
-    for (const [start, end] of [
-      [vertexKey(index), vertexKey(index + 1)],
-      [vertexKey(index + 1), vertexKey(index + 2)],
-      [vertexKey(index + 2), vertexKey(index)],
-    ]) {
-      const edge = start < end ? `${start}|${end}` : `${end}|${start}`;
-      edges.set(edge, (edges.get(edge) ?? 0) + 1);
+// --------------------------------------------------------------------- Parts
+const middle = (parts.deck.boundingBox.max.x - g.bridgeLength - g.windowLength / 2);
+const [windowLength] = gaps(parts.deck, [-300, 0.1, 3], [1, 0, 0]).filter((gap) => gap > 50);
+const windowWidth = gaps(parts.deck, [middle, -300, 3], [0, 1, 0])[0];
+check(near(windowLength, g.windowLength) && near(windowWidth, g.windowWidth), `window is ${windowLength.toFixed(2)} × ${windowWidth.toFixed(2)} mm`);
+
+const stop = -parts["length-stop"].boundingBox.min.x;
+const shoulder = (p.guideBushingDiameter - p.routerCutterDiameter) / 2;
+check(near(windowLength - stop - shoulder, p.tenonLength), `a ${stop.toFixed(2)} mm length stop gives a ${(windowLength - stop - shoulder).toFixed(2)} mm tenon`);
+
+const heights = [12, 36].map((x) => gaugeHeight(parts["depth-gauge"], x)).sort((a, b) => a - b);
+const faces = p.workpieceThickness - p.tenonThickness - p.tenonAllowance;
+const edges = p.workpieceWidth - p.tenonWidth;
+const wanted = [p.deckThickness + edges / 2, p.deckThickness + faces / 2].sort((a, b) => a - b);
+check(heights.every((height, i) => near(height, wanted[i])), `depth gauge steps are ${heights.map((h) => h.toFixed(2)).join(" and ")} mm, for a ${p.tenonThickness} + ${p.tenonAllowance} mm tenon ${p.tenonWidth} mm wide`);
+
+function gaugeHeight(geometry, x) {
+  const points = geometry.getAttribute("position");
+  let height = 0;
+  for (let i = 0; i < points.count; i += 1) if (Math.abs(points.getX(i) - x) <= 12.1 && Math.abs(points.getX(i) - x) >= 11.9) height = Math.max(height, points.getY(i) * (near(points.getX(i), x + (x < 24 ? -12 : 12), 0.1) ? 1 : 0));
+  return height;
+}
+
+// ------------------------------------------------------------------ Assembly
+function collisions(params) {
+  const place = (view) => new Map(code.createRouterTenonJigPreviewParts({ ...params, assemblyView: view }, model).map((part) => [part.key, part.geometry]));
+  const [routing, setting] = [place(0), place(1)];
+  // The preview draws the deck in place. The print is centered on the plate.
+  const deck = code.createRouterTenonJigDeckGeometry(params, model);
+  const spec = code.getRouterTenonJigSpec(params, model);
+  const bad = [];
+  const clear = (name, a, b) => { const shared = overlap(a, b); if (shared > 0.01) bad.push(`${name} ${shared.toFixed(2)} mm³`); };
+  clear("bushing in deck", routing.get("guide-bushing"), deck);
+  clear("bit in the finished tenon", routing.get("router-bit"), routing.get("workpiece"));
+  clear("length stop in deck", setting.get("length-stop"), deck);
+  clear("length stop in stock", setting.get("length-stop"), setting.get("workpiece"));
+  for (const side of ["left", "right"]) {
+    const jaw = routing.get(`${side}-jaw`);
+    clear(`${side} jaw in deck`, jaw, deck);
+    clear(`${side} jaw in stock`, jaw, routing.get("workpiece"));
+    // The bit at the shoulder, run from side to side.
+    for (const y of [-1, -0.5, 0, 0.5, 1]) clear("bit in jaw", routing.get("router-bit").clone().translate(0, (y * (g.windowWidth - spec.bushing)) / 2, 0), jaw);
+    for (const station of [0, 1]) for (const item of ["screw", "washer"]) {
+      const metal = routing.get(`clamp-${item}-${side}-${side === "right" ? station : station + 2}`);
+      clear(`${item} in deck`, metal, deck);
+      clear(`${item} in jaw`, metal, jaw);
+      metal.computeBoundingBox();
+      if (metal.boundingBox.max.z > params.deckThickness - 0.5) bad.push(`${item} stands too high`);
     }
   }
-  geometry.computeBoundingBox();
-  const size = geometry.boundingBox.getSize(new THREE.Vector3());
-  const min = geometry.boundingBox.min.clone();
-  const finite = Array.from(position.array).every(Number.isFinite);
-  const nonManifoldEdges = [...edges.values()].filter((count) => count !== 2).length;
-  geometry.dispose();
-  return { degenerate, finite, min, nonManifoldEdges, size, triangles: position.count / 3 };
+  return bad;
 }
-
-console.log(`Auditing ${model.name}`);
-assert(model.id === "router-tenon-jig", "model id is router-tenon-jig");
-assert(model.viewer === "router-tenon-jig-v1", "viewer is supported");
-assert(model.parts.length === 5, "five individual printable parts are registered");
-assert(model.presets.length === 4, "four common tenon presets are registered");
-assert(
-  model.geometry.presetTenonThicknessesMm.join(",") === "6,8,10,12" &&
-    model.geometry.presetTenonWidthsMm.join(",") === "30,40,50,60",
-  "thickness and width witness marks are defined",
-);
-
-for (const entry of model.parameters) {
-  assert(entry.default >= entry.limits.min && entry.default <= entry.limits.max, `${entry.key} default is inside limits`);
+const sizes = [["the defaults", {}], ["18 mm square stock", { workpieceWidth: 18, workpieceThickness: 18, tenonWidth: 12, tenonThickness: 6 }], ["92 × 50 mm stock", { workpieceWidth: 92, workpieceThickness: 50, tenonWidth: 70, tenonThickness: 16 }]];
+for (const [name, changes] of sizes) for (const activeGuidePair of [0, 1]) {
+  const bad = collisions(settle({ ...p, ...changes, activeGuidePair }));
+  const pass = activeGuidePair ? "edge" : "face";
+  check(bad.length === 0, bad.length ? `${name}, ${pass} pass: ${bad.join("; ")}` : `${name}, ${pass} pass: nothing collides, and the bit misses the jaws`);
 }
+check(code.screwGrip(14) >= 4.7 && code.screwGrip(18) >= 4.7, "the jaw screws go all the way through their nuts");
 
-const tenonThickness = parameter("tenonThickness").default;
-const tenonWidth = parameter("tenonWidth").default;
-const cutter = parameter("routerCutterDiameter").default;
-const bearing = parameter("guideBearingDiameter").default;
-const allowance = parameter("tenonAllowance").default;
-const openingThickness = tenonThickness - bearing + cutter + allowance;
-const openingWidth = tenonWidth - bearing + cutter + allowance;
-const shoulderFace = (parameter("workpieceThickness").default - tenonThickness) / 2;
-const shoulderEdge = (parameter("workpieceWidth").default - tenonWidth) / 2;
-const insertDepth = parameter("insertDepth").default;
-const baseThickness = parameter("baseThickness").default;
-const guideThickness = parameter("guidePlateThickness").default;
-const screwLength = parameter("knobScrewLength").default;
-const routerBaseDiameter = parameter("routerBaseDiameter").default;
-const screwEngagement =
-  screwLength - model.geometry.washerThickness - guideThickness;
-const screwTipClearance = insertDepth - screwEngagement;
-const cornerX = model.geometry.verticalRecessWidth / 2;
-const cornerY = model.geometry.horizontalRecessWidth / 2;
-const routerCenters = [
-  { x: openingWidth / 2 + bearing / 2, y: 0 },
-  { x: 0, y: openingThickness / 2 + bearing / 2 },
-];
-const supportOverlaps = routerCenters.map(
-  ({ x, y }) =>
-    routerBaseDiameter / 2 -
-    Math.hypot(
-      Math.max(0, cornerX - Math.abs(x)),
-      Math.max(0, cornerY - Math.abs(y)),
-    ),
-);
-const effectiveBeamWidth =
-  (model.geometry.baseWidth - model.geometry.throatThickness) / 2 -
-  parameter("insertPocketDiameter").default;
-const beamMoment = (effectiveBeamWidth * baseThickness ** 3) / 12;
-const baseDeflection =
-  (model.geometry.screenLoadN * model.geometry.throatWidth ** 3) /
-  (48 * model.geometry.screenModulusMpa * beamMoment);
-const baseStress =
-  (3 * model.geometry.screenLoadN * model.geometry.throatWidth) /
-  (2 * effectiveBeamWidth * baseThickness ** 2);
-const baseSafetyFactor = model.geometry.screenAllowableStressMpa / baseStress;
-const cheekGuideSpan = model.geometry.throatWidth / 2 - openingWidth / 2;
-const edgeGuideSpan = model.geometry.throatThickness / 2 - openingThickness / 2;
-const guideScreens = [
-  {
-    span: cheekGuideSpan,
-    width: model.geometry.cheekPlateWidth - 2 * model.geometry.boltSlotWidth,
-  },
-  {
-    span: edgeGuideSpan,
-    width: model.geometry.edgePlateLength - 2 * model.geometry.boltSlotWidth,
-  },
-].map(({ span, width }) => {
-  const moment = (width * guideThickness ** 3) / 12;
-  const deflection =
-    (model.geometry.screenLoadN * span ** 3) /
-    (3 * model.geometry.screenModulusMpa * moment);
-  const stress =
-    (6 * model.geometry.screenLoadN * span) /
-    (width * guideThickness ** 2);
-  return {
-    deflection,
-    safetyFactor: model.geometry.screenAllowableStressMpa / stress,
-    stress,
-  };
-});
-const maximumGuideDeflection = Math.max(
-  ...guideScreens.map(({ deflection }) => deflection),
-);
-const maximumGuideStress = Math.max(
-  ...guideScreens.map(({ stress }) => stress),
-);
-const minimumGuideSafetyFactor = Math.min(
-  ...guideScreens.map(({ safetyFactor }) => safetyFactor),
-);
-const conservativeGuideScreens = [
-  {
-    span:
-      model.geometry.throatWidth / 2 -
-      model.geometry.minimumGuideOpening / 2,
-    width: model.geometry.cheekPlateWidth - 2 * model.geometry.boltSlotWidth,
-  },
-  {
-    span:
-      model.geometry.throatThickness / 2 -
-      model.geometry.minimumGuideOpening / 2,
-    width: model.geometry.edgePlateLength - 2 * model.geometry.boltSlotWidth,
-  },
-].map(({ span, width }) => {
-  const moment = (width * guideThickness ** 3) / 12;
-  const deflection =
-    (model.geometry.screenLoadN * span ** 3) /
-    (3 * model.geometry.screenModulusMpa * moment);
-  const stress =
-    (6 * model.geometry.screenLoadN * span) /
-    (width * guideThickness ** 2);
-  return {
-    deflection,
-    safetyFactor: model.geometry.screenAllowableStressMpa / stress,
-  };
-});
-const conservativeGuideDeflection = Math.max(
-  ...conservativeGuideScreens.map(({ deflection }) => deflection),
-);
-const conservativeGuideSafetyFactor = Math.min(
-  ...conservativeGuideScreens.map(({ safetyFactor }) => safetyFactor),
-);
-const minimumBaseThickness = parameter("baseThickness").limits.min;
-const minimumBaseDeflection =
-  baseDeflection * (baseThickness / minimumBaseThickness) ** 3;
-const minimumBaseStress =
-  baseStress * (baseThickness / minimumBaseThickness) ** 2;
-const minimumBaseSafetyFactor =
-  model.geometry.screenAllowableStressMpa / minimumBaseStress;
-const cheekSlotHalfTravel =
-  (model.geometry.adjustmentSlotLength - 5) / 2;
-const edgeSlotHalfTravel =
-  (model.geometry.edgeAdjustmentSlotLength - 5) / 2;
-const cheekOpenings = [
-  model.geometry.minimumGuideOpening,
-  model.geometry.maximumGuideOpeningWidth,
-];
-const edgeOpenings = [
-  model.geometry.minimumGuideOpening,
-  model.geometry.maximumGuideOpeningThickness,
-];
-const cheekSlotRangePasses = cheekOpenings.every((opening) => {
-  const localScrew =
-    model.geometry.cheekInsertX -
-    (opening / 2 + model.geometry.cheekPlateLength / 2);
-  return (
-    Math.abs(localScrew - model.geometry.cheekSlotCenterLocalX) <=
-    cheekSlotHalfTravel
-  );
-});
-const edgeSlotRangePasses = edgeOpenings.every((opening) => {
-  const localScrew =
-    model.geometry.edgeInsertY -
-    (opening / 2 + model.geometry.edgePlateWidth / 2);
-  return (
-    Math.abs(localScrew - model.geometry.edgeSlotCenterLocalY) <=
-    edgeSlotHalfTravel
-  );
-});
-const guidesSeatAcrossRange =
-  model.geometry.maximumGuideOpeningWidth / 2 +
-      model.geometry.cheekPlateLength <=
-    model.geometry.horizontalRecessLength / 2 &&
-  model.geometry.maximumGuideOpeningThickness / 2 +
-      model.geometry.edgePlateWidth <=
-    model.geometry.verticalRecessLength / 2;
-const minimumBearing = parameter("guideBearingDiameter").limits.min;
-const conservativeRouterCenters = [
-  {
-    x: model.geometry.minimumGuideOpening / 2 + minimumBearing / 2,
-    y: 0,
-  },
-  {
-    x: 0,
-    y: model.geometry.minimumGuideOpening / 2 + minimumBearing / 2,
-  },
-];
-const conservativeSupportOverlaps = conservativeRouterCenters.map(
-  ({ x, y }) =>
-    routerBaseDiameter / 2 -
-    Math.hypot(
-      Math.max(0, cornerX - Math.abs(x)),
-      Math.max(0, cornerY - Math.abs(y)),
-    ),
-);
-
-assert(tenonThickness === 10 && tenonWidth === 40, "default tenon is 10 × 40 mm");
-assert(parameter("tenonLength").default === 30, "default tenon length is 30 mm");
-assert(cutter === 12.7 && bearing === 12.7, "default cutter and bearing are equal 12.7 mm sizes");
-assert(Math.abs(openingThickness - 10.2) < 1e-8, "default thickness opening is 10.2 mm");
-assert(Math.abs(openingWidth - 40.2) < 1e-8, "default width opening is 40.2 mm");
-assert(shoulderFace >= 3 && shoulderEdge >= 3, "default stock preserves at least 3 mm shoulders");
-assert(baseThickness - insertDepth >= model.geometry.minimumInsertFloor, "blind insert pockets preserve a closed floor");
-assert(screwEngagement >= model.geometry.minimumInsertEngagement, "M5 screws preserve minimum insert engagement");
-assert(screwTipClearance >= model.geometry.minimumPocketTipClearance, "M5 screws do not bottom in blind pockets");
-assert(cheekSlotRangePasses && edgeSlotRangePasses, "two-bolt slots cover the complete configured opening range without guide rotation");
-assert(guidesSeatAcrossRange, "both guide pairs remain fully seated in their recess across the configured opening range");
-assert(supportOverlaps.every((value) => value >= model.geometry.minimumRouterSupportOverlap), `auxiliary sub-base reaches a raised support region in both default setups (${Math.min(...supportOverlaps).toFixed(2)} mm minimum overlap)`);
-assert(conservativeSupportOverlaps.every((value) => value >= model.geometry.minimumRouterSupportOverlap), "default auxiliary sub-base preserves support overlap at the conservative opening and bearing limits");
-assert(baseDeflection <= model.geometry.maximumScreenDeflection, `base beam screen stays below the deflection limit (${baseDeflection.toFixed(3)} mm)`);
-assert(baseSafetyFactor >= model.geometry.minimumScreenSafetyFactor, `base beam screen preserves the stress safety-factor threshold (${baseSafetyFactor.toFixed(1)}×)`);
-assert(minimumBaseDeflection <= model.geometry.maximumScreenDeflection && minimumBaseSafetyFactor >= model.geometry.minimumScreenSafetyFactor, `minimum base thickness preserves both strength-screen thresholds (${minimumBaseDeflection.toFixed(3)} mm, ${minimumBaseSafetyFactor.toFixed(1)}×)`);
-assert(maximumGuideDeflection <= model.geometry.maximumScreenDeflection, `guide cantilever screen stays below the deflection limit (${maximumGuideDeflection.toFixed(3)} mm)`);
-assert(minimumGuideSafetyFactor >= model.geometry.minimumScreenSafetyFactor, `guide cantilever screen preserves the stress safety-factor threshold (${minimumGuideSafetyFactor.toFixed(1)}× at ${maximumGuideStress.toFixed(2)} MPa)`);
-assert(conservativeGuideDeflection <= model.geometry.maximumScreenDeflection && conservativeGuideSafetyFactor >= model.geometry.minimumScreenSafetyFactor, `default guide thickness preserves both strength-screen thresholds across the full opening range (${conservativeGuideDeflection.toFixed(3)} mm, ${conservativeGuideSafetyFactor.toFixed(1)}×)`);
-assert((model.geometry.baseWidth - model.geometry.verticalRecessLength) / 2 >= model.geometry.minimumClampLedge, "front and rear clamp ledges meet the minimum width");
-
-for (const part of model.parts) {
-  const filePath = path.join(root, "public", part.url.replace(/^\/+/, ""));
-  assert(fs.existsSync(filePath), `${part.label} STL exists`);
-  if (!fs.existsSync(filePath)) continue;
-  const info = stlInfo(filePath);
-  assert(info.finite, `${part.label} STL contains only finite coordinates`);
-  assert(info.degenerate === 0, `${part.label} STL has no degenerate triangles`);
-  assert(info.nonManifoldEdges === 0, `${part.label} STL is watertight and manifold`);
-  assert(Math.abs(info.min.z) <= model.audit.toleranceMm, `${part.label} rests on Z=0`);
-  if (part.key === "base-bridge") {
-    assert(Math.abs(info.size.x - model.geometry.baseLength) <= model.audit.toleranceMm, "base length matches the configured envelope");
-    assert(Math.abs(info.size.y - model.geometry.baseWidth) <= model.audit.toleranceMm, "base width matches the configured envelope");
-    assert(Math.abs(info.size.z - (baseThickness + guideThickness)) <= model.audit.toleranceMm, "raised platform height matches the recessed floor plus guide thickness");
-    assert(info.triangles > 1200, "base includes the stock throat, flush guide recess, and eight blind insert pockets");
-  } else if (part.key.includes("cheek")) {
-    assert(Math.abs(info.size.x - model.geometry.cheekPlateLength) <= model.audit.toleranceMm, `${part.label} length matches the configured envelope`);
-    assert(Math.abs(info.size.y - model.geometry.cheekPlateWidth) <= model.audit.toleranceMm, `${part.label} width matches the configured envelope`);
-    assert(info.triangles > 850, `${part.label} includes two slots and width markers`);
-  } else {
-    assert(Math.abs(info.size.x - model.geometry.edgePlateLength) <= model.audit.toleranceMm, `${part.label} length matches the configured envelope`);
-    assert(Math.abs(info.size.y - model.geometry.edgePlateWidth) <= model.audit.toleranceMm, `${part.label} width matches the configured envelope`);
-    assert(info.triangles > 700, `${part.label} includes two slots and thickness markers`);
+// -------------------------------------------------------------------- Limits
+const bad = [];
+const cases = model.parameters.flatMap(({ key, limits }) => [limits.min, limits.max].map((value) => [`${key}=${value}`, settle({ ...p, [key]: value })]));
+for (const [name, params] of cases) {
+  const spec = code.getRouterTenonJigSpec(params, model);
+  if (Math.min(spec.endOverrun, spec.sideOverrun) < g.minimumOverrun - 1e-6) bad.push(`${name} bit does not pass the stock`);
+  for (const { key, stl } of await buildParts(model, params)) {
+    const geometry = readStl(stl);
+    const size = geometry.boundingBox;
+    const one = toSolid(geometry).decompose().length === 1;
+    if (!one || Math.max(size.max.x - size.min.x, size.max.y - size.min.y) > 248) bad.push(`${name} ${key}`);
   }
 }
+check(bad.length === 0, bad.length ? `limits fail: ${bad.join("; ")}` : `${cases.length} settings at their limits stay in one piece, on the bed and long enough for the bit`);
 
-if (!process.exitCode) console.log(`${model.name} audit complete`);
+if (failed) process.exit(1);

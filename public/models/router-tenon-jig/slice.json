@@ -1,23 +1,21 @@
 {
   "modelId": "router-tenon-jig",
   "studioVersion": "02.06.00.51",
-  "inputHash": "75e66dc49cead56a83dfb25d9a3fd4e23361354d520d1befa6779771a1087a6d",
+  "inputHash": "d0a826ac2ebc10f0b06d716c3c796498fa3775184326a453a5e868bc4a505a3a",
   "params": {
+    "assemblyView": 0,
+    "activeGuidePair": 0,
     "tenonThickness": 10,
     "tenonWidth": 40,
     "tenonLength": 30,
-    "routerCutterDiameter": 12.7,
-    "guideBearingDiameter": 12.7,
     "tenonAllowance": 0.2,
+    "routerCutterDiameter": 12,
+    "guideBushingDiameter": 16,
+    "routerBaseDiameter": 100,
     "workpieceWidth": 64,
     "workpieceThickness": 38,
-    "activeGuidePair": 0,
-    "baseThickness": 12,
-    "guidePlateThickness": 10,
-    "insertPocketDiameter": 7.2,
-    "insertDepth": 7,
-    "knobScrewLength": 16,
-    "routerBaseDiameter": 150
+    "deckThickness": 16,
+    "jawDepth": 45
   },
   "settings": {
     "printer": "Bambu Lab P2S 0.4 nozzle",
@@ -28,39 +26,34 @@
       "name": "Textured PEI Plate",
       "temperature": 55
     },
-    "walls": 5,
-    "infillPercent": 40,
+    "walls": 4,
+    "infillPercent": 20,
     "supports": false,
     "notes": [
-      "Print the base with its broad bottom face down, and the guides flat."
+      "Nothing needs supports. Print the deck and the jaws as they come.",
+      "The layer above each jaw nut is a short bridge. It can sag a little and still work."
     ]
   },
   "plates": [
     {
-      "seconds": 25076,
-      "grams": 399.63,
+      "seconds": 21690,
+      "grams": 315.99,
       "parts": [
-        "base-bridge",
-        "left-cheek-guide",
-        "right-cheek-guide"
-      ]
-    },
-    {
-      "seconds": 5447,
-      "grams": 70,
-      "parts": [
-        "front-edge-guide",
-        "rear-edge-guide"
+        "jaw",
+        "jaw-2",
+        "length-stop",
+        "deck",
+        "depth-gauge"
       ]
     }
   ],
-  "seconds": 30523,
-  "grams": 469.63,
+  "seconds": 21690,
+  "grams": 315.99,
   "unplaced": [],
   "supportCheck": {
     "floating": [],
-    "supportSeconds": 0,
-    "supportGrams": 0
+    "supportSeconds": 243,
+    "supportGrams": 1.25
   },
   "warnings": [
     {

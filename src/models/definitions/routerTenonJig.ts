@@ -1,61 +1,58 @@
-import type { Object3D } from "three";
+import * as THREE from "three";
 import { formatLength } from "../../units";
-import { definePrint, lengths } from "../definition";
+import { definePrint, lengths, lengthsWith } from "../definition";
 import {
-  createRouterTenonJigBaseGeometry,
+  createRouterTenonJigDeckGeometry,
   createRouterTenonJigPartGeometries,
   createRouterTenonJigPreviewParts,
   getRouterTenonJigAuditValue,
   getRouterTenonJigDimensions,
+  getRouterTenonJigHandle,
   getRouterTenonJigParameterLimits,
   getRouterTenonJigSpec,
   updateRouterTenonJigGuide,
 } from "../routerTenonJig";
 import { getParam } from "../shared";
-import type { ModelParams, RouterTenonJigModelDefinition } from "../types";
+import type { RouterTenonJigModelDefinition } from "../types";
 import { compactNumber } from "./shared";
-
-const tenonShoulder = (params: ModelParams) =>
-  getParam(params, "baseThickness") - getParam(params, "tenonLength");
-/** Halfway up the tenon. */
-const tenonMiddle = (params: ModelParams) =>
-  getParam(params, "baseThickness") - getParam(params, "tenonLength") / 2;
 
 export const routerTenonJig = definePrint<RouterTenonJigModelDefinition>({
   viewer: "router-tenon-jig-v1",
+  kernels: ["csg"],
   parameters: {
-    activeGuidePair: {
+    assemblyView: {
       kind: "choice",
-      title: "Assembly setup",
-      name: "Active tenon guide pair",
+      style: "segmented",
+      name: "Tenon jig view",
       options: [
-        { value: 0, label: "Width pass", caption: "Cheek guides" },
-        { value: 1, label: "Thickness pass", caption: "Edge guides" },
+        { value: 0, label: "Routing" },
+        { value: 1, label: "Setting the length" },
       ],
-      hint: "Install only the selected opposing pair; both screws in each guide must be tight before routing.",
       linkedAsLength: true,
     },
-    ...lengths(
-      "tenonThickness",
-      "tenonWidth",
-      "tenonLength",
-      "routerCutterDiameter",
-      "guideBearingDiameter",
-      "tenonAllowance",
-      "workpieceWidth",
-      "workpieceThickness",
-      "baseThickness",
-      "guidePlateThickness",
-      "insertPocketDiameter",
-      "insertDepth",
-      "knobScrewLength",
-      "routerBaseDiameter",
-    ),
+    activeGuidePair: {
+      kind: "choice",
+      title: "Pass",
+      name: "Tenon pass",
+      options: [
+        { value: 0, label: "Faces", caption: "Stock flat" },
+        { value: 1, label: "Edges", caption: "Stock on edge" },
+      ],
+      hint: "Cut both faces first, then turn the stock on edge for the short shoulders.",
+      linkedAsLength: true,
+    },
+    ...lengths("tenonThickness", "tenonWidth", "tenonLength"),
+    tenonAllowance: { kind: "length", fine: true, decimalInches: true, fineMetric: true, hint: "Left on the tenon, so you can plane it to fit its mortise." },
+    ...lengthsWith({ fine: true, decimalInches: true, fineMetric: true }, "routerCutterDiameter", "guideBushingDiameter"),
+    routerBaseDiameter: { kind: "length", hint: "Preview only." },
+    workpieceWidth: { kind: "length", hint: "Measure it. The depth gauge depends on it." },
+    workpieceThickness: { kind: "length", fine: true, decimalInches: true, hint: "Measure it. The depth gauge depends on it." },
+    ...lengths("deckThickness", "jawDepth"),
   },
   presets: {
     title: "Common tenons · T × W × L",
     name: "Common tenon presets",
-    hint: "Quick starting points. Measure the bearing and cutter, then confirm both guide levels and the depth stop with a scrap cut.",
+    hint: "Starting points. Check your own bit and bushing, and cut a test in scrap first.",
     items: ({ presets }) =>
       presets.map(({ label, tenonThickness, tenonWidth, tenonLength }) => ({
         label,
@@ -66,91 +63,62 @@ export const routerTenonJig = definePrint<RouterTenonJigModelDefinition>({
   limits: getRouterTenonJigParameterLimits,
   dimensions: getRouterTenonJigDimensions,
   audit: getRouterTenonJigAuditValue,
-  status: (params, unit) => {
-    const size = (key: string) => formatLength(getParam(params, key), unit);
+  status: (params, unit, config) => {
+    const spec = getRouterTenonJigSpec(params, config);
+    const f = (value: number) => formatLength(value, unit);
     return [
-      `Tenon ${size("tenonThickness")} T × ${size("tenonWidth")} W × ${size("tenonLength")} L`,
-      `Bearing bit ${size("routerCutterDiameter")} cutter / ${size("guideBearingDiameter")} bearing`,
-      `Stock ${size("workpieceWidth")} × ${size("workpieceThickness")}`,
-      `${getParam(params, "activeGuidePair") >= 0.5 ? "Thickness / edge" : "Width / cheek"} guide pair`,
-      "M5 heat-set inserts × 8",
+      `Tenon ${f(spec.tenonThickness)} T × ${f(spec.tenonWidth)} W × ${f(spec.tenonLength)} L`,
+      `Stock ${f(spec.stockWidth)} × ${f(spec.stockThickness)}`,
+      `Bit out ${f(spec.thickness + spec.depth)} for the ${spec.edgePass ? "edges" : "faces"}`,
     ];
   },
-  viewerStatus: ({ params, unit }) => ({
-    before: [
-      `Auxiliary sub-base stand-in ${formatLength(getParam(params, "routerBaseDiameter"), unit)} Ø · preview only`,
-    ],
-  }),
   scene: {
-    body: { create: createRouterTenonJigBaseGeometry },
+    body: { create: createRouterTenonJigDeckGeometry },
     parts: ({ params, config }) => createRouterTenonJigPreviewParts(params, config),
-    partMaterials: { printed: "body", tenon: "workpiece" },
+    materials: { body: { color: "#4a7fb8" } },
     guide: updateRouterTenonJigGuide,
   },
-  handles: [
-    {
-      parameter: "tenonWidth",
-      label: "Tenon width",
-      at: (params) => [getParam(params, "tenonWidth") / 2, 0, tenonMiddle(params)],
-    },
-    {
-      parameter: "tenonThickness",
-      label: "Tenon thickness",
-      at: (params) => [0, -getParam(params, "tenonThickness") / 2, tenonMiddle(params)],
-    },
-    {
-      parameter: "tenonLength",
-      label: "Tenon length",
-      at: (params) => [
-        -getParam(params, "workpieceWidth") / 2,
-        -getParam(params, "workpieceThickness") / 2,
-        tenonShoulder(params),
-      ],
-    },
-    {
-      parameter: "workpieceWidth",
-      label: "Workpiece width",
-      at: (params) => [getParam(params, "workpieceWidth") / 2, 0, tenonShoulder(params) - 70],
-    },
-    {
-      parameter: "workpieceThickness",
-      label: "Workpiece thickness",
-      at: (params) => [0, -getParam(params, "workpieceThickness") / 2, tenonShoulder(params) - 40],
-    },
-  ],
+  camera: {
+    target: () => new THREE.Vector3(-20, 0, 5),
+    fitWidth: true,
+    iso: ({ distance }) => [distance * 0.85, -distance * 0.9, distance * 0.85],
+  },
+  thumbnail: { body: () => ({ color: "#4a7fb8" }) },
+  handles: (["tenonLength", "workpieceWidth", "workpieceThickness", "deckThickness", "jawDepth"] as const).map((parameter) => ({
+    parameter,
+    label: { tenonLength: "Tenon length", workpieceWidth: "Stock width", workpieceThickness: "Stock thickness", deckThickness: "Deck thickness", jawDepth: "Jaw depth" }[parameter],
+    at: (params, config) => getRouterTenonJigHandle(parameter, params, config),
+  })),
   export: {
     fileName: (params, config) => {
       const size = (key: string) => compactNumber(getParam(params, key));
-      return `${config.export.filePrefix}-${size("tenonThickness")}x${size("tenonWidth")}x${size("tenonLength")}-cutter-${size("routerCutterDiameter")}-bearing-${size("guideBearingDiameter")}.stl`;
+      return `${config.export.filePrefix}-${size("tenonThickness")}x${size("tenonWidth")}x${size("tenonLength")}-stock-${size("workpieceWidth")}x${size("workpieceThickness")}-bit-${size("routerCutterDiameter")}-bushing-${size("guideBushingDiameter")}.stl`;
     },
     parts: createRouterTenonJigPartGeometries,
-    combined: ({ body, params, config }) => {
-      const spec = getRouterTenonJigSpec(params, config);
-      const [base, ...guides] = createRouterTenonJigPartGeometries(params, config);
-      base.geometry.dispose();
-      const y = spec.baseWidth / 2 + spec.cheekPlateWidth / 2 + 10;
-      return [
-        { geometry: body },
-        ...guides.map(({ geometry }, index) => ({
-          geometry,
-          place: (mesh: Object3D) => mesh.position.set((index - 1.5) * 120, y, 0),
-        })),
-      ];
-    },
-    label: "Export 5 individual STLs",
+    label: "Export deck, jaw, stop & gauge STLs",
   },
   inspector: {
     notes: {
-      title: "Print set & hardware",
+      title: "Hardware & use",
       items: [
-        "1 base-bridge STL",
-        "2 individual cheek-guide STLs",
-        "2 individual edge-guide STLs",
-        "8 M5 heat-set inserts",
-        "8 M5 × 16 mm knob screws + 16 mm washers at the defaults",
+        "Print the jaw twice. For another tenon or stock size, print another length stop and depth gauge only",
+        "Jaws: 4 M5 × 25 mm socket-head screws, 4 M5 nuts, 4 wide M5 washers (15 mm, DIN 9021)",
+        "You need a trim router with a guide bushing, a flat-bottomed bit, and a bench vise",
+      ],
+      steps: [
+        "Slide an M5 nut into the side of each jaw hole. Hang both jaws under the deck and leave their screws loose.",
+        "Lay the stock flat under the deck. Set each jaw to the mark for the stock's width, at the back of the deck.",
+        "Put the length stop in the window, against the far side. Push the end of the stock up to it.",
+        "Close the vise on the lower part of the jaws, behind the window, and tighten the four screws. Keep the vise and the bench top lower than the bit will reach. Lift the length stop out.",
+        "Stand the depth gauge on the router's base and raise the bit to the step marked T.",
+        "Start at the end of the stock and work back in light passes, until the bushing runs along the near edge of the window. That edge is the shoulder.",
+        "Turn the stock over, set the length again, and cut the other face. The tenon is now centered.",
+        "Stand the stock on edge, set the jaws to its thickness, and cut both edges with the bit at the step marked W.",
       ],
       paragraphs: [
-        "Install one opposing guide pair in the recessed floor; its top seats flush with the raised platform. Use both screws in every guide. The 150 mm auxiliary sub-base, router, bit, depth-stop band, hardware, and sample stock are preview-only. Measure your actual sub-base and screw stack, clamp the setup, and prove it with shallow passes on scrap.",
+        "The tenon's thickness is the stock's thickness minus two equal cuts. Measure the stock, and mill all the pieces of a batch to the same size.",
+        "Keep the router's weight over the stock. The far side of the window only keeps it from tipping.",
+        "The jig has not been test printed yet. Cut the first tenon in scrap and measure it.",
       ],
     },
   },

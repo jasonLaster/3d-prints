@@ -25,8 +25,8 @@ The library and the model pages load no Three.js or model code until someone ope
 ### Showing a part where it is used
 
 A render can also name a `"set"`: to-scale surroundings from `scripts/images/sets/`, such
-as a table saw with the part in its miter slot. `props.ts` has the saw and the sled, and
-`index.ts` places them around each model from its own parameters, so a part that would not
+as a table saw with the part in its miter slot. `tableSaw.ts` and `bench.ts` have
+the props, and `<id>.ts` places them around a model from its own parameters, so a part that would not
 fit shows as a collision. The camera still frames the part. With `"focus": ["table"]` it
 frames those objects instead, for a wider view. `hide` and `show` take part ids, and
 `params` changes sizes for one shot.
