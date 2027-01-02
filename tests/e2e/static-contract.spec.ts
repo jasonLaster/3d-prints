@@ -286,6 +286,8 @@ test("model JSON files satisfy the stricter catalog schema contract", () => {
       "stickThickness",
       "stickProfile",
       "handle",
+      "cutouts",
+      "edgeRound",
       "heelHook",
       "footJoint",
       "socketWall",

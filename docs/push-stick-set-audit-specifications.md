@@ -2,19 +2,21 @@
 
 ## Purpose
 
-- Three table-saw push sticks for narrow rips: 1/8 in, 1/4 in and 1/2 in thick by default. Each stick is its nominal thickness from sole to handle, so the whole stick passes between the blade and the fence when the strip is that narrow. Use the stick no thicker than the gap.
+- Four table-saw push sticks for narrow rips: 1/8 in, 1/4 in, 1/2 in and 1 in thick by default. Each stick is its nominal thickness from sole to handle, so the whole stick passes between the blade and the fence when the strip is that narrow. Use the stick no thicker than the gap.
 - The sole is a separate TPU foot with a heel hook. The blade is expected to nick it; it presses out and a new one presses in without tools.
-- A low slotted rack holds the three sticks standing on their soles, long side horizontal and handle up, plus one spare foot of each size. The handle also has a hole for hanging.
+- A low slotted rack holds the four sticks standing on their soles, long side horizontal and handle up, one slot each. The handle also has a hole for hanging.
 
 ## Geometry contract
 
 - The shape follows a common low-profile pusher: each default stick is 240 mm long with a 30 mm body that rides the stock, tapering over the front 90 mm to a 20 mm toe that still leaves 5 mm of wall above the first socket. A solid post handle rises from the heel and leans 12° toward the toe to a flat top 135 mm above the sole.
 - The post is 32 mm across the waist, with both edges curving in, and flares into a 46 mm pommel that fills the palm. A 20 mm fillet joins it to the body, leaving at least 80 mm of grip for a fist. An 8 mm hang hole sits in the pommel.
 - The TPU foot is an 8 mm strip the full length of the stick, with a 3 mm toe chamfer and a 6 mm deep, 14 mm long heel hook below the sole at the handle end.
+- Cutouts save plastic. The default is large windows: the outline, sockets, label and hang hole keep a 7 mm frame and the openings' corners are rounded 4 mm. A honeycomb or circles (5–20 mm, 2.5 mm webs, 3.5 mm rim) are optional, but under FDM each small hole adds its own walls, so they print slower and save little; at 3 walls and 20% infill the default set slices at about 6 h 27 m and 298 g against 6 h 17 m and 314 g solid, and honeycomb at about 8 h 32 m and 330 g. Cutouts are cut straight through with square edges so webs keep their width.
+- The face edges round over 2 mm by default, on both faces and around the hang hole. Each stick is limited to half its thickness less 0.3 mm, leaving a flat band mid-edge (1.29 mm on the 1/8 in stick). The sole edge stays square so the foot meets it flush. The roundover is built from slabs about 0.25 mm tall, near the layer height.
 - The foot joins the stick edge to edge through three puzzle dovetails at 30, 120 and 210 mm: an 8 mm neck widening to 14 mm over 7 mm. The foot presses in sideways, through the thickness, and the flanks hold it against push, lift and drag.
 - All clearance is in the PLA socket (0.05 mm per side by default, mitered so the gap is even along the slanted flanks). The TPU tab is the same on every foot.
 - The stick's size is engraved 0.6 mm deep on the body near the toe: "1/8", "1/4", "1/2", or whole millimeters for sizes off the 1/16 in grid.
-- The rack is 186 mm long (stick length − 30 mm toe overhang − 14 mm hook − 10 mm margin). Its slots are 18 mm deep, 0.75 mm play per side, with a 1.2 mm lead-in, and run out both ends so sawdust falls through. The slot floor sits 3 mm above the hook depth, so the hook hangs past the rack's back end without touching the bench. The fourth, wider slot holds the three spare feet side by side. 15 mm side flanges carry two 4.5 mm screw holes.
+- The rack is 186 mm long (stick length − 30 mm toe overhang − 14 mm hook − 10 mm margin). Its slots are 18 mm deep, 0.75 mm play per side, with a 1.2 mm lead-in, and run out both ends so sawdust falls through. The slot floor sits 3 mm above the hook depth, so the hook hangs past the rack's back end without touching the bench. 15 mm side flanges carry two 4.5 mm screw holes.
 
 ## Parametric limits
 
@@ -36,4 +38,4 @@
 
 ## Printable STL checks
 
-- `npm run audit -- push-stick-set` confirms every committed STL matches the code, is a closed 2-manifold on Z = 0 and fits the bed. It checks each stick and foot share a thickness, the stick length, handle and hook heights, and measures with rays that each socket is exactly `2 × clearance / cos(flank)` wider than its tab, that the rack's openings are the stick thicknesses plus their play, run out both ends, and leave the hook hanging past the rack.
+- `npm run audit -- push-stick-set` confirms every committed STL matches the code, is a closed 2-manifold on Z = 0 and fits the bed. It checks each stick and foot share a thickness, that rays cross the cutouts, that each stick is thinner just inside its top edge by the roundover profile and full thickness a radius further in, that cutouts and roundovers save plastic against the solid sticks, the stick length, handle and hook heights, and measures with rays that each socket is exactly `2 × clearance / cos(flank)` wider than its tab, that the rack has one opening per stick, each its thickness plus the play, run out both ends, and leave the hook hanging past the rack.

@@ -65,7 +65,7 @@ Current models:
   - Audit script: `models/joint-sampler/audit.mjs`
   - Source generator: `models/joint-sampler/generate-source.mjs`
 - `push-stick-set`
-  - 1/8, 1/4 and 1/2 in push sticks with post handles, press-in TPU feet, a slotted rack and a foot fit coupon.
+  - 1/8, 1/4, 1/2 and 1 in push sticks with post handles, windows or honeycomb cutouts, rounded edges, press-in TPU feet, a slotted rack and a foot fit coupon.
   - STLs: `public/models/push-stick-set/push-stick-set-*.stl`
   - Config: `public/models/push-stick-set/model.json`
   - Audit script: `models/push-stick-set/audit.mjs`

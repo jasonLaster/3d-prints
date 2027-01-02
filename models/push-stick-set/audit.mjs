@@ -22,8 +22,9 @@ const check = (ok, message) => {
 const near = (a, b, t = tol) => Math.abs(a - b) <= t;
 const IN = 25.4;
 
-check(near(p.thinThickness, IN / 8, 1e-6) && near(p.mediumThickness, IN / 4, 1e-6) && near(p.thickThickness, IN / 2, 1e-6),
-  "default sticks are 1/8, 1/4 and 1/2 in");
+const STICKS = [["thin", "thinThickness"], ["medium", "mediumThickness"], ["thick", "thickThickness"], ["extra", "extraThickness"]];
+check(near(p.thinThickness, IN / 8, 1e-6) && near(p.mediumThickness, IN / 4, 1e-6) && near(p.thickThickness, IN / 2, 1e-6) &&
+  near(p.extraThickness, IN, 1e-6), "default sticks are 1/8, 1/4, 1/2 and 1 in");
 
 function load(key) {
   const { fileName } = model.parts.find((part) => part.key === key);
@@ -72,7 +73,7 @@ for (const { key } of model.parts) {
 }
 
 const hook = p.hookDepth;
-for (const [name, param] of [["thin", "thinThickness"], ["medium", "mediumThickness"], ["thick", "thickThickness"]]) {
+for (const [name, param] of STICKS) {
   const stick = parts[`stick-${name}`];
   const foot = parts[`foot-${name}`];
   const t = p[param];
@@ -95,7 +96,49 @@ for (const [name, param] of [["thin", "thinThickness"], ["medium", "mediumThickn
   const tabWidth = tab ? tab[1] - tab[0] : NaN;
   check(near(socket - tabWidth, expectedGap, 0.02),
     `${name} socket is ${(socket - tabWidth).toFixed(3)} mm wider than the tab (${p.footClearance} mm per side)`);
+
+  // Cutouts: a ray along the body, through the middle of the thickness, crosses a row of holes.
+  // Offset from the row center so the ray misses the hexagons' corners.
+  const bodyY = hook + (p.footHeight + p.bodyHeight) / 2 + 1.1;
+  const holes = solidRuns(stick.mesh, [-5, bodyY, t / 2], [1, 0, 0]).length - 1;
+  // And one across the middle of the post crosses at least one opening.
+  const postOpenings = solidRuns(stick.mesh, [-5, hook + (p.bodyHeight + p.handleHeight) / 2 + 0.7, t / 2], [1, 0, 0]).length - 1;
+  const grid = p.cutouts === 1 || p.cutouts === 2;
+  check(p.cutouts === 0 ? holes === 0 && postOpenings === 0 : postOpenings >= 1 && (!grid || holes >= 3),
+    `${name} stick has ${holes} cutouts along the body and ${postOpenings} across the post`);
+
+  // Roundover: just inside the flat top of the body the stick is thinner than
+  // its full thickness; a radius further down it is full thickness.
+  const r = Math.max(0, Math.min(p.edgeRound, t / 2 - 0.3));
+  const flatX = p.stickLength * 0.55;
+  const thicknessAt = (y) => solidRuns(stick.mesh, [flatX, y, -5], [0, 0, 1]).reduce((sum, [a, b]) => sum + b - a, 0);
+  const edge = thicknessAt(hook + p.bodyHeight - 0.2);
+  const inside = thicknessAt(hook + p.bodyHeight - r - 0.5);
+  const expectedEdge = t - 2 * (r - Math.sqrt(Math.max(0, r * r - (r - 0.2) ** 2)));
+  check(near(inside, t, 0.01) && (r < 0.05 ? near(edge, t, 0.01) : edge < t - 0.3 && near(edge, expectedEdge, 0.35)),
+    `${name} edges round over ${r.toFixed(2)} mm: ${edge.toFixed(2)} mm thick 0.2 mm from the top, ${inside.toFixed(2)} mm further in`);
 }
+
+// Plastic saved, against the same sticks built solid with square edges.
+const solid = new Map((await buildParts(model, { ...p, cutouts: 0, edgeRound: 0 })).map(({ key, stl }) => [key, stl]));
+const volumeOf = (bytes) => {
+  const geometry = new STLLoader().parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+  const pos = geometry.getAttribute("position");
+  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  let volume = 0;
+  for (let i = 0; i < pos.count; i += 3) {
+    a.fromBufferAttribute(pos, i);
+    b.fromBufferAttribute(pos, i + 1);
+    c.fromBufferAttribute(pos, i + 2);
+    volume += a.dot(new THREE.Vector3().crossVectors(b, c)) / 6;
+  }
+  return volume;
+};
+const sticksNow = STICKS.reduce((sum, [name]) => sum + parts[`stick-${name}`].volume, 0);
+const sticksSolid = STICKS.reduce((sum, [name]) => sum + volumeOf(solid.get(`stick-${name}`)), 0);
+const saved = 1 - sticksNow / sticksSolid;
+check(p.cutouts === 0 || saved > 0.03,
+  `cutouts and roundovers save ${(saved * 100).toFixed(0)}% of the sticks' plastic (${(sticksNow / 1000).toFixed(0)} of ${(sticksSolid / 1000).toFixed(0)} cm³)`);
 
 // Slots: a ray across the rack below the rim crosses walls and dividers only.
 const caddy = parts.caddy;
@@ -103,9 +146,9 @@ const slotFloor = p.hookDepth + g.caddyFloor;
 const rayZ = slotFloor + p.caddyDepth / 2;
 const walls = solidRuns(caddy.mesh, [0, -200, rayZ], [0, 1, 0]);
 const gaps = walls.slice(1).map(([start], i) => start - walls[i][1]);
-const expected = [p.thinThickness, p.mediumThickness, p.thickThickness].map((t) => t + 2 * p.slotClearance);
-check(gaps.length === 4 && expected.every((w, i) => near(gaps[i], w, 0.02)),
-  `rack slots ${gaps.slice(0, 3).map((w) => w.toFixed(2)).join(" / ")} mm, spare slot ${gaps[3]?.toFixed(2)} mm`);
+const expected = STICKS.map(([, param]) => p[param] + 2 * p.slotClearance);
+check(gaps.length === expected.length && expected.every((w, i) => near(gaps[i], w, 0.02)),
+  `rack has one slot per stick: ${gaps.map((w) => w.toFixed(2)).join(" / ")} mm`);
 check(near(caddy.box.max.z, slotFloor + p.caddyDepth), `rack is ${slotFloor + p.caddyDepth} mm tall`);
 // Slots run out both ends: a ray along a slot meets no plastic.
 const along = solidRuns(caddy.mesh, [-400, caddy.box.min.y + g.baseMargin + g.caddyWall + 1, rayZ], [1, 0, 0]);
