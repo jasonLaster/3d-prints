@@ -142,6 +142,11 @@ const RULES: Partial<Record<ModelConfig["viewer"], PartRule[]>> = {
     { match: /^rail-/, id: "rails", label: "SBR20 rails", kind: "reference", finish: "steel", explode: [0, 0.6, 0.45] },
     { match: /^board$/, id: "board", label: "Board", kind: "wood", explode: [0, 0.4, 0] },
   ],
+  "sawstop-miter-runner-v1": [
+    { match: /^adjustable-body$/, id: "runner", label: "Runner", kind: "printed" },
+    { match: /^mount-/, id: "mounts", label: "Mounting screws", kind: "hardware", finish: "steel", explode: [0, 0, 0.2] },
+    { match: /^adjuster-/, id: "adjusters", label: "Adjusting screws", kind: "hardware", finish: "steel", explode: [0, 0, 0.3] },
+  ],
   "weighted-paper-towel-holder-v1": [
     { match: /^sand-fill-preview$/, id: "sand", label: "Sand fill", kind: "reference", finish: "sand", explode: [0.6, 0, 0] },
     { match: /./, id: "holder", label: "Holder", kind: "printed" },
