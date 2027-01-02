@@ -113,7 +113,9 @@ covers parameters only, and starts over when another model or version opens.
 
 The Plate Table, Whisperer, X-Hover, The Wave and Concentric Tube Jig left the
 catalog on 2026-08-08. Their entries are marked `retired` and their definitions
-still work, but the app answers their links with "Unknown model".
+still work, but the app answers their links with "Unknown model". The Table Saw
+Taper Shim Jig and the two sandpaper boxes that print lying down followed on
+2027-01-02. `sandpaper-box-upright` still uses `sandpaperBox.ts`.
 
 ## Checking a refactor
 

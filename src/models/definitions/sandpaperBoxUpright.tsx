@@ -153,7 +153,6 @@ export const sandpaperBoxUpright = definePrint<SandpaperBoxUprightModelDefinitio
         "The latch needs 2 disc magnets, 8 × 3 mm unless you change the size. Glue one into the base lip. Let the other snap on to it, mark its outer face, and glue it into the lid lip marked face down in the pocket, so the two attract",
       ],
       paragraphs: [
-        "Hinge pins swap with the lying-down Sandpaper Disc Box's. Dividers do not: its slots are 0.3 mm deeper.",
         "Layers run across the box, so a hard knock on a thin wall can split it along a layer. The hexagon windows save filament but not time, and they let dust in.",
       ],
     },

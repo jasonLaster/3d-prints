@@ -789,50 +789,6 @@
       ]
     },
     {
-      "id": "taper-shim-jig",
-      "name": "Table Saw Taper Shim Jig",
-      "configUrl": "/models/taper-shim-jig/model.json",
-      "purpose": "saws",
-      "tagline": "Glue-on wedge that tapers stock in one straight rip.",
-      "images": [
-        {
-          "url": "/models/taper-shim-jig/images/scene.webp?v=382f66ae",
-          "thumbUrl": "/models/taper-shim-jig/images/scene-small.webp?v=a82df44b",
-          "kind": "photo",
-          "caption": "On the saw table",
-          "alt": "Long orange printed wedge lying on a cast-iron table saw top"
-        },
-        {
-          "url": "/models/taper-shim-jig/images/in-use.webp?v=7b63ae55",
-          "thumbUrl": "/models/taper-shim-jig/images/in-use-small.webp?v=37c66e59",
-          "kind": "photo",
-          "caption": "Against the stock",
-          "alt": "Orange printed wedge alongside a rough walnut board at the workbench"
-        },
-        {
-          "url": "/models/taper-shim-jig/images/studio.webp?v=8d423788",
-          "thumbUrl": "/models/taper-shim-jig/images/studio-small.webp?v=b3900439",
-          "kind": "render",
-          "caption": "Studio render",
-          "alt": "Table Saw Taper Shim Jig, studio render"
-        },
-        {
-          "url": "/models/taper-shim-jig/images/back.webp?v=ce6b6d80",
-          "thumbUrl": "/models/taper-shim-jig/images/back-small.webp?v=57de8cc6",
-          "kind": "render",
-          "caption": "From the back",
-          "alt": "Table Saw Taper Shim Jig, from the back"
-        },
-        {
-          "url": "/models/taper-shim-jig/images/above.webp?v=4feb8fec",
-          "thumbUrl": "/models/taper-shim-jig/images/above-small.webp?v=53bc9be9",
-          "kind": "render",
-          "caption": "From above",
-          "alt": "Table Saw Taper Shim Jig, from above"
-        }
-      ]
-    },
-    {
       "id": "angled-drill-guide",
       "name": "45° Drill Guide",
       "configUrl": "/models/angled-drill-guide/model.json",
@@ -1017,113 +973,11 @@
       ]
     },
     {
-      "id": "sandpaper-box",
-      "name": "Sandpaper Disc Box",
-      "configUrl": "/models/sandpaper-box/model.json",
-      "purpose": "storage",
-      "tagline": "Files 6 in sanding discs by grit, with a snap-on lid.",
-      "images": [
-        {
-          "url": "/models/sandpaper-box/images/scene.webp?v=ca37703c",
-          "thumbUrl": "/models/sandpaper-box/images/scene-small.webp?v=b7ba2759",
-          "kind": "photo",
-          "caption": "Sorted by grit",
-          "alt": "Open green box of sanding discs on a workbench"
-        },
-        {
-          "url": "/models/sandpaper-box/images/in-use.webp?v=f052c827",
-          "thumbUrl": "/models/sandpaper-box/images/in-use-small.webp?v=93311e9e",
-          "kind": "photo",
-          "caption": "On the shelf",
-          "alt": "Open green sanding disc box on a shop shelf"
-        },
-        {
-          "url": "/models/sandpaper-box/images/studio.webp?v=65e0783e",
-          "thumbUrl": "/models/sandpaper-box/images/studio-small.webp?v=34e7922d",
-          "kind": "render",
-          "caption": "Studio render",
-          "alt": "Sandpaper Disc Box, studio render"
-        },
-        {
-          "url": "/models/sandpaper-box/images/back.webp?v=153c3cfd",
-          "thumbUrl": "/models/sandpaper-box/images/back-small.webp?v=a43e9ae0",
-          "kind": "render",
-          "caption": "From the back",
-          "alt": "Sandpaper Disc Box, from the back"
-        },
-        {
-          "url": "/models/sandpaper-box/images/above.webp?v=0045a436",
-          "thumbUrl": "/models/sandpaper-box/images/above-small.webp?v=285dd029",
-          "kind": "render",
-          "caption": "From above",
-          "alt": "Sandpaper Disc Box, from above"
-        },
-        {
-          "url": "/models/sandpaper-box/images/exploded.webp?v=6cf45f74",
-          "thumbUrl": "/models/sandpaper-box/images/exploded-small.webp?v=c66b3888",
-          "kind": "render",
-          "caption": "Exploded view",
-          "alt": "Sandpaper Disc Box, exploded view"
-        }
-      ]
-    },
-    {
-      "id": "sandpaper-box-mesh",
-      "name": "Mesh Sandpaper Disc Box",
-      "configUrl": "/models/sandpaper-box-mesh/model.json",
-      "purpose": "storage",
-      "tagline": "An open hexagon version that uses a third less filament.",
-      "images": [
-        {
-          "url": "/models/sandpaper-box-mesh/images/scene.webp?v=1b417f8c",
-          "thumbUrl": "/models/sandpaper-box-mesh/images/scene-small.webp?v=5483a971",
-          "kind": "photo",
-          "caption": "Sorted by grit",
-          "alt": "Open green hexagon mesh box of sanding discs on a workbench"
-        },
-        {
-          "url": "/models/sandpaper-box-mesh/images/in-use.webp?v=824f6d73",
-          "thumbUrl": "/models/sandpaper-box-mesh/images/in-use-small.webp?v=fce01b7e",
-          "kind": "photo",
-          "caption": "On the shelf",
-          "alt": "Green hexagon mesh sanding disc box on a shop shelf"
-        },
-        {
-          "url": "/models/sandpaper-box-mesh/images/studio.webp?v=d466dd5c",
-          "thumbUrl": "/models/sandpaper-box-mesh/images/studio-small.webp?v=d903166b",
-          "kind": "render",
-          "caption": "Studio render",
-          "alt": "Mesh Sandpaper Disc Box, studio render"
-        },
-        {
-          "url": "/models/sandpaper-box-mesh/images/back.webp?v=947a6b49",
-          "thumbUrl": "/models/sandpaper-box-mesh/images/back-small.webp?v=675859e7",
-          "kind": "render",
-          "caption": "From the back",
-          "alt": "Mesh Sandpaper Disc Box, from the back"
-        },
-        {
-          "url": "/models/sandpaper-box-mesh/images/above.webp?v=490e8b57",
-          "thumbUrl": "/models/sandpaper-box-mesh/images/above-small.webp?v=5d37ed18",
-          "kind": "render",
-          "caption": "From above",
-          "alt": "Mesh Sandpaper Disc Box, from above"
-        },
-        {
-          "url": "/models/sandpaper-box-mesh/images/exploded.webp?v=68adc786",
-          "thumbUrl": "/models/sandpaper-box-mesh/images/exploded-small.webp?v=63093996",
-          "kind": "render",
-          "caption": "Exploded view",
-          "alt": "Mesh Sandpaper Disc Box, exploded view"
-        }
-      ]
-    },
-    {
       "id": "sandpaper-box-upright",
-      "name": "Sandpaper Disc Box (Prints Upright)",
+      "name": "Sandpaper Disc Box",
       "configUrl": "/models/sandpaper-box-upright/model.json",
       "purpose": "storage",
-      "tagline": "The disc box redesigned to print standing on end.",
+      "tagline": "Sanding discs on edge, sorted by grit, under a hinged lid.",
       "images": [
         {
           "url": "/models/sandpaper-box-upright/images/scene.webp?v=a6e43d15",
@@ -1144,28 +998,28 @@
           "thumbUrl": "/models/sandpaper-box-upright/images/studio-small.webp?v=6e787021",
           "kind": "render",
           "caption": "Studio render",
-          "alt": "Sandpaper Disc Box (Prints Upright), studio render"
+          "alt": "Sandpaper Disc Box, studio render"
         },
         {
           "url": "/models/sandpaper-box-upright/images/back.webp?v=bf8c54a9",
           "thumbUrl": "/models/sandpaper-box-upright/images/back-small.webp?v=6cf17a97",
           "kind": "render",
           "caption": "From the back",
-          "alt": "Sandpaper Disc Box (Prints Upright), from the back"
+          "alt": "Sandpaper Disc Box, from the back"
         },
         {
           "url": "/models/sandpaper-box-upright/images/above.webp?v=3bd5dfd1",
           "thumbUrl": "/models/sandpaper-box-upright/images/above-small.webp?v=8d8c3caa",
           "kind": "render",
           "caption": "From above",
-          "alt": "Sandpaper Disc Box (Prints Upright), from above"
+          "alt": "Sandpaper Disc Box, from above"
         },
         {
           "url": "/models/sandpaper-box-upright/images/exploded.webp?v=033b1bf3",
           "thumbUrl": "/models/sandpaper-box-upright/images/exploded-small.webp?v=a23c375d",
           "kind": "render",
           "caption": "Exploded view",
-          "alt": "Sandpaper Disc Box (Prints Upright), exploded view"
+          "alt": "Sandpaper Disc Box, exploded view"
         }
       ]
     },
