@@ -80,7 +80,7 @@ export type SandpaperBoxModelDefinition = ModelConfig & {
 type MeshGeometry = {
   /** Slope of the flanks. Above 63° the slicer does not slow down for overhangs. */
   flankDegrees: number;
-  /** Half-width of the solid strip the discs stand on. */
+  /** The solid strip reaches this far past where a disc pushed to one side still stands. */
   floorStrip: number;
   /** Solid edge around the windows, and from the rim to the windows in each wall. */
   edge: number;
@@ -401,7 +401,9 @@ type Cell = { u: number; outline: Vec2[] };
  */
 function hexagons({ width, top, bottom }: Strip, { meshCell, meshWeb: web }: Spec): Cell[] {
   const height = top - bottom;
-  const columns = Math.max(2, 2 * Math.round((width + web) / (meshCell + web) / 2));
+  let columns = Math.max(2, 2 * Math.round((width + web) / (meshCell + web) / 2));
+  // A window this low needs to be narrower than it is tall.
+  while ((width + web) / columns - web > height) columns += 2;
   const pitch = (width + web) / columns;
   const size = pitch - web;
   // The sloped sides of two rows are one web apart.
@@ -433,7 +435,7 @@ function buildWindows(scope: CsgScope, spec: Spec, geometry: Box["geometry"], me
   // Floor: both sides of the strip the discs stand on, clear of the lower fins.
   const finStart = ribRadius * Math.sin(radians(geometry.smoothFloorDegrees)) - 1;
   const plan: Frame = { origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] };
-  for (const { outline } of hexagons({ width, top: half === "base" ? Math.min(foot, finStart) : foot, bottom: mesh.floorStrip }, spec)) {
+  for (const { outline } of hexagons({ width, top: half === "base" ? Math.min(foot, finStart) : foot, bottom: ribRadius - spec.discRadius + mesh.floorStrip }, spec)) {
     cutters.push(...[outline, mirrorV(outline)].map((cell) => extrudeInFrame(scope, plan, cell, -1, wall + 0.5)));
   }
 
@@ -549,7 +551,11 @@ export function createSandpaperBoxPlacedMagnets(params: ModelParams, model: Box,
 
 /** Trims what is added outside, so it cannot reach through the thin wall. */
 function buildCore(scope: CsgScope, spec: Spec) {
-  const outline = arc(spec.slotRadius + spec.wall / 2, 0, 360 - 360 / SEGMENTS);
+  const radius = spec.slotRadius + spec.wall / 2;
+  // Steep flanks leave the circle high enough for a lip to reach through them.
+  const outline = spec.flank === 45
+    ? arc(radius, 0, 360 - 360 / SEGMENTS)
+    : [...halfOutline(radius, spec.ribRadius + spec.wall / 2, spec.flank), ...arc(radius, 90, 270).slice(1, -1)];
   return extrudeInFrame(scope, profileFrame(spec.rim), outline, -spec.length, spec.length);
 }
 
@@ -864,12 +870,19 @@ export function createSandpaperBoxPrintSet(params: ModelParams, model: Box) {
   ];
 }
 
+/** The open version is the box and its lid. Its test prints are the solid box's. */
+export function createSandpaperBoxMeshPrintSet(params: ModelParams, model: Box) {
+  return [...createSandpaperBoxPartGeometries(params, model), ...createSandpaperBoxLidPartGeometries(params, model)];
+}
+
 /** Dividers where they sit in the box. */
 export function createSandpaperBoxPlacedDividers(params: ModelParams, model: Box) {
   const spec = getSandpaperBoxSpec(params, model);
+  // Without rails under the slots, a divider stands on the floor.
+  const sink = model.geometry.mesh ? model.geometry.dividerEdgeGap : 0;
   return spec.dividerXs.map((x) =>
     withCsg((_csg, scope) =>
-      manifoldToGeometry(placeDivider(scope, spec, model, profileFrame(spec.rim, x - spec.dividerThickness / 2))),
+      manifoldToGeometry(placeDivider(scope, spec, model, profileFrame(spec.rim - sink, x - spec.dividerThickness / 2))),
     ),
   );
 }
@@ -1025,6 +1038,8 @@ export function getSandpaperBoxAuditValue(
       );
     case "smoothFloor":
       return row(`No slots in the bottom ${2 * geometry.smoothFloorDegrees}°, where discs rest`);
+    case "windows":
+      return row(`Hexagon windows about ${show(spec.meshCell)} wide with ${show(spec.meshWeb)} webs; they let dust in`, spec.meshWeb >= 2);
     case "slotGrid":
       return row(
         `${spec.slotCount} slots every ${show(spec.pitch)}; ${spec.ribWidth.toFixed(1)} mm between slots`,

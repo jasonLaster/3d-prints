@@ -195,6 +195,7 @@ export {
   createSandpaperBoxPartGeometries,
   createSandpaperBoxPlacedDividers,
   createSandpaperBoxPrintSet,
+  createSandpaperBoxMeshPrintSet,
   createSandpaperBoxQuickTestGeometries,
   sandpaperBoxTestSlots,
   sandpaperBoxPin,

@@ -1,17 +1,19 @@
 // Slices variants and shows where the time goes.
-// usage: node models/sandpaper-box/prototype/sweep.mjs variants.json
+// usage: node models/sandpaper-box-mesh/sweep.mjs variants.json
 // Each variant: { name, parts, params, geometry, walls, infillPercent, process }
+// MODEL=sandpaper-box sweeps the solid box. KEEP=<folder> keeps the sliced files.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { defaultParams, readJson, root } from "../../../scripts/slice/parts.mjs";
-import { printSettings, sliceInput } from "../../../scripts/slice/slice-model.mjs";
-import { runStudio, writePresets } from "../../../scripts/slice/studio.mjs";
+import { defaultParams, readJson, root } from "../../scripts/slice/parts.mjs";
+import { printSettings, sliceInput } from "../../scripts/slice/slice-model.mjs";
+import { runStudio, writePresets } from "../../scripts/slice/studio.mjs";
 
-const source = path.join(root, "public/models", process.env.MODEL ?? "sandpaper-box");
-const run = async ({ name, parts, params, geometry, model: _, ...settings }) => {
+const source = path.join(root, "public/models", process.env.MODEL ?? "sandpaper-box-mesh");
+const run = async ({ name, parts, params, geometry, ...settings }) => {
   const model = readJson(path.join(source, "model.json"));
-  Object.assign(model.geometry, geometry);
+  const { mesh, ...rest } = geometry ?? {};
+  Object.assign(model.geometry, rest, mesh && { mesh: { ...model.geometry.mesh, ...mesh } });
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sweep-"));
   try {
     fs.writeFileSync(path.join(dir, "print.json"), JSON.stringify({ ...readJson(path.join(source, "print.json")), ...settings, parts }));
