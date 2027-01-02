@@ -7,17 +7,18 @@
 
 ## Geometry contract
 
-- The box is a cylinder on its side, split at mid-height. The base is the lower half. Its sides leave the circle at 45° and run to a flat foot, so it cannot roll and prints without supports.
+- The box is a cylinder on its side, split at mid-height. The base is the lower half. Its sides leave the circle at 45° and run to a flat foot, so it cannot roll and prints without supports. The inside follows the same outline, so the shell is one wall thick everywhere: 1.6 mm by default.
 - The opening between the ribs is the disc diameter plus twice the room around the disc: 162.4 mm by default.
 - Slots cover the side walls only. The bottom 70° is smooth because a thin disc standing over a slot would drop into it.
-- Dividers drop in from above. Their ears rest on the lower ends of the slots, which keeps the round edge from wedging.
+- Each slot runs between two 1.6 mm fins instead of solid ribs, which would use 50 g more. Caps at the rim keep a divider out of the gaps between slots.
+- Dividers drop in from above. Their ears rest on a rail under the slots, which keeps the round edge from wedging.
 - Slots sit on an even pitch centered on the box, at least one pitch from each end wall.
 - Divider positions are preview settings. They never change an exported file.
 
 ## Lid
 
 - The base has two hinges of two knuckles each, with 3.4 mm holes for printed snap pins, 3 mm rods or M3 screws.
-- The lid is the same half shell without slots. Its knuckles fill the gaps between the base's.
+- The lid is the same half shell without slots, with a thicker rim along its long edges. Its knuckles fill the gaps between the base's.
 - A snap pin has a flat head and two barbed prongs that close to pass the hole. Both pins are the same part; `snapPinDiameter` sets the shank, 3.0 mm by default.
 - The app opens with the lid on and open. The main print project includes the lid and two pins; `sandpaper-box-lid.3mf` holds only those. Neither the full lid nor a pin has been printed yet.
 - Each half has a small lip in the middle of the front rim with a pocket for one disc magnet, 8 × 3 mm by default. `magnetLatch` removes both lips. The lip stands on a 45° web, so it prints without supports.
@@ -36,4 +37,4 @@
 
 ## Checks
 
-`npm run audit -- sandpaper-box` builds nine setups and tests them as solids: one divider in every slot, a straight lift out, discs over empty slots, the lid at steps through 180°, both snap pins at every step, the magnet pockets, overhangs, bed fit, and the committed STLs.
+`npm run audit -- sandpaper-box` builds ten setups and tests them as solids: one divider in every slot, a straight lift out, discs over empty slots, the lid at steps through 180°, both snap pins at every step, the magnet pockets, overhangs, bed fit, and the committed STLs.
