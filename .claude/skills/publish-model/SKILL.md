@@ -31,6 +31,17 @@ The reference is `docs/model-images.md`. Run everything from the repository root
 Use `--accept` only when a geometry change cannot be seen in the pictures, and after
 comparing them with a fresh `--renders-only --force` run.
 
+## Test prints for an unknown size
+
+When the real part, slot or screw has not been measured, give the user gauges before the
+full print. `models/sawstop-miter-runner/generate-tests.mjs` is the example.
+
+- Vary one size per gauge and keep every other size loose, so one wrong guess cannot hide
+  a good result.
+- Engrave the size on each piece with `engrave`, and have the audit check it.
+- Slice before handing over. Short gauges with 2 walls and 10% infill cut one plate from
+  103 to 46 minutes. Keep the real settings for anything that flexes.
+
 ## Scene briefs that work
 
 - One sentence of place, one or two props that show scale or purpose, soft daylight.

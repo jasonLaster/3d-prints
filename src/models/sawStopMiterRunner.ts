@@ -1,5 +1,6 @@
 import type { Manifold, Vec2 } from "manifold-3d-v4";
 import * as THREE from "three";
+import { engrave } from "../fits/coupons";
 import { getHardware, STARTING_GAP } from "../parts/hardware";
 import { circle, hexagon } from "../parts/pockets";
 import { formatLength } from "../units";
@@ -248,6 +249,41 @@ export function createSawStopMiterRunnerPartGeometries(params: ModelParams, mode
   return [
     { key: "runner", label: "Runner", quantity: 2, geometry: runnerGeometry(params, model) },
     { key: "fit-coupon", label: "Fit coupon", quantity: 1, geometry: runnerGeometry(params, model, getCouponLayout(model.geometry)) },
+  ];
+}
+
+/** Labelled test pieces that each vary one size, to find the unknowns of a slot. */
+export const TEST_PIECES = {
+  /** Bar widths, without the T foot, so only the top of the slot decides. */
+  widths: [18.6, 18.7, 18.8, 18.9, 19],
+  /** T foot heights, on a loose bar, so only the wide part of the slot decides. */
+  footHeights: [2.2, 2.6, 3, 3.4, 3.8],
+  looseWidth: 18.6,
+  /** Spring thicknesses on either side of the runner's own. */
+  springs: [2, 2.8],
+  gaugeLength: 22,
+};
+
+export function createSawStopMiterRunnerTestGeometries(params: ModelParams, model: SawStopMiterRunnerModelDefinition) {
+  const t = TEST_PIECES;
+  const slotWidth = getParam(params, "slotWidth");
+  const gauge: Layout = { length: t.gaugeLength, mounts: [], adjusters: [] };
+  const coupon = getCouponLayout(model.geometry);
+  const piece = (key: string, label: string, changes: ModelParams, layout: Layout, g: Geometry = model.geometry, x = 0, y = 0) => {
+    const spec = getSawStopMiterRunnerSpec({ ...params, ...changes }, { ...model, geometry: g });
+    const geometry = withCsg((_csg, scope) =>
+      manifoldToGeometry(subtractAll(scope, buildRunner(scope, spec, g, layout), engrave(scope, label, x, y, spec.height))));
+    return { key, geometry };
+  };
+  const { floorGap, lipGap } = model.geometry;
+  return [
+    ...t.widths.map((width) =>
+      piece(`width-${width.toFixed(1)}`, width.toFixed(1), { tFoot: 0, runningClearance: slotWidth - width }, gauge)),
+    ...t.footHeights.map((height) =>
+      piece(`foot-${height.toFixed(1)}`, `T${height.toFixed(1)}`, { tFoot: 1, runningClearance: slotWidth - t.looseWidth, undercutHeight: height + floorGap + lipGap }, gauge)),
+    ...t.springs.map((thickness) =>
+      piece(`spring-${thickness.toFixed(1)}`, thickness.toFixed(1), { tFoot: 0 }, coupon,
+        { ...model.geometry, spring: { ...model.geometry.spring, thickness } }, -coupon.length / 4 - 2, -4)),
   ];
 }
 

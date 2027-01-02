@@ -15,9 +15,10 @@ export function printSettings(dir) {
 }
 
 /** The STLs that go in the project, plus a fingerprint of everything the report depends on. */
-export async function sliceInput({ model, dir }, params) {
+export async function sliceInput({ model, dir, built: own }, params) {
   const settings = printSettings(dir);
-  const built = await buildParts(model, params);
+  // Test prints bring their own parts.
+  const built = own ?? await buildParts(model, params);
   const unknown = (settings.parts ?? []).filter(key => !built.some(part => part.key === key));
   if (unknown.length) throw Error(`print.json names unknown parts: ${unknown.join(", ")}`);
   const parts = built
