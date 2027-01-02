@@ -55,6 +55,10 @@ export type SandpaperBoxModelDefinition = ModelConfig & {
     leadInWidth: number;
     leadInDepth: number;
     minimumRib: number;
+    /** Each slot runs between two fins this thick. Narrow ribs stay solid. */
+    finThickness: number;
+    /** The lid's rim is thicker by this much, on the inside. */
+    lidRimBand: number;
     hingePinDiameter: number;
     hingeKnuckleDiameter: number;
     hingeKnuckleWidth: number;
@@ -134,10 +138,8 @@ export function getSandpaperBoxSpec(params: ModelParams, { geometry }: Box) {
     ribRadius,
     slotRadius,
     outerRadius,
-    /** Base height. The cylinder's axis is level with the rim. */
-    rim: outerRadius,
-    /** Width of the flat the base stands on. */
-    footWidth: 2 * outerRadius * Math.tan(Math.PI / 8),
+    /** Base height. The cylinder's axis is level with the rim. The floor is one wall thick. */
+    rim: ribRadius + wall,
     slotWidth,
     ribWidth: pitch - slotWidth,
     slotCount,
@@ -150,7 +152,7 @@ export function getSandpaperBoxSpec(params: ModelParams, { geometry }: Box) {
     hinged,
     knuckleRadius,
     hingeY,
-    hingeZ: outerRadius + geometry.hingeGap / 2,
+    hingeZ: ribRadius + wall + geometry.hingeGap / 2,
     hingeXs: [-1, 1].map((side) => side * (length / 2 - geometry.hingeInset)),
     latch,
     minY: latch ? latch.tipY : -outerRadius,
@@ -196,47 +198,104 @@ function arc(radius: number, from: number, to: number): Vec2[] {
 
 const mirror = (outline: Vec2[]) => outline.map(([y, z]): Vec2 => [-y, z]).reverse();
 
-/** Both sides of one slot, centered on X = 0. */
-function buildSlotCutter(scope: CsgScope, spec: Spec, geometry: Box["geometry"], width: number) {
-  const { ribRadius, slotRadius } = spec;
-  const frame = profileFrame(spec.rim);
-  const inner = ribRadius - 1;
-  const side: Vec2[] = [
-    ...arc(slotRadius, geometry.smoothFloorDegrees, 90),
-    [slotRadius, 1],
-    [inner, 1],
-    ...arc(inner, 90, geometry.smoothFloorDegrees),
-  ];
-  const reach = width / 2;
-  const plan: Frame = { origin: [0, 0, spec.rim], u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] };
-  const mouth = (sign: number, extra: number): Vec2[] =>
-    [[-1, inner], [1, inner], [1, slotRadius], [-1, slotRadius]].map(
-      ([dx, y]): Vec2 => [dx * (reach + extra), sign * y],
-    );
-  // Both sides of one slot, copied along the box.
-  return unionAll(scope, [
-    extrudeInFrame(scope, frame, side, -reach, reach),
-    extrudeInFrame(scope, frame, mirror(side), -reach, reach),
-    ...[-1, 1].map((sign) =>
-      hullInFrame(scope, plan, [
-        { outline: mouth(sign, 0), w: -geometry.leadInDepth },
-        { outline: mouth(sign, geometry.leadInWidth), w: 0 },
-        { outline: mouth(sign, geometry.leadInWidth), w: 1 },
-      ]),
-    ),
-  ]);
+/**
+ * Half of the cross-section, opening up: round above 45°, then straight 45°
+ * flanks to a flat foot, so it cannot roll or overhang. Used inside and out,
+ * which keeps the shell one wall thick.
+ */
+function halfOutline(radius: number, foot: number): Vec2[] {
+  const reach = Math.SQRT2 * radius - foot;
+  return [...arc(radius, -90, -45), [-reach, -foot], [reach, -foot], ...arc(radius, 45, 90)];
 }
 
-/** Round above 45°, then straight 45° flanks to a flat foot: it cannot roll or overhang. */
+/**
+ * The slots: a pair of fins for each one on both side walls, joined at the rim
+ * by a cap that keeps a divider out of the gaps between slots.
+ */
+function buildGuides(
+  scope: CsgScope,
+  spec: Spec,
+  geometry: Box["geometry"],
+  slots: { x: number; width: number }[],
+  length: number,
+) {
+  const { ribRadius, slotRadius, wall, pitch } = spec;
+  const start = geometry.smoothFloorDegrees;
+  const outer = slotRadius + wall / 2;
+  const frame = profileFrame(spec.rim);
+  const plan: Frame = { origin: [0, 0, spec.rim], u: [1, 0, 0], v: [0, 1, 0], w: [0, 0, 1] };
+  const both = (outline: Vec2[], from: number, to: number) =>
+    [outline, mirror(outline)].map((side) => extrudeInFrame(scope, frame, side, from, to));
+  const fin: Vec2[] = [...arc(ribRadius, start, 90), ...intoWall(outer, 90, start)];
+  // 45° underneath, so it prints without support.
+  const cap: Vec2[] = [[ribRadius, -1.5], [outer, -1.5 - (outer - ribRadius)], [outer, 0], [ribRadius, 0]];
+  const mouth = (sign: number, reach: number): Vec2[] =>
+    [[-reach, ribRadius - 1], [reach, ribRadius - 1], [reach, slotRadius], [-reach, slotRadius]].map(
+      ([dx, y]): Vec2 => [dx, sign * y],
+    );
+  const added = both(cap, -length / 2, length / 2);
+  const cutters: Manifold[] = [];
+  for (const { x, width } of slots) {
+    const half = width / 2;
+    const rib = pitch - width;
+    const thickness = rib < 2 * geometry.finThickness + 1.2 ? rib / 2 + 0.01 : geometry.finThickness;
+    added.push(...both(fin, x - half - thickness, x - half), ...both(fin, x + half, x + half + thickness));
+    for (const sign of [-1, 1]) {
+      const slot = hullInFrame(scope, plan, [
+        { outline: mouth(sign, half), w: -spec.rim / 2 },
+        { outline: mouth(sign, half), w: -geometry.leadInDepth },
+        { outline: mouth(sign, half), w: 1 },
+      ]);
+      const flare = hullInFrame(scope, plan, [
+        { outline: mouth(sign, half), w: -geometry.leadInDepth },
+        { outline: mouth(sign, half + geometry.leadInWidth), w: 0 },
+        { outline: mouth(sign, half + geometry.leadInWidth), w: 1 },
+      ]);
+      cutters.push(scope.track(slot.translate(x, 0, 0)), scope.track(flare.translate(x, 0, 0)));
+    }
+  }
+  return subtractAll(scope, unionAll(scope, added), cutters);
+}
+
+/** The wall's own curve between two angles on one side: round, then the 45° flank. */
+function intoWall(radius: number, from: number, to: number): Vec2[] {
+  const flank = (degrees: number): Vec2 => {
+    const reach = radius / Math.cos(radians(45 - degrees));
+    return [reach * Math.sin(radians(degrees)), -reach * Math.cos(radians(degrees))];
+  };
+  return to < 45 ? [...arc(radius, from, 45), flank(to)] : arc(radius, from, to);
+}
+
+/** A low rail along each side, just below the slots. The dividers' ears rest on it. */
+function buildRails(scope: CsgScope, spec: Spec, geometry: Box["geometry"], length: number) {
+  const { ribRadius, slotRadius, wall } = spec;
+  const top = geometry.smoothFloorDegrees;
+  const bottom = top - (geometry.finThickness / ribRadius) * (180 / Math.PI);
+  const outer = slotRadius + wall / 2;
+  const [high, low] = [top, bottom].map((degrees) => intoWall(outer, 90, degrees).pop()!);
+  const outline: Vec2[] = [...arc(ribRadius, bottom, top), high, low];
+  return [outline, mirror(outline)].map((side) =>
+    extrudeInFrame(scope, profileFrame(spec.rim), side, -length / 2, length / 2),
+  );
+}
+
 function buildShell(scope: CsgScope, spec: Spec, length: number) {
-  const { outerRadius } = spec;
-  const foot = spec.footWidth / 2;
-  return extrudeInFrame(
-    scope,
-    profileFrame(spec.rim),
-    [...arc(outerRadius, -90, -45), [-foot, -outerRadius], [foot, -outerRadius], ...arc(outerRadius, 45, 90)],
-    -length / 2,
-    length / 2,
+  return extrudeInFrame(scope, profileFrame(spec.rim), halfOutline(spec.outerRadius, spec.rim), -length / 2, length / 2);
+}
+
+/** Everything inside the shell, past the rim. */
+function buildCavity(scope: CsgScope, spec: Spec, length: number) {
+  const { slotRadius, ribRadius } = spec;
+  const outline: Vec2[] = [...halfOutline(slotRadius, ribRadius), [slotRadius, 1], [-slotRadius, 1]];
+  return extrudeInFrame(scope, profileFrame(spec.rim), outline, -length / 2, length / 2);
+}
+
+/** A thicker rim along the lid's long edges, on a 45° slope so it prints. */
+function buildLidRim(scope: CsgScope, spec: Spec, { lidRimBand: band }: Box["geometry"], length: number) {
+  const [inner, outer] = [spec.slotRadius - band, spec.slotRadius + spec.wall / 2];
+  const outline: Vec2[] = [[inner, -3], [outer, -3 - (outer - inner)], [outer, 0], [inner, 0]];
+  return [outline, mirror(outline)].map((side) =>
+    extrudeInFrame(scope, profileFrame(spec.rim), side, -length / 2, length / 2),
   );
 }
 
@@ -245,21 +304,13 @@ function buildShell(scope: CsgScope, spec: Spec, length: number) {
  * its hinge knuckles in the gaps of the base's.
  */
 function buildHalf(scope: CsgScope, spec: Spec, { geometry }: Box, half: "base" | "lid"): Manifold {
-  const { ribRadius, slotRadius, innerHalf } = spec;
-  const frame = profileFrame(spec.rim);
-  const isBase = half === "base";
-  const bore = isBase ? ribRadius : slotRadius;
-  const shell = buildShell(scope, spec, spec.length);
-  const cutters = [
-    extrudeInFrame(scope, frame, [...arc(bore, -90, 90), [bore, 1], [-bore, 1]], -innerHalf, innerHalf),
-  ];
-  if (isBase) {
-    const slotCutter = buildSlotCutter(scope, spec, geometry, spec.slotWidth);
-    for (let slot = 1; slot <= spec.slotCount; slot += 1) {
-      cutters.push(scope.track(slotCutter.translate(spec.slotX(slot), 0, 0)));
-    }
-  }
-  const body = subtractAll(scope, shell, cutters);
+  const inner = 2 * spec.innerHalf;
+  const shell = subtractAll(scope, buildShell(scope, spec, spec.length), [buildCavity(scope, spec, inner)]);
+  const slots = Array.from({ length: spec.slotCount }, (_, i) => ({ x: spec.slotX(i + 1), width: spec.slotWidth }));
+  const inside = half === "base"
+    ? [buildGuides(scope, spec, geometry, slots, inner + 0.5), ...buildRails(scope, spec, geometry, inner + 0.5)]
+    : buildLidRim(scope, spec, geometry, inner + 0.5);
+  const body = unionAll(scope, [shell, ...inside]);
   const lipped = spec.latch ? addLatch(scope, spec, spec.latch, geometry, body, half) : body;
   return spec.hinged ? addHinge(scope, spec, geometry, lipped, half) : lipped;
 }
@@ -298,9 +349,7 @@ function addLatch(
     { outline: foot, w: -drop },
   ]);
   const pocket = hardwarePocket(scope, { ...plan, origin: [0, centerY, rim] }, magnet, { through: length });
-  // A deep lip on a small box would reach through the curved wall.
-  const core = extrudeInFrame(scope, profileFrame(rim), arc(outerRadius - 0.6, 0, 360 - 360 / SEGMENTS), -length / 2, length / 2);
-  return subtractAll(scope, unionAll(scope, [body, subtractAll(scope, lip, [core])]), pocket);
+  return subtractAll(scope, unionAll(scope, [body, subtractAll(scope, lip, [buildCore(scope, spec)])]), pocket);
 }
 
 /** Just the two lips, cut off flat below the pocket, to try the magnets in. */
@@ -337,6 +386,12 @@ export function createSandpaperBoxPlacedMagnets(params: ModelParams, model: Box,
   );
 }
 
+/** Trims what is added outside, so it cannot reach through the thin wall. */
+function buildCore(scope: CsgScope, spec: Spec) {
+  const outline = arc(spec.slotRadius + spec.wall / 2, 0, 360 - 360 / SEGMENTS);
+  return extrudeInFrame(scope, profileFrame(spec.rim), outline, -spec.length, spec.length);
+}
+
 function addHinge(scope: CsgScope, spec: Spec, geometry: Box["geometry"], body: Manifold, half: "base" | "lid") {
   const { hingeY, hingeZ, knuckleRadius: radius, outerRadius, rim } = spec;
   const width = geometry.hingeKnuckleWidth;
@@ -349,7 +404,7 @@ function addHinge(scope: CsgScope, spec: Spec, geometry: Box["geometry"], body: 
   const frame = profileFrame(rim);
   // A 45° web carries each knuckle from the wall, below the rim only, so the
   // other half's rim has room above it.
-  const wallY = outerRadius - Math.min(1.5, spec.wall * 0.6);
+  const wallY = outerRadius - 1.5;
   const webDrop = Math.SQRT2 * radius + hingeY - wallY;
   const knuckles = spec.hingeXs.flatMap((center) =>
     offsets.flatMap((offset) => {
@@ -366,7 +421,8 @@ function addHinge(scope: CsgScope, spec: Spec, geometry: Box["geometry"], body: 
     }),
   );
   const pin = extrudeInFrame(scope, frame, circle(geometry.hingePinDiameter / 2), -spec.length, spec.length);
-  return subtractAll(scope, unionAll(scope, [body, ...knuckles]), [pin]);
+  const outside = subtractAll(scope, unionAll(scope, knuckles), [buildCore(scope, spec)]);
+  return subtractAll(scope, unionAll(scope, [body, outside]), [pin]);
 }
 
 /** Divider outline in the cross-section, centered on the cylinder's axis. */
@@ -431,7 +487,7 @@ export const sandpaperBoxTestSlots = [
 ];
 
 /** One hinge, in the middle of the slice. */
-const fitTestSpec = (spec: Spec): Spec => ({ ...spec, length: 3 * TEST_PITCH, hingeXs: [0] });
+const fitTestSpec = (spec: Spec): Spec => ({ ...spec, pitch: TEST_PITCH, length: 3 * TEST_PITCH, hingeXs: [0] });
 
 /**
  * A short, open-ended slice of the base with one hinge, for trying a divider,
@@ -444,23 +500,22 @@ export function createSandpaperBoxFitTestGeometry(params: ModelParams, model: Bo
 
 function buildBaseSlice(scope: CsgScope, params: ModelParams, model: Box) {
   const csg = getCsg();
+  const { geometry } = model;
   const spec = fitTestSpec(getSandpaperBoxSpec(params, model));
-    const cutters = [buildTestBore(scope, spec, spec.ribRadius)];
-    for (const { x, notches, clearance } of sandpaperBoxTestSlots) {
-      const slot = buildSlotCutter(scope, spec, model.geometry, spec.dividerThickness + clearance);
-      cutters.push(scope.track(slot.translate(x, 0, 0)));
-      for (let i = 0; i < notches; i += 1) {
-        const notch = scope.track(csg.Manifold.cube([1.4, 2, 10], true));
-        cutters.push(scope.track(notch.translate(x + (i - (notches - 1) / 2) * 3, -spec.outerRadius, spec.rim)));
-      }
-    }
-    const body = subtractAll(scope, buildShell(scope, spec, spec.length), cutters);
-    return spec.hinged ? addHinge(scope, spec, model.geometry, body, "base") : body;
-}
-
-function buildTestBore(scope: CsgScope, spec: Spec, radius: number) {
-  const outline: Vec2[] = [...arc(radius, -90, 90), [radius, 1], [-radius, 1]];
-  return extrudeInFrame(scope, profileFrame(spec.rim), outline, -spec.length, spec.length);
+  const shell = subtractAll(scope, buildShell(scope, spec, spec.length), [buildCavity(scope, spec, 2 * spec.length)]);
+  const slots = sandpaperBoxTestSlots.map(({ x, clearance }) => ({ x, width: spec.dividerThickness + clearance }));
+  const notches = sandpaperBoxTestSlots.flatMap(({ x, notches: count }) =>
+    Array.from({ length: count }, (_, i) => {
+      const notch = scope.track(csg.Manifold.cube([1.4, 2, 10], true));
+      return scope.track(notch.translate(x + (i - (count - 1) / 2) * 3, -spec.outerRadius, spec.rim));
+    }),
+  );
+  const body = subtractAll(
+    scope,
+    unionAll(scope, [shell, buildGuides(scope, spec, geometry, slots, spec.length), ...buildRails(scope, spec, geometry, spec.length)]),
+    notches,
+  );
+  return spec.hinged ? addHinge(scope, spec, geometry, body, "base") : body;
 }
 
 /**
@@ -476,7 +531,8 @@ export function createSandpaperBoxLidTestGeometry(params: ModelParams, model: Bo
 }
 
 function buildLidSlice(scope: CsgScope, spec: Spec, model: Box) {
-  const body = subtractAll(scope, buildShell(scope, spec, spec.length), [buildTestBore(scope, spec, spec.slotRadius)]);
+  const shell = subtractAll(scope, buildShell(scope, spec, spec.length), [buildCavity(scope, spec, 2 * spec.length)]);
+  const body = unionAll(scope, [shell, ...buildLidRim(scope, spec, model.geometry, spec.length)]);
   return spec.hinged ? addHinge(scope, spec, model.geometry, body, "lid") : body;
 }
 
@@ -810,7 +866,7 @@ export function getSandpaperBoxAuditValue(
       return row(`No slots in the bottom ${2 * geometry.smoothFloorDegrees}°, where discs rest`);
     case "slotGrid":
       return row(
-        `${spec.slotCount} slots every ${show(spec.pitch)}; ${spec.ribWidth.toFixed(1)} mm ribs`,
+        `${spec.slotCount} slots every ${show(spec.pitch)}; ${spec.ribWidth.toFixed(1)} mm between slots`,
         spec.ribWidth >= geometry.minimumRib,
       );
     case "dividerFit":

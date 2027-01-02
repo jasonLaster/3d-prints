@@ -61,6 +61,7 @@ const SETUPS = {
   "tightest slots": { slotPitch: 7, dividerThickness: 1.6, slotClearance: 0.2, ribDepth: 2, wallThickness: 2 },
   "largest": { discDiameter: 165, discGap: 12, length: 248, ribDepth: 5, wallThickness: 4, dividerThickness: 4, slotClearance: 1.2, dividerRise: 90 },
   "six full-height dividers": { dividerCount: 6, dividerRise: 80 },
+  "thinnest walls": { wallThickness: 1.2 },
   "no hinge": { hingeMounts: 0 },
   "no latch": { magnetLatch: 0 },
   "smallest magnets, thin wall": { magnetDiameter: 5, magnetThickness: 1, wallThickness: 2 },
