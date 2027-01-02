@@ -167,6 +167,13 @@ export const MODEL_CLEARANCES: Record<string, Record<string, ClearanceMapping>> 
       noFit: "Loose storage slots, not a joint.",
     },
   },
+  "fence-miter-jig": {
+    fenceClearance: {
+      meaning: "total",
+      detail: "channel width minus the fence's widest reading",
+      noFit: "Fences vary along their length. Use the jig's own fit gauge.",
+    },
+  },
   "router-sled-riser-leg": {
     keyClearance: {
       meaning: "total",

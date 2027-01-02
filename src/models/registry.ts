@@ -5,6 +5,7 @@ import { bandsawSled } from "./definitions/bandsawSled";
 import { compactWallBracket } from "./definitions/compactWallBracket";
 import { concentricTubeJig } from "./definitions/concentricTubeJig";
 import { diningTable } from "./definitions/diningTable";
+import { fenceMiterJig } from "./definitions/fenceMiterJig";
 import { doorLockAdapter } from "./definitions/doorLockAdapter";
 import { drillBitHolder } from "./definitions/drillBitHolder";
 import { hardwareFitGauge } from "./definitions/hardwareFitGauge";
@@ -73,6 +74,7 @@ export const PRINT_REGISTRY: RegistryEntry[] = [
   { definition: sandpaperBoxMesh, models: ["sandpaper-box-mesh"] },
   { definition: sandpaperBoxUpright, models: ["sandpaper-box-upright"] },
   { definition: pushStickSet, models: ["push-stick-set"] },
+  { definition: fenceMiterJig, models: ["fence-miter-jig"] },
   { definition: slabJigLeg, models: ["slab-jig-leg"] },
   { definition: routerSledRiserLeg, models: ["router-sled-riser-leg"] },
   { definition: sawStopMiterRunner, models: ["sawstop-miter-runner"] },

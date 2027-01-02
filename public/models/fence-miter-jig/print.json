@@ -1,0 +1,12 @@
+{
+  "parts": [
+    "fit-gauge",
+    "jig"
+  ],
+  "walls": 3,
+  "infillPercent": 15,
+  "notes": [
+    "Print the fit gauge by itself first and set the fence fit before printing the jig.",
+    "The jig stands on its operator end. No supports."
+  ]
+}

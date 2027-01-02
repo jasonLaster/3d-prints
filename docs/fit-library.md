@@ -66,6 +66,7 @@ slide, for other materials, or for any other joint. Every other value is a defau
 | SawStop runner `runningClearance` | Total, before its springs are adjusted | None: springs take up the play |
 | Adjustable sled leg `keyClearance` | Total, both directions | Flat tongue |
 | Push stick `footClearance`, `slotClearance` | Per side | None |
+| Fence miter jig `fenceClearance` | Total | None: use its fit gauge |
 | Keyhole tabs `clearance` | Minimum gap for checks and limits | None |
 
 `src/fits/modelClearances.ts` holds this mapping. A test fails if a catalog model adds

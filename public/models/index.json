@@ -132,6 +132,11 @@
       "configUrl": "/models/push-stick-set/model.json"
     },
     {
+      "id": "fence-miter-jig",
+      "name": "Fence-Riding Miter Jig",
+      "configUrl": "/models/fence-miter-jig/model.json"
+    },
+    {
       "id": "slab-jig-leg",
       "name": "Slab Flattening Jig Leg",
       "configUrl": "/models/slab-jig-leg/model.json"

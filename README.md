@@ -75,6 +75,12 @@ Current models:
   - Config: `public/models/push-stick-set/model.json`
   - Audit script: `models/push-stick-set/audit.mjs`
   - Source generator: `models/push-stick-set/generate-source.mjs`
+- `fence-miter-jig`
+  - Rides the rip fence and holds a board on end, so the blade tilt becomes the angle of the point.
+  - STLs: `public/models/fence-miter-jig/fence-miter-jig-*.stl`
+  - Config: `public/models/fence-miter-jig/model.json`
+  - Audit script: `models/fence-miter-jig/audit.mjs`
+  - Source generator: `models/fence-miter-jig/generate-source.mjs`
 - `drill-bit-holder`
   - STL: `public/models/drill-bit-holder/drill-bit-holder.stl`
   - Config: `public/models/drill-bit-holder/model.json`
