@@ -114,6 +114,16 @@ export {
   createRouterTenonJigPreviewParts,
   getRouterTenonJigSpec,
 } from "./routerTenonJig";
+export {
+  createFlutedCableBoxFitTest,
+  createFlutedCableBoxGeometry,
+  createFlutedCableBoxLidGeometry,
+  createFlutedCableBoxPartGeometries,
+  createFlutedCableBoxPreviewParts,
+  createPlacedFlutedCableBoxLidGeometry,
+  getFlutedCableBoxSpec,
+} from "./flutedCableBox";
+export type { FlutedCableBoxModelDefinition } from "./flutedCableBox";
 export { jawCenter, JIG, screwGrip } from "./routerJigParts";
 export {
   createBandsawSledBaseGeometry,

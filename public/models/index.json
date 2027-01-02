@@ -156,6 +156,69 @@
       ]
     },
     {
+      "id": "fluted-cable-box",
+      "name": "Fluted Cable Box",
+      "configUrl": "/models/fluted-cable-box/model.json",
+      "purpose": "home",
+      "tagline": "Hides spare cable under a lift-off lid, with a slot at each end.",
+      "motion": {
+        "kind": "travel",
+        "from": [
+          28,
+          42
+        ],
+        "to": [
+          74,
+          58
+        ],
+        "zoom": 1.7
+      },
+      "images": [
+        {
+          "url": "/models/fluted-cable-box/images/scene.webp?v=e9a74068",
+          "thumbUrl": "/models/fluted-cable-box/images/scene-small.webp?v=2aee5051",
+          "kind": "photo",
+          "caption": "On the desk",
+          "alt": "Sage green fluted cable box on an oak desk with a cable leaving one end"
+        },
+        {
+          "url": "/models/fluted-cable-box/images/in-use.webp?v=d6583bef",
+          "thumbUrl": "/models/fluted-cable-box/images/in-use-small.webp?v=295d2269",
+          "kind": "photo",
+          "caption": "On the shelf",
+          "alt": "Sage green fluted cable box on a shelf beside books"
+        },
+        {
+          "url": "/models/fluted-cable-box/images/studio.webp?v=65badf88",
+          "thumbUrl": "/models/fluted-cable-box/images/studio-small.webp?v=0de27c4e",
+          "kind": "render",
+          "caption": "Studio render",
+          "alt": "Fluted Cable Box, studio render"
+        },
+        {
+          "url": "/models/fluted-cable-box/images/back.webp?v=d25c7721",
+          "thumbUrl": "/models/fluted-cable-box/images/back-small.webp?v=c46aa953",
+          "kind": "render",
+          "caption": "From the back",
+          "alt": "Fluted Cable Box, from the back"
+        },
+        {
+          "url": "/models/fluted-cable-box/images/above.webp?v=eb234342",
+          "thumbUrl": "/models/fluted-cable-box/images/above-small.webp?v=c3ba5817",
+          "kind": "render",
+          "caption": "From above",
+          "alt": "Fluted Cable Box, from above"
+        },
+        {
+          "url": "/models/fluted-cable-box/images/exploded.webp?v=30184dba",
+          "thumbUrl": "/models/fluted-cable-box/images/exploded-small.webp?v=eea0fa7c",
+          "kind": "render",
+          "caption": "Lid off",
+          "alt": "Fluted Cable Box, lid off"
+        }
+      ]
+    },
+    {
       "id": "door-lock-adapter",
       "name": "Door Lock Adapter",
       "configUrl": "/models/door-lock-adapter/model.json",
