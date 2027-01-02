@@ -32,8 +32,8 @@ test("search narrows the sidebar and the cards together", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("/");
   await expect(page.getByRole("searchbox")).toBeFocused();
-  await page.keyboard.type("sandpaper mesh");
-  await expect(page.getByRole("main").getByRole("heading", { level: 3 })).toHaveText(["Mesh Sandpaper Disc Box"]);
+  await page.keyboard.type("router tenon");
+  await expect(page.getByRole("main").getByRole("heading", { level: 3 })).toHaveText(["Handheld Router Tenon Jig"]);
   await expect(page.getByRole("navigation").getByRole("listitem")).toHaveCount(1);
   await page.getByRole("searchbox").fill("zzz");
   await expect(page.getByRole("main").getByText("No models match that search.")).toBeVisible();

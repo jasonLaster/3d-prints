@@ -1,8 +1,8 @@
 {
   "id": "sandpaper-box-upright",
-  "name": "Sandpaper Disc Box (Prints Upright)",
-  "subtitle": "The same box, printed standing on end",
-  "description": "The Sandpaper Disc Box redesigned to print standing up. In use it lies on its side like the original: discs on edge, movable dividers, a hinged lid and a magnet latch. The wall zigzags to make the divider slots, so each layer is one unbroken loop, and a drop-in plate closes the far end. A hexagon mesh is optional.",
+  "name": "Sandpaper Disc Box",
+  "subtitle": "Discs on edge, sorted by grit, in a box that prints standing up",
+  "description": "Holds 6 in sanding discs on edge, sorted by movable dividers, under a hinged lid with a magnet latch. It prints standing on end and lies on its side in use. The wall zigzags to make the divider slots, so each layer is one unbroken loop, and a drop-in plate closes the far end. A hexagon mesh is optional.",
   "viewer": "sandpaper-box-upright-v1",
   "stl": {
     "fileName": "sandpaper-box-upright-base.stl",

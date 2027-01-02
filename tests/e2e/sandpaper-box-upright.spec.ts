@@ -36,7 +36,7 @@ test("shows the box in use and on the bed, and exports standing parts", async ({
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/?model=sandpaper-box-upright&unit=mm");
-  await expect(page.getByRole("heading", { name: "Sandpaper Disc Box (Prints Upright)" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sandpaper Disc Box" })).toBeVisible();
   const viewer = page.locator("[data-assembly-mode]");
   await expect(viewer).toHaveAttribute("data-assembly-mode", "lid-open");
   const preview = page.getByRole("group", { name: "Box preview" });
