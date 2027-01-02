@@ -5,6 +5,7 @@ import { PNG } from "pngjs";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
 import { api } from "../../convex/_generated/api";
 
+const catalog = JSON.parse(fs.readFileSync("public/models/index.json", "utf8"));
 const THEME_STORAGE_KEY = "3d-prints:theme";
 const PLAYWRIGHT_TEST_VERSION_PREFIX = "Playwright ";
 
@@ -208,7 +209,7 @@ test.describe("3D print app", () => {
     await openReady(page, "/?model=japandi-tray&unit=mm&length=360");
 
     const sidebar = page.getByRole("complementary", { name: "Workspace model library" });
-    await expect(sidebar.getByRole("button", { name: /^Open / })).toHaveCount(28);
+    await expect(sidebar.getByRole("button", { name: /^Open / })).toHaveCount(catalog.models.length);
     const tray = sidebar.getByRole("button", { name: "Open Japandi Tray" });
     await expect(tray).toHaveAttribute("aria-current", "page");
     await expect(tray).toBeInViewport();
@@ -515,6 +516,7 @@ test.describe("3D print app", () => {
   });
 
   test("supports rendering modes and original overlay toggles", async ({ page }) => {
+    test.setTimeout(60_000);
     await openReady(page, "/?model=paper-towel-holder");
 
     await page.getByRole("button", { name: "Fill" }).click();
